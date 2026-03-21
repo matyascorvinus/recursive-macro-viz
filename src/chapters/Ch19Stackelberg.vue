@@ -1,0 +1,598 @@
+<script setup lang="ts">
+// Chapter 19: Dynamic Stackelberg Problems
+// Barro-Gordon inflation bias + fiscal shock simulation
+import { ref, computed, watch, onUnmounted } from 'vue'
+import * as d3 from 'd3'
+import SliderControl from '@/components/SliderControl.vue'
+import EquationCard from '@/components/EquationCard.vue'
+import StepAnimator from '@/components/StepAnimator.vue'
+import { useSeededRNG } from '@/composables/useSeededRNG'
+import { colors } from '@/theme/anthropic'
+import EquationDrawer from '@/components/EquationDrawer.vue'
+
+// ── Barro-Gordon parameters ──────────────────────────────────────────────────
+const lambda = ref(2.5)     // weight on output stabilization
+const kParam = ref(0.4)     // output target wedge (k > 0 creates bias)
+const pi_e0  = ref(3.0)     // initial expectation for tatonnement
+
+// ── Barro-Gordon model ────────────────────────────────────────────────────────
+// Loss: L(π,π_e) = (1/2)π² + (λ/2)(π - π_e - k)²
+// Best Response: BR(π_e) = λ(π_e + k) / (1+λ)
+// Nash = λk;  Commit = 0
+
+const brPi = (pi_e: number, lam: number, k: number) =>
+  (lam * (pi_e + k)) / (1 + lam)
+
+const piNash   = computed(() => lambda.value * kParam.value)
+const piCommit = computed(() => 0)
+const piBliss  = computed(() => brPi(0, lambda.value, kParam.value))   // myopic best resp to π_e=0
+const inflBias = computed(() => piNash.value - piCommit.value)
+const deltaL   = computed(() => 0.5 * lambda.value ** 2 * kParam.value ** 2)
+
+// ── Tatonnement path (cobweb zigzag in (π_e, π) space) ──────────────────────
+function buildTatPath(
+  lam: number, k: number, pe0: number, nSteps: number
+): Array<[number, number]> {
+  const pts: Array<[number, number]> = [[pe0, 0]]          // start on x-axis
+  let pe = pe0
+  for (let i = 0; i < nSteps; i++) {
+    const pi = brPi(pe, lam, k)                             // vertical: meet BR curve
+    pts.push([pe, pi])
+    pe = pi                                                 // horizontal: π_e ← π
+    pts.push([pe, pi])
+  }
+  return pts
+}
+
+// Section 1 SVG dims
+const SVG_W = 420, SVG_H = 340
+const mg = { top: 24, right: 20, bottom: 44, left: 52 }
+
+const piMax = computed(() => Math.max(piNash.value * 1.6, 1.2))
+const xScale1 = computed(() =>
+  d3.scaleLinear([0, piMax.value], [mg.left, SVG_W - mg.right]))
+const yScale1 = computed(() =>
+  d3.scaleLinear([0, piMax.value], [SVG_H - mg.bottom, mg.top]))
+
+// BR line: two endpoints
+const brLine = computed(() => {
+  const x0 = 0, x1 = piMax.value
+  return {
+    x1: xScale1.value(x0), y1: yScale1.value(brPi(x0, lambda.value, kParam.value)),
+    x2: xScale1.value(x1), y2: yScale1.value(brPi(x1, lambda.value, kParam.value)),
+  }
+})
+// 45° line endpoints
+const line45 = computed(() => ({
+  x1: xScale1.value(0), y1: yScale1.value(0),
+  x2: xScale1.value(piMax.value), y2: yScale1.value(piMax.value),
+}))
+
+// Tatonnement animation state
+const TAT_MAX = 14
+const tatIter = ref(0)
+const tatRunning = ref(false)
+let tatTimer: ReturnType<typeof setInterval> | null = null
+
+const fullTatPath = computed(() =>
+  buildTatPath(lambda.value, kParam.value, pi_e0.value, TAT_MAX))
+
+const visibleTatPath = computed(() =>
+  fullTatPath.value.slice(0, tatIter.value * 2 + 1))
+
+const tatSvgPath = computed(() => {
+  const pts = visibleTatPath.value
+  if (!pts.length) return ''
+  const xs = xScale1.value, ys = yScale1.value
+  return pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xs(p[0]).toFixed(1)},${ys(p[1]).toFixed(1)}`).join(' ')
+})
+
+function tatStep() {
+  if (tatIter.value < TAT_MAX) tatIter.value++
+  else stopTat()
+}
+function startTat() {
+  if (tatRunning.value) return
+  tatRunning.value = true
+  tatTimer = setInterval(tatStep, 420)
+}
+function stopTat() {
+  tatRunning.value = false
+  if (tatTimer) { clearInterval(tatTimer); tatTimer = null }
+}
+function resetTat() {
+  stopTat()
+  tatIter.value = 0
+}
+watch([lambda, kParam, pi_e0], resetTat)
+onUnmounted(stopTat)
+
+// Axis ticks
+const xTicks1 = computed(() =>
+  d3.ticks(0, piMax.value, 5).map(v => ({ v, x: xScale1.value(v), y: SVG_H - mg.bottom })))
+const yTicks1 = computed(() =>
+  d3.ticks(0, piMax.value, 5).map(v => ({ v, x: mg.left, y: yScale1.value(v) })))
+
+// ── Section 2: Fiscal shock simulation ───────────────────────────────────────
+const SIM_T   = 60
+const rhoK    = ref(0.65)
+const cheatT  = ref(20)
+const beta2   = ref(0.95)
+const seedRng = useSeededRNG(42)
+
+// k_t path: AR(1) with shocks
+const kPath = computed(() => {
+  const shocks = seedRng.normal(SIM_T, 0, 0.18)
+  const path = new Array<number>(SIM_T)
+  path[0] = kParam.value
+  for (let t = 1; t < SIM_T; t++)
+    path[t] = (1 - rhoK.value) * kParam.value + rhoK.value * path[t - 1] + shocks[t]
+  return path
+})
+
+// Three inflation policies
+const simPaths = computed(() => {
+  const kp = kPath.value
+  const lam = lambda.value
+  const ct  = Math.min(Math.max(cheatT.value, 1), SIM_T - 2)
+  const commit      = new Array<number>(SIM_T).fill(0)
+  const discret     = kp.map(k => Math.max(0, lam * k))
+  const cheat: number[] = []
+  for (let t = 0; t < SIM_T; t++) {
+    if (t < ct) cheat.push(0)
+    else if (t === ct) cheat.push(brPi(0, lam, kp[t]))   // one-period defect
+    else cheat.push(lam * kp[t])                           // revert to Nash
+  }
+  return { commit, discret, cheat }
+})
+
+// Loss function
+function loss(pi: number, pi_e: number, k: number, lam: number) {
+  return 0.5 * pi * pi + 0.5 * lam * (pi - pi_e - k) * (pi - pi_e - k)
+}
+
+// Cumulative discounted losses (π_e = lagged π for commit/discretion/cheat)
+const cumLoss = computed(() => {
+  const { commit, discret, cheat } = simPaths.value
+  const kp = kPath.value
+  const lam = lambda.value
+  const b = beta2.value
+  let Lc = 0, Ld = 0, Lh = 0
+  const lc: number[] = [], ld: number[] = [], lh: number[] = []
+  for (let t = 0; t < SIM_T; t++) {
+    const pe_c = t === 0 ? 0 : commit[t - 1]
+    const pe_d = t === 0 ? 0 : discret[t - 1]
+    const pe_h = t === 0 ? 0 : cheat[t - 1]
+    Lc += b ** t * loss(commit[t], pe_c, kp[t], lam)
+    Ld += b ** t * loss(discret[t], pe_d, kp[t], lam)
+    Lh += b ** t * loss(cheat[t], pe_h, kp[t], lam)
+    lc.push(Lc); ld.push(Ld); lh.push(Lh)
+  }
+  return { commit: lc, discret: ld, cheat: lh }
+})
+
+// Section 2 SVG dims
+const SVG_W2 = 560, SVG_H2 = 200
+const mg2 = { top: 18, right: 24, bottom: 36, left: 52 }
+
+const xScale2 = computed(() =>
+  d3.scaleLinear([0, SIM_T - 1], [mg2.left, SVG_W2 - mg2.right]))
+
+const piMax2 = computed(() => {
+  const { discret, cheat } = simPaths.value
+  return Math.max(d3.max(discret)!, d3.max(cheat)!, 0.1) * 1.15
+})
+const yScale2pi = computed(() =>
+  d3.scaleLinear([0, piMax2.value], [SVG_H2 - mg2.bottom, mg2.top]))
+
+const lossMax2 = computed(() => {
+  const { commit: lc, discret: ld, cheat: lh } = cumLoss.value
+  return Math.max(lc[SIM_T - 1], ld[SIM_T - 1], lh[SIM_T - 1]) * 1.1
+})
+const yScale2L = computed(() =>
+  d3.scaleLinear([0, lossMax2.value], [SVG_H2 - mg2.bottom, mg2.top]))
+
+function makeLine2pi(arr: number[]) {
+  return arr.map((v, i) =>
+    `${i === 0 ? 'M' : 'L'}${xScale2.value(i).toFixed(1)},${yScale2pi.value(v).toFixed(1)}`).join(' ')
+}
+function makeLine2L(arr: number[]) {
+  return arr.map((v, i) =>
+    `${i === 0 ? 'M' : 'L'}${xScale2.value(i).toFixed(1)},${yScale2L.value(v).toFixed(1)}`).join(' ')
+}
+
+const piPaths2 = computed(() => ({
+  commit:  makeLine2pi(simPaths.value.commit),
+  discret: makeLine2pi(simPaths.value.discret),
+  cheat:   makeLine2pi(simPaths.value.cheat),
+}))
+const lossPaths2 = computed(() => ({
+  commit:  makeLine2L(cumLoss.value.commit),
+  discret: makeLine2L(cumLoss.value.discret),
+  cheat:   makeLine2L(cumLoss.value.cheat),
+}))
+
+const xTicks2 = computed(() =>
+  d3.ticks(0, SIM_T - 1, 8).map(v => ({ v: Math.round(v), x: xScale2.value(v), y: SVG_H2 - mg2.bottom })))
+const yTicksPi2 = computed(() =>
+  d3.ticks(0, piMax2.value, 4).map(v => ({ v: v.toFixed(1), x: mg2.left, y: yScale2pi.value(v) })))
+const yTicksL2 = computed(() =>
+  d3.ticks(0, lossMax2.value, 4).map(v => ({ v: v.toFixed(1), x: mg2.left, y: yScale2L.value(v) })))
+
+// Cheat-start vertical line
+const cheatX = computed(() => xScale2.value(cheatT.value))
+
+// Equations (raw LaTeX for EquationCard :latex prop)
+const eqLoss   = 'L(\\pi,\\pi^e) = \\tfrac{1}{2}\\pi^2 + \\tfrac{\\lambda}{2}(\\pi - \\pi^e - k)^2'
+const eqBR     = '\\mathrm{BR}(\\pi^e) = \\dfrac{\\lambda(\\pi^e + k)}{1+\\lambda}'
+const eqNash   = '\\pi^*_{\\text{disc}} = \\lambda k'
+const eqCommit = '\\pi^*_{\\text{commit}} = 0'
+const eqBias   = '\\Delta L = \\tfrac{\\lambda^2 k^2}{2}'
+// Additional Stackelberg equations
+const eqReward     = 'r(y, u) = y^\\prime R y + u^\\prime Q u'
+const eqStateEq    = 'y_{t+1} = A y_t + B u_t'
+const eqBellman    = 'v(y) = \\max_u \\left[-r(y, u) + \\beta\\, v(y^\\prime)\\right]'
+const eqRiccati    = 'P = R + \\beta A^\\prime PA - \\beta^2 A^\\prime PB(Q + \\beta B^\\prime PB)^{-1}B^\\prime PA'
+const eqValFn      = 'v(y_0) = \\max_{(\\tilde{y}_t,\\tilde{u}_t)\\in\\Omega(y_0)} -\\sum_{t=0}^{\\infty}\\beta^t r(y_t, u_t)'
+const eqSubP2      = 'w(x_0) = \\max_{x_0} v(y_0)'
+const eqPriceLevel = 'p_t = \\bar{h}\\, m_t, \\quad \\bar{h} = \\dfrac{1-\\lambda}{1-\\lambda(1+\\bar{g})}'
+
+// StepAnimator state
+const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
+  tatIter.value === 0 ? 'idle'
+  : tatRunning.value ? 'playing'
+  : tatIter.value >= TAT_MAX ? 'done'
+  : 'paused'
+)
+</script>
+
+<template>
+  <div class="ch19-wrap">
+    <!-- ══ Section 1: Barro-Gordon Tatonnement ══════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Inflation Bias &amp; the Time-Inconsistency Trap</h2>
+      <p class="section-desc">
+        A discretionary central bank solves a <em>one-shot</em> optimisation each period.
+        The unique Nash equilibrium lies where the best-response line crosses the 45° line —
+        strictly above the welfare-optimal commitment outcome.
+        The tatonnement animation shows how expectations converge to the inflationary Nash.
+      </p>
+
+      <div class="sec1-layout">
+        <!-- Left: sliders + stat cards -->
+        <div class="controls-col">
+          <SliderControl label="λ — output weight" :min="0.5" :max="5" :step="0.1" v-model="lambda" />
+          <SliderControl label="k — output wedge" :min="0.05" :max="1" :step="0.05" v-model="kParam" />
+          <SliderControl label="π₀ᵉ — start expectation" :min="0" :max="piMax * 0.9" :step="0.1" v-model="pi_e0" />
+
+          <div class="stat-grid">
+            <div class="stat-card">
+              <span class="stat-label">Nash π*</span>
+              <span class="stat-value" :style="{ color: colors.magenta }">{{ piNash.toFixed(2) }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Commitment π*</span>
+              <span class="stat-value" :style="{ color: colors.cyan }">{{ piCommit.toFixed(2) }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Inflation Bias</span>
+              <span class="stat-value" :style="{ color: colors.yellow }">{{ inflBias.toFixed(2) }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Loss Gap ΔL</span>
+              <span class="stat-value" :style="{ color: colors.accent }">{{ deltaL.toFixed(3) }}</span>
+            </div>
+          </div>
+
+          <StepAnimator
+            :state="tatState"
+            :iter="tatIter"
+            :max-iter="TAT_MAX"
+            @play="startTat"
+            @pause="stopTat"
+            @step="tatStep"
+            @reset="resetTat"
+          />
+        </div>
+
+        <!-- Right: SVG -->
+        <div class="chart-col">
+          <svg :width="SVG_W" :height="SVG_H">
+            <!-- Grid -->
+            <g class="grid">
+              <line v-for="t in xTicks1" :key="'gx'+t.v"
+                :x1="t.x" :y1="mg.top" :x2="t.x" :y2="SVG_H - mg.bottom"
+                stroke="#222" stroke-width="0.5" />
+              <line v-for="t in yTicks1" :key="'gy'+t.v"
+                :x1="mg.left" :y1="t.y" :x2="SVG_W - mg.right" :y2="t.y"
+                stroke="#222" stroke-width="0.5" />
+            </g>
+            <!-- 45° line -->
+            <line :x1="line45.x1" :y1="line45.y1" :x2="line45.x2" :y2="line45.y2"
+              stroke="#555" stroke-width="1.5" stroke-dasharray="6,4" />
+            <!-- BR line -->
+            <line :x1="brLine.x1" :y1="brLine.y1" :x2="brLine.x2" :y2="brLine.y2"
+              :stroke="colors.accent" stroke-width="2.5" />
+            <!-- Nash point -->
+            <circle
+              :cx="xScale1(piNash)" :cy="yScale1(piNash)"
+              r="6" :fill="colors.magenta" />
+            <text :x="xScale1(piNash)+8" :y="yScale1(piNash)-6"
+              fill="#ccc" font-size="11">Nash</text>
+            <!-- Commitment point -->
+            <circle :cx="xScale1(0)" :cy="yScale1(0)" r="6" :fill="colors.cyan" />
+            <text :x="xScale1(0)+8" :y="yScale1(0)-6" fill="#ccc" font-size="11">Commit</text>
+            <!-- Tatonnement path -->
+            <path v-if="tatSvgPath" :d="tatSvgPath"
+              :stroke="colors.yellow" stroke-width="2" fill="none"
+              stroke-linejoin="round" />
+            <!-- Current position dot -->
+            <circle v-if="tatIter > 0 && visibleTatPath.length"
+              :cx="xScale1(visibleTatPath[visibleTatPath.length-1][0])"
+              :cy="yScale1(visibleTatPath[visibleTatPath.length-1][1])"
+              r="5" :fill="colors.yellow" />
+            <!-- Axes -->
+            <line :x1="mg.left" :y1="SVG_H-mg.bottom" :x2="SVG_W-mg.right" :y2="SVG_H-mg.bottom"
+              stroke="#555" stroke-width="1.5" />
+            <line :x1="mg.left" :y1="mg.top" :x2="mg.left" :y2="SVG_H-mg.bottom"
+              stroke="#555" stroke-width="1.5" />
+            <!-- X ticks -->
+            <g v-for="t in xTicks1" :key="'tx'+t.v">
+              <line :x1="t.x" :y1="SVG_H-mg.bottom" :x2="t.x" :y2="SVG_H-mg.bottom+4" stroke="#777" />
+              <text :x="t.x" :y="SVG_H-mg.bottom+16" text-anchor="middle" fill="#999" font-size="10">{{ t.v.toFixed(1) }}</text>
+            </g>
+            <!-- Y ticks -->
+            <g v-for="t in yTicks1" :key="'ty'+t.v">
+              <line :x1="mg.left-4" :y1="t.y" :x2="mg.left" :y2="t.y" stroke="#777" />
+              <text :x="mg.left-8" :y="t.y+4" text-anchor="end" fill="#999" font-size="10">{{ t.v.toFixed(1) }}</text>
+            </g>
+            <!-- Axis labels -->
+            <text :x="SVG_W/2" :y="SVG_H-4" text-anchor="middle" fill="#aaa" font-size="12">πᵉ (expected inflation)</text>
+            <text :x="16" :y="SVG_H/2" text-anchor="middle" fill="#aaa" font-size="12"
+              transform="rotate(-90,16,170)">π (actual inflation)</text>
+            <!-- Legend -->
+            <line :x1="SVG_W-mg.right-90" :y1="mg.top+12" :x2="SVG_W-mg.right-70" :y2="mg.top+12"
+              :stroke="colors.accent" stroke-width="2.5" />
+            <text :x="SVG_W-mg.right-66" :y="mg.top+16" fill="#ccc" font-size="10">BR(πᵉ)</text>
+            <line :x1="SVG_W-mg.right-90" :y1="mg.top+26" :x2="SVG_W-mg.right-70" :y2="mg.top+26"
+              stroke="#555" stroke-width="1.5" stroke-dasharray="4,3" />
+            <text :x="SVG_W-mg.right-66" :y="mg.top+30" fill="#ccc" font-size="10">45°</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Equation cards -->
+      <div class="eq-row">
+        <EquationCard label="CB Loss" :latex="eqLoss" />
+        <EquationCard label="Best Response" :latex="eqBR" />
+        <EquationCard label="Nash" :latex="eqNash" />
+        <EquationCard label="Commitment" :latex="eqCommit" />
+        <EquationCard label="Loss Gap" :latex="eqBias" />
+      </div>
+
+      <div class="eq-grid">
+        <EquationCard label="Stage reward" :latex="eqReward" tag="19.2.1" description="One-period payoff in LQ Stackelberg problem" />
+        <EquationCard label="State transition" :latex="eqStateEq" tag="19.2.5" description="Augmented state y = [z, x]' includes forward-looking variables" />
+        <EquationCard label="Stackelberg Bellman (Sub-problem 1)" :latex="eqBellman" tag="19.4.3" description="Value function solves this Bellman equation with leader's choice of u" color="cyan" />
+        <EquationCard label="Riccati equation" :latex="eqRiccati" tag="19.4.5" description="Matrix Riccati equation determining the optimal value matrix P" color="accent" />
+      </div>
+
+      <div class="insight-box">
+        <strong>Time inconsistency:</strong> Commitment π = 0 is socially optimal but not credible.
+        Once the public expects π = 0 the CB's <em>ex-post</em> best response is π = λk/(1+λ) > 0.
+        Rational expectations pins the equilibrium at the Nash point π* = λk — the <em>inflation bias</em>.
+        Eliminating bias requires a commitment device (reputation, contracts, currency board) —
+        the subject of Chs. 24–25 APS/Chang theory.
+      </div>
+    </section>
+
+    <!-- ══ Section 2: Fiscal Shock Simulation ══════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Three Regimes Under Fiscal Shocks</h2>
+      <p class="section-desc">
+        Output target k<sub>t</sub> follows an AR(1) with random shocks. Compare three policy regimes:
+        <em>Commitment</em> (π = 0 always), <em>Discretion</em> (myopic Nash each period),
+        and <em>Cheat-then-revert</em> (exploit credibility for one period then face Nash forever).
+      </p>
+
+      <div class="sim-controls">
+        <SliderControl label="ρₖ — persistence of k" :min="0" :max="0.98" :step="0.02" v-model="rhoK" />
+        <SliderControl label="β — discount factor" :min="0.7" :max="0.99" :step="0.01" v-model="beta2" />
+        <SliderControl label="t* — cheat period" :min="5" :max="55" :step="1" v-model="cheatT" />
+      </div>
+
+      <!-- Inflation paths chart -->
+      <div class="chart-label">Inflation path (π_t)</div>
+      <svg :width="SVG_W2" :height="SVG_H2" style="display:block;margin:0 auto 8px">
+        <!-- Grid -->
+        <line v-for="t in xTicks2" :key="'gx2'+t.v"
+          :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG_H2-mg2.bottom"
+          stroke="#222" stroke-width="0.5" />
+        <line v-for="t in yTicksPi2" :key="'gy2'+t.v"
+          :x1="mg2.left" :y1="t.y" :x2="SVG_W2-mg2.right" :y2="t.y"
+          stroke="#222" stroke-width="0.5" />
+        <!-- Cheat marker -->
+        <line :x1="cheatX" :y1="mg2.top" :x2="cheatX" :y2="SVG_H2-mg2.bottom"
+          :stroke="colors.yellow" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6" />
+        <text :x="cheatX+3" :y="mg2.top+11" :fill="colors.yellow" font-size="10">t*</text>
+        <!-- Lines -->
+        <path :d="piPaths2.discret" :stroke="colors.magenta" stroke-width="1.8" fill="none" />
+        <path :d="piPaths2.commit"  :stroke="colors.cyan"    stroke-width="2"   fill="none" stroke-dasharray="6,3" />
+        <path :d="piPaths2.cheat"   :stroke="colors.yellow"  stroke-width="1.8" fill="none" stroke-dasharray="3,2" />
+        <!-- Axes -->
+        <line :x1="mg2.left" :y1="SVG_H2-mg2.bottom" :x2="SVG_W2-mg2.right" :y2="SVG_H2-mg2.bottom" stroke="#555" stroke-width="1.5" />
+        <line :x1="mg2.left" :y1="mg2.top" :x2="mg2.left" :y2="SVG_H2-mg2.bottom" stroke="#555" stroke-width="1.5" />
+        <g v-for="t in xTicks2" :key="'tx2'+t.v">
+          <text :x="t.x" :y="SVG_H2-mg2.bottom+14" text-anchor="middle" fill="#999" font-size="10">{{ t.v }}</text>
+        </g>
+        <g v-for="t in yTicksPi2" :key="'ty2'+t.v">
+          <text :x="mg2.left-6" :y="t.y+4" text-anchor="end" fill="#999" font-size="10">{{ t.v }}</text>
+        </g>
+        <text :x="mg2.left-36" :y="SVG_H2/2+4" text-anchor="middle" fill="#aaa" font-size="11"
+          :transform="`rotate(-90,${mg2.left-36},${SVG_H2/2})`">π_t</text>
+        <!-- Legend -->
+        <line x1="350" y1="26" x2="368" y2="26" :stroke="colors.magenta" stroke-width="2" />
+        <text x="372" y="30" fill="#ccc" font-size="10">Discretion</text>
+        <line x1="350" y1="40" x2="368" y2="40" :stroke="colors.cyan" stroke-width="2" stroke-dasharray="5,3" />
+        <text x="372" y="44" fill="#ccc" font-size="10">Commitment</text>
+        <line x1="350" y1="54" x2="368" y2="54" :stroke="colors.yellow" stroke-width="2" stroke-dasharray="3,2" />
+        <text x="372" y="58" fill="#ccc" font-size="10">Cheat→Nash</text>
+      </svg>
+
+      <!-- Cumulative loss chart -->
+      <div class="chart-label">Cumulative discounted loss Σ β<sup>t</sup> L<sub>t</sub></div>
+      <svg :width="SVG_W2" :height="SVG_H2" style="display:block;margin:0 auto 8px">
+        <line v-for="t in xTicks2" :key="'gxL'+t.v"
+          :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG_H2-mg2.bottom"
+          stroke="#222" stroke-width="0.5" />
+        <line v-for="t in yTicksL2" :key="'gyL'+t.v"
+          :x1="mg2.left" :y1="t.y" :x2="SVG_W2-mg2.right" :y2="t.y"
+          stroke="#222" stroke-width="0.5" />
+        <line :x1="cheatX" :y1="mg2.top" :x2="cheatX" :y2="SVG_H2-mg2.bottom"
+          :stroke="colors.yellow" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6" />
+        <path :d="lossPaths2.discret" :stroke="colors.magenta" stroke-width="1.8" fill="none" />
+        <path :d="lossPaths2.commit"  :stroke="colors.cyan"    stroke-width="2"   fill="none" stroke-dasharray="6,3" />
+        <path :d="lossPaths2.cheat"   :stroke="colors.yellow"  stroke-width="1.8" fill="none" stroke-dasharray="3,2" />
+        <line :x1="mg2.left" :y1="SVG_H2-mg2.bottom" :x2="SVG_W2-mg2.right" :y2="SVG_H2-mg2.bottom" stroke="#555" stroke-width="1.5" />
+        <line :x1="mg2.left" :y1="mg2.top" :x2="mg2.left" :y2="SVG_H2-mg2.bottom" stroke="#555" stroke-width="1.5" />
+        <g v-for="t in xTicks2" :key="'txL'+t.v">
+          <text :x="t.x" :y="SVG_H2-mg2.bottom+14" text-anchor="middle" fill="#999" font-size="10">{{ t.v }}</text>
+        </g>
+        <g v-for="t in yTicksL2" :key="'tyL'+t.v">
+          <text :x="mg2.left-6" :y="t.y+4" text-anchor="end" fill="#999" font-size="10">{{ t.v }}</text>
+        </g>
+        <text :x="mg2.left-36" :y="SVG_H2/2+4" text-anchor="middle" fill="#aaa" font-size="11"
+          :transform="`rotate(-90,${mg2.left-36},${SVG_H2/2})`">Cumul. L</text>
+        <text :x="SVG_W2/2" :y="SVG_H2-2" text-anchor="middle" fill="#aaa" font-size="11">Period t</text>
+      </svg>
+
+      <!-- Additional Stackelberg equations -->
+      <div class="eq-grid">
+        <EquationCard label="Outer value function" :latex="eqValFn" tag="19.4.1" description="Leader's value: optimise over all feasible (y,u) sequences from y₀" />
+        <EquationCard label="Sub-problem 2 (choose x₀)" :latex="eqSubP2" tag="19.4.2" description="Leader chooses forward-looking initial state x₀ to maximise v(y₀)" color="yellow" />
+        <EquationCard label="Rational-expectations price" :latex="eqPriceLevel" tag="19.6" description="In the monetary example, price level is a linear function of money under the commitment plan" color="magenta" />
+      </div>
+
+      <!-- Cross-link -->
+      <div class="crosslink-card">
+        <div class="crosslink-icon">→</div>
+        <div>
+          <strong>Ch. 24 APS:</strong> The <em>B(W)</em> operator characterises which
+          continuation values support credible commitment. The Nash equilibrium here
+          is the worst sustainable plan — the lower bound of the SPE value set.
+        </div>
+        <div class="crosslink-sep"></div>
+        <div>
+          <strong>Ch. 25 Chang:</strong> Replace π with <em>h<sub>t</sub></em> (debasement rate)
+          and this becomes the Roman monetary credibility model. The <em>D(Ω)</em> operator
+          describes the set of sustainable seigniorage plans.
+        </div>
+      </div>
+    </section>
+
+  <EquationDrawer :chapter="19" />
+  </div>
+</template>
+
+<style scoped>
+.ch19-wrap { padding: 1rem 1.5rem; }
+
+.viz-section {
+  background: #111;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+.section-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #e8e8e8;
+  margin: 0 0 0.4rem;
+}
+.section-desc {
+  font-size: 0.88rem;
+  color: #999;
+  margin: 0 0 1.2rem;
+  line-height: 1.55;
+}
+
+.sec1-layout {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+.controls-col { flex: 0 0 240px; display: flex; flex-direction: column; gap: 0.75rem; }
+.chart-col { flex: 1; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+.stat-card {
+  background: #181818;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  padding: 0.5rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+.stat-label { font-size: 0.75rem; color: #777; }
+.stat-value { font-size: 1.1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.eq-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+.eq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+
+.insight-box {
+  background: #0f1a14;
+  border-left: 3px solid v-bind('colors.green');
+  padding: 0.75rem 1rem;
+  font-size: 0.87rem;
+  color: #bbb;
+  border-radius: 0 6px 6px 0;
+  line-height: 1.55;
+}
+
+.sim-controls {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.chart-label {
+  font-size: 0.82rem;
+  color: #888;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.crosslink-card {
+  display: flex;
+  gap: 1rem;
+  background: #161620;
+  border: 1px solid #2a2a40;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  color: #bbb;
+  line-height: 1.5;
+  align-items: flex-start;
+  margin-top: 1rem;
+}
+.crosslink-icon { font-size: 1.4rem; color: v-bind('colors.accent'); flex-shrink: 0; }
+.crosslink-sep { width: 1px; background: #333; align-self: stretch; flex-shrink: 0; }
+</style>

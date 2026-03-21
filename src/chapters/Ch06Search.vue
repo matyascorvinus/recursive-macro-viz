@@ -1,0 +1,990 @@
+<script setup lang="ts">
+/**
+ * Chapter 6: Search and Unemployment
+ * Visualizations:
+ *   1. McCall Reservation Wage — VFI on accept/reject, live w* threshold
+ *   2. Distribution Shift + w*(β,c) Heatmap
+ *   3. Duration Distribution — geometric(p) + cross-link to Ch29
+ *   4. Jovanovic Belief Updating — Kalman-style optimal stopping
+ */
+
+import { ref, computed, watch, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import * as d3 from 'd3'
+import SliderControl from '@/components/SliderControl.vue'
+import EquationCard from '@/components/EquationCard.vue'
+import StepAnimator from '@/components/StepAnimator.vue'
+import ConvergenceMonitor from '@/components/ConvergenceMonitor.vue'
+import { useAnimation } from '@/composables/useAnimation'
+import { useSeededRNG } from '@/composables/useSeededRNG'
+import { colors } from '@/theme/anthropic'
+import { renderMath } from '@/composables/useMath'
+import EquationDrawer from '@/components/EquationDrawer.vue'
+
+const router = useRouter()
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 1: McCALL RESERVATION WAGE
+// ═══════════════════════════════════════════════════════════════
+
+const mc_beta = ref(0.95)    // discount factor
+const mc_c    = ref(0.4)     // unemployment benefit
+const mc_muW  = ref(1.0)     // log-normal mean of log-wage
+const mc_sigW = ref(0.4)     // log-normal std of log-wage
+const mc_N    = ref(80)      // discrete wage grid points
+
+// Build discrete log-normal wage distribution
+const wageGrid = computed(() => {
+  const N = mc_N.value
+  const mu = mc_muW.value
+  const sig = mc_sigW.value
+  // Grid from 5th to 95th percentile of log-normal
+  const lo = Math.exp(mu - 2.5 * sig)
+  const hi = Math.exp(mu + 2.5 * sig)
+  return Array.from({ length: N }, (_, i) => lo + (i / (N - 1)) * (hi - lo))
+})
+
+// Probability masses f(w_i) — log-normal PDF discretized
+const wagePDF = computed(() => {
+  const grid = wageGrid.value
+  const mu = mc_muW.value
+  const sig = mc_sigW.value
+  const dw = grid.length > 1 ? grid[1] - grid[0] : 1
+  const raw = grid.map((w) => {
+    if (w <= 0) return 0
+    const lnw = Math.log(w)
+    return Math.exp(-0.5 * ((lnw - mu) / sig) ** 2) / (w * sig * Math.sqrt(2 * Math.PI)) * dw
+  })
+  const total = raw.reduce((a, b) => a + b, 0)
+  return total > 0 ? raw.map((v) => v / total) : raw
+})
+
+// VFI state
+const mcV = ref<number[]>([])
+const mcErrors = ref<number[]>([])
+
+function resetMcCall() {
+  // Initial guess: V₀(w) = w / (1 - β) (always accept)
+  mcV.value = wageGrid.value.map((w) => w / (1 - mc_beta.value))
+  mcErrors.value = []
+}
+
+// Expected continuation value = c + β Σ_j V(w_j) f(w_j)
+function continuationValue(V: number[]): number {
+  const pdf = wagePDF.value
+  return mc_c.value + mc_beta.value * V.reduce((sum, v, j) => sum + v * pdf[j], 0)
+}
+
+const mcAnim = useAnimation({
+  maxIter: 300,
+  frameMs: 100,
+  onStep: () => {
+    const grid = wageGrid.value
+    const b = mc_beta.value
+    const V = mcV.value
+    const cv = continuationValue(V)
+
+    const newV = grid.map((w) => Math.max(w / (1 - b), cv))
+    let err = 0
+    for (let i = 0; i < newV.length; i++) err = Math.max(err, Math.abs(newV[i] - V[i]))
+    mcV.value = newV
+    mcErrors.value = [...mcErrors.value, err]
+    return err > 1e-8
+  },
+})
+
+watch([mc_beta, mc_c, mc_muW, mc_sigW, mc_N], () => {
+  mcAnim.reset()
+  resetMcCall()
+})
+
+onUnmounted(() => mcAnim.reset())
+
+// Reservation wage w*: smallest w where accepting ≥ rejecting
+const reservationWage = computed(() => {
+  const grid = wageGrid.value
+  const V = mcV.value
+  const b = mc_beta.value
+  if (V.length === 0) return grid[0]
+  const cv = continuationValue(V)
+  for (let i = 0; i < grid.length; i++) {
+    if (grid[i] / (1 - b) >= cv) return grid[i]
+  }
+  return grid[grid.length - 1]
+})
+
+// Accept probability p = P(w ≥ w*)
+const acceptProb = computed(() => {
+  const wStar = reservationWage.value
+  const grid = wageGrid.value
+  const pdf = wagePDF.value
+  return pdf.reduce((sum, f, i) => (grid[i] >= wStar ? sum + f : sum), 0)
+})
+
+// Value function chart
+const mcW = 560
+const mcH = 280
+const mcM = { t: 12, r: 20, b: 36, l: 60 }
+const mcIW = mcW - mcM.l - mcM.r
+const mcIH = mcH - mcM.t - mcM.b
+
+const mcXSc = computed(() => {
+  const g = wageGrid.value
+  return d3.scaleLinear().domain([g[0], g[g.length - 1]]).range([0, mcIW])
+})
+const mcYSc = computed(() => {
+  const V = mcV.value
+  if (V.length === 0) return d3.scaleLinear().domain([0, 10]).range([mcIH, 0])
+  const [lo, hi] = d3.extent(V) as [number, number]
+  return d3.scaleLinear().domain([lo * 0.98, hi * 1.02]).range([mcIH, 0]).nice()
+})
+const mcXTicks = computed(() => mcXSc.value.ticks(6))
+const mcYTicks = computed(() => mcYSc.value.ticks(5))
+
+const vAcceptPath = computed(() => {
+  const g = wageGrid.value
+  const b = mc_beta.value
+  const line = d3.line<number>()
+    .x((_, i) => mcXSc.value(g[i]))
+    .y((w) => mcYSc.value(w / (1 - b)))
+    .curve(d3.curveLinear)
+  return line(g) ?? ''
+})
+
+const vFunctionPath = computed(() => {
+  const g = wageGrid.value
+  const V = mcV.value
+  if (V.length === 0) return ''
+  const line = d3.line<number>()
+    .x((_, i) => mcXSc.value(g[i]))
+    .y((v) => mcYSc.value(v))
+    .curve(d3.curveBasis)
+  return line(V) ?? ''
+})
+
+// PDF overlay (scaled to value function range)
+const pdfPath = computed(() => {
+  const g = wageGrid.value
+  const pdf = wagePDF.value
+  if (mcV.value.length === 0) return ''
+  const maxPdf = Math.max(...pdf)
+  const [lo, hi] = d3.extent(mcV.value.filter(isFinite)) as [number, number]
+  const pdfScale = (hi - lo) * 0.3 / maxPdf  // scale PDF to 30% of V range
+  const line = d3.line<number>()
+    .x((_, i) => mcXSc.value(g[i]))
+    .y((f) => mcYSc.value(lo + f * pdfScale))
+    .curve(d3.curveBasis)
+  return line(pdf) ?? ''
+})
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 2: w*(β, c) HEATMAP
+// ═══════════════════════════════════════════════════════════════
+
+// Precompute heatmap over a grid of (β, c) values
+const hmNBeta = 20
+const hmNC = 18
+const hmBetas = Array.from({ length: hmNBeta }, (_, i) => 0.80 + i * (0.98 - 0.80) / (hmNBeta - 1))
+const hmCs    = Array.from({ length: hmNC    }, (_, i) => 0.1  + i * (1.2  - 0.1)  / (hmNC - 1))
+
+function computeReservationWage(beta: number, c: number, muW: number, sigW: number, N: number): number {
+  const lo = Math.exp(muW - 2.5 * sigW)
+  const hi = Math.exp(muW + 2.5 * sigW)
+  const grid = Array.from({ length: N }, (_, i) => lo + (i / (N - 1)) * (hi - lo))
+  const dw = (hi - lo) / (N - 1)
+  const raw = grid.map((w) => {
+    if (w <= 0) return 0
+    const lnw = Math.log(w)
+    return Math.exp(-0.5 * ((lnw - muW) / sigW) ** 2) / (w * sigW * Math.sqrt(2 * Math.PI)) * dw
+  })
+  const total = raw.reduce((a, b) => a + b, 0)
+  const pdf = total > 0 ? raw.map((v) => v / total) : raw
+
+  let V = grid.map((w) => w / (1 - beta))
+  for (let iter = 0; iter < 200; iter++) {
+    const ev = c + beta * V.reduce((sum, v, j) => sum + v * pdf[j], 0)
+    const newV = grid.map((w) => Math.max(w / (1 - beta), ev))
+    let err = 0
+    for (let i = 0; i < newV.length; i++) err = Math.max(err, Math.abs(newV[i] - V[i]))
+    V = newV
+    if (err < 1e-7) break
+  }
+
+  const ev = c + beta * V.reduce((sum, v, j) => sum + v * pdf[j], 0)
+  for (let i = 0; i < grid.length; i++) {
+    if (grid[i] / (1 - beta) >= ev) return grid[i]
+  }
+  return grid[grid.length - 1]
+}
+
+const heatmapData = computed(() => {
+  const mu = mc_muW.value
+  const sig = mc_sigW.value
+  const N = 30  // coarser grid for heatmap speed
+  return hmBetas.map((b) =>
+    hmCs.map((c) => computeReservationWage(b, c, mu, sig, N))
+  )
+})
+
+// Heatmap chart
+const hmCellW = 24
+const hmCellH = 20
+const hmMarginL = 48
+const hmMarginB = 48
+const hmMarginT = 16
+const hmMarginR = 48
+const hmSvgW = computed(() => hmNBeta * hmCellW + hmMarginL + hmMarginR)
+const hmSvgH = computed(() => hmNC    * hmCellH + hmMarginT + hmMarginB)
+
+const hmColorScale = computed(() => {
+  const vals = ([] as number[]).concat(...heatmapData.value)
+  const [lo, hi] = d3.extent(vals) as [number, number]
+  return d3.scaleSequential(d3.interpolateInferno).domain([lo, hi])
+})
+
+// Color stops for SVG gradient (extracted from template to avoid TS casts in template)
+const hmGradLo = computed(() => {
+  const vals = ([] as number[]).concat(...heatmapData.value)
+  const lo = d3.min(vals) ?? 0
+  return hmColorScale.value(lo)
+})
+const hmGradHi = computed(() => {
+  const vals = ([] as number[]).concat(...heatmapData.value)
+  const hi = d3.max(vals) ?? 1
+  return hmColorScale.value(hi)
+})
+
+function hmCell(bi: number, ci: number) {
+  const wStar = heatmapData.value[bi][hmNC - 1 - ci]  // flip ci: high c at top
+  return {
+    x: hmMarginL + bi * hmCellW,
+    y: hmMarginT + ci * hmCellH,
+    fill: hmColorScale.value(wStar),
+    wStar,
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: DURATION DISTRIBUTION
+// ═══════════════════════════════════════════════════════════════
+
+const dur_seed = ref(42)
+const dur_N    = ref(2000)   // simulation draws
+
+const durationSim = computed(() => {
+  const p = acceptProb.value
+  if (p <= 0 || p > 1) return { durations: [], expectedDur: Infinity }
+  const rng = useSeededRNG(dur_seed.value)
+  const durations: number[] = []
+  for (let i = 0; i < dur_N.value; i++) {
+    let t = 1
+    while (rng.uniform(1)[0] > p) t++
+    durations.push(t)
+  }
+  return { durations, expectedDur: 1 / p }
+})
+
+// Duration histogram
+const durHistogram = computed(() => {
+  const { durations } = durationSim.value
+  if (durations.length === 0) return []
+  const maxDur = Math.min(d3.max(durations) ?? 1, 40)
+  const counts = new Array(maxDur).fill(0)
+  for (const d of durations) if (d <= maxDur) counts[d - 1]++
+  const total = durations.length
+  return counts.map((c, i) => ({ t: i + 1, freq: c / total }))
+})
+
+// Theoretical geometric PMF
+const geomPMF = computed(() => {
+  const p = acceptProb.value
+  if (p <= 0) return []
+  return Array.from({ length: 40 }, (_, i) => ({
+    t: i + 1,
+    pmf: Math.pow(1 - p, i) * p,
+  }))
+})
+
+// Duration chart
+const durW = 480
+const durH = 240
+const durM = { t: 12, r: 20, b: 36, l: 50 }
+const durIW = durW - durM.l - durM.r
+const durIH = durH - durM.t - durM.b
+
+const durXSc = computed(() => d3.scaleLinear().domain([0, 40]).range([0, durIW]))
+const durYSc = computed(() => {
+  const maxFreq = Math.max(d3.max(durHistogram.value.map((d) => d.freq)) ?? 0.1, 0.01)
+  const maxPMF  = Math.max(d3.max(geomPMF.value.map((d) => d.pmf)) ?? 0.1, 0.01)
+  return d3.scaleLinear().domain([0, Math.max(maxFreq, maxPMF) * 1.1]).range([durIH, 0])
+})
+
+const geomCDFPath = computed(() => {
+  const line = d3.line<{ t: number; pmf: number }>()
+    .x((d) => durXSc.value(d.t))
+    .y((d) => durYSc.value(d.pmf))
+    .curve(d3.curveStepAfter)
+  return line(geomPMF.value) ?? ''
+})
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 4: JOVANOVIC BELIEF UPDATING
+// ═══════════════════════════════════════════════════════════════
+
+const jov_mu0  = ref(1.0)    // prior mean of match quality
+const jov_sig0 = ref(0.8)    // prior std
+const jov_sigE = ref(0.5)    // signal noise std
+const jov_thr  = ref(0.3)    // quit threshold on posterior mean
+const jov_T    = ref(30)     // max periods
+const jov_seed = ref(77)
+
+const jovData = computed(() => {
+  const rng = useSeededRNG(jov_seed.value)
+  const mu0  = jov_mu0.value
+  const sig0 = jov_sig0.value
+  const sigE = jov_sigE.value
+  const thr  = jov_thr.value
+  const T    = jov_T.value
+
+  // True match quality (fixed, unknown to worker)
+  const trueQuality = rng.normal(1, mu0, sig0)[0]
+
+  // Signals
+  const signals = rng.normal(T, trueQuality, sigE)
+
+  // Kalman (Bayesian) update
+  let muHat = mu0
+  let Sigma  = sig0 * sig0
+  const muHats: number[] = [muHat]
+  const sigmas: number[] = [Sigma]
+  const sigs: number[]   = []
+  let quitPeriod: number | null = null
+
+  for (let t = 0; t < T; t++) {
+    const y = signals[t]
+    sigs.push(y)
+    // Bayesian update: posterior mean and variance
+    const K       = Sigma / (Sigma + sigE * sigE)   // Kalman gain
+    muHat         = muHat + K * (y - muHat)
+    Sigma         = (1 - K) * Sigma
+    muHats.push(muHat)
+    sigmas.push(Sigma)
+    // Optimal stopping: quit if posterior mean < threshold
+    if (quitPeriod === null && muHat < thr) {
+      quitPeriod = t + 1
+    }
+  }
+
+  return { trueQuality, signals: sigs, muHats, sigmas, quitPeriod }
+})
+
+// Jovanovic chart
+const jovW = 580
+const jovH = 240
+const jovM = { t: 12, r: 20, b: 36, l: 50 }
+const jovIW = jovW - jovM.l - jovM.r
+const jovIH = jovH - jovM.t - jovM.b
+
+const jovXSc = computed(() =>
+  d3.scaleLinear().domain([0, jov_T.value]).range([0, jovIW])
+)
+const jovYSc = computed(() => {
+  const allVals = [...jovData.value.muHats, jovData.value.trueQuality, jov_thr.value]
+  const [lo, hi] = d3.extent(allVals) as [number, number]
+  const pad = Math.max((hi - lo) * 0.15, 0.2)
+  return d3.scaleLinear().domain([lo - pad, hi + pad]).range([jovIH, 0])
+})
+const jovXTicks = computed(() => jovXSc.value.ticks(6))
+const jovYTicks = computed(() => jovYSc.value.ticks(5))
+
+const muHatPath = computed(() => {
+  const pts = jovData.value.muHats
+  const line = d3.line<number>()
+    .x((_, i) => jovXSc.value(i))
+    .y((v) => jovYSc.value(v))
+    .curve(d3.curveStepAfter)
+  return line(pts) ?? ''
+})
+
+// ±1σ band
+const jovBandPath = computed(() => {
+  const { muHats, sigmas } = jovData.value
+  const upper = muHats.map((m, i) => `${jovXSc.value(i)},${jovYSc.value(m + Math.sqrt(sigmas[i]))}`)
+  const lower = muHats.map((m, i) => `${jovXSc.value(i)},${jovYSc.value(m - Math.sqrt(sigmas[i]))}`)
+  return `M${upper.join(' L')} L${lower.reverse().join(' L')} Z`
+})
+</script>
+
+<template>
+  <div class="chapter-page">
+    <!-- Header -->
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 6</div>
+      <h1 class="ch-title">Search and Unemployment</h1>
+      <p class="ch-subtitle">
+        McCall reservation wage, wage offer distributions, Jovanovic belief updating.
+        <span class="text-accent">The canonical model of labor market dynamics.</span>
+      </p>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 1: McCALL RESERVATION WAGE                       -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">McCall Reservation Wage
+        <span class="section-badge">FLAGSHIP VISUALIZATION</span>
+      </h2>
+      <p class="section-desc">
+        Each period an unemployed worker draws wage w ~ F(w). Accept (get w forever) or
+        reject (get benefit c, draw again next period). VFI solves the value function;
+        the reservation wage w* is the kink where accepting beats waiting.
+      </p>
+
+      <div class="eq-grid">
+        <EquationCard
+          latex="V(w) = \max\!\left\{\frac{w}{1-\beta},\; c + \beta \sum_j V(w_j)\,f(w_j)\right\}"
+          label="McCall Bellman Equation"
+          tag="6.2.1"
+          description="Two options: accept (get w/(1-β) forever) or reject (get c + discounted expected value)."
+          :highlight="true"
+        />
+        <EquationCard
+          latex="w^* : \;\frac{w^*}{1-\beta} = c + \beta \sum_j V(w_j)\, f(w_j)"
+          label="Reservation Wage"
+          tag="6.2.4"
+          description="Accept iff w ≥ w*. Increasing in β (patient workers wait longer) and c (higher benefits raise option value)."
+          color="var(--cyan)"
+        />
+      </div>
+
+      <!-- Parameters -->
+      <div class="params-grid">
+        <SliderControl v-model="mc_beta" :min="0.80" :max="0.99" :step="0.005" label="\beta \text{ (discount)}" />
+        <SliderControl v-model="mc_c"    :min="0.0"  :max="1.5"  :step="0.05"  label="c \text{ (benefit)}" />
+        <SliderControl v-model="mc_muW"  :min="0.0"  :max="2.0"  :step="0.05"  label="\mu_w \text{ (log-wage mean)}" />
+        <SliderControl v-model="mc_sigW" :min="0.1"  :max="1.0"  :step="0.05"  label="\sigma_w \text{ (log-wage std)}" />
+        <SliderControl v-model="mc_N"    :min="30"   :max="150"  :step="5"     label="N \text{ (wage grid)}" :decimals="0" />
+      </div>
+
+      <!-- Animation controls -->
+      <StepAnimator
+        :state="mcAnim.state.value"
+        :iter="mcAnim.iter.value"
+        :convergence="mcErrors.at(-1) ?? null"
+        convergenceLabel="|ΔV|"
+        :maxIter="300"
+        @play="mcAnim.play()"
+        @pause="mcAnim.pause()"
+        @step="mcAnim.step()"
+        @reset="() => { mcAnim.reset(); resetMcCall() }"
+      />
+
+      <!-- Value function chart + insight -->
+      <div class="charts-row">
+        <div class="chart-panel">
+          <div class="chart-label">Value Function V(w) and Wage Distribution f(w)</div>
+          <svg :width="mcW" :height="mcH">
+            <g :transform="`translate(${mcM.l},${mcM.t})`">
+              <line v-for="t in mcXTicks" :key="'mxg-'+t"
+                :x1="mcXSc(t)" :x2="mcXSc(t)" :y1="0" :y2="mcIH"
+                stroke="var(--border)" />
+              <line v-for="y in mcYTicks" :key="'myg-'+y"
+                :x1="0" :x2="mcIW" :y1="mcYSc(y)" :y2="mcYSc(y)"
+                stroke="var(--border)" />
+
+              <!-- Accept value line w/(1-β) -->
+              <path :d="vAcceptPath" fill="none"
+                stroke="var(--green)" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.6" />
+
+              <!-- PDF overlay -->
+              <path :d="pdfPath" fill="none"
+                stroke="var(--dim)" stroke-width="1" opacity="0.5" />
+
+              <!-- Value function -->
+              <path :d="vFunctionPath" fill="none"
+                stroke="var(--accent)" stroke-width="2.5" />
+
+              <!-- Reservation wage vertical line -->
+              <line v-if="mcV.length > 0"
+                :x1="mcXSc(reservationWage)" :x2="mcXSc(reservationWage)"
+                :y1="0" :y2="mcIH"
+                stroke="var(--cyan)" stroke-width="2" stroke-dasharray="6 3" />
+              <text v-if="mcV.length > 0"
+                :x="mcXSc(reservationWage) + 4" y="14"
+                font-size="10" fill="var(--cyan)" font-weight="600">w* = {{ reservationWage.toFixed(3) }}</text>
+
+              <!-- Legend -->
+              <g transform="translate(4,28)">
+                <rect x="0" y="0" width="120" height="52" rx="3" fill="var(--panel)" opacity="0.92" />
+                <line x1="5" x2="20" y1="12" y2="12" stroke="var(--accent)" stroke-width="2.5" />
+                <text x="24" y="15" font-size="9" fill="var(--muted)">V(w)</text>
+                <line x1="5" x2="20" y1="26" y2="26" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="5 3" />
+                <text x="24" y="29" font-size="9" fill="var(--muted)">w/(1-β) (accept)</text>
+                <line x1="5" x2="20" y1="40" y2="40" stroke="var(--dim)" stroke-width="1" />
+                <text x="24" y="43" font-size="9" fill="var(--muted)">f(w) (PDF)</text>
+              </g>
+
+              <g :transform="`translate(0,${mcIH})`">
+                <line :x2="mcIW" stroke="var(--border)" />
+                <text v-for="t in mcXTicks" :key="'mxt-'+t"
+                  :x="mcXSc(t)" y="16" text-anchor="middle" font-size="9" fill="var(--dim)">{{ t.toFixed(1) }}</text>
+                <text :x="mcIW/2" y="30" text-anchor="middle" font-size="9" fill="var(--muted)">wage w</text>
+              </g>
+              <g>
+                <line :y2="mcIH" stroke="var(--border)" />
+                <text v-for="y in mcYTicks" :key="'myt-'+y"
+                  x="-5" :y="mcYSc(y)+4" text-anchor="end" font-size="9" fill="var(--dim)">{{ y.toFixed(1) }}</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="mc-insight">
+          <div class="insight-label">McCall Insights</div>
+          <p>
+            Reservation wage
+            <span v-html="renderMath(`w^* = ${reservationWage.toFixed(3)}`, false)" />.
+            Acceptance probability
+            <span v-html="renderMath(`p = ${acceptProb.toFixed(3)}`, false)" />.
+            Expected unemployment duration:
+            <strong>{{ (1 / Math.max(acceptProb, 0.001)).toFixed(1) }} periods</strong>.
+          </p>
+          <p class="mt-8">
+            <strong>Higher β</strong> → more patient → higher w* → longer unemployment.<br/>
+            <strong>Higher c</strong> → stronger outside option → higher w* → longer unemployment.<br/>
+            <strong>Higher σ<sub>w</sub></strong> → more dispersion → higher w* (option value of waiting rises).
+          </p>
+          <p class="mt-8">
+            The kink in V(w) at w* is where the two lines cross:
+            <span v-html="renderMath(`w/(1-\\beta)`, false)" /> intersects the horizontal
+            continuation value. Below w*: reject. Above: accept.
+          </p>
+        </div>
+      </div>
+
+      <!-- Convergence -->
+      <ConvergenceMonitor :errors="mcErrors" :width="500" :height="130" label="|ΔV| (McCall VFI)" />
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 2: w*(β, c) HEATMAP                             -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Reservation Wage Heatmap w*(β, c)</h2>
+      <p class="section-desc">
+        Each cell shows w* for a given (β, c) pair, holding the wage distribution fixed.
+        Warmer = higher reservation wage. w* is strictly increasing in both β and c.
+      </p>
+
+      <div class="heatmap-wrap">
+        <svg :width="hmSvgW" :height="hmSvgH">
+          <!-- Cells -->
+          <g v-for="bi in hmNBeta" :key="'hrow-'+bi">
+            <g v-for="ci in hmNC" :key="'hcell-'+bi+'-'+ci">
+              <rect
+                :x="hmCell(bi-1, ci-1).x"
+                :y="hmCell(bi-1, ci-1).y"
+                :width="hmCellW - 1"
+                :height="hmCellH - 1"
+                :fill="hmCell(bi-1, ci-1).fill"
+                rx="1"
+              />
+            </g>
+          </g>
+
+          <!-- X axis: β -->
+          <g v-for="(b, bi) in hmBetas" :key="'hxl-'+bi">
+            <text v-if="bi % 4 === 0"
+              :x="hmMarginL + bi * hmCellW + hmCellW/2"
+              :y="hmMarginT + hmNC * hmCellH + 16"
+              text-anchor="middle" font-size="9" fill="var(--dim)">{{ b.toFixed(2) }}</text>
+          </g>
+          <text
+            :x="hmMarginL + hmNBeta * hmCellW / 2"
+            :y="hmMarginT + hmNC * hmCellH + 32"
+            text-anchor="middle" font-size="10" fill="var(--muted)">β (discount)</text>
+
+          <!-- Y axis: c (flipped — high c at top) -->
+          <g v-for="(c, ci) in hmCs" :key="'hyl-'+ci">
+            <text v-if="ci % 3 === 0"
+              :x="hmMarginL - 4"
+              :y="hmMarginT + (hmNC - 1 - ci) * hmCellH + hmCellH/2 + 4"
+              text-anchor="end" font-size="9" fill="var(--dim)">{{ c.toFixed(1) }}</text>
+          </g>
+          <text
+            :x="12"
+            :y="hmMarginT + hmNC * hmCellH / 2"
+            text-anchor="middle" font-size="10" fill="var(--muted)"
+            transform="rotate(-90, 12, 180)">c (benefit)</text>
+
+          <!-- Color legend bar -->
+          <defs>
+            <linearGradient id="hmGrad" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0%"   :stop-color="hmGradLo" />
+              <stop offset="100%" :stop-color="hmGradHi" />
+            </linearGradient>
+          </defs>
+          <rect
+            :x="hmMarginL" :y="hmMarginT + hmNC * hmCellH + 42"
+            :width="hmNBeta * hmCellW" height="10"
+            fill="url(#hmGrad)" rx="2"
+          />
+          <text :x="hmMarginL" :y="hmMarginT + hmNC * hmCellH + 64"
+            font-size="8" fill="var(--dim)" text-anchor="start">Low w*</text>
+          <text :x="hmMarginL + hmNBeta * hmCellW" :y="hmMarginT + hmNC * hmCellH + 64"
+            font-size="8" fill="var(--dim)" text-anchor="end">High w*</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 3: DURATION DISTRIBUTION                         -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Duration Distribution</h2>
+      <p class="section-desc">
+        Given w*, wages are drawn i.i.d. so acceptance is memoryless: unemployment duration
+        T ~ Geometric(p) where p = P(w ≥ w*) = {{ acceptProb.toFixed(3) }}.
+        Expected duration = 1/p = {{ (1 / Math.max(acceptProb, 0.001)).toFixed(1) }} periods.
+      </p>
+
+      <EquationCard
+        latex="\Pr(T = t) = (1-p)^{t-1} p, \quad p = \Pr(w \geq w^*), \quad \mathbb{E}[T] = 1/p"
+        label="Geometric Search Duration"
+        tag="6.3.2"
+        description="With i.i.d. offers, no duration dependence — the hazard rate p is constant. Duration dependence requires non-stationary search or declining reservation wages."
+        :highlight="true"
+      />
+
+      <div class="charts-row">
+        <div class="chart-panel">
+          <div class="chart-label">Search Duration: Simulated vs Geometric(p={{ acceptProb.toFixed(3) }})</div>
+          <svg :width="durW" :height="durH">
+            <g :transform="`translate(${durM.l},${durM.t})`">
+              <line v-for="t in durXSc.ticks(6)" :key="'dxg-'+t"
+                :x1="durXSc(t)" :x2="durXSc(t)" :y1="0" :y2="durIH"
+                stroke="var(--border)" />
+
+              <!-- Histogram bars -->
+              <rect
+                v-for="d in durHistogram" :key="'db-'+d.t"
+                :x="durXSc(d.t - 0.5)"
+                :y="durYSc(d.freq)"
+                :width="Math.max(durXSc(d.t + 0.5) - durXSc(d.t - 0.5) - 1, 1)"
+                :height="durIH - durYSc(d.freq)"
+                fill="var(--accent)" opacity="0.5" rx="1"
+              />
+
+              <!-- Geometric PMF -->
+              <path :d="geomCDFPath" fill="none"
+                stroke="var(--cyan)" stroke-width="2" />
+
+              <g transform="translate(4,4)">
+                <rect x="0" y="0" width="116" height="38" rx="3" fill="var(--panel)" opacity="0.92" />
+                <rect x="5" y="5" width="12" height="10" fill="var(--accent)" opacity="0.5" rx="1" />
+                <text x="22" y="14" font-size="9" fill="var(--muted)">Simulated (N={{ dur_N }})</text>
+                <line x1="5" x2="17" y1="27" y2="27" stroke="var(--cyan)" stroke-width="2" />
+                <text x="22" y="30" font-size="9" fill="var(--muted)">Geometric(p)</text>
+              </g>
+
+              <g :transform="`translate(0,${durIH})`">
+                <line :x2="durIW" stroke="var(--border)" />
+                <text v-for="t in durXSc.ticks(6)" :key="'dxt-'+t"
+                  :x="durXSc(t)" y="16" text-anchor="middle" font-size="9" fill="var(--dim)">{{ t }}</text>
+                <text :x="durIW/2" y="30" text-anchor="middle" font-size="9" fill="var(--muted)">duration T (periods)</text>
+              </g>
+              <g>
+                <line :y2="durIH" stroke="var(--border)" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Cross-link card to Ch29 -->
+        <div class="crosslink-card" @click="router.push('/ch29')">
+          <div class="cl-badge">SEE ALSO</div>
+          <div class="cl-title">Chapter 29</div>
+          <div class="cl-subtitle">Search, Matching &amp; Lotteries</div>
+          <p class="cl-body">
+            Duration <em>dependence</em> — where the hazard rate changes with unemployment
+            duration — requires non-stationary search, declining reservation wages, or
+            employer screening. Ch. 29 develops the full Mortensen-Pissarides framework.
+          </p>
+          <div class="cl-arrow">→ Ch. 29</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 4: JOVANOVIC BELIEF UPDATING                     -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Jovanovic: Learning About Match Quality</h2>
+      <p class="section-desc">
+        A worker doesn't know the true quality μ of a new job. Each period they observe
+        a noisy signal y_t = μ + ε_t and update their beliefs via Bayes/Kalman.
+        Quit if the posterior mean falls below a threshold.
+        This directly applies Ch. 2's Kalman filter.
+      </p>
+
+      <EquationCard
+        latex="\hat\mu_{t+1} = \hat\mu_t + K_t(y_t - \hat\mu_t), \quad K_t = \frac{\Sigma_t}{\Sigma_t + \sigma_\varepsilon^2}"
+        label="Bayesian Belief Update (Jovanovic)"
+        tag="6.5.3"
+        description="The posterior mean follows the Kalman filter update. Variance Σ_t shrinks monotonically — workers become increasingly certain about match quality over time."
+        color="var(--yellow)"
+        :highlight="true"
+      />
+
+      <div class="params-grid">
+        <SliderControl v-model="jov_mu0"  :min="-1" :max="2" :step="0.1"  label="\mu_0 \text{ (prior mean)}" />
+        <SliderControl v-model="jov_sig0" :min="0.1" :max="1.5" :step="0.1" label="\sigma_0 \text{ (prior std)}" />
+        <SliderControl v-model="jov_sigE" :min="0.1" :max="1.5" :step="0.05" label="\sigma_\varepsilon \text{ (signal noise)}" />
+        <SliderControl v-model="jov_thr"  :min="-0.5" :max="1.5" :step="0.05" label="\underline{w} \text{ (quit threshold)}" />
+        <SliderControl v-model="jov_seed" :min="1" :max="999" :step="1" label="\text{seed}" :decimals="0" />
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-panel">
+          <div class="chart-label">Posterior Mean μ̂_t and Quit Decision</div>
+          <svg :width="jovW" :height="jovH">
+            <g :transform="`translate(${jovM.l},${jovM.t})`">
+              <line v-for="t in jovXTicks" :key="'jxg-'+t"
+                :x1="jovXSc(t)" :x2="jovXSc(t)" :y1="0" :y2="jovIH"
+                stroke="var(--border)" />
+              <line v-for="y in jovYTicks" :key="'jyg-'+y"
+                :x1="0" :x2="jovIW" :y1="jovYSc(y)" :y2="jovYSc(y)"
+                stroke="var(--border)" />
+
+              <!-- ±1σ band -->
+              <path :d="jovBandPath" fill="var(--yellow)" opacity="0.08" />
+
+              <!-- True quality (dim horizontal line) -->
+              <line :x1="0" :x2="jovIW"
+                :y1="jovYSc(jovData.trueQuality)" :y2="jovYSc(jovData.trueQuality)"
+                stroke="var(--green)" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.5" />
+              <text :x="jovIW + 2" :y="jovYSc(jovData.trueQuality) + 4"
+                font-size="9" fill="var(--green)">μ</text>
+
+              <!-- Quit threshold -->
+              <line :x1="0" :x2="jovIW"
+                :y1="jovYSc(jov_thr)" :y2="jovYSc(jov_thr)"
+                stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7" />
+              <text :x="4" :y="jovYSc(jov_thr) - 4"
+                font-size="9" fill="var(--red)">threshold</text>
+
+              <!-- Posterior mean path -->
+              <path :d="muHatPath" fill="none" stroke="var(--yellow)" stroke-width="2.5" />
+
+              <!-- Quit period marker -->
+              <g v-if="jovData.quitPeriod !== null">
+                <line
+                  :x1="jovXSc(jovData.quitPeriod)" :x2="jovXSc(jovData.quitPeriod)"
+                  :y1="0" :y2="jovIH"
+                  stroke="var(--red)" stroke-width="2" opacity="0.6" />
+                <text
+                  :x="jovXSc(jovData.quitPeriod) + 4" :y="20"
+                  font-size="9" fill="var(--red)">quit t={{ jovData.quitPeriod }}</text>
+              </g>
+              <text v-else x="4" y="16" font-size="9" fill="var(--green)">no quit</text>
+
+              <!-- Legend -->
+              <g transform="translate(4,28)">
+                <rect x="0" y="0" width="110" height="52" rx="3" fill="var(--panel)" opacity="0.92" />
+                <line x1="5" x2="20" y1="12" y2="12" stroke="var(--yellow)" stroke-width="2.5" />
+                <text x="24" y="15" font-size="9" fill="var(--muted)">μ̂_t ±1σ</text>
+                <line x1="5" x2="20" y1="26" y2="26" stroke="var(--green)" stroke-width="1.5" stroke-dasharray="5 3" />
+                <text x="24" y="29" font-size="9" fill="var(--muted)">True μ</text>
+                <line x1="5" x2="20" y1="40" y2="40" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="24" y="43" font-size="9" fill="var(--muted)">Quit threshold</text>
+              </g>
+
+              <g :transform="`translate(0,${jovIH})`">
+                <line :x2="jovIW" stroke="var(--border)" />
+                <text v-for="t in jovXTicks" :key="'jxt-'+t"
+                  :x="jovXSc(t)" y="16" text-anchor="middle" font-size="9" fill="var(--dim)">{{ t }}</text>
+                <text :x="jovIW/2" y="30" text-anchor="middle" font-size="9" fill="var(--muted)">t</text>
+              </g>
+              <g>
+                <line :y2="jovIH" stroke="var(--border)" />
+                <text v-for="y in jovYTicks" :key="'jyt-'+y"
+                  x="-5" :y="jovYSc(y)+4" text-anchor="end" font-size="9" fill="var(--dim)">{{ y.toFixed(1) }}</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="jov-insight">
+          <div class="insight-label">Jovanovic Insight</div>
+          <p>
+            True quality: <span v-html="renderMath(`\\mu = ${jovData.trueQuality.toFixed(3)}`, false)" />.
+            Prior: <span v-html="renderMath(`\\mathcal{N}(${jov_mu0.toFixed(1)}, ${jov_sig0.toFixed(1)}^2)`, false)" />.
+            <span v-if="jovData.quitPeriod !== null">
+              Worker quits at period {{ jovData.quitPeriod }} — posterior mean fell below the threshold.
+            </span>
+            <span v-else>Worker stays — posterior mean remains above threshold.</span>
+          </p>
+          <p class="mt-8">
+            <strong>High σ<sub>ε</sub></strong>: signals are noisy → beliefs update slowly → takes longer to learn.<br/>
+            <strong>High σ<sub>0</sub></strong>: wide prior → early signals are highly informative → fast learning.<br/>
+            This creates <em>tenure effects</em>: quit rates are highest early in a job.
+          </p>
+          <p class="mt-8">
+            This is exactly the Ch. 2 Kalman filter with a = 1, c = 0 (static state). The connection
+            between search theory and signal extraction is central to Ch. 6's contribution.
+          </p>
+          <div class="jov-crosslink" @click="router.push('/ch02')">
+            ↗ See Kalman Filter in Ch. 2
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 5: CORE SEARCH THEORY EQUATIONS                  -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Core Search Theory — Equation Reference</h2>
+      <p class="section-desc">
+        The key analytical results from Ch. 6's search and unemployment framework.
+        These equations underpin the reservation-wage property, the distribution of wages,
+        and the welfare cost of unemployment.
+      </p>
+      <div class="eq-grid">
+        <EquationCard
+          latex="\bar{w} - c = \frac{\beta}{1-\beta} \int_{\bar{w}}^{B} (w' - \bar{w})\, dF(w')"
+          label="Reservation Wage Equation"
+          tag="6.3.3"
+          description="The reservation wage is set where the gain from waiting (option value) exactly equals the cost of foregone income. Closed form for uniform F."
+          :highlight="true"
+        />
+        <EquationCard
+          latex="h(w) = \frac{\beta}{1-\beta} \int_w^B (w' - w)\, dF(w'), \quad h'(w) < 0"
+          label="Option Value Function"
+          tag="6.3.4"
+          description="h(w) is strictly decreasing: higher current wage → lower value of waiting for a better offer. Reservation wage w* satisfies w* - c = h(w*)."
+          color="var(--cyan)"
+        />
+        <EquationCard
+          latex="Ep = \int_0^B [1 - F(p)]\, dp"
+          label="Mean of a Non-Negative Variable"
+          tag="6.2.2"
+          description="Integration-by-parts formula for the mean. Used throughout Ch. 6 to compute expected wages and option values analytically."
+          color="var(--yellow)"
+        />
+        <EquationCard
+          latex="E\max(p_1,\ldots,p_n) = B - \int_0^B F(p)^n\, dp"
+          label="Expected Maximum (n Draws)"
+          tag="6.2.4"
+          description="The gain from drawing n offers rather than one. As n→∞ this → B, the upper bound. Underlies the optimal sequential search problem."
+          color="var(--green)"
+        />
+      </div>
+    </section>
+
+  <EquationDrawer :chapter="6" />
+  </div>
+</template>
+
+<style scoped>
+
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
+
+.section { display: flex; flex-direction: column; gap: 16px; }
+.section-title {
+  font-size: 17px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.section-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 3px; padding: 2px 6px;
+}
+.section-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+.eq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+.params-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.charts-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+.chart-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden; flex: 1; min-width: 300px;
+}
+.chart-label {
+  padding: 8px 14px; font-size: 11px; font-weight: 600; color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+.mc-insight, .jov-insight {
+  flex: 0 0 240px; min-width: 200px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; font-size: 12.5px; color: var(--muted); line-height: 1.7;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.insight-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--dim); margin-bottom: 4px;
+}
+
+/* ── Heatmap ── */
+.heatmap-wrap {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+}
+
+/* ── Cross-link card ── */
+.crosslink-card {
+  flex: 0 0 220px; min-width: 180px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; cursor: pointer; transition: all 0.2s;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.crosslink-card:hover {
+  border-color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 6%, var(--panel));
+}
+.cl-badge {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--cyan); margin-bottom: 2px;
+}
+.cl-title { font-size: 18px; font-weight: 700; color: var(--text); }
+.cl-subtitle { font-size: 12px; color: var(--muted); }
+.cl-body { font-size: 11.5px; color: var(--muted); line-height: 1.6; flex: 1; }
+.cl-arrow {
+  font-size: 12px; font-weight: 600; color: var(--cyan);
+  margin-top: 4px; text-align: right;
+}
+
+/* ── Jovanovic crosslink ── */
+.jov-crosslink {
+  margin-top: 4px;
+  font-size: 11px; font-weight: 600; color: var(--cyan); cursor: pointer;
+  padding: 4px 0;
+  border-top: 1px solid var(--border);
+}
+.jov-crosslink:hover { color: var(--text); }
+
+.mt-8 { margin-top: 8px; }
+.text-accent { color: var(--accent); }
+</style>

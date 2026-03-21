@@ -1,0 +1,431 @@
+<script setup lang="ts">
+/**
+ * Chapter 9: Overlapping Generations
+ * Visualizations:
+ *   1. Diamond OLG Phase Diagram — k_{t+1} = s(w(k_t), r(k_t)), animated dynamics (flagship)
+ *   2. Dynamic Efficiency — Golden Rule vs OLG steady state, c = f(k) - δk
+ */
+
+import { ref, computed, onUnmounted } from 'vue'
+import * as d3 from 'd3'
+import SliderControl from '@/components/SliderControl.vue'
+import EquationCard from '@/components/EquationCard.vue'
+import StepAnimator from '@/components/StepAnimator.vue'
+import { useAnimation } from '@/composables/useAnimation'
+import { colors } from '@/theme/anthropic'
+import EquationDrawer from '@/components/EquationDrawer.vue'
+
+// ═══════════════════════════════════════════════════════════════
+// PARAMETERS
+// ═══════════════════════════════════════════════════════════════
+
+const alpha = ref(0.33)
+const beta  = ref(0.96)
+const sigma = ref(1.5)
+const delta = ref(0.08)
+const k0    = ref(0.10)
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 1: PHASE DIAGRAM
+// ═══════════════════════════════════════════════════════════════
+
+function wage(k: number, a: number): number {
+  return (1 - a) * Math.pow(Math.max(k, 1e-9), a)
+}
+function interest(k: number, a: number, d: number): number {
+  return a * Math.pow(Math.max(k, 1e-9), a - 1) - d
+}
+function optSave(w: number, r: number, b: number, s: number): number {
+  if (w <= 0) return 0
+  const br = Math.pow(Math.max(b, 1e-9), -1 / s)
+  const rr = Math.pow(Math.max(1 + r, 1e-9), (s - 1) / s)
+  return Math.max(w / (1 + br * rr), 0)
+}
+function kNext(k: number, a: number, b: number, s: number, d: number): number {
+  return optSave(wage(k, a), interest(k, a, d), b, s)
+}
+
+const kStar = computed(() => {
+  const a = alpha.value, b = beta.value, s = sigma.value, d = delta.value
+  let lo = 1e-6, hi = 5.0
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2
+    if (kNext(mid, a, b, s, d) > mid) lo = mid; else hi = mid
+  }
+  return (lo + hi) / 2
+})
+
+const pdMargin = { top: 24, right: 24, bottom: 48, left: 56 }
+const pdW = 480, pdH = 400
+const pdIW = pdW - pdMargin.left - pdMargin.right
+const pdIH = pdH - pdMargin.top  - pdMargin.bottom
+
+const kMax = computed(() => Math.max(kStar.value * 2.5, 0.5))
+const xSc = computed(() => d3.scaleLinear([0, kMax.value], [0, pdIW]))
+const ySc = computed(() => d3.scaleLinear([0, kMax.value], [pdIH, 0]))
+const xTicks = computed(() => xSc.value.ticks(5))
+const yTicks = computed(() => ySc.value.ticks(5))
+
+const kNextPath = computed(() => {
+  const a = alpha.value, b = beta.value, s = sigma.value, d = delta.value
+  return Array.from({ length: 121 }, (_, i) => i / 120 * kMax.value * 0.98).map((k, i) => {
+    const kp = kNext(k, a, b, s, d)
+    return `${i === 0 ? 'M' : 'L'}${xSc.value(k)},${ySc.value(Math.min(kp, kMax.value))}`
+  }).join(' ')
+})
+
+const diagPath = computed(() =>
+  `M${xSc.value(0)},${ySc.value(0)} L${xSc.value(kMax.value)},${ySc.value(kMax.value)}`
+)
+
+// Animation state managed by useAnimation
+const kPath = ref<number[]>([k0.value])
+const MAX_ITER = 30
+
+const anim = useAnimation({
+  maxIter: MAX_ITER,
+  frameMs: 220,
+  onStep: () => {
+    const last = kPath.value[kPath.value.length - 1]
+    const next = kNext(last, alpha.value, beta.value, sigma.value, delta.value)
+    kPath.value = [...kPath.value, Math.min(next, kMax.value * 0.99)]
+  },
+})
+
+onUnmounted(() => anim.reset())
+
+function onReset() {
+  anim.reset()
+  kPath.value = [k0.value]
+}
+
+const cobwebPath = computed(() => {
+  const pts = kPath.value
+  if (pts.length < 2) return ''
+  const segs: string[] = []
+  for (let i = 0; i < pts.length - 1; i++) {
+    const k = pts[i], kp = pts[i + 1]
+    segs.push(`M${xSc.value(k)},${ySc.value(k)} L${xSc.value(k)},${ySc.value(kp)}`)
+    segs.push(`L${xSc.value(kp)},${ySc.value(kp)}`)
+  }
+  return segs.join(' ')
+})
+
+const kStarX = computed(() => xSc.value(kStar.value))
+const kStarY = computed(() => ySc.value(kStar.value))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 2: DYNAMIC EFFICIENCY / GOLDEN RULE
+// ═══════════════════════════════════════════════════════════════
+
+const kGR = computed(() => Math.pow(alpha.value / delta.value, 1 / (1 - alpha.value)))
+
+const grMargin = { top: 24, right: 24, bottom: 48, left: 60 }
+const grW = 420, grH = 320
+const grIW = grW - grMargin.left - grMargin.right
+const grIH = grH - grMargin.top  - grMargin.bottom
+
+const grKMax = computed(() => Math.max(kGR.value * 2, kStar.value * 1.5, 1.0))
+const grCMax = computed(() => {
+  let maxC = 0
+  for (let i = 1; i <= 100; i++) {
+    const k = (i / 100) * grKMax.value
+    const c = Math.pow(k, alpha.value) - delta.value * k
+    if (c > maxC) maxC = c
+  }
+  return maxC * 1.2
+})
+
+const grXSc = computed(() => d3.scaleLinear([0, grKMax.value], [0, grIW]))
+const grYSc = computed(() => d3.scaleLinear([0, Math.max(grCMax.value, 0.01)], [grIH, 0]))
+const grXTicks = computed(() => grXSc.value.ticks(5))
+const grYTicks = computed(() => grYSc.value.ticks(5))
+
+const grCPath = computed(() => {
+  return Array.from({ length: 120 }, (_, i) => (i + 1) / 120 * grKMax.value * 0.98).map((k, i) => {
+    const c = Math.pow(k, alpha.value) - delta.value * k
+    return `${i === 0 ? 'M' : 'L'}${grXSc.value(k)},${grYSc.value(Math.max(c, 0))}`
+  }).join(' ')
+})
+
+const cStar = computed(() => Math.max(Math.pow(kStar.value, alpha.value) - delta.value * kStar.value, 0))
+const cGR   = computed(() => Math.max(Math.pow(kGR.value,   alpha.value) - delta.value * kGR.value,   0))
+const isInefficient = computed(() => kStar.value > kGR.value)
+
+const grKStarX = computed(() => grXSc.value(Math.min(kStar.value, grKMax.value * 0.99)))
+const grKGRX   = computed(() => grXSc.value(Math.min(kGR.value,   grKMax.value * 0.99)))
+const grCStar  = computed(() => grYSc.value(cStar.value))
+const grCGR    = computed(() => grYSc.value(cGR.value))
+
+const inefPath = computed(() => {
+  if (!isInefficient.value) return ''
+  const klo = kStar.value, khi = Math.min(kGR.value, grKMax.value)
+  const N = 40
+  const top: string[] = []
+  const bot: string[] = []
+  for (let i = 0; i <= N; i++) {
+    const k = klo + (i / N) * (khi - klo)
+    const c = Math.pow(k, alpha.value) - delta.value * k
+    top.push(`${i === 0 ? 'M' : 'L'}${grXSc.value(k)},${grYSc.value(Math.max(c, 0))}`)
+    bot.unshift(`${grXSc.value(k)},${grYSc.value(0)}`)
+  }
+  return top.join(' ') + ' L' + bot.join(' L') + ' Z'
+})
+</script>
+
+<template>
+  <div class="chapter-page">
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 9</div>
+      <h1 class="ch-title">Overlapping Generations</h1>
+      <p class="ch-subtitle">Diamond OLG equilibrium, savings dynamics, dynamic efficiency, golden rule</p>
+    </header>
+
+    <!-- SECTION 1: PHASE DIAGRAM -->
+    <section class="section">
+      <h2 class="section-title">
+        Diamond OLG: Phase Diagram &amp; Capital Dynamics
+        <span class="section-badge">FLAGSHIP VISUALIZATION</span>
+      </h2>
+      <p class="section-desc">
+        Young agents work, earn wage w(k<sub>t</sub>), and save optimally under CRRA preferences.
+        Capital market clearing requires k<sub>t+1</sub> = s<sub>t</sub>. The phase diagram shows
+        the law of motion — the crossing with the 45° line is the OLG steady state k*.
+      </p>
+
+      <div class="eq-grid">
+        <EquationCard
+          latex="U^i(c^i) = u(c_i^i) + u(c_{i+1}^i), \quad i \geq 1"
+          label="9.1.1a — OLG preferences"
+          tag="9.1.1a"
+          description="Agent i lives for two periods: young (period i) and old (period i+1)"
+        />
+        <EquationCard
+          latex="c_i^i + \frac{m_i^i}{p_i} \leq y_i^i \qquad c_{i+1}^i \leq \frac{m_i^i}{p_{i+1}} + y_{i+1}^i"
+          label="9.4.1–9.4.2 — OLG budget with money"
+          tag="9.4.1"
+          description="Young saves in currency; old decumulates — fiat money valued in OLG when r < n"
+          :color="colors.cyan"
+        />
+        <EquationCard
+          latex="f(R)(1-R) = d"
+          label="9.5.5a — Seigniorage Laffer curve"
+          tag="9.5.5a"
+          description="Steady-state deficit d financed by inflation tax; two solutions R_lo < 1 < R_hi"
+          :highlight="true"
+          :color="colors.yellow"
+        />
+      </div>
+
+      <div class="eq-row">
+        <EquationCard
+          :latex="'s_t = \\dfrac{w_t}{1 + \\beta^{-1/\\sigma}(1+r_{t+1})^{(\\sigma-1)/\\sigma}}'"
+          label="Optimal saving (Euler)"
+        />
+        <EquationCard
+          :latex="'k_{t+1} = s\\bigl(w(k_t),\\, r(k_t)\\bigr)'"
+          label="Law of motion"
+          :highlight="true"
+          :color="colors.accent"
+        />
+        <EquationCard
+          :latex="'w(k)=(1-\\alpha)k^\\alpha,\\quad r(k)=\\alpha k^{\\alpha-1}-\\delta'"
+          label="Factor prices"
+          :color="colors.cyan"
+        />
+      </div>
+
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="alpha" :min="0.20" :max="0.50" :step="0.01" label="\alpha" />
+          <SliderControl v-model="beta"  :min="0.80" :max="0.99" :step="0.01" label="\beta" />
+          <SliderControl v-model="sigma" :min="0.50" :max="4.00" :step="0.10" label="\sigma" />
+          <SliderControl v-model="delta" :min="0.02" :max="0.15" :step="0.01" label="\delta" />
+          <SliderControl v-model="k0"   :min="0.01" :max="1.00" :step="0.01" label="k_0" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card">
+            <div class="stat-label">Steady-state k*</div>
+            <div class="stat-val" :style="{ color: colors.accent }">{{ kStar.toFixed(4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">w(k*)</div>
+            <div class="stat-val" :style="{ color: colors.cyan }">{{ wage(kStar, alpha).toFixed(4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">r(k*)</div>
+            <div class="stat-val" :style="{ color: colors.yellow }">{{ interest(kStar, alpha, delta).toFixed(4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Step</div>
+            <div class="stat-val" :style="{ color: colors.muted }">{{ anim.iter.value }} / {{ MAX_ITER }}</div>
+          </div>
+        </div>
+      </div>
+
+      <StepAnimator
+        :state="anim.state.value"
+        :iter="anim.iter.value"
+        :max-iter="MAX_ITER"
+        @play="anim.play"
+        @pause="anim.pause"
+        @step="anim.step"
+        @reset="onReset"
+      />
+
+      <div class="chart-center">
+        <svg :width="pdW" :height="pdH" style="overflow:visible">
+          <g :transform="`translate(${pdMargin.left},${pdMargin.top})`">
+            <line v-for="t in xTicks" :key="'gx'+t" :x1="xSc(t)" y1="0" :x2="xSc(t)" :y2="pdIH" stroke="#333" stroke-width="0.5" />
+            <line v-for="t in yTicks" :key="'gy'+t" x1="0" :y1="ySc(t)" :x2="pdIW" :y2="ySc(t)" stroke="#333" stroke-width="0.5" />
+            <path :d="diagPath" fill="none" :stroke="colors.muted" stroke-width="1.5" stroke-dasharray="6,4" />
+            <path :d="kNextPath" fill="none" :stroke="colors.accent" stroke-width="2.5" />
+            <path :d="cobwebPath" fill="none" :stroke="colors.cyan" stroke-width="1.5" stroke-opacity="0.85" />
+            <circle :cx="kStarX" :cy="kStarY" r="7" :fill="colors.yellow" stroke="#0d0d0d" stroke-width="1.5" />
+            <text :x="kStarX + 10" :y="kStarY - 8" fill="#e0e0e0" font-size="12" font-family="monospace">k* = {{ kStar.toFixed(3) }}</text>
+            <circle v-if="kPath.length > 0" :cx="xSc(kPath[0])" :cy="ySc(kPath[0])" r="5" :fill="colors.magenta" stroke="#0d0d0d" stroke-width="1" />
+            <line x1="0" :y1="pdIH" :x2="pdIW" :y2="pdIH" stroke="#888" stroke-width="1.5" />
+            <line x1="0" y1="0" x2="0" :y2="pdIH" stroke="#888" stroke-width="1.5" />
+            <g v-for="t in xTicks" :key="'xl'+t" :transform="`translate(${xSc(t)},${pdIH})`">
+              <line y2="5" stroke="#888" />
+              <text y="18" text-anchor="middle" fill="#999" font-size="11">{{ t.toFixed(2) }}</text>
+            </g>
+            <g v-for="t in yTicks" :key="'yl'+t" :transform="`translate(0,${ySc(t)})`">
+              <line x2="-5" stroke="#888" />
+              <text x="-10" dy="4" text-anchor="end" fill="#999" font-size="11">{{ t.toFixed(2) }}</text>
+            </g>
+            <text :x="pdIW/2" :y="pdIH+40" text-anchor="middle" fill="#bbb" font-size="13">k_t (current capital)</text>
+            <text :x="-42" :y="pdIH/2" text-anchor="middle" fill="#bbb" font-size="13" :transform="`rotate(-90,-42,${pdIH/2})`">k_{t+1}</text>
+            <g transform="translate(10,8)">
+              <line x1="0" y1="8" x2="22" y2="8" :stroke="colors.accent" stroke-width="2.5" />
+              <text x="26" y="12" fill="#bbb" font-size="11">k' = s(w(k), r(k))</text>
+              <line x1="0" y1="24" x2="22" y2="24" :stroke="colors.muted" stroke-width="1.5" stroke-dasharray="6,4" />
+              <text x="26" y="28" fill="#bbb" font-size="11">45° line</text>
+              <line x1="0" y1="40" x2="22" y2="40" :stroke="colors.cyan" stroke-width="1.5" />
+              <text x="26" y="44" fill="#bbb" font-size="11">Cobweb dynamics</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 2: DYNAMIC EFFICIENCY -->
+    <section class="section">
+      <h2 class="section-title">Dynamic Efficiency &amp; the Golden Rule</h2>
+      <p class="section-desc">
+        The Golden Rule maximises steady-state consumption c = f(k) − δk, giving k<sub>GR</sub> = (α/δ)<sup>1/(1−α)</sup>.
+        If k* &gt; k<sub>GR</sub> the OLG economy is dynamically inefficient. The shaded region shows the
+        consumption gain available through Pareto-improving intergenerational transfers.
+      </p>
+
+      <div class="eq-grid">
+        <EquationCard
+          latex="\frac{u'(c_{i+1}^i)}{u'(c_i^i)} = \alpha_i"
+          label="9.2.5b — Offer curve condition"
+          tag="9.2.5b"
+          description="Optimal trade-off between young and old consumption; traces the offer curve"
+          :color="colors.muted"
+        />
+      </div>
+
+      <div class="eq-row">
+        <EquationCard
+          :latex="'c = k^\\alpha - \\delta k'"
+          label="Steady-state consumption"
+        />
+        <EquationCard
+          :latex="'k_{GR} = \\left(\\frac{\\alpha}{\\delta}\\right)^{\\!1/(1-\\alpha)}'"
+          label="Golden Rule"
+          :highlight="true"
+          :color="colors.yellow"
+        />
+        <EquationCard
+          :latex="'k^* > k_{GR} \\Rightarrow \\text{Inefficient}'"
+          label="Efficiency test"
+          :color="isInefficient ? colors.magenta : colors.green"
+        />
+      </div>
+
+      <div class="chart-center" style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
+        <svg :width="grW" :height="grH" style="overflow:visible">
+          <g :transform="`translate(${grMargin.left},${grMargin.top})`">
+            <line v-for="t in grXTicks" :key="'grx'+t" :x1="grXSc(t)" y1="0" :x2="grXSc(t)" :y2="grIH" stroke="#333" stroke-width="0.5" />
+            <line v-for="t in grYTicks" :key="'gry'+t" x1="0" :y1="grYSc(t)" :x2="grIW" :y2="grYSc(t)" stroke="#333" stroke-width="0.5" />
+            <path :d="inefPath" fill="#f59e42" fill-opacity="0.18" />
+            <path :d="grCPath" fill="none" :stroke="colors.accent" stroke-width="2.5" />
+            <line v-if="grKStarX < grIW * 1.02" :x1="grKStarX" y1="0" :x2="grKStarX" :y2="grIH" :stroke="colors.cyan" stroke-width="1.5" stroke-dasharray="5,3" />
+            <circle v-if="grKStarX < grIW * 1.02" :cx="grKStarX" :cy="grCStar" r="6" :fill="colors.cyan" stroke="#0d0d0d" stroke-width="1.5" />
+            <line v-if="grKGRX < grIW * 1.02" :x1="grKGRX" y1="0" :x2="grKGRX" :y2="grIH" :stroke="colors.yellow" stroke-width="1.5" stroke-dasharray="5,3" />
+            <circle v-if="grKGRX < grIW * 1.02" :cx="grKGRX" :cy="grCGR" r="6" :fill="colors.yellow" stroke="#0d0d0d" stroke-width="1.5" />
+            <line x1="0" :y1="grIH" :x2="grIW" :y2="grIH" stroke="#888" stroke-width="1.5" />
+            <line x1="0" y1="0" x2="0" :y2="grIH" stroke="#888" stroke-width="1.5" />
+            <g v-for="t in grXTicks" :key="'grxl'+t" :transform="`translate(${grXSc(t)},${grIH})`">
+              <line y2="5" stroke="#888" />
+              <text y="18" text-anchor="middle" fill="#999" font-size="11">{{ t.toFixed(2) }}</text>
+            </g>
+            <g v-for="t in grYTicks" :key="'gryl'+t" :transform="`translate(0,${grYSc(t)})`">
+              <line x2="-5" stroke="#888" />
+              <text x="-10" dy="4" text-anchor="end" fill="#999" font-size="11">{{ t.toFixed(2) }}</text>
+            </g>
+            <text :x="grIW/2" :y="grIH+40" text-anchor="middle" fill="#bbb" font-size="13">k (capital)</text>
+            <text :x="-40" :y="grIH/2" text-anchor="middle" fill="#bbb" font-size="13" :transform="`rotate(-90,-40,${grIH/2})`">c = f(k) − δk</text>
+            <g :transform="`translate(${grIW - 130}, 8)`">
+              <circle cx="8" cy="8" r="5" :fill="colors.cyan" />
+              <text x="18" y="12" fill="#bbb" font-size="10">k* = {{ kStar.toFixed(3) }}</text>
+              <circle cx="8" cy="24" r="5" :fill="colors.yellow" />
+              <text x="18" y="28" fill="#bbb" font-size="10">k_GR = {{ kGR.toFixed(3) }}</text>
+            </g>
+          </g>
+        </svg>
+
+        <div class="stats-col">
+          <div class="stat-card">
+            <div class="stat-label">k*</div>
+            <div class="stat-val" :style="{ color: colors.cyan }">{{ kStar.toFixed(4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">k_GR</div>
+            <div class="stat-val" :style="{ color: colors.yellow }">{{ kGR.toFixed(4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">c* (OLG SS)</div>
+            <div class="stat-val" :style="{ color: colors.accent }">{{ cStar.toFixed(4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">c_GR (Golden Rule)</div>
+            <div class="stat-val" :style="{ color: colors.yellow }">{{ cGR.toFixed(4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Efficiency</div>
+            <div class="stat-val" :style="{ color: isInefficient ? colors.magenta : colors.green }">
+              {{ isInefficient ? 'INEFFICIENT' : 'EFFICIENT' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  <EquationDrawer :chapter="9" />
+  </div>
+</template>
+
+<style scoped>
+.ch-header { margin-bottom: 40px; }
+.ch-num { color: #666; font-size: 13px; margin-bottom: 6px; }
+.ch-title { font-size: 28px; font-weight: 700; color: #e0e0e0; margin: 0 0 8px; }
+.ch-subtitle { color: #888; font-size: 15px; margin: 0; }
+.section { margin-bottom: 56px; }
+.section-title { font-size: 18px; font-weight: 600; color: #ccc; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; }
+.section-desc { color: #888; font-size: 14px; line-height: 1.6; margin-bottom: 20px; max-width: 760px; }
+.eq-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.eq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.controls-row { display: flex; gap: 32px; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 280px; }
+.stats-col { display: flex; flex-direction: column; gap: 10px; min-width: 200px; }
+.stat-card { background: #111; border: 1px solid #222; border-radius: 8px; padding: 10px 14px; }
+.stat-label { font-size: 11px; color: #666; margin-bottom: 4px; }
+.stat-val { font-size: 18px; font-family: monospace; font-weight: 600; }
+.chart-center { display: flex; justify-content: center; margin-top: 16px; }
+.mono { font-family: monospace; }
+</style>

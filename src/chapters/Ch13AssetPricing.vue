@@ -1,0 +1,494 @@
+<script setup lang="ts">
+/**
+ * Chapter 13: Asset Pricing Theory
+ * Visualizations:
+ *   1. Lucas Tree — price-dividend ratio f(s) solved via linear system on 2-state Markov growth (flagship)
+ *   2. Yield Curve Builder — term structure from SDF, normal/inverted shapes
+ */
+
+import { ref, computed } from 'vue'
+import * as d3 from 'd3'
+import SliderControl from '@/components/SliderControl.vue'
+import EquationCard from '@/components/EquationCard.vue'
+import { colors } from '@/theme/anthropic'
+import EquationDrawer from '@/components/EquationDrawer.vue'
+
+// ═══════════════════════════════════════════════════════════════
+// SHARED: 2-STATE MARKOV DIVIDEND GROWTH
+// ═══════════════════════════════════════════════════════════════
+
+const beta   = ref(0.96)
+const sigma  = ref(2.0)
+const g_hi   = ref(1.04)   // gross growth rate in boom
+const g_lo   = ref(0.98)   // gross growth rate in recession
+const p_gg   = ref(0.85)   // prob(boom | boom)
+const p_bb   = ref(0.80)   // prob(rec  | rec)
+
+// Transition matrix P[s][s'] where s: 0=boom, 1=rec
+const P = computed(() => [
+  [p_gg.value,       1 - p_gg.value],
+  [1 - p_bb.value,   p_bb.value    ],
+])
+
+// Stochastic discount factor element: M[s][s'] = β * P[s][s'] * g(s')^{-σ}
+// f(s) = P/D ratio satisfies: f = M*(1+f)  →  (I-M)*f = M*1
+// Solve 2×2 linear system analytically
+const ltResult = computed(() => {
+  const b = beta.value, s = sigma.value
+  const G = [g_hi.value, g_lo.value]
+  const Pv = P.value
+
+  // M[i][j] = b * P[i][j] * G[j]^{-s}
+  const M = Pv.map(row =>
+    row.map((pij, j) => b * pij * Math.pow(G[j], -s))
+  )
+
+  // RHS: r[i] = sum_j M[i][j]  (M*ones)
+  const rhs = M.map(row => row[0] + row[1])
+
+  // (I-M)*f = rhs: solve 2×2
+  // [1-M00, -M01] [f0]   [r0]
+  // [-M10, 1-M11] [f1] = [r1]
+  const a00 = 1 - M[0][0], a01 = -M[0][1]
+  const a10 = -M[1][0],    a11 = 1 - M[1][1]
+  const det = a00 * a11 - a01 * a10
+
+  if (Math.abs(det) < 1e-12) return { f: [20, 20], M, G }
+
+  const f0 = (rhs[0] * a11 - rhs[1] * a01) / det
+  const f1 = (rhs[1] * a00 - rhs[0] * a10) / det
+
+  return { f: [f0, f1], M, G }
+})
+
+const fBoom = computed(() => Math.max(0, ltResult.value.f[0]))
+const fRec  = computed(() => Math.max(0, ltResult.value.f[1]))
+
+// Expected return R(s) = (1 + f(s')) * g(s') / f(s), averaged over s'
+const retBoom = computed(() => {
+  const f = ltResult.value.f
+  const G = ltResult.value.G
+  const Pv = P.value
+  return Pv[0][0] * G[0] * (1 + f[0]) / fBoom.value
+       + Pv[0][1] * G[1] * (1 + f[1]) / fBoom.value
+})
+const retRec = computed(() => {
+  const f = ltResult.value.f
+  const G = ltResult.value.G
+  const Pv = P.value
+  return Pv[1][0] * G[0] * (1 + f[0]) / fRec.value
+       + Pv[1][1] * G[1] * (1 + f[1]) / fRec.value
+})
+
+// Risk-free rate in each state: R_f(s) = 1 / Σ_{s'} M[s][s']
+const rfBoom = computed(() => 1 / (ltResult.value.M[0][0] + ltResult.value.M[0][1]))
+const rfRec  = computed(() => 1 / (ltResult.value.M[1][0] + ltResult.value.M[1][1]))
+
+// Equity premium
+const epBoom = computed(() => retBoom.value - rfBoom.value)
+const epRec  = computed(() => retRec.value  - rfRec.value)
+
+// ─── Sensitivity: P/D ratio vs σ ───────────────────────────────
+const sigmaRange = computed(() => {
+  const pts: Array<[number, number]> = []
+  for (let i = 0; i <= 60; i++) {
+    const sig = 0.2 + i * (5.0 / 60)
+    const G = [g_hi.value, g_lo.value]
+    const Pv = P.value
+    const b = beta.value
+    const M = Pv.map(row => row.map((pij, j) => b * pij * Math.pow(G[j], -sig)))
+    const rhs = M.map(row => row[0] + row[1])
+    const a00 = 1-M[0][0], a01 = -M[0][1], a10 = -M[1][0], a11 = 1-M[1][1]
+    const det = a00*a11 - a01*a10
+    if (Math.abs(det) < 1e-10) continue
+    const f0 = (rhs[0]*a11 - rhs[1]*a01) / det
+    pts.push([sig, Math.max(0, f0)])
+  }
+  return pts
+})
+
+// SVG for P/D vs σ chart
+const pd1W = 360, pd1H = 240
+const pd1Margin = { top: 8, right: 12, bottom: 36, left: 50 }
+const pd1IW = pd1W - pd1Margin.left - pd1Margin.right
+const pd1IH = pd1H - pd1Margin.top  - pd1Margin.bottom
+
+const pd1XSc = computed(() => d3.scaleLinear().domain([0.2, 5.0]).range([0, pd1IW]))
+const pd1YSc = computed(() => {
+  const vals = sigmaRange.value.map(p => p[1])
+  const hi = Math.min(d3.max(vals) ?? 50, 200)
+  return d3.scaleLinear().domain([0, hi * 1.05]).range([pd1IH, 0])
+})
+const lineGen = d3.line<[number, number]>()
+const pdPath = computed(() =>
+  lineGen.x(p => pd1XSc.value(p[0])).y(p => pd1YSc.value(p[1]))(sigmaRange.value) ?? ''
+)
+const pd1XTicks = computed(() => pd1XSc.value.ticks(5))
+const pd1YTicks = computed(() => pd1YSc.value.ticks(4))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 2: YIELD CURVE
+// ═══════════════════════════════════════════════════════════════
+
+const MAX_MATURITY = 30
+
+// q_n(s) = β^n * [M^n * 1](s)   where M[i][j] = P[i][j] * g(j)^{-σ}
+// yield y_n(s) = -log(q_n(s)) / n
+
+function mat2Mult(A: number[][], B: number[][]): number[][] {
+  return [
+    [A[0][0]*B[0][0] + A[0][1]*B[1][0], A[0][0]*B[0][1] + A[0][1]*B[1][1]],
+    [A[1][0]*B[0][0] + A[1][1]*B[1][0], A[1][0]*B[0][1] + A[1][1]*B[1][1]],
+  ]
+}
+
+const yieldCurves = computed(() => {
+  const b = beta.value, s = sigma.value
+  const G = [g_hi.value, g_lo.value]
+  const Pv = P.value
+
+  // M_base[i][j] = P[i][j] * G[j]^{-s}  (without β, applied separately)
+  const M0: number[][] = Pv.map(row => row.map((pij, j) => pij * Math.pow(G[j], -s)))
+
+  let Mn = [[1, 0], [0, 1]] as number[][]  // M^0 = I
+  const boomYields: number[] = []
+  const recYields:  number[] = []
+
+  for (let n = 1; n <= MAX_MATURITY; n++) {
+    Mn = mat2Mult(Mn, M0)
+    const qBoom = Math.pow(b, n) * (Mn[0][0] + Mn[0][1])  // M^n * ones, boom row
+    const qRec  = Math.pow(b, n) * (Mn[1][0] + Mn[1][1])  // rec row
+    boomYields.push(qBoom > 1e-12 ? -Math.log(qBoom) / n : NaN)
+    recYields.push(qRec  > 1e-12 ? -Math.log(qRec)  / n : NaN)
+  }
+
+  return { boom: boomYields, rec: recYields }
+})
+
+const ycW = 440, ycH = 260
+const ycMargin = { top: 8, right: 12, bottom: 36, left: 54 }
+const ycIW = ycW - ycMargin.left - ycMargin.right
+const ycIH = ycH - ycMargin.top  - ycMargin.bottom
+
+const ycXSc = computed(() => d3.scaleLinear().domain([1, MAX_MATURITY]).range([0, ycIW]))
+const ycYSc = computed(() => {
+  const allY = [...yieldCurves.value.boom, ...yieldCurves.value.rec].filter(isFinite)
+  const lo = d3.min(allY) ?? 0
+  const hi = d3.max(allY) ?? 0.1
+  return d3.scaleLinear()
+    .domain([Math.min(lo, 0) - 0.003, hi + 0.005])
+    .range([ycIH, 0])
+})
+
+function ycPath(arr: number[]): string {
+  const pts = arr.map((y, i) => [i + 1, y] as [number, number]).filter(p => isFinite(p[1]))
+  return lineGen.x(p => ycXSc.value(p[0])).y(p => ycYSc.value(p[1]))(pts) ?? ''
+}
+
+const ycXTicks = computed(() => ycXSc.value.ticks(6))
+const ycYTicks = computed(() => ycYSc.value.ticks(5))
+</script>
+
+<template>
+  <div class="chapter-page">
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 13</div>
+      <h1 class="ch-title">Asset Pricing Theory</h1>
+      <p class="ch-subtitle">Lucas tree, stochastic discount factor, CCAPM, term structure</p>
+    </header>
+
+    <!-- SECTION 1: LUCAS TREE -->
+    <section class="section">
+      <h2 class="section-title">
+        Lucas Tree: Price-Dividend Ratio
+        <span class="section-badge">FLAGSHIP VISUALIZATION</span>
+      </h2>
+      <p class="section-desc">
+        The Lucas (1978) tree model prices a claim to the aggregate dividend stream.
+        With 2-state Markov dividend growth, the price-dividend ratio f(s) satisfies a
+        linear fixed-point equation solved analytically. The equity premium arises because
+        stocks pay high dividends precisely when the SDF (marginal utility) is low.
+      </p>
+
+      <div class="eq-row">
+        <EquationCard
+          latex="f(s) = \beta \sum_{s'} \Pi(s,s')\, g(s')^{1-\sigma}\, [1 + f(s')]"
+          label="P/D fixed point"
+          description="f(s) = P(s)/D — closed-form solution via 2×2 linear system"
+        />
+        <EquationCard
+          latex="m_{t+1}(s,s') = \beta \left(\frac{D_{t+1}}{D_t}\right)^{-\sigma} = \beta\, g(s')^{-\sigma}"
+          label="Stochastic discount factor"
+          :color="colors.cyan"
+          :highlight="true"
+        />
+        <EquationCard
+          latex="E_s[m \cdot R] = 1 \quad \Rightarrow \quad R_f(s) = 1\big/\!\sum_{s'} m(s,s')"
+          label="Euler equation"
+          :color="colors.yellow"
+        />
+      </div>
+
+      <div class="slider-grid">
+        <SliderControl v-model="beta"  :min="0.88" :max="0.99" :step="0.005" label="\beta" />
+        <SliderControl v-model="sigma" :min="0.5"  :max="10.0" :step="0.1"   label="\sigma" />
+        <SliderControl v-model="g_hi"  :min="1.00" :max="1.08" :step="0.002" label="g_{\text{hi}} \text{ (boom growth)}" />
+        <SliderControl v-model="g_lo"  :min="0.92" :max="1.00" :step="0.002" label="g_{\text{lo}} \text{ (rec. growth)}" />
+        <SliderControl v-model="p_gg"  :min="0.50" :max="0.99" :step="0.01"  label="p_{gg} \text{ (boom persist.)}" />
+        <SliderControl v-model="p_bb"  :min="0.50" :max="0.99" :step="0.01"  label="p_{bb} \text{ (rec. persist.)}" />
+      </div>
+
+      <!-- Stat cards + P/D vs σ chart side by side -->
+      <div class="chart-row">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">P/D (boom)</div>
+            <div class="stat-val" :style="{ color: colors.cyan }">{{ fBoom.toFixed(2) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">P/D (recession)</div>
+            <div class="stat-val" :style="{ color: colors.accent }">{{ fRec.toFixed(2) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">E[R_equity | boom]</div>
+            <div class="stat-val" :style="{ color: colors.cyan }">{{ ((retBoom-1)*100).toFixed(2) }}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">E[R_equity | rec]</div>
+            <div class="stat-val" :style="{ color: colors.accent }">{{ ((retRec-1)*100).toFixed(2) }}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">R_f (boom)</div>
+            <div class="stat-val">{{ ((rfBoom-1)*100).toFixed(2) }}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">R_f (recession)</div>
+            <div class="stat-val">{{ ((rfRec-1)*100).toFixed(2) }}%</div>
+          </div>
+          <div class="stat-card highlight-card">
+            <div class="stat-label">Equity premium | boom</div>
+            <div class="stat-val" :style="{ color: colors.yellow }">{{ (epBoom*100).toFixed(2) }}%</div>
+          </div>
+          <div class="stat-card highlight-card">
+            <div class="stat-label">Equity premium | rec</div>
+            <div class="stat-val" :style="{ color: colors.yellow }">{{ (epRec*100).toFixed(2) }}%</div>
+          </div>
+        </div>
+
+        <!-- P/D ratio vs σ sensitivity chart -->
+        <div class="chart-panel">
+          <div class="chart-title">P/D (boom) vs σ — sensitivity to risk aversion</div>
+          <svg :width="pd1W" :height="pd1H">
+            <g :transform="`translate(${pd1Margin.left},${pd1Margin.top})`">
+              <line v-for="t in pd1XTicks" :key="`pxg-${t}`"
+                :x1="pd1XSc(t)" :x2="pd1XSc(t)" :y1="0" :y2="pd1IH"
+                stroke="var(--border)" stroke-width="1" />
+              <line v-for="t in pd1YTicks" :key="`pyg-${t}`"
+                :x1="0" :x2="pd1IW" :y1="pd1YSc(t)" :y2="pd1YSc(t)"
+                stroke="var(--border)" stroke-width="1" />
+
+              <path :d="pdPath" fill="none" :stroke="colors.cyan" stroke-width="2.5" />
+
+              <!-- Current σ marker -->
+              <line :x1="pd1XSc(sigma)" :x2="pd1XSc(sigma)" :y1="0" :y2="pd1IH"
+                :stroke="colors.accent" stroke-width="1.5" stroke-dasharray="4,3" />
+              <circle
+                :cx="pd1XSc(sigma)"
+                :cy="pd1YSc(fBoom)"
+                r="5" :fill="colors.accent" stroke="var(--bg)" stroke-width="1.5" />
+
+              <g :transform="`translate(0,${pd1IH})`">
+                <line :x1="0" :x2="pd1IW" stroke="var(--border)" />
+                <text v-for="t in pd1XTicks" :key="`pxt-${t}`"
+                  :x="pd1XSc(t)" y="16" text-anchor="middle" font-size="9" fill="var(--dim)">{{ t.toFixed(1) }}</text>
+                <text :x="pd1IW/2" y="30" text-anchor="middle" font-size="10" fill="var(--muted)">σ (risk aversion)</text>
+              </g>
+              <g>
+                <line :x1="0" :x2="0" :y1="0" :y2="pd1IH" stroke="var(--border)" />
+                <text v-for="t in pd1YTicks" :key="`pyt-${t}`"
+                  x="-6" :y="pd1YSc(t)+4" text-anchor="end" font-size="9" fill="var(--dim)">{{ t.toFixed(0) }}</text>
+                <text x="-40" :y="pd1IH/2" text-anchor="middle" font-size="10" fill="var(--muted)"
+                  :transform="`rotate(-90,-40,${pd1IH/2})`">P/D ratio</text>
+              </g>
+            </g>
+          </svg>
+          <p class="chart-note">
+            Higher σ → lower P/D: agents demand higher returns as compensation for consumption
+            risk, driving down prices. The dot marks current σ.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: YIELD CURVE -->
+    <section class="section">
+      <h2 class="section-title">Term Structure of Interest Rates</h2>
+      <p class="section-desc">
+        Zero-coupon bond prices q_n(s) = β^n · [M^n · 1](s) where M[i,j] = Π(i,j)·g(j)^{−σ}.
+        The shape of the yield curve depends on the sign of consumption growth autocorrelation
+        versus risk aversion. Adjust σ and persistence to generate normal, flat, or inverted curves.
+      </p>
+
+      <EquationCard
+        latex="y_n(s) = -\frac{1}{n}\log q_n(s) = -\frac{1}{n}\log\!\left(\beta^n \cdot [M^n\mathbf{1}]_s\right)"
+        label="Zero-coupon yield"
+        :highlight="true"
+        description="Normal curve: long yields > short yields. Inverted: high σ + persistent bad state."
+      />
+
+      <div class="eq-grid">
+        <EquationCard
+          latex="Q_j(s_j \mid s) = \beta^j \frac{u'(s_j)}{u'(s)} f^j(s_j, s)"
+          label="13.9.1 — State-contingent price"
+          tag="13.9.1"
+          description="j-step Arrow-Debreu price: β^j times MRS times j-step transition density"
+          :color="colors.cyan"
+        />
+        <EquationCard
+          latex="R_{jt}^{-1} = \beta^j E_t \left[ \frac{u'(s_{t+j})}{u'(s_t)} \right]"
+          label="13.8.7 — j-period bond price"
+          tag="13.8.7"
+          description="Recursive Euler equation for zero-coupon bond of maturity j"
+          :color="colors.yellow"
+        />
+        <EquationCard
+          latex="p_t = E_t \sum_{j=1}^{\infty} \beta^j \frac{u'(y_{t+j})}{u'(y_t)} y_{t+j}"
+          label="13.6.2 — Fundamental value"
+          tag="13.6.2"
+          description="Stock price equals present value of discounted marginal-utility-weighted dividends (no bubble)"
+          :color="colors.magenta"
+        />
+        <EquationCard
+          latex="p_t = \frac{\beta}{1-\beta} y_t"
+          label="13.7.1 — Log utility P/D"
+          tag="13.7.1"
+          description="With log utility, P/D ratio is constant: p_t/y_t = β/(1−β)"
+        />
+        <EquationCard
+          latex="\tilde{\pi}(s_{t+1} \mid s_t) = R_t \beta \frac{u'[c_{t+1}]}{u'[c_t]} \pi(s_{t+1} \mid s_t)"
+          label="13.4.5a — Risk-neutral (twisted) probability"
+          tag="13.4.5a"
+          description="Equivalent martingale measure: risk-adjusted transition density under which discounted prices are martingales"
+          :color="colors.cyan"
+        />
+        <EquationCard
+          latex="v = (I - \beta P)^{-1} \alpha"
+          label="13.7.3 — Finite-state pricing"
+          tag="13.7.3"
+          description="Solve for MU-weighted prices in n-state Markov endowment economy via matrix inversion"
+          :color="colors.yellow"
+        />
+      </div>
+
+      <div class="chart-panel" style="align-self:flex-start">
+        <div class="chart-title">Yield curve y_n(s) — maturity 1 to {{ MAX_MATURITY }} periods</div>
+        <svg :width="ycW" :height="ycH">
+          <g :transform="`translate(${ycMargin.left},${ycMargin.top})`">
+            <line v-for="t in ycXTicks" :key="`ycxg-${t}`"
+              :x1="ycXSc(t)" :x2="ycXSc(t)" :y1="0" :y2="ycIH"
+              stroke="var(--border)" stroke-width="1" />
+            <line v-for="t in ycYTicks" :key="`ycyg-${t}`"
+              :x1="0" :x2="ycIW" :y1="ycYSc(t)" :y2="ycYSc(t)"
+              stroke="var(--border)" stroke-width="1" />
+
+            <!-- Boom yield curve -->
+            <path :d="ycPath(yieldCurves.boom)"
+              fill="none" :stroke="colors.cyan" stroke-width="2.5" />
+            <!-- Recession yield curve -->
+            <path :d="ycPath(yieldCurves.rec)"
+              fill="none" :stroke="colors.accent" stroke-width="2.5" />
+
+            <!-- Current short rate dots -->
+            <circle v-if="isFinite(yieldCurves.boom[0])"
+              :cx="ycXSc(1)" :cy="ycYSc(yieldCurves.boom[0])"
+              r="4" :fill="colors.cyan" stroke="var(--bg)" stroke-width="1.5" />
+            <circle v-if="isFinite(yieldCurves.rec[0])"
+              :cx="ycXSc(1)" :cy="ycYSc(yieldCurves.rec[0])"
+              r="4" :fill="colors.accent" stroke="var(--bg)" stroke-width="1.5" />
+
+            <g :transform="`translate(0,${ycIH})`">
+              <line :x1="0" :x2="ycIW" stroke="var(--border)" />
+              <text v-for="t in ycXTicks" :key="`ycxt-${t}`"
+                :x="ycXSc(t)" y="16" text-anchor="middle" font-size="9" fill="var(--dim)">{{ t }}</text>
+              <text :x="ycIW/2" y="30" text-anchor="middle" font-size="10" fill="var(--muted)">maturity n (periods)</text>
+            </g>
+            <g>
+              <line :x1="0" :x2="0" :y1="0" :y2="ycIH" stroke="var(--border)" />
+              <text v-for="t in ycYTicks" :key="`ycyt-${t}`"
+                x="-6" :y="ycYSc(t)+4" text-anchor="end" font-size="9" fill="var(--dim)">{{ t.toFixed(3) }}</text>
+              <text x="-42" :y="ycIH/2" text-anchor="middle" font-size="10" fill="var(--muted)"
+                :transform="`rotate(-90,-42,${ycIH/2})`">yield y_n</text>
+            </g>
+
+            <!-- Legend -->
+            <g :transform="`translate(${ycIW-96},4)`">
+              <rect width="96" height="40" fill="var(--panel)" rx="3" opacity="0.92" />
+              <line x1="6" y1="12" x2="22" y2="12" :stroke="colors.cyan" stroke-width="2" />
+              <text x="26" y="15" font-size="9" fill="var(--muted)">Boom state</text>
+              <line x1="6" y1="28" x2="22" y2="28" :stroke="colors.accent" stroke-width="2" />
+              <text x="26" y="31" font-size="9" fill="var(--muted)">Recession</text>
+            </g>
+          </g>
+        </svg>
+        <p class="chart-note">
+          Try: σ = 8, g_lo = 0.94, p_bb = 0.95 → inverted recession curve (flight to safety).
+          With σ = 1 and symmetric growth, both curves are nearly flat (log utility + i.i.d. → flat term structure).
+        </p>
+      </div>
+
+      <!-- Cross-link -->
+      <div class="crosslink-card">
+        <div class="crosslink-header">
+          <span class="crosslink-icon">→</span>
+          <span class="crosslink-label">SDF as Foundation for Ch 24–25 Research Agenda</span>
+        </div>
+        <p class="crosslink-body">
+          The SDF m_{t+1} = β·g^{−σ} here is exogenous. In the Roman monetary model (Ch 25),
+          the government's "discount factor" β_t is endogenous — a dynasty facing fiscal crisis
+          effectively has a lower β (higher impatience), compressing the set Ω of sustainable
+          policies. High-σ asset pricing directly maps to the credibility wedge between
+          inflationary and non-inflationary regimes.
+        </p>
+        <div class="crosslink-badges">
+          <span class="xlink-badge">Ch 8: AD prices</span>
+          <span class="xlink-badge">Ch 14: Empirical AP</span>
+          <span class="xlink-badge">Ch 25: Chang model</span>
+        </div>
+      </div>
+    </section>
+
+  <EquationDrawer :chapter="13" />
+  </div>
+</template>
+
+<style scoped>
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
+.section { display: flex; flex-direction: column; gap: 18px; }
+.section-title { font-size: 16px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.section-badge { font-size: 10px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid var(--accent); border-radius: 4px; padding: 2px 7px; }
+.section-desc { font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 720px; }
+.eq-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.eq-row > * { flex: 1; min-width: 220px; }
+.eq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 560px; }
+.chart-row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 260px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+.stat-card.highlight-card { border-left: 3px solid var(--yellow); }
+.stat-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+.stat-val { font-size: 17px; font-weight: 700; color: var(--text); font-family: var(--font-mono); }
+.chart-panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.chart-title { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.04em; }
+.chart-note { font-size: 12px; color: var(--dim); line-height: 1.5; margin: 0; max-width: 440px; }
+.crosslink-card { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--cyan); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; }
+.crosslink-header { display: flex; align-items: center; gap: 8px; }
+.crosslink-icon { font-size: 16px; color: var(--cyan); }
+.crosslink-label { font-size: 13px; font-weight: 700; color: var(--cyan); }
+.crosslink-body { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0; }
+.crosslink-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.xlink-badge { font-size: 11px; padding: 2px 9px; background: color-mix(in srgb, var(--cyan) 12%, transparent); border: 1px solid var(--cyan); border-radius: 20px; color: var(--cyan); }
+.mono { font-family: var(--font-mono); }
+</style>

@@ -1,0 +1,566 @@
+<script setup lang="ts">
+// Chapter 21: Incentives and Insurance
+// Principal-Agent with moral hazard, Thomas-Worrall limited commitment insurance
+import { ref, computed, watch, onUnmounted } from 'vue'
+import * as d3 from 'd3'
+import SliderControl from '@/components/SliderControl.vue'
+import EquationCard from '@/components/EquationCard.vue'
+import StepAnimator from '@/components/StepAnimator.vue'
+import { colors } from '@/theme/anthropic'
+import type { AnimationState } from '@/composables/useAnimation'
+import EquationDrawer from '@/components/EquationDrawer.vue'
+
+// ── Section 1 Parameters ─────────────────────────────────────────────────────
+const sigma = ref(2.0)   // CRRA coefficient
+const pH    = ref(0.75)  // P(yH | eH)
+const pL    = ref(0.35)  // P(yH | eL)
+const uBar  = ref(-1.0)  // reservation utility (negative CRRA)
+const gHigh = ref(0.5)   // effort cost g(eH)
+
+// CRRA utility and inverse
+function u(w: number, s: number): number {
+  if (s === 1) return Math.log(Math.max(w, 1e-6))
+  return Math.pow(Math.max(w, 1e-6), 1 - s) / (1 - s)
+}
+function uInv(val: number, s: number): number {
+  if (s === 1) return Math.exp(val)
+  const arg = val * (1 - s)
+  if (arg <= 0) return 1e-6
+  return Math.pow(arg, 1 / (1 - s))
+}
+
+// First-best: full insurance w* = uInv(ū + g(eH), σ) (constant wage)
+const wStar = computed(() => uInv(uBar.value + gHigh.value, sigma.value))
+const wStarUtil = computed(() => u(wStar.value, sigma.value))
+
+// Second-best: solve IC and PC simultaneously
+// IC: pH·u(wH) + (1-pH)·u(wL) - g ≥ pL·u(wH) + (1-pL)·u(wL)
+//   → (pH - pL)·[u(wH) - u(wL)] ≥ g
+// PC: pH·u(wH) + (1-pH)·u(wL) - g = ū  (binding at optimum)
+// Minimise: pH·wH + (1-pH)·wL subject to IC (binding), PC (binding)
+
+const secondBest = computed(() => {
+  const ph = pH.value, pl = pL.value, g = gHigh.value
+  const ub = uBar.value, s = sigma.value
+  const dp = ph - pl
+  if (dp <= 0) return { wH: wStar.value, wL: wStar.value, valid: false }
+
+  // From IC (binding): u(wH) - u(wL) = g / dp
+  // From PC (binding): ph·u(wH) + (1-ph)·u(wL) = ub + g
+  // Let x = u(wH), y = u(wL):
+  //   x - y = g/dp
+  //   ph·x + (1-ph)·y = ub + g
+  // → x = ub + g + (1-ph)·g/dp = ub + g·(1 + (1-ph)/dp)
+  // → y = x - g/dp
+  const uH = ub + g + (1 - ph) * g / dp
+  const uL = uH - g / dp
+  const wH = uInv(uH, s)
+  const wL = uInv(uL, s)
+  const valid = wH > 0 && wL > 0 && wH >= wL
+  return { wH, wL, uH, uL, valid }
+})
+
+const incentiveRent = computed(() => {
+  const sb = secondBest.value
+  if (!sb.valid) return 0
+  return sb.wH - sb.wL
+})
+const costFB = computed(() => wStar.value)
+const costSB = computed(() => {
+  const sb = secondBest.value
+  if (!sb.valid) return wStar.value
+  return pH.value * sb.wH + (1 - pH.value) * sb.wL
+})
+
+// ── Section 1: (wL, wH) contract space ───────────────────────────────────────
+const S1W = 360, S1H = 300
+const mg1 = { top: 20, right: 20, bottom: 44, left: 52 }
+
+const wMax = computed(() => Math.max(wStar.value * 2.5, 3))
+const xS1 = computed(() => d3.scaleLinear([0, wMax.value], [mg1.left, S1W - mg1.right]))
+const yS1 = computed(() => d3.scaleLinear([0, wMax.value], [S1H - mg1.bottom, mg1.top]))
+
+// 45-degree line (full insurance)
+const diagPath = computed(() => {
+  const x0 = xS1.value(0), x1 = xS1.value(wMax.value)
+  const y0 = yS1.value(0), y1 = yS1.value(wMax.value)
+  return `M${x0},${y0} L${x1},${y1}`
+})
+
+// IC curve: u(wH) = u(wL) + g/dp  → wH = uInv(u(wL) + g/dp, σ)
+const icCurve = computed(() => {
+  const dp = pH.value - pL.value, g = gHigh.value, s = sigma.value
+  if (dp <= 0) return ''
+  const pts = d3.range(0.05, wMax.value * 0.9, wMax.value / 80).map(wl => {
+    const wh = uInv(u(wl, s) + g / dp, s)
+    return [xS1.value(wl), yS1.value(wh)]
+  }).filter(([, y]) => y >= mg1.top && y <= S1H - mg1.bottom)
+  return pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+})
+
+// PC isoutility curve: ph·u(wH) + (1-ph)·u(wL) - g = ū
+// → u(wH) = (ū + g - (1-ph)·u(wL)) / ph
+const pcCurve = computed(() => {
+  const ph = pH.value, g = gHigh.value, ub = uBar.value, s = sigma.value
+  const pts = d3.range(0.05, wMax.value * 0.9, wMax.value / 80).map(wl => {
+    const uWh = (ub + g - (1 - ph) * u(wl, s)) / ph
+    if (!isFinite(uWh)) return null
+    const wh = uInv(uWh, s)
+    return [xS1.value(wl), yS1.value(wh)]
+  }).filter((p): p is number[] => p !== null && p[1] >= mg1.top && p[1] <= S1H - mg1.bottom)
+  return pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+})
+
+// First-best point
+const fbX = computed(() => xS1.value(wStar.value))
+const fbY = computed(() => yS1.value(wStar.value))
+
+// Second-best point
+const sbX = computed(() => secondBest.value.valid ? xS1.value(secondBest.value.wL) : fbX.value)
+const sbY = computed(() => secondBest.value.valid ? yS1.value(secondBest.value.wH) : fbY.value)
+
+const xTicks1 = computed(() =>
+  d3.ticks(0, wMax.value, 5).map(v => ({ v: v.toFixed(1), x: xS1.value(v), y: S1H - mg1.bottom })))
+const yTicks1 = computed(() =>
+  d3.ticks(0, wMax.value, 5).map(v => ({ v: v.toFixed(1), x: mg1.left, y: yS1.value(v) })))
+
+// ── Section 2 Parameters ─────────────────────────────────────────────────────
+const beta2  = ref(0.85)
+const yLow   = ref(0.5)
+const yHigh  = ref(1.5)
+const uOut   = ref(-1.2)  // outside option (autarky utility per period)
+
+// Thomas-Worrall: simulate 50 periods
+// Agent utility: log income (s=1 for simplicity in simulation)
+// Promised value w_t evolves according to limited commitment
+// At each t, if current promise can't be kept → adjust to outside option
+const SIM_T = 50
+
+// Inline Mulberry32 seeded RNG (seed=42, fixed sequence)
+function makeMulberry32(seed: number) {
+  let s = seed
+  return function (): number {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const yPath = computed(() => {
+  // Markov: P(yH|yH)=0.7, P(yL|yL)=0.7 — fixed seed so path is deterministic
+  const rng = makeMulberry32(42)
+  const path: number[] = []
+  let state = 0 // 0=low, 1=high
+  for (let t = 0; t < SIM_T; t++) {
+    path.push(state === 1 ? yHigh.value : yLow.value)
+    state = rng() < 0.7 ? state : 1 - state
+  }
+  return path
+})
+
+const wPath = computed(() => {
+  const path: number[] = []
+  const yl = yLow.value, yh = yHigh.value, b = beta2.value, uo = uOut.value
+  const autarkyV = uo / (1 - b) // autarky continuation value
+  // Full commitment first-best: constant consumption = (pL·yL + pH·yH)
+  const yMean = 0.3 * yl + 0.7 * yh
+  const wFB = Math.log(Math.max(yMean, 1e-6)) / (1 - b)
+
+  let w = wFB
+  let adjusted: boolean[] = []
+  for (let t = 0; t < SIM_T; t++) {
+    const yt = yPath.value[t]
+    // Agent's autarky value this period = log(yt)/(1-β)  (static — simplified Thomas-Worrall)
+    const autarkyNow = Math.log(Math.max(yt, 1e-6)) / (1 - b)
+    // If promised value < autarky, agent defects → reset to autarky
+    const wasAdjusted = w < autarkyNow
+    if (wasAdjusted) w = autarkyNow
+    adjusted.push(wasAdjusted)
+    // Amnesia: w doesn't drift; stays within [autarkyV, wFB]
+    w = Math.max(autarkyV, Math.min(wFB, w))
+    path.push(w)
+    // Next period: small mean-reversion toward wFB (simplified)
+    w = 0.95 * w + 0.05 * wFB
+  }
+  return { w: path, adjusted }
+})
+
+// Animation for Section 2
+const simIter = ref(0)
+const simRunning = ref(false)
+let simTimer: ReturnType<typeof setInterval> | null = null
+
+const simState = computed<AnimationState>(() =>
+  simIter.value === 0 ? 'idle'
+  : simRunning.value ? 'playing'
+  : simIter.value >= SIM_T ? 'done'
+  : 'paused')
+
+function simStep() {
+  if (simIter.value < SIM_T) simIter.value++
+  else stopSim()
+}
+function startSim() {
+  if (simRunning.value) return
+  simRunning.value = true
+  simTimer = setInterval(simStep, 120)
+}
+function stopSim() {
+  simRunning.value = false
+  if (simTimer) { clearInterval(simTimer); simTimer = null }
+}
+function resetSim() { stopSim(); simIter.value = 0 }
+watch([beta2, yLow, yHigh, uOut], resetSim)
+onUnmounted(stopSim)
+
+// Section 2 chart
+const S2W = 520, S2H = 240
+const mg2 = { top: 20, right: 20, bottom: 40, left: 60 }
+
+const visT = computed(() => Math.max(1, simIter.value))
+const visW = computed(() => wPath.value.w.slice(0, visT.value))
+const visY = computed(() => yPath.value.slice(0, visT.value))
+
+const yExtW = computed(() => {
+  const vals = wPath.value.w
+  const lo = Math.min(...vals)
+  const hi = Math.max(...vals)
+  const pad = (hi - lo) * 0.12
+  return { lo: lo - pad, hi: hi + pad }
+})
+const xS2 = computed(() => d3.scaleLinear([0, SIM_T - 1], [mg2.left, S2W - mg2.right]))
+const yS2 = computed(() => d3.scaleLinear([yExtW.value.lo, yExtW.value.hi], [S2H - mg2.bottom, mg2.top]))
+
+const wSvgPath = computed(() => {
+  if (!visW.value.length) return ''
+  return visW.value.map((v, i) =>
+    `${i === 0 ? 'M' : 'L'}${xS2.value(i).toFixed(1)},${yS2.value(v).toFixed(1)}`).join(' ')
+})
+
+// Income bars (scaled to w chart range for visual overlay)
+const incomeScale = computed(() => {
+  const ext = yExtW.value
+  return d3.scaleLinear([yLow.value, yHigh.value], [ext.lo + (ext.hi - ext.lo) * 0.05, ext.lo + (ext.hi - ext.lo) * 0.3])
+})
+
+const xTicks2 = computed(() =>
+  d3.ticks(0, SIM_T - 1, 8).map(v => ({ v: Math.round(v), x: xS2.value(v), y: S2H - mg2.bottom })))
+const yTicks2 = computed(() =>
+  d3.ticks(yExtW.value.lo, yExtW.value.hi, 5).map(v => ({ v: v.toFixed(2), x: mg2.left, y: yS2.value(v) })))
+
+// Adjustment highlight bars: only indices where promise was adjusted, within visible range
+const adjHighlights = computed(() =>
+  wPath.value.adjusted
+    .slice(0, visT.value)
+    .map((adj, i) => ({ i, adj }))
+    .filter(d => d.adj)
+)
+
+// Equations
+const eqIC  = 'p_H u(w_H) + (1-p_H)u(w_L) - g(e_H) \\geq p_L u(w_H) + (1-p_L)u(w_L)'
+const eqPC  = 'p_H u(w_H) + (1-p_H)u(w_L) - g(e_H) \\geq \\bar{u}'
+const eqTW  = 'w_{t+1} = \\max\\bigl(w^{\\text{out}},\\; \\text{promised}(y_t)\\bigr)'
+const eqSB  = '\\Delta w \\equiv w_H - w_L = u^{-1}\\!\\left(\\bar{u}+g+\\tfrac{(1-p_H)g}{\\Delta p}\\right) - u^{-1}\\!\\left(\\bar{u}+g+\\tfrac{(1-p_H)g}{\\Delta p}-\\tfrac{g}{\\Delta p}\\right)'
+// Additional Ch21 equations from catalog
+const eqVPool    = 'v_{\\text{pool}} = \\dfrac{1}{1-\\beta}\\,u\\!\\left(\\sum_{s=1}^S \\Pi_s \\bar{y}_s\\right)'
+const eqVAut     = 'v_{\\text{aut}} = \\dfrac{1}{1-\\beta}\\sum_{s=1}^S \\Pi_s u(\\bar{y}_s)'
+const eqSEConst  = 'u[f_t(h_t)] + \\beta E_t\\sum_{j=1}^{\\infty}\\beta^{j-1}u[f_{t+j}(h_{t+j})] \\geq u(y_t) + \\beta v_{\\text{aut}}'
+const eqPVBell   = 'P(v) = \\max_{\\{c_s,w_s\\}}\\sum_{s=1}^S \\Pi_s(\\bar{y}_s - c_s) + \\beta P(w_s)'
+const eqPKConst  = '\\sum_{s=1}^S \\Pi_s[u(c_s)+\\beta w_s] \\geq v'
+const eqSEBind   = 'u(c_s)+\\beta w_s \\geq u(\\bar{y}_s)+\\beta v_{\\text{aut}}, \\quad s=1,\\ldots,S'
+const eqFOCcw    = 'u^\\prime(c_s) = -P^\\prime(w_s)^{-1}'
+const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1(y),\\, v\\}'
+</script>
+
+<template>
+  <div class="ch21-wrap">
+
+    <!-- ══ Section 1: Risk-Sharing vs Incentive Trade-off ═══════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Risk-Sharing vs Incentive Trade-off: The Principal-Agent Contract</h2>
+      <p class="section-desc">
+        The principal wants to induce high effort but cannot observe it. Full insurance (constant
+        wage) destroys incentives — the agent shirks. The second-best contract sacrifices insurance
+        for incentive compatibility: w_H &gt; w_L, creating an <em>incentive rent</em>.
+        The IC curve shows combinations (w_L, w_H) that make high effort individually rational.
+        The PC isoutility curve shows where the agent exactly meets the reservation utility.
+        Their intersection is the optimal second-best contract (circle); the first-best is the
+        diamond on the 45° line.
+      </p>
+
+      <div class="s1-layout">
+        <div class="controls-col">
+          <SliderControl label="σ — CRRA coefficient" :min="0.5" :max="4" :step="0.1" v-model="sigma" />
+          <SliderControl label="p_H — P(y_H | e_H)" :min="0.5" :max="0.99" :step="0.01" v-model="pH" />
+          <SliderControl label="p_L — P(y_H | e_L)" :min="0.05" :max="0.45" :step="0.01" v-model="pL" />
+          <SliderControl label="ū — reservation utility" :min="-3" :max="-0.1" :step="0.1" v-model="uBar" />
+          <SliderControl label="g(e_H) — effort cost" :min="0.05" :max="1.5" :step="0.05" v-model="gHigh" />
+
+          <div class="stat-grid">
+            <div class="stat-card">
+              <span class="stat-label">First-best wage w*</span>
+              <span class="stat-value" :style="{color: colors.cyan}">{{ wStar.toFixed(3) }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">SB wage w_H</span>
+              <span class="stat-value" :style="{color: colors.accent}">{{ secondBest.valid ? secondBest.wH.toFixed(3) : 'n/a' }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">SB wage w_L</span>
+              <span class="stat-value" :style="{color: colors.yellow}">{{ secondBest.valid ? secondBest.wL.toFixed(3) : 'n/a' }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Incentive rent Δw</span>
+              <span class="stat-value" :style="{color: colors.magenta}">{{ incentiveRent.toFixed(3) }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Cost FB</span>
+              <span class="stat-value" :style="{color: colors.green}">{{ costFB.toFixed(3) }}</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Cost SB</span>
+              <span class="stat-value" :style="{color: colors.muted}">{{ costSB.toFixed(3) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <svg :width="S1W" :height="S1H">
+          <!-- Grid -->
+          <line v-for="t in xTicks1" :key="'gx1'+t.v"
+            :x1="t.x" :y1="mg1.top" :x2="t.x" :y2="S1H-mg1.bottom"
+            stroke="#1e1e1e" stroke-width="0.8" />
+          <line v-for="t in yTicks1" :key="'gy1'+t.v"
+            :x1="mg1.left" :y1="t.y" :x2="S1W-mg1.right" :y2="t.y"
+            stroke="#1e1e1e" stroke-width="0.8" />
+          <!-- 45-degree line -->
+          <path :d="diagPath" stroke="#333" stroke-width="1.5" stroke-dasharray="4,3" fill="none" />
+          <!-- IC curve -->
+          <path :d="icCurve" :stroke="colors.cyan" stroke-width="2.5" fill="none" />
+          <!-- PC isoutility curve -->
+          <path :d="pcCurve" :stroke="colors.yellow" stroke-width="2" fill="none" stroke-dasharray="7,4" />
+          <!-- First-best diamond on 45° -->
+          <polygon
+            :points="`${fbX},${fbY-9} ${fbX+9},${fbY} ${fbX},${fbY+9} ${fbX-9},${fbY}`"
+            :fill="colors.cyan" opacity="0.9" />
+          <!-- Second-best circle -->
+          <circle v-if="secondBest.valid"
+            :cx="sbX" :cy="sbY" r="8" :fill="colors.accent" opacity="0.9" />
+          <!-- Dashed lines to axes for SB point -->
+          <line v-if="secondBest.valid"
+            :x1="sbX" :y1="sbY" :x2="sbX" :y2="S1H-mg1.bottom"
+            :stroke="colors.accent" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+          <line v-if="secondBest.valid"
+            :x1="sbX" :y1="sbY" :x2="mg1.left" :y2="sbY"
+            :stroke="colors.accent" stroke-width="1" stroke-dasharray="4,3" opacity="0.5" />
+          <!-- Axes -->
+          <line :x1="mg1.left" :y1="S1H-mg1.bottom" :x2="S1W-mg1.right" :y2="S1H-mg1.bottom" stroke="#555" stroke-width="1.5" />
+          <line :x1="mg1.left" :y1="mg1.top" :x2="mg1.left" :y2="S1H-mg1.bottom" stroke="#555" stroke-width="1.5" />
+          <!-- Ticks -->
+          <g v-for="t in xTicks1" :key="'tx1'+t.v">
+            <text :x="t.x" :y="S1H-mg1.bottom+14" text-anchor="middle" fill="#888" font-size="10">{{ t.v }}</text>
+          </g>
+          <g v-for="t in yTicks1" :key="'ty1'+t.v">
+            <text :x="mg1.left-6" :y="t.y+4" text-anchor="end" fill="#888" font-size="10">{{ t.v }}</text>
+          </g>
+          <!-- Labels -->
+          <text :x="S1W/2" :y="S1H-4" text-anchor="middle" fill="#aaa" font-size="12">w_L (low-output wage)</text>
+          <text :x="14" :y="S1H/2" text-anchor="middle" fill="#aaa" font-size="12"
+            :transform="`rotate(-90,14,${S1H/2})`">w_H (high-output wage)</text>
+          <!-- Legend -->
+          <line :x1="S1W-mg1.right-80" :y1="mg1.top+8" :x2="S1W-mg1.right-60" :y2="mg1.top+8" :stroke="colors.cyan" stroke-width="2.5" />
+          <text :x="S1W-mg1.right-56" :y="mg1.top+12" fill="#aaa" font-size="10">IC binding</text>
+          <line :x1="S1W-mg1.right-80" :y1="mg1.top+22" :x2="S1W-mg1.right-60" :y2="mg1.top+22"
+            :stroke="colors.yellow" stroke-width="2" stroke-dasharray="7,4" />
+          <text :x="S1W-mg1.right-56" :y="mg1.top+26" fill="#aaa" font-size="10">PC binding</text>
+          <polygon :points="`${S1W-mg1.right-70},${mg1.top+32} ${S1W-mg1.right-62},${mg1.top+38} ${S1W-mg1.right-70},${mg1.top+44} ${S1W-mg1.right-78},${mg1.top+38}`"
+            :fill="colors.cyan" font-size="10" />
+          <text :x="S1W-mg1.right-56" :y="mg1.top+42" fill="#aaa" font-size="10">First-best</text>
+          <circle :cx="S1W-mg1.right-70" :cy="mg1.top+54" r="6" :fill="colors.accent" />
+          <text :x="S1W-mg1.right-56" :y="mg1.top+58" fill="#aaa" font-size="10">Second-best</text>
+        </svg>
+      </div>
+
+      <div class="eq-row">
+        <EquationCard label="Incentive Compatibility (IC)" :latex="eqIC" />
+        <EquationCard label="Participation Constraint (PC)" :latex="eqPC" />
+        <EquationCard label="Second-best wage gap" :latex="eqSB" />
+      </div>
+
+      <div class="eq-grid">
+        <EquationCard label="Full-pooling value" :latex="eqVPool" tag="21.2.2" description="Complete risk sharing: consume average endowment every period" />
+        <EquationCard label="Autarky value" :latex="eqVAut" tag="21.3.2" description="Outside option: consume own endowment each period forever" color="yellow" />
+        <EquationCard label="Self-enforcement constraint" :latex="eqSEConst" tag="21.3.3" description="Participation must hold state-by-state at every date-event" color="magenta" />
+        <EquationCard label="FOC: inverse Euler" :latex="eqFOCcw" tag="21.3.12" description="At the optimum: ratio of marginal utilities equals slope of profit function" color="cyan" />
+      </div>
+
+      <div class="insight-box">
+        <strong>Insurance-incentive trade-off:</strong> Full insurance sets w_H = w_L (point on the 45° line) but violates IC.
+        The second-best forces w_H &gt; w_L — the agent bears output risk despite being risk-averse.
+        The efficiency loss equals the incentive rent Δw, which grows with σ (more risk-aversion),
+        falls with Δp = p_H − p_L (better signal), and rises with g(e_H) (costlier effort).
+        This is the fundamental trade-off in Ch. 21.
+      </div>
+    </section>
+
+    <!-- ══ Section 2: Thomas-Worrall Promised Value Dynamics ════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Thomas-Worrall: Promised Value Dynamics under Limited Commitment</h2>
+      <p class="section-desc">
+        With limited enforcement, neither party can commit beyond their outside option.
+        The promised value w_t tracks the agent's continuation utility — adjusted upward
+        whenever the current promise falls below autarky. The key result is "amnesia":
+        w_t is stationary (bounded between autarky and the full-commitment value), never
+        drifting to extremes. Highlighted periods show promise adjustments (credibility constraint binding).
+      </p>
+
+      <div class="s2-layout">
+        <div class="controls-s2">
+          <SliderControl label="β — discount factor" :min="0.7" :max="0.99" :step="0.01" v-model="beta2" />
+          <SliderControl label="y_L — low income" :min="0.1" :max="0.9" :step="0.05" v-model="yLow" />
+          <SliderControl label="y_H — high income" :min="1.0" :max="2.5" :step="0.05" v-model="yHigh" />
+          <SliderControl label="ū_out — outside option" :min="-3" :max="-0.3" :step="0.1" v-model="uOut" />
+        </div>
+        <StepAnimator
+          :state="simState"
+          :iter="simIter"
+          :max-iter="SIM_T"
+          @play="startSim"
+          @pause="stopSim"
+          @step="simStep"
+          @reset="resetSim"
+        />
+      </div>
+
+      <svg :width="S2W" :height="S2H" style="display:block;margin:0.5rem auto">
+        <!-- Income bars (background) -->
+        <rect v-for="(yt, i) in visY" :key="'ybar'+i"
+          :x="xS2(i) - 3" :y="yS2(incomeScale(yt))"
+          width="6"
+          :height="(S2H - mg2.bottom) - yS2(incomeScale(yt))"
+          :fill="yt > (yLow + yHigh) / 2 ? colors.green : colors.dim"
+          opacity="0.25" />
+        <!-- Adjustment highlights (promise binding periods) -->
+        <rect v-for="d in adjHighlights" :key="'adj'+d.i"
+          :x="xS2(d.i) - 6" :y="mg2.top"
+          width="12" :height="S2H - mg2.bottom - mg2.top"
+          :fill="colors.yellow" opacity="0.08" />
+        <!-- Grid -->
+        <line v-for="t in xTicks2" :key="'gx2'+t.v"
+          :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="S2H-mg2.bottom"
+          stroke="#1e1e1e" stroke-width="0.8" />
+        <line v-for="t in yTicks2" :key="'gy2'+t.v"
+          :x1="mg2.left" :y1="t.y" :x2="S2W-mg2.right" :y2="t.y"
+          stroke="#1e1e1e" stroke-width="0.8" />
+        <!-- Promised value path -->
+        <path :d="wSvgPath" :stroke="colors.accent" stroke-width="2.5" fill="none" stroke-linejoin="round" />
+        <!-- Current dot -->
+        <circle v-if="visW.length"
+          :cx="xS2(visW.length - 1)" :cy="yS2(visW[visW.length-1])"
+          r="5" :fill="colors.accent" />
+        <!-- Axes -->
+        <line :x1="mg2.left" :y1="S2H-mg2.bottom" :x2="S2W-mg2.right" :y2="S2H-mg2.bottom" stroke="#555" stroke-width="1.5" />
+        <line :x1="mg2.left" :y1="mg2.top" :x2="mg2.left" :y2="S2H-mg2.bottom" stroke="#555" stroke-width="1.5" />
+        <g v-for="t in xTicks2" :key="'tx2'+t.v">
+          <text :x="t.x" :y="S2H-mg2.bottom+13" text-anchor="middle" fill="#888" font-size="10">{{ t.v }}</text>
+        </g>
+        <g v-for="t in yTicks2" :key="'ty2'+t.v">
+          <text :x="mg2.left-6" :y="t.y+4" text-anchor="end" fill="#888" font-size="10">{{ t.v }}</text>
+        </g>
+        <text :x="S2W/2" :y="S2H-2" text-anchor="middle" fill="#aaa" font-size="11">Period t</text>
+        <text :x="mg2.left-46" :y="S2H/2" text-anchor="middle" fill="#aaa" font-size="11"
+          :transform="`rotate(-90,${mg2.left-46},${S2H/2})`">w_t (promised value)</text>
+        <!-- Legend -->
+        <rect x="300" y="22" width="10" height="10" :fill="colors.yellow" opacity="0.4" />
+        <text x="314" y="31" fill="#aaa" font-size="10">Promise adjusted</text>
+        <rect x="300" y="38" width="10" height="10" :fill="colors.green" opacity="0.4" />
+        <text x="314" y="47" fill="#aaa" font-size="10">High income period</text>
+      </svg>
+
+      <div class="eq-row">
+        <EquationCard label="Promise updating (Thomas-Worrall)" :latex="eqTW" />
+      </div>
+
+      <div class="eq-grid">
+        <EquationCard label="Planner's Bellman (promised value v as state)" :latex="eqPVBell" tag="21.3.4" description="P(v) = maximum expected profit subject to delivering v to agent" color="accent" />
+        <EquationCard label="Promise-keeping constraint" :latex="eqPKConst" tag="21.3.5" description="Average utility across states must deliver at least promised value v" color="green" />
+        <EquationCard label="Self-enforcement (binding)" :latex="eqSEBind" tag="21.3.6" description="Each state-specific promise must exceed autarky — the credibility constraint" color="cyan" />
+        <EquationCard label="Optimal policy (amnesia form)" :latex="eqMemoAmn" tag="21.3.18–19" description="Consumption and promise are max of their constrained and unconstrained values" color="yellow" />
+      </div>
+
+      <div class="insight-box">
+        <strong>Amnesia result:</strong> Unlike full commitment where w_t drifts toward extremes
+        (immiserization), limited commitment creates a stationary distribution of promised values.
+        The range [w_out/(1−β), w_FB] acts as an absorbing set. This stationarity is what makes
+        the Thomas-Worrall contract implementable — promises never become incredible.
+        Higher β expands the sustainable range; lower outside option gives the principal more
+        leverage to smooth consumption.
+      </div>
+
+      <div class="crosslink-card">
+        <div class="crosslink-icon">→</div>
+        <div>
+          <strong>Ch. 22 Alvarez-Jermann:</strong> The outside option here becomes the autarky value
+          in a GE model, determining endogenous debt limits ā(s) that support incentive-compatible
+          allocations without explicit contracts.
+        </div>
+        <div class="crosslink-sep"></div>
+        <div>
+          <strong>Ch. 24 APS:</strong> The IC constraint here (promise must exceed autarky) is the
+          microfoundation of the B(W) self-generation condition — both require
+          continuation values within a sustainable set.
+        </div>
+      </div>
+    </section>
+
+  <EquationDrawer :chapter="21" />
+
+  </div>
+</template>
+
+<style scoped>
+.ch21-wrap { padding: 1rem 1.5rem; }
+.viz-section {
+  background: #111; border: 1px solid #2a2a2a; border-radius: 10px;
+  padding: 1.5rem; margin-bottom: 2rem;
+}
+.section-title { font-size: 1.15rem; font-weight: 600; color: #e8e8e8; margin: 0 0 0.4rem; }
+.section-desc  { font-size: 0.88rem; color: #999; margin: 0 0 1.2rem; line-height: 1.55; }
+
+.s1-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
+.controls-col { flex: 0 0 220px; display: flex; flex-direction: column; gap: 0.6rem; }
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 0.4rem; }
+.stat-card {
+  background: #181818; border: 1px solid #2a2a2a; border-radius: 6px;
+  padding: 0.4rem 0.6rem; display: flex; flex-direction: column; gap: 0.1rem;
+}
+.stat-label { font-size: 0.72rem; color: #666; }
+.stat-value { font-size: 0.92rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.s2-layout { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 0.5rem; flex-wrap: wrap; }
+.controls-s2 { display: flex; flex-direction: column; gap: 0.5rem; flex: 0 0 220px; }
+
+.eq-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0; }
+
+.eq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.6rem;
+  margin: 0.8rem 0;
+}
+
+.insight-box {
+  background: #0f1a14; border-left: 3px solid v-bind('colors.green');
+  padding: 0.75rem 1rem; font-size: 0.87rem; color: #bbb;
+  border-radius: 0 6px 6px 0; line-height: 1.55; margin-bottom: 1rem;
+}
+
+.crosslink-card {
+  display: flex; gap: 1rem; background: #161620; border: 1px solid #2a2a40;
+  border-radius: 8px; padding: 0.9rem 1rem; font-size: 0.85rem; color: #bbb;
+  line-height: 1.5; align-items: flex-start;
+}
+.crosslink-icon { font-size: 1.4rem; color: v-bind('colors.accent'); flex-shrink: 0; }
+.crosslink-sep  { width: 1px; background: #333; align-self: stretch; flex-shrink: 0; }
+</style>
