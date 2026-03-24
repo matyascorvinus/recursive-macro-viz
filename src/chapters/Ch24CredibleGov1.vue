@@ -203,9 +203,9 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
       <div class="s1-layout">
         <!-- Controls -->
         <div class="controls-col">
-          <SliderControl label="β — discount factor" :min="0.1" :max="0.99" :step="0.01" v-model="beta" />
-          <SliderControl label="λ — output weight" :min="0.5" :max="5.5" :step="0.1" v-model="lam" />
-          <SliderControl label="k — output wedge" :min="0.05" :max="1" :step="0.05" v-model="kk" />
+          <SliderControl label="\beta \text{ (discount)}" :min="0.1" :max="0.99" :step="0.01" v-model="beta" />
+          <SliderControl label="\lambda \text{ (output wt.)}" :min="0.5" :max="5.5" :step="0.1" v-model="lam" />
+          <SliderControl label="k \text{ (output wedge)}" :min="0.05" :max="1" :step="0.05" v-model="kk" />
 
           <!-- Credibility status card -->
           <div class="regime-card" :class="credible ? 'regime-ok' : 'regime-fail'">

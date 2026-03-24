@@ -76,11 +76,13 @@ const dlLoPath = computed(() => {
   const s = sigmaC.value, yl = yLo1.value, yh = yHi1.value, ph = pHi1.value
   const ya = ph * yh + (1 - ph) * yl
   const pts = BETA_RANGE.map(b => {
-    const vF = crraU(ya, s) / (1 - b)
-    const vA = crraU(yl, s) / (1 - b)
+    const denom = 1 - b
+    if (denom < 1e-9) return { b, dl: 0 }
+    const vF = crraU(ya, s) / denom
+    const vA = crraU(yl, s) / denom
     const slack = vF - vA
-    const dl = slack <= 0 ? 0 : -slack * (1 - b) / Math.max(crraU(yl + 0.01, s) - crraU(yl, s), 1e-6) * 0.5
-    return { b, dl }
+    const dl = (!isFinite(slack) || slack <= 0) ? 0 : -slack * denom / Math.max(crraU(yl + 0.01, s) - crraU(yl, s), 1e-6) * 0.5
+    return { b, dl: isFinite(dl) ? dl : 0 }
   })
   return pts
 })
@@ -89,35 +91,42 @@ const dlHiPath = computed(() => {
   const s = sigmaC.value, yl = yLo1.value, yh = yHi1.value, ph = pHi1.value
   const ya = ph * yh + (1 - ph) * yl
   const pts = BETA_RANGE.map(b => {
-    const vF = crraU(ya, s) / (1 - b)
-    const vA = crraU(yh, s) / (1 - b)
+    const denom = 1 - b
+    if (denom < 1e-9) return { b, dl: 0 }
+    const vF = crraU(ya, s) / denom
+    const vA = crraU(yh, s) / denom
     const slack = vF - vA
-    const dl = slack >= 0 ? 0 : slack * (1 - b) / Math.max(Math.abs(crraU(yh + 0.01, s) - crraU(yh, s)), 1e-6) * 0.5
-    return { b, dl }
+    const dl = (!isFinite(slack) || slack >= 0) ? 0 : slack * denom / Math.max(Math.abs(crraU(yh + 0.01, s) - crraU(yh, s)), 1e-6) * 0.5
+    return { b, dl: isFinite(dl) ? dl : 0 }
   })
   return pts
 })
 
 const dlExtent = computed(() => {
-  const allVals = [...dlLoPath.value.map(d => d.dl), ...dlHiPath.value.map(d => d.dl)]
-  const lo = Math.min(...allVals)
-  const hi = Math.max(...allVals)
-  const pad = (hi - lo) * 0.1
+  const allVals = [...dlLoPath.value.map(d => d.dl), ...dlHiPath.value.map(d => d.dl)].filter(v => isFinite(v))
+  const lo = allVals.length ? Math.min(...allVals) : -1
+  const hi = allVals.length ? Math.max(...allVals) : 1
+  const range = hi - lo
+  const pad = range > 1e-9 ? range * 0.1 : 0.5
   return { lo: lo - pad, hi: hi + pad }
 })
 
 const xS1 = computed(() => d3.scaleLinear([0.70, 1.00], [mg1.left, S1W - mg1.right]))
 const yS1 = computed(() => d3.scaleLinear([dlExtent.value.lo, dlExtent.value.hi], [S1H - mg1.bottom, mg1.top]))
 
+function safeCoord(v: number | undefined): string {
+  return (typeof v === 'number' && isFinite(v)) ? v.toFixed(1) : '0'
+}
+
 const svgLoPath = computed(() => {
   const pts = dlLoPath.value
   return pts.map((d, i) =>
-    `${i === 0 ? 'M' : 'L'}${xS1.value(d.b).toFixed(1)},${yS1.value(d.dl).toFixed(1)}`).join(' ')
+    `${i === 0 ? 'M' : 'L'}${safeCoord(xS1.value(d.b))},${safeCoord(yS1.value(d.dl))}`).join(' ')
 })
 const svgHiPath = computed(() => {
   const pts = dlHiPath.value
   return pts.map((d, i) =>
-    `${i === 0 ? 'M' : 'L'}${xS1.value(d.b).toFixed(1)},${yS1.value(d.dl).toFixed(1)}`).join(' ')
+    `${i === 0 ? 'M' : 'L'}${safeCoord(xS1.value(d.b))},${safeCoord(yS1.value(d.dl))}`).join(' ')
 })
 
 const zeroY1 = computed(() => yS1.value(0))
@@ -198,9 +207,11 @@ const rfCurves = computed(() => {
 })
 
 const rfExtent = computed(() => {
-  const all = rfCurves.value.reduce<number[]>((acc, d) => { acc.push(d.cm, d.le, d.aut); return acc }, [])
-  const lo = Math.min(...all), hi = Math.max(...all)
-  const pad = (hi - lo) * 0.08
+  const all = rfCurves.value.reduce<number[]>((acc, d) => { acc.push(d.cm, d.le, d.aut); return acc }, []).filter(v => isFinite(v))
+  const lo = all.length ? Math.min(...all) : 0.5
+  const hi = all.length ? Math.max(...all) : 2
+  const range = hi - lo
+  const pad = range > 1e-9 ? range * 0.08 : 0.1
   return { lo: lo - pad, hi: hi + pad }
 })
 
@@ -209,7 +220,7 @@ const yS2 = computed(() => d3.scaleLinear([rfExtent.value.lo, rfExtent.value.hi]
 
 function makeSvgPath(pts: Array<{b: number; v: number}>): string {
   return pts.map((d, i) =>
-    `${i === 0 ? 'M' : 'L'}${xS2.value(d.b).toFixed(1)},${yS2.value(d.v).toFixed(1)}`).join(' ')
+    `${i === 0 ? 'M' : 'L'}${safeCoord(xS2.value(d.b))},${safeCoord(yS2.value(d.v))}`).join(' ')
 }
 
 const cmPath = computed(() => makeSvgPath(rfCurves.value.map(d => ({ b: d.b, v: d.cm }))))
@@ -240,10 +251,15 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
 </script>
 
 <template>
-  <div class="ch22-wrap">
+  <div class="chapter-page">
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 22</div>
+      <h1 class="ch-title">Equilibrium with Recursive Contracts</h1>
+      <p class="ch-subtitle">Alvarez-Jermann limited enforcement, endogenous debt limits, asset pricing with frictions</p>
+    </header>
 
     <!-- ══ Section 1: Endogenous Debt Limits ═══════════════════════════════ -->
-    <section class="viz-section">
+    <section class="section">
       <h2 class="section-title">Competitive Equilibrium with Enforcement Frictions: Endogenous Debt Limits</h2>
       <p class="section-desc">
         Alvarez-Jermann (2000): agents cannot commit to repay debts — only the threat of being
@@ -256,11 +272,11 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
 
       <div class="s1-layout">
         <div class="controls-col">
-          <SliderControl label="β — discount factor" :min="0.70" :max="0.99" :step="0.01" v-model="beta1" />
-          <SliderControl label="σ — CRRA coefficient" :min="0.5" :max="4" :step="0.1" v-model="sigmaC" />
-          <SliderControl label="y_H — high endowment" :min="1.0" :max="2.5" :step="0.05" v-model="yHi1" />
-          <SliderControl label="y_L — low endowment" :min="0.1" :max="0.9" :step="0.05" v-model="yLo1" />
-          <SliderControl label="p_H — prob high state" :min="0.1" :max="0.9" :step="0.05" v-model="pHi1" />
+          <SliderControl label="\beta \text{ (discount)}" :min="0.70" :max="0.99" :step="0.01" v-model="beta1" />
+          <SliderControl label="\sigma \text{ (CRRA)}" :min="0.5" :max="4" :step="0.1" v-model="sigmaC" />
+          <SliderControl label="y_H \text{ (high)}" :min="1.0" :max="2.5" :step="0.05" v-model="yHi1" />
+          <SliderControl label="y_L \text{ (low)}" :min="0.1" :max="0.9" :step="0.05" v-model="yLo1" />
+          <SliderControl label="p_H \text{ (prob high)}" :min="0.1" :max="0.9" :step="0.05" v-model="pHi1" />
 
           <div class="stat-grid">
             <div class="stat-card">
@@ -351,7 +367,7 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
     </section>
 
     <!-- ══ Section 2: Asset Pricing with Frictions ══════════════════════════ -->
-    <section class="viz-section">
+    <section class="section">
       <h2 class="section-title">Asset Pricing with Enforcement Frictions: The Liquidity Premium</h2>
       <p class="section-desc">
         Limited enforcement drives a wedge between the frictionless risk-free rate (1/β) and the
@@ -362,10 +378,10 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
 
       <div class="s2-layout">
         <div class="controls-s2">
-          <SliderControl label="β — discount factor" :min="0.70" :max="0.99" :step="0.01" v-model="beta2" />
-          <SliderControl label="σ — CRRA" :min="0.5" :max="5" :step="0.1" v-model="sigmaC2" />
-          <SliderControl label="Income std dev" :min="0.05" :max="0.8" :step="0.05" v-model="yStd" />
-          <SliderControl label="p_Lo — prob low state" :min="0.05" :max="0.5" :step="0.05" v-model="pLo2" />
+          <SliderControl label="\beta \text{ (discount)}" :min="0.70" :max="0.99" :step="0.01" v-model="beta2" />
+          <SliderControl label="\sigma \text{ (CRRA)}" :min="0.5" :max="5" :step="0.1" v-model="sigmaC2" />
+          <SliderControl label="\sigma_y \text{ (income std)}" :min="0.05" :max="0.8" :step="0.05" v-model="yStd" />
+          <SliderControl label="p_L \text{ (prob low)}" :min="0.05" :max="0.5" :step="0.05" v-model="pLo2" />
 
           <div class="stat-grid">
             <div class="stat-card">
@@ -473,13 +489,13 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
 </template>
 
 <style scoped>
-.ch22-wrap { padding: 1rem 1.5rem; }
-.viz-section {
-  background: #111; border: 1px solid #2a2a2a; border-radius: 10px;
-  padding: 1.5rem; margin-bottom: 2rem;
-}
-.section-title { font-size: 1.15rem; font-weight: 600; color: #e8e8e8; margin: 0 0 0.4rem; }
-.section-desc  { font-size: 0.88rem; color: #999; margin: 0 0 1.2rem; line-height: 1.55; }
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
+.section { display: flex; flex-direction: column; gap: 16px; }
+.section-title { font-size: 17px; font-weight: 600; color: var(--text); }
+.section-desc  { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.6; }
 
 .s1-layout { display: flex; gap: 1.5rem; align-items: flex-start; }
 .controls-col { flex: 0 0 220px; display: flex; flex-direction: column; gap: 0.6rem; }

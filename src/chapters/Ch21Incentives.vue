@@ -291,11 +291,11 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
 
       <div class="s1-layout">
         <div class="controls-col">
-          <SliderControl label="σ — CRRA coefficient" :min="0.5" :max="4" :step="0.1" v-model="sigma" />
-          <SliderControl label="p_H — P(y_H | e_H)" :min="0.5" :max="0.99" :step="0.01" v-model="pH" />
-          <SliderControl label="p_L — P(y_H | e_L)" :min="0.05" :max="0.45" :step="0.01" v-model="pL" />
-          <SliderControl label="ū — reservation utility" :min="-3" :max="-0.1" :step="0.1" v-model="uBar" />
-          <SliderControl label="g(e_H) — effort cost" :min="0.05" :max="1.5" :step="0.05" v-model="gHigh" />
+          <SliderControl label="\sigma \text{ (CRRA)}" :min="0.5" :max="4" :step="0.1" v-model="sigma" />
+          <SliderControl label="p_H \text{ (prob } y_H|e_H\text{)}" :min="0.5" :max="0.99" :step="0.01" v-model="pH" />
+          <SliderControl label="p_L \text{ (prob } y_H|e_L\text{)}" :min="0.05" :max="0.45" :step="0.01" v-model="pL" />
+          <SliderControl label="\bar{u} \text{ (reservation)}" :min="-3" :max="-0.1" :step="0.1" v-model="uBar" />
+          <SliderControl label="g(e_H) \text{ (effort cost)}" :min="0.05" :max="1.5" :step="0.05" v-model="gHigh" />
 
           <div class="stat-grid">
             <div class="stat-card">
@@ -416,10 +416,10 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
 
       <div class="s2-layout">
         <div class="controls-s2">
-          <SliderControl label="β — discount factor" :min="0.7" :max="0.99" :step="0.01" v-model="beta2" />
-          <SliderControl label="y_L — low income" :min="0.1" :max="0.9" :step="0.05" v-model="yLow" />
-          <SliderControl label="y_H — high income" :min="1.0" :max="2.5" :step="0.05" v-model="yHigh" />
-          <SliderControl label="ū_out — outside option" :min="-3" :max="-0.3" :step="0.1" v-model="uOut" />
+          <SliderControl label="\beta \text{ (discount)}" :min="0.7" :max="0.99" :step="0.01" v-model="beta2" />
+          <SliderControl label="y_L \text{ (low)}" :min="0.1" :max="0.9" :step="0.05" v-model="yLow" />
+          <SliderControl label="y_H \text{ (high)}" :min="1.0" :max="2.5" :step="0.05" v-model="yHigh" />
+          <SliderControl label="\bar{u}_{out} \text{ (outside)}" :min="-3" :max="-0.3" :step="0.1" v-model="uOut" />
         </div>
         <StepAnimator
           :state="simState"

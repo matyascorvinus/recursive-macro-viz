@@ -242,9 +242,9 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
         <div class="controls-col">
           <SliderControl label="\rho — AR(1) persistence" :min="0.5" :max="0.99" :step="0.01" v-model="rhoY" :decimals="2" />
           <SliderControl label="\sigma_y — shock volatility" :min="0.001" :max="0.05" :step="0.001" v-model="sigY" :decimals="3" />
-          <SliderControl label="b — UI benefit (standard)" :min="0.1" :max="0.9" :step="0.02" v-model="bShim" :decimals="2" />
+          <SliderControl label="b \text{ (UI benefit)}" :min="0.1" :max="0.9" :step="0.02" v-model="bShim" :decimals="2" />
           <SliderControl label="\eta — matching elasticity" :min="0.1" :max="0.9" :step="0.02" v-model="eta" :decimals="2" />
-          <SliderControl label="s — separation rate" :min="0.01" :max="0.10" :step="0.005" v-model="s" :decimals="3" />
+          <SliderControl label="s \text{ (separation)}" :min="0.01" :max="0.10" :step="0.005" v-model="s" :decimals="3" />
 
           <div class="amp-card">
             <div class="amp-row">
@@ -342,9 +342,9 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
 
       <div class="s2-layout">
         <div class="controls-col">
-          <SliderControl label="b/y — UI benefit ratio" :min="0.50" :max="0.99" :step="0.01" v-model="byRatio" :decimals="2" />
+          <SliderControl label="b/y \text{ (benefit ratio)}" :min="0.50" :max="0.99" :step="0.01" v-model="byRatio" :decimals="2" />
           <SliderControl label="\eta — matching elasticity" :min="0.1" :max="0.9" :step="0.02" v-model="eta" :decimals="2" />
-          <SliderControl label="s — separation rate" :min="0.01" :max="0.10" :step="0.005" v-model="s" :decimals="3" />
+          <SliderControl label="s \text{ (separation)}" :min="0.01" :max="0.10" :step="0.005" v-model="s" :decimals="3" />
 
           <div class="hm-card-grid">
             <div class="hm-card">

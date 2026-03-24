@@ -290,10 +290,15 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
 </script>
 
 <template>
-  <div class="ch27-wrap">
+  <div class="chapter-page">
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 27</div>
+      <h1 class="ch-title">Fiscal-Monetary Theories of Inflation</h1>
+      <p class="ch-subtitle">Seigniorage Laffer curve, ten monetary doctrines, unpleasant monetarist arithmetic</p>
+    </header>
 
     <!-- ══ Section 1: Seigniorage Laffer Curve ══════════════════════════════ -->
-    <section class="viz-section">
+    <section class="section">
       <h2 class="section-title">Seigniorage Laffer Curve &amp; Ten Monetary Doctrines</h2>
       <p class="section-desc">
         In the shopping-time model, money demand falls with inflation: M/P ≈ c·e<sup>−α<sub>m</sub>π</sup>.
@@ -306,9 +311,9 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
 
       <div class="s1-layout">
         <div class="controls-col">
-          <SliderControl label="αm — money demand elasticity" :min="0.5" :max="3.5" :step="0.05" v-model="alphaM" />
-          <SliderControl label="d — government deficit" :min="0.00" :max="0.15" :step="0.005" v-model="deficit" />
-          <SliderControl label="π — current inflation" :min="0.0" :max="3.5" :step="0.02" v-model="piCur" />
+          <SliderControl label="\alpha_m \text{ (money elast.)}" :min="0.5" :max="3.5" :step="0.05" v-model="alphaM" />
+          <SliderControl label="d \text{ (deficit)}" :min="0.00" :max="0.15" :step="0.005" v-model="deficit" />
+          <SliderControl label="\pi \text{ (inflation)}" :min="0.0" :max="3.5" :step="0.02" v-model="piCur" />
 
           <div class="stat-grid">
             <div class="stat-card">
@@ -444,7 +449,7 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
     </section>
 
     <!-- ══ Section 2: Unpleasant Monetarist Arithmetic ══════════════════════ -->
-    <section class="viz-section">
+    <section class="section">
       <h2 class="section-title">Unpleasant Monetarist Arithmetic (Sargent-Wallace 1981)</h2>
       <p class="section-desc">
         The government budget constraint D<sub>t</sub> = S<sub>t</sub> + B<sub>t+1</sub>/R − B<sub>t</sub>
@@ -459,10 +464,10 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
 
       <div class="s2-layout">
         <div class="controls-col">
-          <SliderControl label="d — primary deficit" :min="0.01" :max="0.12" :step="0.005" v-model="deficitUMA" />
-          <SliderControl label="B₀ — initial debt/GDP" :min="0.1" :max="1.0" :step="0.05" v-model="b0" />
-          <SliderControl label="r — real interest rate" :min="0.01" :max="0.08" :step="0.005" v-model="realR" />
-          <SliderControl label="T — tight period length" :min="5" :max="35" :step="1" v-model="tightLen" />
+          <SliderControl label="d \text{ (primary deficit)}" :min="0.01" :max="0.12" :step="0.005" v-model="deficitUMA" />
+          <SliderControl label="B_0 \text{ (debt/GDP)}" :min="0.1" :max="1.0" :step="0.05" v-model="b0" />
+          <SliderControl label="r \text{ (real rate)}" :min="0.01" :max="0.08" :step="0.005" v-model="realR" />
+          <SliderControl label="T \text{ (tight period)}" :min="5" :max="35" :step="1" v-model="tightLen" />
 
           <StepAnimator
             :state="animState"
@@ -558,26 +563,21 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
 </template>
 
 <style scoped>
-.ch27-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-  padding: 0 0 32px;
-}
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 
-.viz-section {
+.section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 .section-title {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text);
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 8px;
-  margin: 0;
 }
 
 .subsection-title {
@@ -588,11 +588,10 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
 }
 
 .section-desc {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.6;
   margin: 0;
-  
 }
 
 /* ── Section 1 layout ── */

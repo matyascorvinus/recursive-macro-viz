@@ -250,10 +250,10 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
 
       <div class="s1-layout">
         <div class="controls-col">
-          <SliderControl label="g — fiscal pressure" :min="0.15" :max="0.55" :step="0.01" v-model="gFiscal" />
-          <SliderControl label="τ_max — max tax" :min="0.1" :max="0.4" :step="0.01" v-model="tauMax" />
-          <SliderControl label="M — money stock" :min="0.5" :max="2" :step="0.05" v-model="M_money" />
-          <SliderControl label="β — discount factor" :min="0.7" :max="0.99" :step="0.01" v-model="betaC" />
+          <SliderControl label="g \text{ (fiscal)}" :min="0.15" :max="0.55" :step="0.01" v-model="gFiscal" />
+          <SliderControl label="\tau_{max} \text{ (max tax)}" :min="0.1" :max="0.4" :step="0.01" v-model="tauMax" />
+          <SliderControl label="M \text{ (money stock)}" :min="0.5" :max="2" :step="0.05" v-model="M_money" />
+          <SliderControl label="\beta \text{ (discount)}" :min="0.7" :max="0.99" :step="0.01" v-model="betaC" />
 
           <div class="stat-grid2">
             <div class="stat-card">
@@ -371,8 +371,8 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
       </p>
 
       <div class="roman-controls">
-        <SliderControl label="Antonine Plague shock Δg (165 CE)" :min="0" :max="0.3" :step="0.01" v-model="antoninePlague" />
-        <SliderControl label="3rd-century crisis Δg (235 CE)" :min="0" :max="0.4" :step="0.01" v-model="crisisShock" />
+        <SliderControl label="\Delta g \text{ (Antonine 165)}" :min="0" :max="0.3" :step="0.01" v-model="antoninePlague" />
+        <SliderControl label="\Delta g \text{ (crisis 235)}" :min="0" :max="0.4" :step="0.01" v-model="crisisShock" />
       </div>
 
       <svg viewBox="0 0 640 320" style="width:100%;height:auto">

@@ -196,12 +196,12 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
       </p>
 
       <div class="controls-row">
-        <SliderControl label="β — discount" :min="0.8" :max="0.99" :step="0.01" v-model="betaP" />
-        <SliderControl label="σ — CRRA" :min="0.5" :max="4" :step="0.1" v-model="sigmaP" />
-        <SliderControl label="g_Hi" :min="0.15" :max="0.5" :step="0.01" v-model="gHi" />
-        <SliderControl label="g_Lo" :min="0.05" :max="0.25" :step="0.01" v-model="gLo" />
-        <SliderControl label="P(Hi|Hi)" :min="0.5" :max="0.99" :step="0.01" v-model="pHH" />
-        <SliderControl label="P(Lo|Lo)" :min="0.5" :max="0.99" :step="0.01" v-model="pLL" />
+        <SliderControl label="\beta \text{ (discount)}" :min="0.8" :max="0.99" :step="0.01" v-model="betaP" />
+        <SliderControl label="\sigma \text{ (CRRA)}" :min="0.5" :max="4" :step="0.1" v-model="sigmaP" />
+        <SliderControl label="g_H \text{ (high)}" :min="0.15" :max="0.5" :step="0.01" v-model="gHi" />
+        <SliderControl label="g_L \text{ (low)}" :min="0.05" :max="0.25" :step="0.01" v-model="gLo" />
+        <SliderControl label="P(H|H)" :min="0.5" :max="0.99" :step="0.01" v-model="pHH" />
+        <SliderControl label="P(L|L)" :min="0.5" :max="0.99" :step="0.01" v-model="pLL" />
       </div>
 
       <!-- Stat cards -->

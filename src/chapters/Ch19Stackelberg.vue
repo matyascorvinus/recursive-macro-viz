@@ -261,9 +261,9 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
       <div class="sec1-layout">
         <!-- Left: sliders + stat cards -->
         <div class="controls-col">
-          <SliderControl label="λ — output weight" :min="0.5" :max="5" :step="0.1" v-model="lambda" />
-          <SliderControl label="k — output wedge" :min="0.05" :max="1" :step="0.05" v-model="kParam" />
-          <SliderControl label="π₀ᵉ — start expectation" :min="0" :max="piMax * 0.9" :step="0.1" v-model="pi_e0" />
+          <SliderControl label="\lambda \text{ (output wt.)}" :min="0.5" :max="5" :step="0.1" v-model="lambda" />
+          <SliderControl label="k \text{ (output wedge)}" :min="0.05" :max="1" :step="0.05" v-model="kParam" />
+          <SliderControl label="\pi_0^e \text{ (init. expect.)}" :min="0" :max="piMax * 0.9" :step="0.1" v-model="pi_e0" />
 
           <div class="stat-grid">
             <div class="stat-card">
@@ -396,9 +396,9 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
       </p>
 
       <div class="sim-controls">
-        <SliderControl label="ρₖ — persistence of k" :min="0" :max="0.98" :step="0.02" v-model="rhoK" />
-        <SliderControl label="β — discount factor" :min="0.7" :max="0.99" :step="0.01" v-model="beta2" />
-        <SliderControl label="t* — cheat period" :min="5" :max="55" :step="1" v-model="cheatT" />
+        <SliderControl label="\rho_k \text{ (persistence)}" :min="0" :max="0.98" :step="0.02" v-model="rhoK" />
+        <SliderControl label="\beta \text{ (discount)}" :min="0.7" :max="0.99" :step="0.01" v-model="beta2" />
+        <SliderControl label="t^* \text{ (cheat period)}" :min="5" :max="55" :step="1" v-model="cheatT" />
       </div>
 
       <!-- Inflation paths chart -->

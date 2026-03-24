@@ -255,10 +255,15 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
 </script>
 
 <template>
-  <div class="ch28-wrap">
+  <div class="chapter-page">
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 28</div>
+      <h1 class="ch-title">Credit and Currency</h1>
+      <p class="ch-subtitle">Townsend turnpike model, inside vs outside money, real bills doctrine, banking fragility</p>
+    </header>
 
     <!-- ══ Section 1: Townsend Turnpike ═════════════════════════════════════ -->
-    <section class="viz-section">
+    <section class="section">
       <h2 class="section-title">Townsend Turnpike: Credit vs Currency</h2>
       <p class="section-desc">
         In the turnpike model, agents differ by mobility. <em>Traders</em> move across locations
@@ -272,10 +277,10 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
 
       <div class="s1-layout">
         <div class="controls-col">
-          <SliderControl label="π — inflation rate" :min="-0.05" :max="0.5" :step="0.01" v-model="piInfl" />
-          <SliderControl label="ξ — credit monitoring cost" :min="0.0" :max="0.3" :step="0.01" v-model="xiCredit" />
-          <SliderControl label="y_farmer/y_trader — income ratio" :min="0.5" :max="5.0" :step="0.1" v-model="yRatio" />
-          <SliderControl label="n_trader — trader fraction" :min="0.1" :max="0.9" :step="0.05" v-model="nTrader" />
+          <SliderControl label="\pi \text{ (inflation)}" :min="-0.05" :max="0.5" :step="0.01" v-model="piInfl" />
+          <SliderControl label="\xi \text{ (monitor cost)}" :min="0.0" :max="0.3" :step="0.01" v-model="xiCredit" />
+          <SliderControl label="y_f/y_t \text{ (income ratio)}" :min="0.5" :max="5.0" :step="0.1" v-model="yRatio" />
+          <SliderControl label="n_t \text{ (trader frac.)}" :min="0.1" :max="0.9" :step="0.05" v-model="nTrader" />
 
           <div class="stat-grid">
             <div class="stat-card">
@@ -375,7 +380,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
     </section>
 
     <!-- ══ Section 2: Inside vs Outside Money ═══════════════════════════════ -->
-    <section class="viz-section">
+    <section class="section">
       <h2 class="section-title">Inside vs Outside Money: The Money Multiplier</h2>
       <p class="section-desc">
         <em>Outside money</em> M is created by the government (fiat currency).
@@ -390,9 +395,9 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
 
       <div class="s2-layout">
         <div class="controls-col">
-          <SliderControl label="M — outside money" :min="50" :max="300" :step="10" v-model="outsideM" />
-          <SliderControl label="rr — reserve ratio" :min="0.01" :max="1.0" :step="0.01" v-model="reserveRr" />
-          <SliderControl label="Y — real output" :min="0.5" :max="3.0" :step="0.1" v-model="productivity" />
+          <SliderControl label="M \text{ (outside money)}" :min="50" :max="300" :step="10" v-model="outsideM" />
+          <SliderControl label="rr \text{ (reserve ratio)}" :min="0.01" :max="1.0" :step="0.01" v-model="reserveRr" />
+          <SliderControl label="Y \text{ (output)}" :min="0.5" :max="3.0" :step="0.1" v-model="productivity" />
 
           <div class="stat-grid">
             <div class="stat-card">
@@ -496,7 +501,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
     </section>
 
     <!-- ══ Section 3: Banking Crisis Animation ══════════════════════════════ -->
-    <section class="viz-section">
+    <section class="section">
       <h2 class="section-title">Banking Crisis: Reserve Shock &amp; Bank Run Dynamics</h2>
       <p class="section-desc">
         A reserve shock Δrr (e.g. a liquidity crisis) forces the bank to liquidate loans at a
@@ -508,9 +513,9 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
 
       <div class="s3-layout">
         <div class="controls-col">
-          <SliderControl label="rr — initial reserve ratio" :min="0.05" :max="0.5" :step="0.01" v-model="reserveRr" />
-          <SliderControl label="Δrr — reserve shock" :min="0.01" :max="0.3" :step="0.005" v-model="rrShock" />
-          <SliderControl label="withdrawal fraction/period" :min="0.02" :max="0.3" :step="0.01" v-model="withdrawFrac" />
+          <SliderControl label="rr \text{ (init. reserve)}" :min="0.05" :max="0.5" :step="0.01" v-model="reserveRr" />
+          <SliderControl label="\Delta rr \text{ (shock)}" :min="0.01" :max="0.3" :step="0.005" v-model="rrShock" />
+          <SliderControl label="w \text{ (withdrawal frac.)}" :min="0.02" :max="0.3" :step="0.01" v-model="withdrawFrac" />
 
           <StepAnimator
             :state="animState2"
@@ -600,34 +605,28 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
 </template>
 
 <style scoped>
-.ch28-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
-  padding: 0 0 32px;
-}
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 
-.viz-section {
+.section {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 .section-title {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text);
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 8px;
-  margin: 0;
 }
 
 .section-desc {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--muted);
-  line-height: 1.7;
+  line-height: 1.6;
   margin: 0;
-  
 }
 
 /* ── layouts ── */

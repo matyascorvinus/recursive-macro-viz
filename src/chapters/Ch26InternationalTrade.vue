@@ -270,10 +270,10 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
 
       <div class="s1-layout">
         <div class="controls-col">
-          <SliderControl label="β — discount factor" :min="0.50" :max="0.99" :step="0.01" v-model="beta1" />
-          <SliderControl label="κ — trade gains" :min="0.1" :max="3.0" :step="0.1" v-model="kappa" />
-          <SliderControl label="τ_max — Nash tariff" :min="0.1" :max="0.8" :step="0.05" v-model="TAU_MAX" />
-          <SliderControl label="N — countries" :min="2" :max="10" :step="1" v-model="nCtry" />
+          <SliderControl label="\beta \text{ (discount)}" :min="0.50" :max="0.99" :step="0.01" v-model="beta1" />
+          <SliderControl label="\kappa \text{ (trade gains)}" :min="0.1" :max="3.0" :step="0.1" v-model="kappa" />
+          <SliderControl label="\tau_{max} \text{ (Nash tariff)}" :min="0.1" :max="0.8" :step="0.05" v-model="TAU_MAX" />
+          <SliderControl label="N \text{ (countries)}" :min="2" :max="10" :step="1" v-model="nCtry" />
 
           <div class="regime-card" :class="credible ? 'regime-ok' : 'regime-fail'">
             <div class="regime-icon">{{ credible ? '✓' : '✗' }}</div>
@@ -369,10 +369,10 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
       </p>
 
       <div class="s2-controls">
-        <SliderControl label="β — discount factor" :min="0.50" :max="0.99" :step="0.01" v-model="beta2" />
-        <SliderControl label="ρ — liberalisation speed" :min="0.5" :max="0.99" :step="0.01" v-model="rho" />
-        <SliderControl label="κ — trade gains" :min="0.1" :max="3.0" :step="0.1" v-model="kappaG" />
-        <SliderControl label="τ₀ — initial tariff" :min="0.1" :max="0.8" :step="0.05" v-model="tauInit" />
+        <SliderControl label="\beta \text{ (discount)}" :min="0.50" :max="0.99" :step="0.01" v-model="beta2" />
+        <SliderControl label="\rho \text{ (liberal. speed)}" :min="0.5" :max="0.99" :step="0.01" v-model="rho" />
+        <SliderControl label="\kappa \text{ (trade gains)}" :min="0.1" :max="3.0" :step="0.1" v-model="kappaG" />
+        <SliderControl label="\tau_0 \text{ (init. tariff)}" :min="0.1" :max="0.8" :step="0.05" v-model="tauInit" />
       </div>
 
       <!-- Tariff path chart -->

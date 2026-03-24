@@ -228,10 +228,10 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
 
       <div class="s1-layout">
         <div class="controls-col">
-          <SliderControl label="λ — search efficiency" :min="0.1" :max="1.0" :step="0.05" v-model="lam" />
-          <SliderControl label="β — discount factor" :min="0.80" :max="0.99" :step="0.01" v-model="beta" />
-          <SliderControl label="V_E — employment value" :min="5" :max="20" :step="0.5" v-model="vE" />
-          <SliderControl label="w̄ — promised value" :min="0.5" :max="5" :step="0.1" v-model="wRes" />
+          <SliderControl label="\lambda \text{ (search eff.)}" :min="0.1" :max="1.0" :step="0.05" v-model="lam" />
+          <SliderControl label="\beta \text{ (discount)}" :min="0.80" :max="0.99" :step="0.01" v-model="beta" />
+          <SliderControl label="V_E \text{ (employ. val.)}" :min="5" :max="20" :step="0.5" v-model="vE" />
+          <SliderControl label="\bar{w} \text{ (promised)}" :min="0.5" :max="5" :step="0.1" v-model="wRes" />
 
           <div class="stat-grid">
             <div class="stat-card">
