@@ -283,7 +283,7 @@ const eqShoppingTime = '1 = \\ell_t + s_t,\\quad s_t = H\\!\\left(c_t,\\, \\frac
 // Euler equation for bonds (27.2.11) and money demand (27.2.17)
 const eqEuler = 'R_t = \\frac{1}{\\beta}\\frac{u_c(t) - u_\\ell(t)H_c(t)}{u_c(t+1)-u_\\ell(t+1)H_c(t+1)},\\quad \\frac{m_{t+1}}{p_t} = F\\!\\left(c_t,\\frac{R_{mt}}{R_t}\\right)'
 // Price Level Determination — FTPL (27.2.23)
-const eqFTPL = '\\frac{M_0}{p_0} = f(R_{ss}) - (g + B_0 - \\tau_0) + \\frac{B}{R}'
+const eqFTPL = '\\frac{B_0}{p_0} = f(R_{ss}) - (g + B_0 - \\tau_0) + \\frac{B}{R}'
 // Stationary equilibrium seigniorage (27.2.22)
 const eqStatEq = 'g - \\tau + B\\frac{R-1}{R} = f(R_{ss})(1 - R_{ss})'
 // Open-market neutrality (27.3.1)
