@@ -20,6 +20,7 @@ import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // SECTION 1: RICCATI CONVERGENCE
@@ -338,6 +339,16 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
         <span class="text-accent">The workhorse of linear macro theory.</span>
       </p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 5 studies the special case where state transitions are linear and the return function is quadratic. This LQ structure yields closed-form solutions: the optimal policy is linear in the state, and the value function is quadratic. LQ DP is the workhorse for DSGE linearization, optimal control, and Ricardian equivalence proofs."
+      :keyIdeas="[
+        'The LQ problem: minimize Σ β^t (x\'Qx + u\'Ru) subject to x_{t+1} = Ax_t + Bu_t. The solution is a linear feedback rule u_t = -Fx_t where F depends on Q, R, A, B via the algebraic Riccati equation.',
+        'The Riccati equation P = Q + β A\'PA − β A\'PB(R + β B\'PB)^{-1}B\'PA can be solved by iterating from P=0 (value function iteration for LQ problems). Convergence is guaranteed when (A,B) is stabilizable.',
+        'LQ DP underlies the Kalman filter: the dual problem of optimal state estimation under Gaussian noise has exactly the same mathematical structure as optimal control, with the Riccati equation appearing in both.',
+        'Certainty equivalence: in LQ models, optimal decisions don\'t depend on the variance of shocks — only their means matter. This breaks down with nonlinearities or non-quadratic preferences.'
+      ]"
+    />
 
     <!-- ══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: RICCATI CONVERGENCE                           -->

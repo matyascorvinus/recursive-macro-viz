@@ -20,6 +20,7 @@ import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 const router = useRouter()
 
@@ -426,6 +427,16 @@ const jovBandPath = computed(() => {
         <span class="text-accent">The canonical model of labor market dynamics.</span>
       </p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 6 develops the theory of search and matching in labor markets. Workers and firms are heterogeneous, and meetings are frictionless in neoclassical models but take time in search models. The McCall model derives the optimal reservation wage: accept any job offer above a threshold, reject otherwise. This framework is the foundation for all modern unemployment theory."
+      :keyIdeas="[
+        'The optimal stopping problem: unemployed workers receive wage offers w drawn from F(w) each period. The value of unemployment satisfies V_u = b + β[∫ max(V(w), V_u) dF(w)], where b is unemployment benefit.',
+        'The reservation wage w* satisfies V(w*) = V_u — you are indifferent between accepting and continuing to search. Any wage above w* is accepted; any below is rejected.',
+        'Higher unemployment benefits, lower discount rates (more patient workers), or better offer distributions all raise w* — workers become more selective. This illustrates the trade-off between insurance and incentives.',
+        'The Bellman equation for a matched worker: V(w) = w/(1-β) (permanent employment) or more generally includes separation risk and on-the-job search.'
+      ]"
+    />
 
     <!-- ══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: McCALL RESERVATION WAGE                       -->

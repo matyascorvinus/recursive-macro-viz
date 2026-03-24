@@ -7,6 +7,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 const router = useRouter()
 
@@ -236,6 +237,16 @@ const paramLatex = computed(
       <h1 class="ch-title">Overview</h1>
       <p class="ch-subtitle">The common ancestor of all recursive methods — a preview of every theme in L&amp;S</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 1 maps the entire book: it introduces the recursive approach to dynamic economics, where problems are solved by finding value functions and policy rules that satisfy Bellman equations. Every subsequent chapter applies this toolkit to a specific economic question — from asset pricing to unemployment insurance."
+      :keyIdeas="[
+        'Recursive methods replace sequences of decisions with a single functional equation: the Bellman equation V(s) = max{r(s,a) + βV(s\')}. Once you find V, optimal policy follows automatically.',
+        'The state variable s is the key concept. It summarizes all information relevant to future payoffs — compressing the past into a single number or vector.',
+        'The prerequisite graph in the visualization shows how ideas build on each other. Dynamic programming (Ch 3–5) underpins almost everything; completing markets (Ch 8) and search (Ch 6) branch into the book\'s applied chapters.',
+        'The book uses two solution strategies throughout: value function iteration (guess V, apply Bellman, repeat until convergence) and the Euler equation approach (use first-order conditions directly).'
+      ]"
+    />
 
     <!-- ── Book Map Section ── -->
     <section class="section">

@@ -8,6 +8,7 @@ import EquationCard from '@/components/EquationCard.vue'
 import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Parameters ────────────────────────────────────────────────────────────────
 const betaP   = ref(0.95)   // discount factor
@@ -184,6 +185,16 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
 
 <template>
   <div class="ch20-wrap">
+
+    <ChapterIntro
+      overview="Chapter 20 returns to optimal fiscal policy with a focus on the dynamic consistency problem. The government wants to commit to low capital taxes but will always be tempted to renege ex post. The chapter derives how the promise-keeping constraints from past announcements shape current tax policy, introducing the 'Ramsey multiplier' as a state variable."
+      :keyIdeas="[
+        'The Ramsey program with commitment: the government maximizes welfare subject to the representative agent\'s Euler equations as constraints (the primal approach). Optimal taxes are described by a shadow price λ on the budget constraint that is constant across time.',
+        'The Lucas-Stokey recursive structure: by including the value of government promises (the marginal utility of wealth μ_t) as a state variable, the Ramsey problem becomes recursive. Policy today depends on inherited promises, not just current fundamentals.',
+        'Taxation of assets: with commitment, initial wealth can be taxed as a lump sum (no distortion) but future capital income should be taxed at zero in the long run. The initial capital levy pins down the long-run tax structure.',
+        'Without commitment (Markov perfect): capital tax rates vary with the capital stock and never fully converge to zero. The government repeatedly faces the temptation to levy capital taxes, creating a hold-up problem that depresses investment.'
+      ]"
+    />
 
     <!-- ══ Section 1: Three Tax Regimes ════════════════════════════════════ -->
     <section class="viz-section">

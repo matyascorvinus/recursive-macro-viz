@@ -14,6 +14,7 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // PARAMETERS
@@ -180,6 +181,16 @@ const inefPath = computed(() => {
       <h1 class="ch-title">Overlapping Generations</h1>
       <p class="ch-subtitle">Diamond OLG equilibrium, savings dynamics, dynamic efficiency, golden rule</p>
     </header>
+
+    <ChapterIntro
+      overview="The overlapping generations (OLG) model places two cohorts — young workers and old retirees — in each period. Unlike the infinitely-lived representative agent, OLG economies can be dynamically inefficient: the capital stock may exceed the Golden Rule level, with everyone made better off by transferring resources from old to young. This is the theoretical foundation for Social Security and intergenerational redistribution."
+      :keyIdeas="[
+        'Young agents earn wage w(k_t), save s_t, and consume when old. Capital market clearing k_{t+1} = s_t gives the law of motion. The OLG steady state k* solves k = s(w(k)) — it can lie above or below the Golden Rule.',
+        'The Golden Rule capital stock k_GR maximizes steady-state consumption: f\'(k_GR) = δ (or n+δ with growth). If k* > k_GR, the economy is dynamically inefficient — investing less would increase consumption for all generations.',
+        'Dynamic inefficiency is possible in OLG because there is no bequest motive connecting generations. Each generation saves \'too much\' since they can\'t leave assets to future generations that they care about.',
+        'Social Security (pay-as-you-go transfers from young to old) can improve welfare in a dynamically inefficient economy by effectively reducing over-saving — but in an efficient economy it crowds out capital.'
+      ]"
+    />
 
     <!-- SECTION 1: PHASE DIAGRAM -->
     <section class="section">

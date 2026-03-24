@@ -12,6 +12,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // MODEL PARAMETERS
@@ -347,6 +348,16 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
       <h1 class="ch-title">Incomplete Markets (Aiyagari)</h1>
       <p class="ch-subtitle">Buffer-stock saving, stationary wealth distribution, Lorenz curve, Gini</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 18 studies general equilibrium with incomplete asset markets. When agents cannot fully insure against idiosyncratic risk, prices and allocations differ systematically from the Arrow-Debreu benchmark. The chapter covers the Bewley-Aiyagari model (incomplete markets with capital), constrained efficiency, and the welfare costs of market incompleteness."
+      :keyIdeas="[
+        'Aiyagari (1994) equilibrium: the interest rate r is endogenously lower than the discount rate ρ in the incomplete markets steady state. Precautionary saving creates excess capital demand, pushing r down — sometimes dramatically below the complete-markets rate.',
+        'Constrained inefficiency: with incomplete markets, the competitive equilibrium is generally not constrained Pareto efficient. The government can, in principle, improve welfare with asset market interventions even when it faces the same information and market frictions.',
+        'Huggett (1993) pure exchange version: agents trade a single bond in zero net supply. The equilibrium interest rate adjusts to clear the bond market. Lower r forces agents to self-insure more with precautionary saving — the model endogenizes the precautionary premium.',
+        'Welfare costs of incompleteness: the consumption equivalent welfare loss from missing insurance markets is typically small (Lucas 1987 estimates 0.1% of consumption) for aggregate risk, but much larger for idiosyncratic risk where consumption volatility is high.'
+      ]"
+    />
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: AIYAGARI EQUILIBRIUM -->

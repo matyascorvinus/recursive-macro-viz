@@ -9,6 +9,7 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Section 1 Parameters ─────────────────────────────────────────────────────
 const sigma = ref(2.0)   // CRRA coefficient
@@ -275,6 +276,16 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
 
 <template>
   <div class="ch21-wrap">
+
+    <ChapterIntro
+      overview="Chapter 21 studies optimal contracting when one party has private information. The principal-agent problem asks how to design incentive-compatible contracts when the agent's effort or type is unobservable. Key results include the revelation principle (truth-telling can always be implemented), incentive compatibility constraints, and the trade-off between risk sharing and incentives."
+      :keyIdeas="[
+        'The revelation principle: any equilibrium allocation can be implemented by a direct revelation mechanism where agents truthfully report their private information. This simplifies the design problem enormously — just search over truth-telling mechanisms.',
+        'Moral hazard (hidden action): the principal cannot observe effort e. The optimal contract must balance: (1) insurance (risk-averse agent should have smooth consumption) vs. (2) incentives (pay must depend on output to induce effort). Second-best contracts involve imperfect insurance.',
+        'Adverse selection (hidden type): the agent knows their productivity θ before signing the contract. The principal offers a menu of contracts designed so each type self-selects correctly. High types get efficiency but low information rents; low types get distorted allocations (\'no distortion at the top\').',
+        'The efficiency/rent trade-off: to prevent high types from mimicking low types, the principal must leave high types information rents. Reducing these rents requires distorting low-type allocations downward — the key tension in mechanism design.'
+      ]"
+    />
 
     <!-- ══ Section 1: Risk-Sharing vs Incentive Trade-off ═══════════════════ -->
     <section class="viz-section">

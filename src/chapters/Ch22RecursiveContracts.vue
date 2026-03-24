@@ -7,6 +7,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Section 1 Parameters ─────────────────────────────────────────────────────
 const beta1   = ref(0.90)   // discount factor
@@ -257,6 +258,16 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
       <h1 class="ch-title">Equilibrium with Recursive Contracts</h1>
       <p class="ch-subtitle">Alvarez-Jermann limited enforcement, endogenous debt limits, asset pricing with frictions</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 22 develops the recursive approach to long-term contracting under private information or limited commitment. Spear-Srivastava and Thomas-Worrall show that the optimal long-term contract can be characterized by a recursive problem where the agent's continuation utility is the key state variable — replacing the infinite history of reports with a single sufficient statistic."
+      :keyIdeas="[
+        'The promise-keeping approach: the principal \'promises\' the agent a continuation utility w. Each period, the contract specifies current consumption c(w) and next-period promise w\'(θ) for each type θ. The Pareto frontier P(w) satisfies a Bellman-like equation.',
+        'Immiseration (Atkeson-Lucas): with i.i.d. shocks and geometric discounting, the optimal long-term contract involves the agent\'s consumption declining to zero over time — the \'immiseration\' result. Persistent inequality arises endogenously from efficient risk-sharing.',
+        'Limited commitment: when agents can default (walk away) or the principal can renege, the contract must satisfy participation constraints each period. This limits the degree of consumption smoothing achievable — constraints bind when realized utility is high or low.',
+        'Recursive contracts unify many applications: unemployment insurance (Ch 23), sovereign debt (Ch 26), firm financing — all share the structure of a dynamic principal-agent problem solved by treating continuation utilities as state variables.'
+      ]"
+    />
 
     <!-- ══ Section 1: Endogenous Debt Limits ═══════════════════════════════ -->
     <section class="section">

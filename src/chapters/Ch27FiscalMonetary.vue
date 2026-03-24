@@ -9,6 +9,7 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Section 1: Seigniorage Laffer Curve ────────────────────────────────────
 // Shopping-time model: money demand M/P = c/(R-1)
@@ -296,6 +297,16 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
       <h1 class="ch-title">Fiscal-Monetary Theories of Inflation</h1>
       <p class="ch-subtitle">Seigniorage Laffer curve, ten monetary doctrines, unpleasant monetarist arithmetic</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 27 asks what determines inflation in the long run. The fiscal theory of the price level says the government's budget constraint — not just money growth — determines inflation. The seigniorage Laffer curve shows that the government can raise at most S* = 1/(e·αm) as an inflation tax; beyond that, higher inflation reduces revenue. Sargent-Wallace's 'unpleasant monetarist arithmetic' shows that tight money today can cause more inflation later if it leads to larger deficits."
+      :keyIdeas="[
+        'Seigniorage revenue S(π) = (π/1+π)·exp(-αm·π) first rises then falls with inflation — a Laffer curve. The revenue-maximizing inflation rate π* = 1/αm. Above π*, higher inflation reduces real money balances enough to lower total revenue.',
+        'Two equilibria: when the fiscal deficit d < S*, there are two inflation rates that finance it — a stable low-inflation equilibrium (left of peak) and an unstable high-inflation equilibrium (right of peak). The economy must coordinate on one.',
+        'Unpleasant monetarist arithmetic (Sargent-Wallace 1981): if a tight monetary policy today requires higher deficits tomorrow (because interest costs rise), the central bank may be forced to monetize a larger debt in the future — generating more inflation overall despite short-run tightness.',
+        'The fiscal theory of the price level (Woodford): government debt is valued like equity — the price level adjusts to equate the real value of nominal debt with the present value of future surpluses. Monetary policy alone cannot pin the price level without fiscal backing.',
+      ]"
+    />
 
     <!-- ══ Section 1: Seigniorage Laffer Curve ══════════════════════════════ -->
     <section class="section">

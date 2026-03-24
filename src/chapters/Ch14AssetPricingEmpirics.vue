@@ -12,6 +12,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // SHARED PARAMETERS
@@ -231,6 +232,16 @@ const sigmaStar = computed(() => {
       <h1 class="ch-title">Asset Pricing Empirics</h1>
       <p class="ch-subtitle">Equity premium puzzle, Hansen-Jagannathan bounds, CRRA limits</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 14 tests asset pricing models against data. It covers the predictability of excess returns (the dividend-price ratio forecasts returns), term structure models, and the empirical properties of the stochastic discount factor. The main lesson: equilibrium models are heavily constrained by observable asset prices — a useful discipline."
+      :keyIdeas="[
+        'Return predictability: the dividend-price ratio D/P predicts future excess returns at long horizons. High D/P (cheap stocks) predicts high future returns — consistent with rational variation in risk premia, but hard to reconcile with the random walk hypothesis.',
+        'The Hansen-Jagannathan bound: σ(m)/E(m) ≥ |E(R^e)|/σ(R^e) — the coefficient of variation of the SDF must be at least as large as the Sharpe ratio of any traded asset. Observed Sharpe ratios are large, constraining the SDF severely.',
+        'The term structure of interest rates is governed by expectations of future short rates plus term premia. The expectations hypothesis (term premia are zero) is empirically rejected — long bonds consistently earn excess returns.',
+        'GMM (Generalized Method of Moments) is the standard estimator for Euler equation models. It does not require full distributional assumptions — just the moment conditions E[m_{t+1}R_{t+1} - 1] = 0 for each asset.'
+      ]"
+    />
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: EQUITY PREMIUM PUZZLE -->

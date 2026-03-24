@@ -7,6 +7,7 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import { useSeededRNG } from '@/composables/useSeededRNG'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Shared DMP parameters ─────────────────────────────────────────────────────
 const mu   = ref(0.60)
@@ -216,6 +217,16 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
       <h1 class="ch-title">Matching Model Mechanics</h1>
       <p class="ch-subtitle">Shimer puzzle · Fundamental surplus · Hagedorn-Manovskii amplification</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 30 digs deeper into the mechanics of matching models — heterogeneous workers and firms, directed search (workers choose where to apply), and multi-worker firms. It also covers the Shimer (2005) puzzle: the standard DMP model generates too little unemployment volatility relative to productivity shocks, motivating extensions with wage rigidity or on-the-job search."
+      :keyIdeas="[
+        'The Shimer puzzle: standard DMP generates unemployment volatility only 1/10 of observed fluctuations in response to productivity shocks. The model needs implausibly large shocks to match business cycle unemployment swings.',
+        'Hagedorn-Manovskii fix: if the value of non-employment b is close to productivity p, match surplus is small and unemployment becomes very sensitive to productivity shocks. But this requires b ≈ 0.95p — implying very high welfare from unemployment.',
+        'Directed search (Moen 1997): workers choose which submarkets to enter based on posted wages and vacancy ratios. In equilibrium, wages adjust so that all submarkets offer equal expected utility — the directed search version of the Hosios condition is automatically satisfied.',
+        'On-the-job search: employed workers continue searching and can move to better-paying firms. This generates wage dispersion among identical workers (the Burdett-Mortensen model) and an endogenous wage-tenure profile as workers climb the job ladder.',
+      ]"
+    />
 
     <!-- ══ Section 1: Shimer Puzzle ════════════════════════════════════════ -->
     <section class="viz-section">

@@ -15,6 +15,7 @@ import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // SECTION 1: COBWEB / RE CONVERGENCE
@@ -290,6 +291,16 @@ const cnProfitCollude = computed(() => {
       <h1 class="ch-title">Recursive Competitive Equilibrium I</h1>
       <p class="ch-subtitle">Rational expectations equilibrium, Markov perfect equilibrium, cobweb theorem</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 7 formalizes what it means for a dynamic competitive equilibrium to be 'recursive' — characterized by value functions and policy rules that depend on a minimal state variable. The key insight is that in a representative-agent economy, the aggregate state (capital stock) is also the state for individual decisions, making equilibrium recursive."
+      :keyIdeas="[
+        'A recursive competitive equilibrium (RCE) consists of: (1) a value function V(k,K) where k is individual capital and K is aggregate capital; (2) policy functions; (3) a law of motion H(K) for aggregate capital; (4) factor prices w(K), r(K) — all consistent with each other.',
+        'In equilibrium, individual and aggregate behavior must be consistent: if everyone follows the same policy, then K\' = H(K). This fixed-point condition pins down H from individual optimization.',
+        'The \'Big K, little k\' trick: households take aggregate capital K as given when optimizing over their own k. In equilibrium k=K, but the household doesn\'t internalize the effect of their saving on prices.',
+        'Recursive equilibria are appealing because they can be computed: iterate on the law of motion H until it is consistent with individual optimization — the Krusell-Smith algorithm does exactly this.'
+      ]"
+    />
 
     <!-- ═══ SECTION 1: COBWEB / RE ═══════════════════════════════ -->
     <section class="section">

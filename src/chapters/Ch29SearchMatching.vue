@@ -8,6 +8,7 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── DMP Model Parameters ─────────────────────────────────────────────────────
 const mu    = ref(0.60)   // matching efficiency
@@ -222,6 +223,16 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
       <h1 class="ch-title">Search, Matching, and Lotteries</h1>
       <p class="ch-subtitle">Diamond-Mortensen-Pissarides model · Beveridge curve · Layoff taxes</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 29 builds the Diamond-Mortensen-Pissarides (DMP) model of equilibrium unemployment. Workers and vacancies are matched stochastically through a matching function. The model delivers an endogenous unemployment rate, explains the co-movement of vacancies and unemployment (Beveridge curve), and quantifies the welfare costs of search frictions."
+      :keyIdeas="[
+        'The matching function M(u, v) = μ u^α v^{1-α} gives the flow of matches between unemployed workers u and vacancies v. Market tightness θ = v/u determines the matching rates for workers (θq(θ)) and firms (q(θ)) separately.',
+        'The Beveridge curve: the steady-state locus in (u, v) space where inflows (job loss) equal outflows (matching). It is downward-sloping — booms have high v and low u; recessions have low v and high u. Shifts in the Beveridge curve indicate changes in matching efficiency.',
+        'Nash bargaining over wages: matched workers and firms split surplus according to a Nash bargain. The worker gets fraction β of match surplus J+W-U; the firm gets (1-β). Higher worker bargaining power β raises wages but reduces firm entry — a trade-off between worker and job creation.',
+        'The Hosios condition: the bargaining share β should equal the matching elasticity α for the decentralized equilibrium to be socially efficient. If β ≠ α, there are too many or too few vacancies — the market does not internalize search externalities correctly.',
+      ]"
+    />
 
     <!-- ══ Section 1: Beveridge Curve ══════════════════════════════════════ -->
     <section class="viz-section">

@@ -12,6 +12,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // SECTION 1: CHAMLEY-JUDD ZERO CAPITAL TAX
@@ -226,6 +227,16 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
       <h1 class="ch-title">Optimal Taxation with Commitment</h1>
       <p class="ch-subtitle">Chamley-Judd zero capital tax, Ramsey labour tax smoothing</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 16 studies Ramsey optimal taxation: a government must raise a fixed revenue using distortionary taxes, and the problem is to choose tax rates to minimize efficiency loss. The main results are the inverse elasticity rule (tax inelastic goods more) and the Atkinson-Stiglitz theorem (no consumption tax when income is taxed optimally and preferences are separable)."
+      :keyIdeas="[
+        'The Ramsey problem: choose tax rates τ on goods to maximize consumer welfare subject to a government revenue constraint. The solution is the Ramsey inverse-elasticity rule: optimal tax rates are inversely proportional to own-price elasticities.',
+        'The Diamond-Mirrlees production efficiency theorem: even with optimal redistribution, the government should not distort production — intermediate goods should be untaxed. Only final goods bear taxes.',
+        'Dynamic Ramsey taxation: the zero capital tax result (Chamley-Judd) says the long-run optimal tax on capital income is zero — because capital income taxes compound over time into ever-larger distortions of intertemporal choices.',
+        'Mirrlees optimal income taxation: when the government cannot observe productivity, the optimal income tax is characterized by a \'no distortion at the top\' result (zero marginal tax for the highest type) and typically low marginal rates in the middle.'
+      ]"
+    />
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: CHAMLEY-JUDD ZERO CAPITAL TAX -->

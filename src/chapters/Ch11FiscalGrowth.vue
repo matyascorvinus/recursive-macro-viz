@@ -14,6 +14,7 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // PARAMETERS
@@ -242,6 +243,16 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
       <h1 class="ch-title">Fiscal Policies in a Growth Model</h1>
       <p class="ch-subtitle">Capital taxation, shooting algorithm, saddle paths, term structure of interest rates</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 11 embeds fiscal policy in growth models. It studies how government spending, taxation, and debt affect the steady-state capital stock and the transition path. Key results include the growth effects of capital income taxes, the optimal tax on capital (Chamley-Judd zero in the long run), and how debt dynamics constrain fiscal space."
+      :keyIdeas="[
+        'A capital income tax τ_k drives a wedge in the Euler equation: u\'(c_t) = β(1 + (1-τ_k)r_{t+1})u\'(c_{t+1}). Higher τ_k lowers the after-tax return, reducing saving and the long-run capital stock.',
+        'The Chamley-Judd result: the optimal long-run capital tax is zero. Taxing capital income is equivalent to taxing future consumption at an ever-growing rate — an infinite effective tax rate on distant consumption.',
+        'Labor income taxes distort labor supply but not the intertemporal margin directly. In models with endogenous labor, optimal tax design balances these margins according to inverse-elasticity rules (Ramsey taxation).',
+        'Debt dynamics: the government budget constraint g_t + r_t b_t = τ_t + (b_{t+1} - b_t). Sustainable debt requires primary surpluses when r > g; when r < g (dynamic inefficiency), the government can run Ponzi schemes — a controversial possibility in OLG economies.'
+      ]"
+    />
 
     <!-- ══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: SHOOTING ALGORITHM                             -->

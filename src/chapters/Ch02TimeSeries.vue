@@ -19,6 +19,7 @@ import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // SECTION 1: MARKOV CHAIN SIMULATOR
@@ -376,6 +377,16 @@ function makeIrfPath(varIdx: number): string {
         <span class="text-accent">The toolkit underlying everything in L&S.</span>
       </p>
     </header>
+
+    <ChapterIntro
+      overview="Before building dynamic economic models, we need the statistical language to describe stochastic processes. Chapter 2 covers linear time series — AR, MA, and VAR models — plus spectral analysis, which decomposes fluctuations by frequency. These tools let us characterize business cycles and test model predictions against data."
+      :keyIdeas="[
+        'An AR(1) process x_{t+1} = ρx_t + ε_{t+1} is stationary when |ρ| < 1. Stationarity means the process has a well-defined long-run mean and variance — a prerequisite for most econometric work.',
+        'The autocovariance function γ(j) = Cov(x_t, x_{t-j}) and its Fourier transform, the spectral density, tell us at which frequencies (business cycle, seasonal, etc.) variance is concentrated.',
+        'The Wold decomposition theorem says any covariance-stationary process is an infinite moving average of white noise. This is why VARs can approximate any linear process with enough lags.',
+        'Impulse response functions (IRFs) trace how a one-unit shock propagates through a VAR system over time — the main tool for structural macroeconomic analysis.'
+      ]"
+    />
 
     <!-- ══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: MARKOV CHAIN SIMULATOR                        -->

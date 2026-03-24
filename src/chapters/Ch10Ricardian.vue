@@ -12,6 +12,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // SHARED PARAMETERS
@@ -192,6 +193,16 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
       <h1 class="ch-title">Ricardian Equivalence</h1>
       <p class="ch-subtitle">Tax timing irrelevance, borrowing constraints, and the limits of debt neutrality</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 10 asks whether it matters whether the government finances spending with taxes today or bonds (taxes tomorrow). Under Ricardian equivalence, it does not: rational agents see through the timing of taxes and adjust saving to offset government borrowing. The chapter derives conditions for and against equivalence and connects to the government budget constraint."
+      :keyIdeas="[
+        'Ricardian equivalence: if agents have infinite horizons (or operative bequests), lump-sum taxes today vs. deficit-financed taxes later have the same effect. Agents save the tax cut to pay future taxes — government debt is \'net wealth\' only in appearance.',
+        'Equivalence fails with: distortionary taxes (income vs. lump-sum), borrowing constraints (some agents can\'t smooth consumption), finite horizons (future taxes fall on different people), or uncertainty about future tax incidence.',
+        'The government\'s intertemporal budget constraint Σ β^t g_t = Σ β^t τ_t requires that the present value of spending equals the present value of taxes. Ricardian equivalence says only this present value matters, not the timing.',
+        'The Barro (1974) model restores equivalence in OLG settings via bequests: if parents care about children\'s utility, their optimal bequest effectively links generations into an infinite-horizon dynasty.'
+      ]"
+    />
 
     <!-- ══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: TAX-BOND EQUIVALENCE                           -->

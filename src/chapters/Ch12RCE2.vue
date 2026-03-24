@@ -13,6 +13,7 @@ import EquationCard from '@/components/EquationCard.vue'
 import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // PARAMETERS
@@ -237,6 +238,16 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
       <h1 class="ch-title">Recursive Competitive Equilibrium II</h1>
       <p class="ch-subtitle">Stochastic growth, Big K little k, closed-form policy functions, IRFs</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 12 extends the RCE framework to heterogeneous-agent economies where the distribution of wealth and income is itself a state variable. The Krusell-Smith algorithm shows how to approximate the (infinite-dimensional) wealth distribution with a few moments — making large-scale heterogeneous-agent models computationally tractable."
+      :keyIdeas="[
+        'With heterogeneous agents, the aggregate state is no longer a single number K but the entire distribution Φ of individual asset holdings. The law of motion H maps distributions: Φ_{t+1} = H(Φ_t, z_t).',
+        'Krusell-Smith approximation: replace the infinite-dimensional distribution with its first few moments (mean, variance). Accuracy is checked by how well the approximate law of motion H predicts actual moments — empirically, the mean alone fits remarkably well (\'approximate aggregation\').',
+        'Individual value functions still satisfy V(a, z, Φ) = max u(c) + β E[V(a\', z\', H(Φ, z\'))] — but now the value function and policy rules depend on the aggregate distribution Φ, making the problem high-dimensional.',
+        'Approximate aggregation is not guaranteed by theory but holds in standard calibrations because precautionary saving motives create a distribution concentrated near the borrowing constraint, making higher moments nearly redundant.'
+      ]"
+    />
 
     <!-- ══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: BIG K LITTLE k                                 -->

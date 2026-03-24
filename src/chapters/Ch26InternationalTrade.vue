@@ -7,6 +7,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Section 1 Parameters ─────────────────────────────────────────────────────
 const beta1  = ref(0.80)   // β: discount factor
@@ -254,6 +255,16 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
 
 <template>
   <div class="ch26-wrap">
+
+    <ChapterIntro
+      overview="Chapter 26 applies the recursive equilibrium framework to open economies. Countries trade goods and assets internationally; the current account reflects the gap between saving and investment. The chapter studies how small open economies respond to productivity shocks, and how sovereign default risk creates spreads on borrowing rates."
+      :keyIdeas="[
+        'The small open economy takes world interest rate r* as given. The Euler equation pins down consumption growth; the current account CA = Y - C - I adjusts to satisfy the intertemporal budget constraint. Positive shocks improve the current account if they are temporary, worsen it if permanent.',
+        'Sovereign debt and default: governments borrow at risk-free rate when credible, but must pay spreads when default risk is positive. The Eaton-Gersovitz model: governments default when debt exceeds the value of market access — leading to endogenous debt limits and interest rate spreads.',
+        'The persistence of current account imbalances: persistent productivity gaps generate persistent capital flows. A country with high productivity growth runs current account deficits (importing capital) and repays later — this is the standard Heckscher-Ohlin prediction.',
+        'Risk sharing in open economies: with perfect capital markets, country-specific shocks should be fully insured across countries. Empirically, consumption is far more correlated within than across countries — the \'consumption correlation puzzle\' indicates incomplete international risk sharing.',
+      ]"
+    />
 
     <!-- ══ Section 1: Recursive Tariff Game Credibility ════════════════════ -->
     <section class="viz-section">

@@ -8,6 +8,7 @@ import EquationCard from '@/components/EquationCard.vue'
 import StepAnimator from '@/components/StepAnimator.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Parameters ────────────────────────────────────────────────────────────────
 const beta = ref(0.85)
@@ -189,6 +190,16 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
 
 <template>
   <div class="ch24-wrap">
+
+    <ChapterIntro
+      overview="Chapter 24 studies how governments can make policy announcements credible when they face time-consistency problems. The key concept is a 'sustainable equilibrium' where the government keeps its promises not because of legal enforcement but because deviating would trigger a bad continuation equilibrium that the government prefers to avoid."
+      :keyIdeas="[
+        'The classic example: a government announces low inflation to anchor expectations, but once agents have set nominal wages, it is tempted to inflate (surprise inflation boosts output via the Phillips curve). Without commitment, the equilibrium is high inflation — the \'inflation bias\'.',
+        'Sustainable plans: a policy sequence is sustainable if the government never strictly prefers to deviate at any history, given that deviations trigger the worst possible continuation equilibrium (Nash reversion). The set of sustainable allocations may be much larger than the one-shot Nash outcome.',
+        'Reputation equilibria: if the game repeats indefinitely, the folk theorem applies — patient governments can sustain good outcomes as subgame-perfect equilibria. Credibility comes from the value of a reputation for keeping promises.',
+        'Markov perfect equilibrium as a lower bound: if reputation is not possible (finite horizon or limited memory), equilibrium degenerates to MPE — governments tax capital heavily, provide excessive inflation, or default on debt. MPE gives the worst-case policy outcome.'
+      ]"
+    />
 
     <!-- ══ Section 1: Credibility Landscape ════════════════════════════════ -->
     <section class="viz-section">

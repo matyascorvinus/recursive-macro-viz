@@ -14,6 +14,7 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // SECTION 1: SOLOW PHASE DIAGRAM
@@ -216,6 +217,16 @@ const gap50 = computed(() => {
       <h1 class="ch-title">Economic Growth</h1>
       <p class="ch-subtitle">Solow model, AK endogenous growth, convergence dynamics</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 15 studies long-run growth. The Ramsey-Cass-Koopmans model adds optimal saving to the Solow model, pinning down the saving rate endogenously. The chapter also covers AK models of endogenous growth (where growth continues without diminishing returns) and the role of human capital and R&D in sustaining growth."
+      :keyIdeas="[
+        'In the Ramsey model, the saving rate is endogenous and governed by the Euler equation c_dot/c = (r - ρ)/σ where ρ is the discount rate and σ is the inverse EIS. The steady state satisfies r = ρ + σ·n (the modified golden rule) — not the golden rule f\'(k) = δ.',
+        'The Ramsey model is saddle-path stable: there is a unique initial consumption level that puts the economy on the stable manifold converging to steady state. Any other initial consumption leads to explosive or exhausted paths.',
+        'Endogenous growth: the AK model y = Ak has no diminishing returns to capital. Growth is sustained indefinitely at rate g = A/σ - ρ/σ. The level of technology A determines the long-run growth rate — policy can affect growth, not just levels.',
+        'Human capital (Lucas 1988): if workers accumulate skills h, production is y = Ak(uh)^α where u is time spent working (1-u in studying). Balanced growth requires both physical and human capital to grow at the same rate.'
+      ]"
+    />
 
     <!-- ═══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: SOLOW PHASE DIAGRAM -->

@@ -7,6 +7,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Section 1 Parameters ─────────────────────────────────────────────────────
 const lam  = ref(0.4)    // λ: search efficiency (job finding = 1 - exp(-λe))
@@ -213,6 +214,16 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
 
 <template>
   <div class="ch23-wrap">
+
+    <ChapterIntro
+      overview="Chapter 23 applies recursive contract theory to unemployment insurance. The government (principal) wants to insure workers against unemployment risk while incentivizing job search (hidden action). The optimal UI contract front-loads benefits (to provide insurance early) and reduces them over the spell (to maintain search incentives) — consistent with empirical findings on optimal benefit schedules."
+      :keyIdeas="[
+        'The trade-off: generous UI provides consumption insurance to risk-averse unemployed workers but reduces incentives to search, prolonging unemployment spells. The optimal benefit schedule balances these forces.',
+        'The Hopenhayn-Nicolini mechanism: the optimal UI contract consists of decreasing benefits over the unemployment spell plus a \'reemployment bonus\' paid when work is found. This exploits the benefit reduction as a search incentive without punishing long-term unemployed workers too harshly early on.',
+        'The promise-keeping state variable w is the key: the government tracks the promised utility to the worker. As the spell lengthens and benefits fall, w decreases — the worker is worse off in expectation, which is the mechanism that induces search.',
+        'Constrained efficiency: the private market cannot implement the optimal contract because search effort is unobservable. Government intervention (mandatory UI) can improve welfare by pooling risk — the efficiency argument for public unemployment insurance.'
+      ]"
+    />
 
     <!-- ══ Section 1: Optimal UI Benefit Schedule ══════════════════════════ -->
     <section class="viz-section">

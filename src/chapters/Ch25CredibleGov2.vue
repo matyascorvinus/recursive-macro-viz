@@ -7,6 +7,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Section 1: Seigniorage Laffer Curve + Fiscal Threshold ───────────────────
 // Simplified Chang model:
@@ -235,6 +236,16 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
 
 <template>
   <div class="ch25-wrap">
+
+    <ChapterIntro
+      overview="Chapter 25 continues the analysis of credibility, focusing on recursive methods for characterizing the set of sustainable equilibria. The Abreu-Pearce-Stacchetti (APS) algorithm computes the entire set of equilibrium payoffs by iterating a set-valued operator, giving both the best and worst sustainable outcomes."
+      :keyIdeas="[
+        'The APS operator maps a set W of continuation payoffs into a new set B(W): payoffs achievable today given that continuation values must lie in W. The fixed point W* = B(W*) is the set of all subgame-perfect equilibrium payoffs.',
+        'Best equilibrium (Ramsey outcome): the highest payoff in W* is the best the government can achieve under sustainable policy — the cooperative solution supported by optimal punishment threats.',
+        'Worst equilibrium: the lowest payoff in W* is the harshest credible punishment. The spread between best and worst determines how much cooperation is sustainable — wider spread means more scope for reputation.',
+        'Recursive characterization: APS shows that the set W* can be computed by iterating B(·) from any initial set containing W*. This provides a constructive algorithm for finding all sustainable equilibria — analogous to value function iteration.'
+      ]"
+    />
 
     <!-- ══ Section 1: Seigniorage Laffer + Fiscal Threshold ════════════════ -->
     <section class="viz-section">

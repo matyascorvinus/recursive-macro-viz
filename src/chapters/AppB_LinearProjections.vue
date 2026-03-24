@@ -5,6 +5,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import * as d3 from 'd3'
 import EquationCard from '@/components/EquationCard.vue'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 import SliderControl from '@/components/SliderControl.vue'
 import StepAnimator from '@/components/StepAnimator.vue'
 import { useAnimation } from '@/composables/useAnimation'
@@ -238,6 +239,16 @@ const obsDisplaySlice = computed(() => {
       <h1 class="ch-title">Linear Projections and Hidden Markov Models</h1>
       <p class="ch-subtitle">Linear projections in L2, hidden Markov models, forward algorithm</p>
     </header>
+
+    <ChapterIntro
+      overview="Appendix B covers the linear algebra of projection — the mathematical foundation for least-squares estimation, Kalman filtering, and linear-quadratic control. The key insight is that OLS is a geometric operation: projecting the dependent variable onto the column space of the regressors. This unifies seemingly disparate tools used across the book."
+      :keyIdeas="[
+        'The orthogonal projection of y onto a subspace V is the unique point ŷ ∈ V that minimizes ||y - ŷ||. In OLS, ŷ = X(X\'X)^{-1}X\'y is the projection of y onto the column space of X. The residual y - ŷ is orthogonal to every column of X.',
+        'The Frisch-Waugh theorem: in a regression y = X₁β₁ + X₂β₂ + ε, the OLS estimate of β₂ equals the regression of M₁y on M₁X₂ where M₁ = I - X₁(X₁\'X₁)^{-1}X₁\' is the residual maker. Partialling out is equivalent to including controls.',
+        'Least-squares projections and conditional expectations: if (y, x) are jointly normal, E[y|x] = μy + Σ_{yx}Σ_{xx}^{-1}(x - μx) — a linear projection. The Kalman filter is a recursive application of this formula as new observations arrive.',
+        'The Gram-Schmidt process constructs an orthonormal basis from any set of linearly independent vectors. It underlies QR factorization — the numerically stable way to compute OLS — and the recursive structure of the Kalman filter.',
+      ]"
+    />
 
     <!-- Key Equations section -->
     <section class="section">

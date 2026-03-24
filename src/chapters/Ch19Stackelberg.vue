@@ -9,6 +9,7 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Barro-Gordon parameters ──────────────────────────────────────────────────
 const lambda = ref(2.5)     // weight on output stabilization
@@ -248,6 +249,17 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 
 <template>
   <div class="ch19-wrap">
+
+    <ChapterIntro
+      overview="Chapter 19 introduces time consistency problems in dynamic games. A Stackelberg leader commits to a policy sequence at time 0, but later wants to reoptimize — creating a credibility problem. This framework underlies the literature on rules vs. discretion in monetary and fiscal policy: announcements are not credible unless supported by equilibrium incentives."
+      :keyIdeas="[
+        'Time inconsistency: a policy that is optimal ex ante (before private agents form expectations) may not be optimal ex post (after expectations are formed). Capital taxes are the classic example: announce zero capital tax, wait for investment, then tax it heavily — the invested capital is a sunk cost.',
+        'The Ramsey planner commits at time 0 to an entire sequence of policies. This requires solving a modified optimization problem where the planner internalizes that current announcements affect future private expectations — leading to a recursion involving Lagrange multipliers as state variables.',
+        'Sustainable plans (Chari-Kehoe): a policy is sustainable if the government never wants to deviate, given that deviation triggers a punishment equilibrium. The set of sustainable outcomes is bounded by the threat of reverting to the worst equilibrium.',
+        'Markov perfect equilibrium: an alternative where the government reoptimizes each period, taking equilibrium behavior of future governments as given. MPE yields lower welfare than commitment but is credible by construction — no promises to break.'
+      ]"
+    />
+
     <!-- ══ Section 1: Barro-Gordon Tatonnement ══════════════════════════════ -->
     <section class="viz-section">
       <h2 class="section-title">Inflation Bias &amp; the Time-Inconsistency Trap</h2>

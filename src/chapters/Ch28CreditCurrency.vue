@@ -9,6 +9,7 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Section 1: Townsend Turnpike Model ────────────────────────────────────
 // Two types of agents: traders (move between locations) + farmers (stay put)
@@ -261,6 +262,16 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
       <h1 class="ch-title">Credit and Currency</h1>
       <p class="ch-subtitle">Townsend turnpike model, inside vs outside money, real bills doctrine, banking fragility</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 28 studies the role of money and credit in facilitating exchange. When commitment is limited and anonymity prevents intertemporal trade, money emerges as a medium of exchange. The Lagos-Wright model provides a micro-founded theory of money demand, showing how the Friedman rule (zero nominal interest) eliminates the inflation tax distortion."
+      :keyIdeas="[
+        'The double coincidence of wants problem: without money, barter requires each trader to want what the other has. Money solves this by being universally accepted — but its value depends entirely on the expectation that it will be accepted in the future.',
+        'The Lagos-Wright model: a day market (centralized, competitive) followed by a night market (decentralized, bilateral matching). The day market resets asset holdings to a degenerate distribution, making the model tractable despite heterogeneity in the night market.',
+        'The Friedman rule: set the nominal interest rate i = 0 (deflate at rate ρ). This eliminates the opportunity cost of holding money (the inflation tax) and achieves the first-best allocation. Any positive nominal rate creates an inefficient wedge.',
+        'Credit vs. currency: credit eliminates the double-coincidence problem if commitment and record-keeping are possible. When anonymity is imperfect, credit and money coexist — money for anonymous transactions, credit for repeated relationships.',
+      ]"
+    />
 
     <!-- ══ Section 1: Townsend Turnpike ═════════════════════════════════════ -->
     <section class="section">

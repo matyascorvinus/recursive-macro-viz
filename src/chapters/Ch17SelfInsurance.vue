@@ -15,6 +15,7 @@ import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // MODEL PARAMETERS
@@ -431,6 +432,16 @@ onUnmounted(() => {
       <h1 class="ch-title">Self-Insurance</h1>
       <p class="ch-subtitle">Precautionary saving, borrowing constraints, buffer-stock target, supermartingale convergence</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 17 studies how agents save to self-insure against idiosyncratic income risk when markets are incomplete. Without insurance markets, households use precautionary saving as a buffer stock. The Bewley model with borrowing constraints shows that the equilibrium wealth distribution is endogenous and highly unequal — consistent with US data."
+      :keyIdeas="[
+        'Precautionary saving motive: with incomplete markets and borrowing constraints, the marginal utility of wealth tomorrow exceeds its expected value — agents save extra beyond the pure life-cycle motive to build a \'buffer stock\' against bad luck.',
+        'The individual problem: V(a, y) = max u(c) + β E[V(a\', y\')] subject to c + a\' = (1+r)a + y, a\' ≥ -b. The borrowing constraint b is the key friction — it prevents full consumption smoothing.',
+        'Consumption function properties: with a borrowing constraint, the consumption function is concave in wealth (not linear as in the permanent income model). Near the constraint, agents consume less than their permanent income would predict — the \'excess sensitivity\' puzzle.',
+        'The stationary wealth distribution arises from the tension between dissaving (mean-reverting income) and precautionary saving (concavity of utility). The resulting distribution is right-skewed — many poor, few very wealthy — matching empirical wealth Lorenz curves.'
+      ]"
+    />
 
     <!-- ═══ SECTION 1: CONSUMPTION FUNCTION ═══════════════════ -->
     <section class="section">

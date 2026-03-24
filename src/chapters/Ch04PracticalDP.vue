@@ -15,6 +15,7 @@ import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Shared Brock-Mirman Parameters ────────────────────────────
 const beta  = ref(0.95)
@@ -375,6 +376,16 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
         <span class="text-accent">Same model as Ch. 3 — now comparing how we solve it.</span>
       </p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 4 bridges theory and computation. It covers the nuts and bolts of numerically solving Bellman equations: discretizing state spaces, interpolation, root-finding for Euler equations, and convergence diagnostics. The chapter also discusses when analytic solutions exist (log utility + Cobb-Douglas capital)."
+      :keyIdeas="[
+        'Discretizing the state space converts the functional equation into a finite-dimensional fixed-point problem solvable by matrix operations — the foundation of almost all computational macroeconomics.',
+        'The curse of dimensionality: doubling the number of state variables squares the number of grid points needed. With n state variables and m grid points each, the state space has m^n points — unworkable beyond 3-4 states without special methods.',
+        'Euler equation methods bypass the value function and solve the first-order condition directly, often with far fewer iterations. They rely on the envelope theorem and are the workhorse of modern DSGE computation.',
+        'Log utility and Cobb-Douglas production yield a closed-form solution where the policy function is a linear fraction of wealth — useful as a benchmark to verify numerical algorithms.'
+      ]"
+    />
 
     <!-- ══════════════════════════════════════════════════════════ -->
     <!-- SECTION 1: ALGORITHM RACE                                -->

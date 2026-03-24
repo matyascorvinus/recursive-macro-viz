@@ -6,6 +6,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Section 1: Employment Lotteries vs Time Averaging ────────────────────────
 // Without lotteries: u(c,h) = log(c) + A·log(1−h), choose h ∈ [0,1]
@@ -245,6 +246,16 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
       <h1 class="ch-title">Aggregate Labor Supply</h1>
       <p class="ch-subtitle">Employment lotteries · Prescott taxation · Ben-Porath human capital</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 31 studies the labor supply decision over the life cycle and at business cycle frequencies. It distinguishes the intertemporal substitution elasticity (IES) of labor — how responsive hours are to temporary wage changes — from the compensated elasticity. High IES is needed for RBC models to generate observed employment fluctuations, but micro evidence typically finds low elasticities."
+      :keyIdeas="[
+        'Static labor supply: maximize u(c, 1-l) subject to c = w·l + T. The labor supply elasticity ε = ∂ln(l)/∂ln(w)|_utility determines the trade-off. High ε means wages drive employment; low ε means employment is largely inelastic.',
+        'Intertemporal substitution: workers substitute labor intertemporally — work more when wages are high today, leisure more when wages are low. The Frisch elasticity measures this, holding lifetime wealth constant. RBC models require high Frisch elasticity (~3-4); micro estimates are typically 0.5-1.',
+        'The extensive margin: most employment variation over the business cycle is on the extensive margin (employment/unemployment transitions) rather than the intensive margin (hours per worker). Models with indivisible labor (Hansen 1985) can match high aggregate elasticity with low individual elasticity.',
+        'Female labor supply has high extensive-margin elasticity — significant changes between working and not working — while male hours are relatively stable. Aggregate elasticity is dominated by the behavior of secondary earners and new entrants.',
+      ]"
+    />
 
     <!-- ══ Section 1: Employment Lotteries ════════════════════════════════ -->
     <section class="viz-section">

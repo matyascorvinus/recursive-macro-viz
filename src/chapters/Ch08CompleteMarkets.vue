@@ -12,6 +12,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // PARAMETERS
@@ -177,6 +178,16 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
       <h1 class="ch-title">Complete Markets</h1>
       <p class="ch-subtitle">Arrow-Debreu equilibrium, perfect risk sharing, state prices</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 8 studies Arrow-Debreu economies where markets for all contingent claims exist. With complete markets, equilibrium is Pareto optimal (first welfare theorem), and risk is shared optimally across agents. The chapter also introduces the Lucas asset pricing model, which prices assets using the stochastic discount factor."
+      :keyIdeas="[
+        'An Arrow-Debreu equilibrium trades date-event contingent commodities at time 0. With complete markets, the sequential trading equilibrium (assets traded period by period) is equivalent to the Arrow-Debreu equilibrium — markets are dynamically complete.',
+        'Optimal risk sharing: with complete markets and separable utility, the consumption ratio between any two agents is constant across all states and dates — consumption of each agent moves in proportion to aggregate consumption.',
+        'The stochastic discount factor (SDF) m_{t+1} = β u\'(c_{t+1})/u\'(c_t) prices all assets: p_t = E_t[m_{t+1} x_{t+1}] where x_{t+1} is the asset\'s payoff. The equity premium puzzle asks why observed equity returns require such a volatile m.',
+        'The Hansen-Jagannathan bound: the Sharpe ratio of any asset is bounded above by the coefficient of variation of the SDF. This is a model-free restriction that asset pricing models must satisfy.'
+      ]"
+    />
 
     <!-- SECTION 1: EDGEWORTH BOX -->
     <section class="section">

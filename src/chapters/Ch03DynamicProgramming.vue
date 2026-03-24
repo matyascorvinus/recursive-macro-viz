@@ -20,6 +20,7 @@ import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Parameters ──────────────────────────────────────────────
 const beta  = ref(0.95)
@@ -248,6 +249,16 @@ const residualPath = computed(() => makeResidualPath())
         <span class="text-accent">Model: Brock-Mirman (1972) — log utility + Cobb-Douglas.</span>
       </p>
     </header>
+
+    <ChapterIntro
+      overview="This is the core mathematical chapter of the book. Dynamic programming transforms an infinite-horizon optimization problem into a single functional equation — the Bellman equation. Chapter 3 proves existence and uniqueness of solutions via the contraction mapping theorem, and shows that value function iteration converges to the true value function."
+      :keyIdeas="[
+        'The Bellman equation V(x) = max_{a∈Γ(x)} { F(x,a) + βV(T(x,a)) } is a fixed-point equation on the space of bounded continuous functions. The discount factor β < 1 makes the Bellman operator a contraction.',
+        'The contraction mapping theorem guarantees a unique fixed point and that iterating from any starting guess converges geometrically — each iteration cuts the error by a factor of β.',
+        'The Benveniste-Scheinkman (envelope) theorem gives the derivative of the value function: V\'(x) = F_x(x, a*(x)). This lets us derive Euler equations from the Bellman without differentiating the max operator directly.',
+        'Value function iteration vs. policy function iteration: VFI iterates on V; PFI iterates on the policy rule and is often much faster since evaluating a fixed policy only requires solving a linear system.'
+      ]"
+    />
 
     <!-- ── Core Equations ── -->
     <section class="section">

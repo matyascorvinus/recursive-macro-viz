@@ -12,6 +12,7 @@ import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ═══════════════════════════════════════════════════════════════
 // SHARED: 2-STATE MARKOV DIVIDEND GROWTH
@@ -196,6 +197,16 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
       <h1 class="ch-title">Asset Pricing Theory</h1>
       <p class="ch-subtitle">Lucas tree, stochastic discount factor, CCAPM, term structure</p>
     </header>
+
+    <ChapterIntro
+      overview="Chapter 13 develops the theory of asset prices in dynamic equilibrium. The core insight is that asset prices are determined by the stochastic discount factor (SDF), which equals the representative agent's intertemporal marginal rate of substitution. The equity premium puzzle and risk-free rate puzzle show that standard preferences cannot match observed excess returns."
+      :keyIdeas="[
+        'The fundamental pricing equation: p_t = E_t[m_{t+1} R_{t+1}] where m_{t+1} = β u\'(c_{t+1})/u\'(c_t) is the SDF. Every asset must satisfy this equation — it is the cornerstone of modern asset pricing.',
+        'The equity premium puzzle (Mehra-Prescott 1985): US stocks have historically returned ~6% more than T-bills. Matching this in a consumption-based model requires risk aversion γ ≈ 50 — implausibly large. The puzzle is that consumption growth is too smooth relative to equity returns.',
+        'The risk-free rate puzzle: high γ implies a high precautionary saving motive, driving the risk-free rate down — sometimes to negative values. Models that solve the equity premium puzzle often create an implausibly low risk-free rate.',
+        'Proposed solutions: habit formation (Campell-Cochrane), Epstein-Zin preferences (separate risk aversion from EIS), rare disasters (Barro), long-run risk (Bansal-Yaron). Each adds a mechanism to make the SDF more volatile.'
+      ]"
+    />
 
     <!-- SECTION 1: LUCAS TREE -->
     <section class="section">

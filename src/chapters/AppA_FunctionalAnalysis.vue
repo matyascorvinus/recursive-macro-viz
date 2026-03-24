@@ -16,6 +16,7 @@ import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
+import ChapterIntro from '@/components/ChapterIntro.vue'
 
 // ── Catalog equations — Appendix A ──────────────────────────
 const eqContraction = 'd[f(x), f(y)] \\leq k\\, d(x,y) \\quad \\text{for all } x,y \\in X,\\; 0 \\leq k < 1'
@@ -335,6 +336,16 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
       <h1 class="ch-title">Functional Analysis</h1>
       <p class="ch-subtitle">Banach spaces, contraction mappings, Blackwell conditions</p>
     </header>
+
+    <ChapterIntro
+      overview="Appendix A provides the mathematical foundations for the contraction mapping theorem and its applications. Metric spaces, Banach spaces, and the Blackwell sufficient conditions are the tools that guarantee existence and uniqueness of value functions throughout the book. This appendix makes the existence proofs in Chapter 3 rigorous."
+      :keyIdeas="[
+        'A metric space (S, d) is complete if every Cauchy sequence converges. The space of bounded continuous functions C(X) with the sup-norm is a complete metric space (Banach space) — the setting where Bellman operators live.',
+        'The contraction mapping theorem: if T: S → S satisfies d(Tx, Ty) ≤ β·d(x,y) for some β < 1, then T has a unique fixed point x* = Tx*, and iterating from any x₀ converges: T^n x₀ → x*. The key step in proving value function convergence.',
+        'Blackwell\'s sufficient conditions for a contraction: (1) monotonicity — if f ≤ g then Tf ≤ Tg; (2) discounting — T(f + a) ≤ Tf + βa. Together, these imply ||Tf - Tg|| ≤ β||f - g||. Easy to verify for the Bellman operator.',
+        'The theorem of the maximum: if the constraint correspondence Γ(x) is continuous and the objective F is continuous, the value function V(x) = max_{y∈Γ(x)} F(x,y) is continuous, and the policy correspondence is upper hemicontinuous. This ensures value function iteration preserves continuity.',
+      ]"
+    />
 
     <!-- Key Equations section -->
     <section class="section">
