@@ -1,21 +1,331 @@
 <script setup lang="ts">
-// Appendix A: Functional Analysis
-// Concepts: Banach spaces, contraction mappings, Blackwell conditions
-// Planned visualizations: Contraction Mapping Animation, Blackwell Conditions
+/**
+ * Appendix A: Functional Analysis
+ * Visualizations:
+ *   1. Contraction Mapping Animation — cobweb diagram for f(x) = cos(x)
+ *   2. Blackwell Conditions — Bellman operator contraction demonstration
+ */
+
+import { ref, computed, watch, onUnmounted } from 'vue'
+import * as d3 from 'd3'
+import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
+import StepAnimator from '@/components/StepAnimator.vue'
+import ConvergenceMonitor from '@/components/ConvergenceMonitor.vue'
+import { useAnimation } from '@/composables/useAnimation'
+import { colors } from '@/theme/anthropic'
+import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 
-// Catalog equations — Appendix A
-// Contraction mapping definition: d[f(x),f(y)] ≤ k d(x,y)
+// ── Catalog equations — Appendix A ──────────────────────────
 const eqContraction = 'd[f(x), f(y)] \\leq k\\, d(x,y) \\quad \\text{for all } x,y \\in X,\\; 0 \\leq k < 1'
-// Banach fixed-point theorem (Cauchy estimate)
 const eqCauchy = 'd(x_n, x_m) \\leq \\frac{k^m}{1-k}\\, d(x_1, x)'
-// Discounted DP Bellman equation (A.2.1)
 const eqBellmanDP = 'v(x) = \\max_{u \\in \\mathbb{R}^k}\\{r(x,u) + \\beta v(x\')\\},\\quad x\' \\leq g(x,u),\\quad 0 < \\beta < 1'
-// Blackwell conditions: monotonicity + discounting
 const eqBlackwell = '(\\text{Blackwell}) \\;\\begin{cases} v \\leq w \\Rightarrow Tv \\leq Tw & \\text{(monotone)} \\\\ T(v+c) = Tv + \\beta c & \\text{(discounts)} \\end{cases}'
-// Policy improvement (T_μ)
 const eqPolicyImprove = 'v_{\\bar{\\mu}}(x) \\geq v_{\\mu}(x) \\quad \\forall x \\in X \\quad \\text{after one improvement step}'
+
+// ── SVG dimensions ──────────────────────────────────────────
+const W = 480, H = 300
+const m = { t: 16, r: 20, b: 40, l: 52 }
+const iW = W - m.l - m.r
+const iH = H - m.t - m.b
+
+// ════════════════════════════════════════════════════════════
+// VISUALIZATION 1: Contraction Mapping Animation
+// ════════════════════════════════════════════════════════════
+
+const FIXED_POINT = 0.7390851332151607 // cos(x*) = x*
+
+const x0 = ref(2.5) // starting point
+
+// Iteration state
+const cobwebPoints = ref<{ x: number; y: number }[]>([])
+const iterDistances = ref<number[]>([])
+const ghostTrails = ref<{ x: number; y: number }[][]>([])
+
+function resetContraction() {
+  cobwebPoints.value = [{ x: x0.value, y: 0 }]
+  iterDistances.value = []
+  ghostTrails.value = []
+}
+
+resetContraction()
+
+watch(x0, () => {
+  animCM.reset()
+  resetContraction()
+})
+
+const animCM = useAnimation({
+  maxIter: 40,
+  frameMs: 300,
+  onStep: (_iter) => {
+    const pts = cobwebPoints.value
+    const last = pts[pts.length - 1]
+    const xn = last.x
+    const yn = Math.cos(xn)
+
+    // vertical to curve
+    const newPts = [...pts, { x: xn, y: yn }]
+    // horizontal to 45-degree line
+    newPts.push({ x: yn, y: yn })
+
+    cobwebPoints.value = newPts
+
+    const dist = Math.abs(yn - FIXED_POINT)
+    iterDistances.value = [...iterDistances.value, dist]
+
+    // Save ghost trail (previous iterate positions)
+    ghostTrails.value = [...ghostTrails.value.slice(-7), [{ x: xn, y: yn }]]
+
+    return dist > 1e-8
+  },
+})
+
+onUnmounted(() => {
+  animCM.reset()
+  animBW.reset()
+})
+
+// Scales for contraction mapping chart
+const cmXDomain = [0, Math.PI] as const
+const cmYDomain = [-0.2, 1.2] as const
+
+const cmXSc = computed(() =>
+  d3.scaleLinear().domain([cmXDomain[0], cmXDomain[1]]).range([0, iW])
+)
+const cmYSc = computed(() =>
+  d3.scaleLinear().domain([cmYDomain[0], cmYDomain[1]]).range([iH, 0])
+)
+
+// f(x) = cos(x) curve
+const cosPath = computed(() => {
+  const n = 200
+  const pts: [number, number][] = []
+  for (let i = 0; i <= n; i++) {
+    const xv = cmXDomain[0] + (i / n) * (cmXDomain[1] - cmXDomain[0])
+    pts.push([xv, Math.cos(xv)])
+  }
+  const line = d3.line<[number, number]>()
+    .x(d => cmXSc.value(d[0]))
+    .y(d => cmYSc.value(d[1]))
+  return line(pts) ?? ''
+})
+
+// y = x line
+const diagPath = computed(() => {
+  const lo = Math.max(cmXDomain[0], cmYDomain[0])
+  const hi = Math.min(cmXDomain[1], cmYDomain[1])
+  return `M${cmXSc.value(lo)},${cmYSc.value(lo)} L${cmXSc.value(hi)},${cmYSc.value(hi)}`
+})
+
+// Cobweb path
+const cobwebPath = computed(() => {
+  const pts = cobwebPoints.value
+  if (pts.length < 2) return ''
+  return pts.map((p, i) => {
+    const cmd = i === 0 ? 'M' : 'L'
+    return `${cmd}${cmXSc.value(p.x)},${cmYSc.value(p.y)}`
+  }).join(' ')
+})
+
+// Ghost trail circles
+const ghostCircles = computed(() =>
+  ghostTrails.value.map((trail, i) => ({
+    cx: cmXSc.value(trail[0].x),
+    cy: cmYSc.value(trail[0].y),
+    opacity: 0.1 + (i / ghostTrails.value.length) * 0.3,
+  }))
+)
+
+const cmXTicks = computed(() => cmXSc.value.ticks(5))
+const cmYTicks = computed(() => cmYSc.value.ticks(5))
+
+// Current iterate position
+const currentIterate = computed(() => {
+  const pts = cobwebPoints.value
+  if (pts.length < 2) return null
+  const last = pts[pts.length - 1]
+  return { x: last.x, y: last.y }
+})
+
+// Convergence rate display
+const convergenceRate = computed(() => {
+  const d = iterDistances.value
+  if (d.length < 2) return null
+  return d[d.length - 1] / d[d.length - 2]
+})
+
+// ════════════════════════════════════════════════════════════
+// VISUALIZATION 2: Blackwell Conditions
+// ════════════════════════════════════════════════════════════
+
+const betaBW = ref(0.90)
+const alphaBW = 0.36 // capital share (fixed for simplicity)
+const kGridN = 60
+const kMinBW = 0.1
+const kMaxBW = 4.0
+
+function linspace(lo: number, hi: number, n: number): number[] {
+  return Array.from({ length: n }, (_, i) => lo + (i / (n - 1)) * (hi - lo))
+}
+
+const kGrid = computed(() => linspace(kMinBW, kMaxBW, kGridN))
+
+// Two initial value functions: v(k) = 0 ("low"), w(k) = ln(k) * 5 ("high")
+// v <= w everywhere on our grid since ln(k)*5 > 0 for k > 1, and we clamp
+function initV(): number[] {
+  return new Array(kGridN).fill(0)
+}
+
+function initW(): number[] {
+  return kGrid.value.map(k => 5 * Math.log(k))
+}
+
+// Bellman operator: Tv(k) = max_{k'} { ln(k^alpha - k') + beta * v(k') }
+function applyBellman(V: number[], grid: number[], beta: number): number[] {
+  const n = grid.length
+  const newV = new Array(n)
+  for (let i = 0; i < n; i++) {
+    let bestVal = -Infinity
+    const output = Math.pow(grid[i], alphaBW)
+    for (let j = 0; j < n; j++) {
+      const c = output - grid[j]
+      if (c <= 1e-10) continue
+      const val = Math.log(c) + beta * V[j]
+      if (val > bestVal) bestVal = val
+    }
+    newV[i] = isFinite(bestVal) ? bestVal : V[i]
+  }
+  return newV
+}
+
+// State for Blackwell visualization
+const vBW = ref<number[]>(initV())
+const wBW = ref<number[]>(initW())
+const gapHistory = ref<number[]>([])
+const boundHistory = ref<number[]>([])
+
+function resetBlackwell() {
+  vBW.value = initV()
+  wBW.value = initW()
+  gapHistory.value = []
+  boundHistory.value = []
+}
+
+watch(betaBW, () => {
+  animBW.reset()
+  resetBlackwell()
+})
+
+const animBW = useAnimation({
+  maxIter: 60,
+  frameMs: 200,
+  onStep: (_iter) => {
+    const g = kGrid.value
+    const b = betaBW.value
+    const newV = applyBellman(vBW.value, g, b)
+    const newW = applyBellman(wBW.value, g, b)
+
+    // Compute sup norm gap
+    const gap = Math.max(...newV.map((v, i) => Math.abs(v - newW[i])))
+    const prevGap = gapHistory.value.length > 0
+      ? gapHistory.value[gapHistory.value.length - 1]
+      : Math.max(...vBW.value.map((v, i) => Math.abs(v - wBW.value[i])))
+
+    gapHistory.value = [...gapHistory.value, gap]
+    boundHistory.value = [...boundHistory.value, b * prevGap]
+
+    vBW.value = newV
+    wBW.value = newW
+
+    return gap > 1e-6
+  },
+})
+
+// Scales for Blackwell chart
+const bwXSc = computed(() =>
+  d3.scaleLinear().domain([kMinBW, kMaxBW]).range([0, iW])
+)
+
+const bwYSc = computed(() => {
+  const allVals = [...vBW.value, ...wBW.value].filter(isFinite)
+  const [lo, hi] = d3.extent(allVals) as [number, number]
+  const pad = Math.max(Math.abs(hi - lo) * 0.05, 0.5)
+  return d3.scaleLinear().domain([lo - pad, hi + pad]).range([iH, 0]).nice()
+})
+
+function makePathBW(vals: number[]): string {
+  const line = d3.line<number>()
+    .x((_, i) => bwXSc.value(kGrid.value[i]))
+    .y(v => bwYSc.value(v))
+    .defined(v => isFinite(v))
+    .curve(d3.curveBasis)
+  return line(vals) ?? ''
+}
+
+const vPathBW = computed(() => makePathBW(vBW.value))
+const wPathBW = computed(() => makePathBW(wBW.value))
+
+const bwXTicks = computed(() => bwXSc.value.ticks(5))
+const bwYTicks = computed(() => bwYSc.value.ticks(5))
+
+// Gap fill region between v and w
+const gapFillPath = computed(() => {
+  const g = kGrid.value
+  const v = vBW.value
+  const w = wBW.value
+  if (v.length === 0) return ''
+  const top = g.map((k, i) => `${i === 0 ? 'M' : 'L'}${bwXSc.value(k)},${bwYSc.value(Math.max(v[i], w[i]))}`)
+  const bot = g.slice().reverse().map((k, i) => {
+    const idx = g.length - 1 - i
+    return `L${bwXSc.value(k)},${bwYSc.value(Math.min(v[idx], w[idx]))}`
+  })
+  return top.join(' ') + ' ' + bot.join(' ') + ' Z'
+})
+
+// Current gap value
+const currentGap = computed(() => {
+  if (vBW.value.length === 0) return 0
+  return Math.max(...vBW.value.map((v, i) => Math.abs(v - wBW.value[i])))
+})
+
+// Gap chart scales
+const gapChartW = 400, gapChartH = 140
+const gapM = { t: 10, r: 16, b: 30, l: 50 }
+const gapIW = gapChartW - gapM.l - gapM.r
+const gapIH = gapChartH - gapM.t - gapM.b
+
+const gapXSc = computed(() =>
+  d3.scaleLinear().domain([0, Math.max(gapHistory.value.length - 1, 1)]).range([0, gapIW])
+)
+
+const gapYSc = computed(() => {
+  const allVals = [...gapHistory.value, ...boundHistory.value].filter(v => isFinite(v) && v > 0)
+  if (allVals.length === 0) return d3.scaleLog().domain([0.001, 10]).range([gapIH, 0])
+  const [lo, hi] = d3.extent(allVals) as [number, number]
+  return d3.scaleLog().domain([Math.max(lo * 0.5, 1e-8), hi * 2]).range([gapIH, 0])
+})
+
+const gapLinePath = computed(() => {
+  const line = d3.line<number>()
+    .x((_, i) => gapXSc.value(i))
+    .y(v => gapYSc.value(Math.max(v, 1e-10)))
+    .defined(v => isFinite(v) && v > 0)
+  return line(gapHistory.value) ?? ''
+})
+
+const boundLinePath = computed(() => {
+  const line = d3.line<number>()
+    .x((_, i) => gapXSc.value(i))
+    .y(v => gapYSc.value(Math.max(v, 1e-10)))
+    .defined(v => isFinite(v) && v > 0)
+  return line(boundHistory.value) ?? ''
+})
+
+// Equation strings for display
+const eqCobweb = 'x_{n+1} = \\cos(x_n) \\;\\longrightarrow\\; x^* \\approx 0.7391'
+const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
 </script>
 
 <template>
@@ -61,31 +371,314 @@ const eqPolicyImprove = 'v_{\\bar{\\mu}}(x) \\geq v_{\\mu}(x) \\quad \\forall x 
           :latex="eqBlackwell"
           tag="Blackwell"
           color="magenta"
-          description="Monotonicity + discounting ⟹ T is a contraction with modulus β. Used to establish existence and uniqueness of the value function."
+          description="Monotonicity + discounting implies T is a contraction with modulus β. Used to establish existence and uniqueness of the value function."
         />
         <EquationCard
           label="Policy improvement theorem"
           :latex="eqPolicyImprove"
           tag="Pol. impr."
-          description="The policy improvement algorithm produces a weakly better policy at every step; convergence to v* follows from the contraction property of T_μ."
+          description="The policy improvement algorithm produces a weakly better policy at every step; convergence to v* follows from the contraction property of T_mu."
         />
       </div>
     </section>
 
-    <section class="section coming-soon">
-      <div class="cs-icon">⏳</div>
-      <h2 class="cs-title">Visualizations Coming Soon</h2>
-      <p class="cs-desc">Planned for this chapter:</p>
-      <ul class="cs-list">
-        <li>Contraction Mapping Animation</li>
-        <li>Blackwell Conditions</li>
-      </ul>
-      <p class="cs-ref">
-        See <code>Recursive_Visualize_Plan.md</code> for full specification.
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- VISUALIZATION 1: Contraction Mapping Animation        -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">
+        <span class="section-badge" style="background: var(--cyan);">1</span>
+        Contraction Mapping Animation
+      </h2>
+      <p class="section-desc">
+        Cobweb iteration of <span v-html="renderMath('f(x) = \\cos(x)', false)" />
+        converging to its unique fixed point
+        <span v-html="renderMath('x^* \\approx 0.7391', false)" />.
       </p>
+
+      <EquationCard
+        label="Cobweb iteration"
+        :latex="eqCobweb"
+        tag="A.1"
+        color="cyan"
+        description="Starting from any x0, the iterates x_{n+1} = cos(x_n) converge geometrically to the fixed point."
+      />
+
+      <!-- Parameters -->
+      <div class="params-grid">
+        <SliderControl
+          v-model="x0"
+          :min="0"
+          :max="3.14"
+          :step="0.01"
+          label="x_0 \\text{ (start)}"
+          :decimals="2"
+        />
+      </div>
+
+      <!-- Animator -->
+      <StepAnimator
+        :state="animCM.state.value"
+        :iter="animCM.iter.value"
+        :convergence="iterDistances.length > 0 ? iterDistances[iterDistances.length - 1] : null"
+        :maxIter="40"
+        @play="animCM.play"
+        @pause="animCM.pause"
+        @step="animCM.step"
+        @reset="() => { animCM.reset(); resetContraction(); }"
+      />
+
+      <!-- Chart -->
+      <div class="charts-row">
+        <div class="chart-panel">
+          <div class="chart-label">Cobweb Diagram</div>
+          <svg :width="W" :height="H" class="chart-svg">
+            <g :transform="`translate(${m.l},${m.t})`">
+              <!-- Grid lines -->
+              <line
+                v-for="yt in cmYTicks" :key="'yg'+yt"
+                :x1="0" :x2="iW" :y1="cmYSc(yt)" :y2="cmYSc(yt)"
+                class="grid-line"
+              />
+              <line
+                v-for="xt in cmXTicks" :key="'xg'+xt"
+                :x1="cmXSc(xt)" :x2="cmXSc(xt)" :y1="0" :y2="iH"
+                class="grid-line"
+              />
+
+              <!-- y = x (45-degree line) -->
+              <path :d="diagPath" fill="none" :stroke="colors.dim" stroke-width="1" stroke-dasharray="4,3" />
+
+              <!-- f(x) = cos(x) -->
+              <path :d="cosPath" fill="none" :stroke="colors.cyan" stroke-width="2" />
+
+              <!-- Ghost trail circles -->
+              <circle
+                v-for="(gc, gi) in ghostCircles" :key="'ghost'+gi"
+                :cx="gc.cx" :cy="gc.cy" r="3"
+                :fill="colors.cyan" :opacity="gc.opacity"
+              />
+
+              <!-- Cobweb path -->
+              <path
+                v-if="cobwebPath"
+                :d="cobwebPath" fill="none" :stroke="colors.accent" stroke-width="1.5" opacity="0.8"
+              />
+
+              <!-- Fixed point marker -->
+              <circle
+                :cx="cmXSc(FIXED_POINT)" :cy="cmYSc(FIXED_POINT)"
+                r="4" :fill="colors.yellow" stroke="none"
+              />
+              <text
+                :x="cmXSc(FIXED_POINT) + 8" :y="cmYSc(FIXED_POINT) - 8"
+                class="chart-annotation" :fill="colors.yellow"
+              >x*</text>
+
+              <!-- Current iterate -->
+              <circle
+                v-if="currentIterate"
+                :cx="cmXSc(currentIterate.x)" :cy="cmYSc(currentIterate.y)"
+                r="4" :fill="colors.accent" stroke="white" stroke-width="1"
+              />
+
+              <!-- Axes -->
+              <line :x1="0" :x2="iW" :y1="iH" :y2="iH" :stroke="colors.dim" />
+              <line :x1="0" :x2="0" :y1="0" :y2="iH" :stroke="colors.dim" />
+
+              <!-- Tick labels -->
+              <text
+                v-for="xt in cmXTicks" :key="'xl'+xt"
+                :x="cmXSc(xt)" :y="iH + 16"
+                class="tick-label"
+              >{{ xt.toFixed(1) }}</text>
+              <text
+                v-for="yt in cmYTicks" :key="'yl'+yt"
+                :x="-8" :y="cmYSc(yt) + 4"
+                class="tick-label" text-anchor="end"
+              >{{ yt.toFixed(1) }}</text>
+
+              <!-- Axis labels -->
+              <text :x="iW / 2" :y="iH + 34" class="axis-label">x</text>
+              <text :x="-34" :y="iH / 2" class="axis-label" transform-origin="center" :transform="`rotate(-90, -34, ${iH/2})`">f(x)</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Convergence monitor -->
+      <div class="convergence-row">
+        <ConvergenceMonitor
+          :errors="iterDistances"
+          :width="400"
+          :height="120"
+          label="|x_n - x*|"
+        />
+        <div class="iteration-insight" v-if="convergenceRate !== null">
+          <span class="insight-label">Convergence rate:</span>
+          <span v-html="renderMath(`\\frac{|x_{n+1} - x^*|}{|x_n - x^*|} \\approx ${convergenceRate.toFixed(4)}`, false)" />
+          <br />
+          <span class="insight-label text-muted" style="font-size: 11px;">
+            (Compare to |f'(x*)| = |sin(x*)| ≈ 0.6736)
+          </span>
+        </div>
+      </div>
     </section>
 
-  <EquationDrawer :chapter="32" />
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- VISUALIZATION 2: Blackwell Conditions                 -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">
+        <span class="section-badge" style="background: var(--magenta);">2</span>
+        Blackwell Conditions
+      </h2>
+      <p class="section-desc">
+        Monotonicity + discounting implies the Bellman operator is a contraction.
+        Watch two different initial value functions converge to the same fixed point.
+      </p>
+
+      <EquationCard
+        label="Contraction bound"
+        :latex="eqBlackwellGap"
+        tag="Blackwell"
+        color="magenta"
+        description="The sup-norm gap between Tv and Tw shrinks by at least factor beta each iteration."
+      />
+
+      <!-- Parameters -->
+      <div class="params-grid">
+        <SliderControl
+          v-model="betaBW"
+          :min="0.50"
+          :max="0.99"
+          :step="0.01"
+          label="\\beta \\text{ (discount)}"
+        />
+      </div>
+
+      <!-- Animator -->
+      <StepAnimator
+        :state="animBW.state.value"
+        :iter="animBW.iter.value"
+        :convergence="currentGap"
+        :maxIter="60"
+        @play="animBW.play"
+        @pause="animBW.pause"
+        @step="animBW.step"
+        @reset="() => { animBW.reset(); resetBlackwell(); }"
+      />
+
+      <!-- Value functions chart -->
+      <div class="charts-row">
+        <div class="chart-panel">
+          <div class="chart-label">Value Functions: v (low start) vs w (high start)</div>
+          <svg :width="W" :height="H" class="chart-svg">
+            <g :transform="`translate(${m.l},${m.t})`">
+              <!-- Grid lines -->
+              <line
+                v-for="yt in bwYTicks" :key="'byg'+yt"
+                :x1="0" :x2="iW" :y1="bwYSc(yt)" :y2="bwYSc(yt)"
+                class="grid-line"
+              />
+              <line
+                v-for="xt in bwXTicks" :key="'bxg'+xt"
+                :x1="bwXSc(xt)" :x2="bwXSc(xt)" :y1="0" :y2="iH"
+                class="grid-line"
+              />
+
+              <!-- Gap fill between v and w -->
+              <path
+                v-if="gapFillPath"
+                :d="gapFillPath"
+                :fill="colors.magenta" opacity="0.1"
+              />
+
+              <!-- v (low) -->
+              <path :d="vPathBW" fill="none" :stroke="colors.cyan" stroke-width="2" />
+              <!-- w (high) -->
+              <path :d="wPathBW" fill="none" :stroke="colors.yellow" stroke-width="2" />
+
+              <!-- Axes -->
+              <line :x1="0" :x2="iW" :y1="iH" :y2="iH" :stroke="colors.dim" />
+              <line :x1="0" :x2="0" :y1="0" :y2="iH" :stroke="colors.dim" />
+
+              <!-- Tick labels -->
+              <text
+                v-for="xt in bwXTicks" :key="'bxl'+xt"
+                :x="bwXSc(xt)" :y="iH + 16"
+                class="tick-label"
+              >{{ xt.toFixed(1) }}</text>
+              <text
+                v-for="yt in bwYTicks" :key="'byl'+yt"
+                :x="-8" :y="bwYSc(yt) + 4"
+                class="tick-label" text-anchor="end"
+              >{{ yt.toFixed(1) }}</text>
+
+              <!-- Axis labels -->
+              <text :x="iW / 2" :y="iH + 34" class="axis-label">k</text>
+              <text :x="-34" :y="iH / 2" class="axis-label" :transform="`rotate(-90, -34, ${iH/2})`">v(k)</text>
+
+              <!-- Legend -->
+              <g :transform="`translate(${iW - 100}, 10)`">
+                <line x1="0" x2="16" y1="0" y2="0" :stroke="colors.cyan" stroke-width="2" />
+                <text x="20" y="4" class="chart-annotation" :fill="colors.cyan">v (low)</text>
+                <line x1="0" x2="16" y1="16" y2="16" :stroke="colors.yellow" stroke-width="2" />
+                <text x="20" y="20" class="chart-annotation" :fill="colors.yellow">w (high)</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Gap convergence chart -->
+      <div class="convergence-row">
+        <div class="chart-panel">
+          <div class="chart-label">Gap Contraction (log scale)</div>
+          <svg :width="gapChartW" :height="gapChartH" class="chart-svg">
+            <g :transform="`translate(${gapM.l},${gapM.t})`">
+              <!-- Actual gap -->
+              <path
+                v-if="gapLinePath"
+                :d="gapLinePath" fill="none" :stroke="colors.magenta" stroke-width="2"
+              />
+              <!-- beta * prev gap bound -->
+              <path
+                v-if="boundLinePath"
+                :d="boundLinePath" fill="none" :stroke="colors.dim" stroke-width="1" stroke-dasharray="4,3"
+              />
+
+              <!-- Axes -->
+              <line :x1="0" :x2="gapIW" :y1="gapIH" :y2="gapIH" :stroke="colors.dim" />
+              <line :x1="0" :x2="0" :y1="0" :y2="gapIH" :stroke="colors.dim" />
+
+              <text :x="gapIW / 2" :y="gapIH + 24" class="axis-label">iteration</text>
+              <text :x="-36" :y="gapIH / 2" class="axis-label" :transform="`rotate(-90, -36, ${gapIH/2})`">gap</text>
+
+              <!-- Legend -->
+              <g :transform="`translate(${gapIW - 120}, 4)`">
+                <line x1="0" x2="14" y1="0" y2="0" :stroke="colors.magenta" stroke-width="2" />
+                <text x="18" y="4" class="chart-annotation" :fill="colors.magenta">||Tv-Tw||</text>
+                <line x1="0" x2="14" y1="14" y2="14" :stroke="colors.dim" stroke-width="1" stroke-dasharray="4,3" />
+                <text x="18" y="18" class="chart-annotation" :fill="colors.dim">β·prev</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="iteration-insight">
+          <span class="insight-label">Current gap:</span>
+          <span class="text-accent">{{ currentGap.toFixed(6) }}</span>
+          <br />
+          <span class="insight-label">β = {{ betaBW.toFixed(2) }}</span>
+          <span class="text-muted" style="font-size: 11px; margin-left: 8px;">
+            (smaller β = faster contraction)
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <EquationDrawer :chapter="32" />
   </div>
 </template>
 
@@ -95,35 +688,84 @@ const eqPolicyImprove = 'v_{\\bar{\\mu}}(x) \\geq v_{\\mu}(x) \\quad \\forall x 
 .ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
 .ch-subtitle { font-size: 14px; color: var(--muted); }
 .section { display: flex; flex-direction: column; gap: 16px; }
-.coming-soon {
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
   align-items: center;
-  text-align: center;
+  gap: 10px;
+}
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bg);
+}
+.section-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+.params-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.charts-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.chart-panel {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 48px 32px;
+  padding: 12px;
+  flex: 1;
+  min-width: 320px;
 }
-.cs-icon { font-size: 40px; margin-bottom: 8px; }
-.cs-title { font-size: 18px; font-weight: 600; color: var(--text); }
-.cs-desc { font-size: 13px; color: var(--muted); }
-.cs-list {
-  list-style: none;
+.chart-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.chart-svg { display: block; max-width: 100%; height: auto; }
+
+.grid-line { stroke: var(--border); stroke-width: 0.5; }
+.tick-label { font-size: 10px; fill: var(--dim); font-family: var(--font-mono); text-anchor: middle; }
+.axis-label { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.chart-annotation { font-size: 10px; font-family: var(--font-mono); }
+
+.convergence-row {
   display: flex;
+  gap: 16px;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
 }
-.cs-list li {
-  background: var(--panel);
+.iteration-insight {
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 4px 10px;
-  font-size: 12px;
-  color: var(--cyan);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.8;
 }
-.cs-ref { font-size: 11px; color: var(--dim); }
+.insight-label { color: var(--muted); font-size: 11px; margin-right: 4px; }
+
+.text-accent { color: var(--accent); }
+.text-muted { color: var(--muted); }
+
+.cs-title { font-size: 18px; font-weight: 600; color: var(--text); }
+.cs-desc { font-size: 13px; color: var(--muted); }
 code { font-family: var(--font-mono); color: var(--accent); }
 .eq-grid { display: flex; gap: 12px; flex-wrap: wrap; margin: 0.8rem 0; }
 </style>
