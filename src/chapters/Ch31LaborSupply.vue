@@ -270,7 +270,7 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
       <div class="s1-layout">
         <div class="controls-col">
           <SliderControl label="A \text{ (leisure wt.)}" :min="0.5" :max="3.0" :step="0.05" v-model="A_leis" :decimals="2" />
-          <SliderControl label="\bar{h} — hours if employed" :min="0.15" :max="0.55" :step="0.01" v-model="hBar" :decimals="2" />
+          <SliderControl label="\bar{h} \text{ (hours)}" :min="0.15" :max="0.55" :step="0.01" v-model="hBar" :decimals="2" />
 
           <div class="info-box">
             <div class="info-row">
@@ -403,10 +403,10 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
 
       <div class="s2-layout">
         <div class="controls-col">
-          <SliderControl label="\tau — effective tax rate" :min="0" :max="0.70" :step="0.01" v-model="tau" :decimals="2" />
+          <SliderControl label="\tau \text{ (eff. tax rate)}" :min="0" :max="0.70" :step="0.01" v-model="tau" :decimals="2" />
           <SliderControl label="A \text{ (leisure wt.)}" :min="0.5" :max="3.0" :step="0.05" v-model="A_p" :decimals="2" />
-          <SliderControl label="\alpha — capital share" :min="0.2" :max="0.5" :step="0.01" v-model="alpha" :decimals="2" />
-          <SliderControl label="\delta — depreciation" :min="0.02" :max="0.15" :step="0.005" v-model="delta" :decimals="3" />
+          <SliderControl label="\alpha \text{ (capital share)}" :min="0.2" :max="0.5" :step="0.01" v-model="alpha" :decimals="2" />
+          <SliderControl label="\delta \text{ (depreciation)}" :min="0.02" :max="0.15" :step="0.005" v-model="delta" :decimals="3" />
 
           <div class="compare-grid">
             <div class="cmp-card">
@@ -431,7 +431,7 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
           <!-- Ben-Porath sliders -->
           <div class="subsection-title">Ben-Porath Human Capital Investment</div>
           <SliderControl label="n_0 \text{ (init. training)}" :min="0.1" :max="0.9" :step="0.02" v-model="n0BP" :decimals="2" />
-          <SliderControl label="\lambda — decay rate" :min="0.02" :max="0.30" :step="0.01" v-model="lamBP" :decimals="2" />
+          <SliderControl label="\lambda \text{ (decay rate)}" :min="0.02" :max="0.30" :step="0.01" v-model="lamBP" :decimals="2" />
         </div>
 
         <div class="chart-col">

@@ -248,13 +248,13 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
 
       <div class="s1-layout">
         <div class="controls-col">
-          <SliderControl label="\mu — matching efficiency" :min="0.2" :max="1.0" :step="0.02" v-model="mu" :decimals="2" />
-          <SliderControl label="\eta — matching elasticity" :min="0.1" :max="0.9" :step="0.02" v-model="eta" :decimals="2" />
+          <SliderControl label="\mu \text{ (match eff.)}" :min="0.2" :max="1.0" :step="0.02" v-model="mu" :decimals="2" />
+          <SliderControl label="\eta \text{ (match elast.)}" :min="0.1" :max="0.9" :step="0.02" v-model="eta" :decimals="2" />
           <SliderControl label="s \text{ (separation)}" :min="0.01" :max="0.10" :step="0.005" v-model="s" :decimals="3" />
           <SliderControl label="y \text{ (productivity)}" :min="0.6" :max="1.5" :step="0.02" v-model="y" :decimals="2" />
           <SliderControl label="b \text{ (UI benefit)}" :min="0.1" :max="0.8" :step="0.02" v-model="b" :decimals="2" />
           <SliderControl label="k \text{ (vacancy cost)}" :min="0.05" :max="0.5" :step="0.01" v-model="k" :decimals="2" />
-          <SliderControl label="\beta — bargaining power" :min="0.1" :max="0.9" :step="0.02" v-model="beta" :decimals="2" />
+          <SliderControl label="\beta \text{ (bargaining)}" :min="0.1" :max="0.9" :step="0.02" v-model="beta" :decimals="2" />
 
           <div class="stat-grid">
             <div class="stat-card">
@@ -366,8 +366,8 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
 
       <div class="s2-layout">
         <div class="controls-col">
-          <SliderControl label="\tau_f — firing cost" :min="0" :max="5" :step="0.1" v-model="tauF" :decimals="1" />
-          <SliderControl label="\beta — bargaining power" :min="0.1" :max="0.9" :step="0.02" v-model="beta2" :decimals="2" />
+          <SliderControl label="\tau_f \text{ (firing cost)}" :min="0" :max="5" :step="0.1" v-model="tauF" :decimals="1" />
+          <SliderControl label="\beta \text{ (bargaining)}" :min="0.1" :max="0.9" :step="0.02" v-model="beta2" :decimals="2" />
           <SliderControl label="y \text{ (productivity)}" :min="0.7" :max="1.3" :step="0.02" v-model="y2" :decimals="2" />
 
           <div class="regime-compare">
