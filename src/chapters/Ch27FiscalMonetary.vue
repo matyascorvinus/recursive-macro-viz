@@ -583,8 +583,8 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
       </div>
 
       <div class="eq-row">
-        <EquationCard label="Gov. budget constraint (27.2.18)" latex="g_t = \tau_t + \frac{B_{t+1}}{R_t} - B_t + \frac{M_{t+1} - M_t}{p_t}" tag="27.2.18" color="yellow" description="Consolidated government budget: deficit financed by taxes, bond issuance, or money creation." />
-        <EquationCard label="Unpleasant Arithmetic: stationary eq." latex="g - \tau + B\frac{R-1}{R} = f(R_{ss})(1 - R_{ss})" tag="27.2.22" color="magenta" description="Sargent-Wallace: the present value of seigniorage must finance the real deficit plus real debt service." />
+        <EquationCard label="Gov. budget constraint (27.2.18)" :latex="'g_t = \\tau_t + \\frac{B_{t+1}}{R_t} - B_t + \\frac{M_{t+1} - M_t}{p_t}'" tag="27.2.18" color="yellow" description="Consolidated government budget: deficit financed by taxes, bond issuance, or money creation." />
+        <EquationCard label="Unpleasant Arithmetic: stationary eq." :latex="'g - \\tau + B\\frac{R-1}{R} = f(R_{ss})(1 - R_{ss})'" tag="27.2.22" color="magenta" description="Sargent-Wallace: the present value of seigniorage must finance the real deficit plus real debt service." />
       </div>
     </section>
 
