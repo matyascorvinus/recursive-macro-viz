@@ -191,6 +191,12 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
 <template>
   <div class="ch24-wrap">
 
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 24</div>
+      <h1 class="ch-title">Credible Government Policies I</h1>
+      <p class="ch-subtitle">APS sustainable equilibria, trigger strategies, Barro-Gordon reputation, SPE payoff sets</p>
+    </header>
+
     <ChapterIntro
       overview="Chapter 24 studies how governments can make policy announcements credible when they face time-consistency problems. The key concept is a 'sustainable equilibrium' where the government keeps its promises not because of legal enforcement but because deviating would trigger a bad continuation equilibrium that the government prefers to avoid."
       :keyIdeas="[
@@ -456,6 +462,10 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
 
 <style scoped>
 .ch24-wrap { padding: 1rem 1.5rem; }
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 .viz-section {
   background: #111; border: 1px solid #2a2a2a; border-radius: 10px;
   padding: 1.5rem; margin-bottom: 2rem;

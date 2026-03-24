@@ -277,6 +277,12 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
 <template>
   <div class="ch21-wrap">
 
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 21</div>
+      <h1 class="ch-title">Incentives and Insurance</h1>
+      <p class="ch-subtitle">Hidden action, adverse selection, revelation principle, Thomas-Worrall self-enforcing contracts</p>
+    </header>
+
     <ChapterIntro
       overview="Chapter 21 studies optimal contracting when one party has private information. The principal-agent problem asks how to design incentive-compatible contracts when the agent's effort or type is unobservable. Key results include the revelation principle (truth-telling can always be implemented), incentive compatibility constraints, and the trade-off between risk sharing and incentives."
       :keyIdeas="[
@@ -569,6 +575,10 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
 
 <style scoped>
 .ch21-wrap { padding: 1rem 1.5rem; }
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 .viz-section {
   background: #111; border: 1px solid #2a2a2a; border-radius: 10px;
   padding: 1.5rem; margin-bottom: 2rem;

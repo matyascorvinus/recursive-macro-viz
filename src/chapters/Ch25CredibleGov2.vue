@@ -237,6 +237,12 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
 <template>
   <div class="ch25-wrap">
 
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 25</div>
+      <h1 class="ch-title">Credible Government Policies II</h1>
+      <p class="ch-subtitle">Chang monetary model, APS set-valued operator, seigniorage Laffer, trust as state variable</p>
+    </header>
+
     <ChapterIntro
       overview="Chapter 25 continues the analysis of credibility, focusing on recursive methods for characterizing the set of sustainable equilibria. The Abreu-Pearce-Stacchetti (APS) algorithm computes the entire set of equilibrium payoffs by iterating a set-valued operator, giving both the best and worst sustainable outcomes."
       :keyIdeas="[
@@ -553,6 +559,10 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
 
 <style scoped>
 .ch25-wrap { padding: 1rem 1.5rem; }
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 .viz-section {
   background: #111; border: 1px solid #2a2a2a; border-radius: 10px;
   padding: 1.5rem; margin-bottom: 2rem;

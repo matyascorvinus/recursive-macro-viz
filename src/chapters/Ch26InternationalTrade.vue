@@ -37,12 +37,12 @@ const TAU_MAX = ref(0.5)   // maximum Nash tariff
 // V_war:  continuation value under Nash tariffs = τ_max(1-τ_max)·κ/(1-β)
 // V_dev:  one-period deviation from free trade = best deviation + β·V_war
 
-const uFree = computed(() => kappa.value * 1.0)          // free trade per-period (normalise)
-const uNash = computed(() => kappa.value * TAU_MAX.value * (1 - TAU_MAX.value))  // Nash tariff war
-const uDev  = computed(() => kappa.value * (TAU_MAX.value / 2) * (1 - 0) + uNash.value * 0.1)
-// Deviation: set τ_dev optimally while partner still at τ=0
-// u_dev = max_τ { κ·τ·(1-0) } + one-period gain before war = κ·τ_max (full tariff while partner cooperates)
-const uDeviation = computed(() => kappa.value * TAU_MAX.value)  // best one-period deviation
+// With N countries each agent trades with (N-1) partners — gains scale linearly
+const partners = computed(() => nCtry.value - 1)
+const uFree = computed(() => kappa.value * partners.value)          // free trade per-period
+const uNash = computed(() => kappa.value * partners.value * TAU_MAX.value * (1 - TAU_MAX.value))  // Nash tariff war
+// Deviation: set τ_dev = τ_max while all N-1 partners still cooperate at τ=0
+const uDeviation = computed(() => kappa.value * partners.value * TAU_MAX.value)  // best one-period deviation
 
 // Present values
 const vFree = computed(() => uFree.value / (1 - beta1.value))
@@ -70,10 +70,11 @@ const KAP_MAX = 3.0
 const KAP_RANGE = d3.range(0.1, KAP_MAX + 0.01, 0.05)
 const TAU_N = 0.5  // fixed for frontier plot
 
-function betaThreshFn(k: number, tau: number, b: number): number {
-  const uF = k * 1.0
-  const uN2 = k * tau * (1 - tau)
-  const uD2 = k * tau
+function betaThreshFn(k: number, tau: number, b: number, n: number = 2): number {
+  const p = n - 1  // number of trading partners
+  const uF = k * p
+  const uN2 = k * p * tau * (1 - tau)
+  const uD2 = k * p * tau
   const vF2 = uF / (1 - b)
   const vN2 = uN2 / (1 - b)
   const vD2 = uD2 + b * vN2
@@ -81,10 +82,10 @@ function betaThreshFn(k: number, tau: number, b: number): number {
   return Math.max(0, Math.min(1, (vD2 - vF2) / (vD2 - vN2)))
 }
 
-// For the credibility frontier we plot β̲(κ) for fixed τ_max
+// For the credibility frontier we plot β̲(κ) for fixed τ_max and current N
 const frontierPts1 = computed(() =>
   KAP_RANGE.map(k => {
-    const thresh = betaThreshFn(k, TAU_MAX.value, 0.5)
+    const thresh = betaThreshFn(k, TAU_MAX.value, 0.5, nCtry.value)
     return { k, thresh }
   }))
 
@@ -255,6 +256,12 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
 
 <template>
   <div class="ch26-wrap">
+
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 26</div>
+      <h1 class="ch-title">International Trade</h1>
+      <p class="ch-subtitle">Bagwell-Staiger tariff game, free trade credibility, gradualism, utility possibility frontier</p>
+    </header>
 
     <ChapterIntro
       overview="Chapter 26 applies the recursive equilibrium framework to open economies. Countries trade goods and assets internationally; the current account reflects the gap between saving and investment. The chapter studies how small open economies respond to productivity shocks, and how sovereign default risk creates spreads on borrowing rates."
@@ -521,6 +528,10 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
 
 <style scoped>
 .ch26-wrap { padding: 1rem 1.5rem; }
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 .viz-section {
   background: #111; border: 1px solid #2a2a2a; border-radius: 10px;
   padding: 1.5rem; margin-bottom: 2rem;

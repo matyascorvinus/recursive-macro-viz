@@ -250,6 +250,12 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 <template>
   <div class="ch19-wrap">
 
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 19</div>
+      <h1 class="ch-title">Dynamic Stackelberg Problems</h1>
+      <p class="ch-subtitle">Time consistency, inflation bias, Barro-Gordon, LQ Stackelberg leader</p>
+    </header>
+
     <ChapterIntro
       overview="Chapter 19 introduces time consistency problems in dynamic games. A Stackelberg leader commits to a policy sequence at time 0, but later wants to reoptimize — creating a credibility problem. This framework underlies the literature on rules vs. discretion in monetary and fiscal policy: announcements are not credible unless supported by equilibrium incentives."
       :keyIdeas="[
@@ -549,6 +555,10 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 
 <style scoped>
 .ch19-wrap { padding: 1rem 1.5rem; }
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 
 .viz-section {
   background: #111;

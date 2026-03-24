@@ -215,6 +215,12 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
 <template>
   <div class="ch23-wrap">
 
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 23</div>
+      <h1 class="ch-title">Optimal Unemployment Insurance</h1>
+      <p class="ch-subtitle">Hopenhayn-Nicolini front-loading, promise-keeping, inverse Euler, search incentives</p>
+    </header>
+
     <ChapterIntro
       overview="Chapter 23 applies recursive contract theory to unemployment insurance. The government (principal) wants to insure workers against unemployment risk while incentivizing job search (hidden action). The optimal UI contract front-loads benefits (to provide insurance early) and reduces them over the spell (to maintain search incentives) — consistent with empirical findings on optimal benefit schedules."
       :keyIdeas="[
@@ -447,6 +453,10 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
 
 <style scoped>
 .ch23-wrap { padding: 1rem 1.5rem; }
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 .viz-section {
   background: #111; border: 1px solid #2a2a2a; border-radius: 10px;
   padding: 1.5rem; margin-bottom: 2rem;

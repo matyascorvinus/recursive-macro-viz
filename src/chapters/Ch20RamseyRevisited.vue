@@ -186,6 +186,12 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
 <template>
   <div class="ch20-wrap">
 
+    <header class="ch-header">
+      <div class="ch-num mono">Chapter 20</div>
+      <h1 class="ch-title">Optimal Taxation (Recursive)</h1>
+      <p class="ch-subtitle">Tax smoothing, Ramsey planner, Lucas-Stokey primal approach, AMSS incomplete markets</p>
+    </header>
+
     <ChapterIntro
       overview="Chapter 20 returns to optimal fiscal policy with a focus on the dynamic consistency problem. The government wants to commit to low capital taxes but will always be tempted to renege ex post. The chapter derives how the promise-keeping constraints from past announcements shape current tax policy, introducing the 'Ramsey multiplier' as a state variable."
       :keyIdeas="[
@@ -421,6 +427,10 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
 
 <style scoped>
 .ch20-wrap { padding: 1rem 1.5rem; }
+.ch-header { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+.ch-num { font-size: 11px; color: var(--accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.ch-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ch-subtitle { font-size: 14px; color: var(--muted); }
 
 .viz-section {
   background: #111;
