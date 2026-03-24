@@ -37,29 +37,33 @@ const TAU_MAX = ref(0.5)   // maximum Nash tariff
 // V_war:  continuation value under Nash tariffs = τ_max(1-τ_max)·κ/(1-β)
 // V_dev:  one-period deviation from free trade = best deviation + β·V_war
 
-// With N countries each agent trades with (N-1) partners — gains scale linearly
-const partners = computed(() => nCtry.value - 1)
-const uFree = computed(() => kappa.value * partners.value)          // free trade per-period
-const uNash = computed(() => kappa.value * partners.value * TAU_MAX.value * (1 - TAU_MAX.value))  // Nash tariff war
-// Deviation: set τ_dev = τ_max while all N-1 partners still cooperate at τ=0
-const uDeviation = computed(() => kappa.value * partners.value * TAU_MAX.value)  // best one-period deviation
+// ── Correct reduced-form payoff structure (Bagwell-Staiger) ──────────────────
+// Each country has (N-1) trading partners. Per-period payoffs:
+//   u_coop = κ·(N-1)                          both at τ=0, full trade gains
+//   u_dev  = κ·(N-1) + τ·(1-τ)               cooperate PLUS one-period tariff rent
+//   u_nash = κ·(N-1)·(1-τ)²                   trade war: both sides lose (1-τ)² of gains
+// Ordering: u_dev > u_coop > u_nash  ✓ (prisoner's dilemma holds for κ > τ/(2-τ))
+//
+// One-shot deviation principle: cooperation sustained iff β ≥ β̲ where
+//   β̲ = (u_coop - u_dev) / (u_nash - u_dev)
+//      = (1-τ) / [κ(N-1)(2-τ) + (1-τ)]
+// N enters: higher N → larger denominator → lower β̲ (more partners = bigger trade gains = easier to sustain)
 
-// Present values
+const partners = computed(() => nCtry.value - 1)
+const uFree     = computed(() => kappa.value * partners.value)
+const uDeviation= computed(() => kappa.value * partners.value + TAU_MAX.value * (1 - TAU_MAX.value))
+const uNash     = computed(() => kappa.value * partners.value * Math.pow(1 - TAU_MAX.value, 2))
+
+// Present values (for stats display)
 const vFree = computed(() => uFree.value / (1 - beta1.value))
 const vNash = computed(() => uNash.value / (1 - beta1.value))
 const vDev  = computed(() => uDeviation.value + beta1.value * vNash.value)
 
-// Credibility condition: V_free ≥ V_dev
-// κ/(1-β) ≥ κ·τ_max + β·κ·τ_max(1-τ_max)/(1-β)
-// 1/(1-β) ≥ τ_max + β·τ_max(1-τ_max)/(1-β)
-// 1 ≥ τ_max(1-β) + β·τ_max(1-τ_max)
-// 1 ≥ τ_max[1-β + β(1-τ_max)] = τ_max[1 - β·τ_max]
-// β̲ = (V_dev - V_free) / (V_dev - V_nash)  — standard formula
-
+// Correct threshold: β̲ = (u_coop - u_dev) / (u_nash - u_dev)
 const betaThresh = computed(() => {
-  const vd = vDev.value, vf = vFree.value, vn = vNash.value
-  if (Math.abs(vd - vn) < 1e-9) return 0
-  return Math.max(0, Math.min(1, (vd - vf) / (vd - vn)))
+  const denom = uNash.value - uDeviation.value
+  if (Math.abs(denom) < 1e-9) return 0
+  return Math.max(0, Math.min(1, (uFree.value - uDeviation.value) / denom))
 })
 const credible = computed(() => beta1.value >= betaThresh.value)
 
@@ -70,22 +74,22 @@ const KAP_MAX = 3.0
 const KAP_RANGE = d3.range(0.1, KAP_MAX + 0.01, 0.05)
 const TAU_N = 0.5  // fixed for frontier plot
 
-function betaThreshFn(k: number, tau: number, b: number, n: number = 2): number {
-  const p = n - 1  // number of trading partners
-  const uF = k * p
-  const uN2 = k * p * tau * (1 - tau)
-  const uD2 = k * p * tau
-  const vF2 = uF / (1 - b)
-  const vN2 = uN2 / (1 - b)
-  const vD2 = uD2 + b * vN2
-  if (Math.abs(vD2 - vN2) < 1e-9) return 0
-  return Math.max(0, Math.min(1, (vD2 - vF2) / (vD2 - vN2)))
+// β̲(κ, τ, N) = (u_coop - u_dev) / (u_nash - u_dev)
+//             = (1-τ) / [κ(N-1)(2-τ) + (1-τ)]
+function betaThreshFn(k: number, tau: number, n: number): number {
+  const p = n - 1
+  const uCoop = k * p
+  const uDev  = k * p + tau * (1 - tau)
+  const uNash = k * p * Math.pow(1 - tau, 2)
+  const denom = uNash - uDev
+  if (Math.abs(denom) < 1e-9) return 0
+  return Math.max(0, Math.min(1, (uCoop - uDev) / denom))
 }
 
-// For the credibility frontier we plot β̲(κ) for fixed τ_max and current N
+// For the credibility frontier we plot β̲(κ) for current τ_max and N
 const frontierPts1 = computed(() =>
   KAP_RANGE.map(k => {
-    const thresh = betaThreshFn(k, TAU_MAX.value, 0.5, nCtry.value)
+    const thresh = betaThreshFn(k, TAU_MAX.value, nCtry.value)
     return { k, thresh }
   }))
 
