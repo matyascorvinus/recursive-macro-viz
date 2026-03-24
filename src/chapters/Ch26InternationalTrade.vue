@@ -303,7 +303,7 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
           </div>
         </div>
 
-        <svg :width="S1W" :height="S1H">
+        <svg viewBox="0 0 360 300" style="width:100%; height:auto">
           <!-- Credible region shading -->
           <path :d="credibleShade" :fill="colors.green" opacity="0.10" />
           <path :d="nashShade"     :fill="colors.magenta" opacity="0.07" />
@@ -377,7 +377,7 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
 
       <!-- Tariff path chart -->
       <p class="chart-label">Tariff path τ_t under three regimes</p>
-      <svg :width="S2W" :height="S2H" style="display:block;margin:0 auto 0.5rem">
+      <svg viewBox="0 0 520 200" style="width:100%;height:auto">
         <line v-for="t in xTicks2" :key="'gx2'+t.v"
           :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="S2H-mg2.bottom"
           stroke="#1e1e1e" stroke-width="0.8" />
@@ -414,7 +414,7 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
 
       <!-- Cumulative welfare chart -->
       <p class="chart-label">Cumulative discounted welfare Σβ^t π_t</p>
-      <svg :width="S3W" :height="S3H" style="display:block;margin:0 auto 0.5rem">
+      <svg viewBox="0 0 520 200" style="width:100%;height:auto">
         <line v-for="t in xTicks3" :key="'gx3'+t.v"
           :x1="t.x" :y1="mg3.top" :x2="t.x" :y2="S3H-mg3.bottom"
           stroke="#1e1e1e" stroke-width="0.8" />

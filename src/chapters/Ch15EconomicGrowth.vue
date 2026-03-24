@@ -301,7 +301,7 @@ const gap50 = computed(() => {
       <div class="chart-row">
         <div class="chart-panel">
           <div class="chart-title">Phase diagram: sf(k) vs δk</div>
-          <svg :width="pdW" :height="pdH">
+          <svg viewBox="0 0 500 320" style="width:100%; height:auto">
             <g :transform="`translate(${pdM.left},${pdM.top})`">
               <!-- Grid -->
               <line v-for="t in pdXTicks" :key="`xg${t}`"
@@ -485,7 +485,7 @@ const gap50 = computed(() => {
       <div class="chart-row">
         <div class="chart-panel">
           <div class="chart-title">GDP level over {{ T_PERIODS }} periods: AK (magenta) vs Solow (cyan)</div>
-          <svg :width="gpW" :height="gpH">
+          <svg viewBox="0 0 500 280" style="width:100%; height:auto">
             <g :transform="`translate(${gpM.left},${gpM.top})`">
               <!-- Grid -->
               <line v-for="t in gpXTicks" :key="`gxg${t}`"

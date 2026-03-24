@@ -274,7 +274,7 @@ const inefPath = computed(() => {
       />
 
       <div class="chart-center">
-        <svg :width="pdW" :height="pdH" style="overflow:visible">
+        <svg viewBox="0 0 480 400" style="width:100%;height:auto;overflow:visible">
           <g :transform="`translate(${pdMargin.left},${pdMargin.top})`">
             <line v-for="t in xTicks" :key="'gx'+t" :x1="xSc(t)" y1="0" :x2="xSc(t)" :y2="pdIH" stroke="#333" stroke-width="0.5" />
             <line v-for="t in yTicks" :key="'gy'+t" x1="0" :y1="ySc(t)" :x2="pdIW" :y2="ySc(t)" stroke="#333" stroke-width="0.5" />
@@ -347,7 +347,7 @@ const inefPath = computed(() => {
       </div>
 
       <div class="chart-center" style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
-        <svg :width="grW" :height="grH" style="overflow:visible">
+        <svg viewBox="0 0 420 320" style="width:100%;height:auto;overflow:visible">
           <g :transform="`translate(${grMargin.left},${grMargin.top})`">
             <line v-for="t in grXTicks" :key="'grx'+t" :x1="grXSc(t)" y1="0" :x2="grXSc(t)" :y2="grIH" stroke="#333" stroke-width="0.5" />
             <line v-for="t in grYTicks" :key="'gry'+t" x1="0" :y1="grYSc(t)" :x2="grIW" :y2="grYSc(t)" stroke="#333" stroke-width="0.5" />

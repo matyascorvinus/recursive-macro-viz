@@ -237,7 +237,7 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
         </div>
 
         <!-- Landscape chart -->
-        <svg :width="S1W" :height="S1H">
+        <svg viewBox="0 0 360 320" style="width:100%; height:auto">
           <!-- Credible region (above frontier) -->
           <path :d="credibleShade" :fill="colors.green" opacity="0.12" />
           <!-- Nash-only region -->
@@ -274,7 +274,7 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
 
         <!-- SPE value bar (right panel) -->
         <div class="spe-bar-wrap">
-          <svg :width="80" :height="S1H">
+          <svg viewBox="0 0 80 320" style="width:100%; height:auto">
             <text x="40" y="14" text-anchor="middle" fill="#aaa" font-size="11" font-weight="600">SPE Set</text>
             <!-- Background bar -->
             <rect x="28" :y="mg1.top + 4" width="24" :height="S1H - mg1.bottom - mg1.top - 4"
@@ -336,7 +336,7 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
         </div>
       </div>
 
-      <svg :width="S2W" :height="S2H" style="display:block;margin:0 auto 0.5rem">
+      <svg viewBox="0 0 520 240" style="width:100%;height:auto">
         <!-- Grid -->
         <line v-for="t in xTicks2" :key="'gx2'+t.v"
           :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="S2H-mg2.bottom"

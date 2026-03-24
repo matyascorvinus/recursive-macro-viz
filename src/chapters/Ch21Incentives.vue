@@ -325,7 +325,7 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
           </div>
         </div>
 
-        <svg :width="S1W" :height="S1H">
+        <svg viewBox="0 0 360 300" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks1" :key="'gx1'+t.v"
             :x1="t.x" :y1="mg1.top" :x2="t.x" :y2="S1H-mg1.bottom"
@@ -432,7 +432,7 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
         />
       </div>
 
-      <svg :width="S2W" :height="S2H" style="display:block;margin:0.5rem auto">
+      <svg viewBox="0 0 520 240" style="width:100%;height:auto">
         <!-- Income bars (background) -->
         <rect v-for="(yt, i) in visY" :key="'ybar'+i"
           :x="xS2(i) - 3" :y="yS2(incomeScale(yt))"

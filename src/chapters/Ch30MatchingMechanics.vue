@@ -278,7 +278,7 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
 
         <div class="chart-col">
           <!-- Scatter (y_t, u_t) -->
-          <svg :width="SVG1_W" :height="SVG1_H">
+          <svg viewBox="0 0 420 300" style="width:100%; height:auto">
             <text :x="(mg1.left+SVG1_W-mg1.right)/2" :y="mg1.top-4"
               text-anchor="middle" :fill="colors.muted" font-size="11">Scatter: (y_t, u_t)</text>
 
@@ -307,7 +307,7 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
           </svg>
 
           <!-- Time series of u_t -->
-          <svg :width="SVG1b_W" :height="SVG1b_H">
+          <svg viewBox="0 0 420 200" style="width:100%; height:auto">
             <text :x="mg1b.left" :y="mg1b.top-2" :fill="colors.muted" font-size="10">u_t over 200 quarters</text>
             <path :d="uTsPath" fill="none" :stroke="colors.cyan" stroke-width="1.5" />
             <line :x1="mg1b.left" :y1="SVG1b_H-mg1b.bottom" :x2="SVG1b_W-mg1b.right" :y2="SVG1b_H-mg1b.bottom"
@@ -372,7 +372,7 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
           </div>
         </div>
 
-        <svg :width="SVG2_W" :height="SVG2_H">
+        <svg viewBox="0 0 460 300" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks2" :key="'g2x'+t.v"
             :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG2_H-mg2.bottom"

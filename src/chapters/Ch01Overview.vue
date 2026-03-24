@@ -60,8 +60,9 @@ onMounted(() => {
   const H = 440
 
   const svg = d3.select(svgRef.value)
-    .attr('width', W)
-    .attr('height', H)
+    .attr('viewBox', `0 0 ${W} ${H}`)
+    .style('width', '100%')
+    .style('height', 'auto')
     .style('cursor', 'grab')
 
   // Defs: arrowhead
@@ -322,7 +323,7 @@ const paramLatex = computed(
         <!-- Chart -->
         <div class="chart-area">
           <div class="chart-title-bar">Optimal Consumption Path — {{ T }} Periods</div>
-          <svg :width="chartW" :height="chartH">
+          <svg viewBox="0 0 420 240" style="width:100%; height:auto">
             <g :transform="`translate(${m.left},${m.top})`">
               <!-- Grid -->
               <line v-for="t in xTicks" :key="`xg-${t}`"

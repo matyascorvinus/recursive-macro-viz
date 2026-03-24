@@ -349,7 +349,7 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
         </div>
 
         <!-- Laffer chart -->
-        <svg :width="SVG1_W" :height="SVG1_H" class="chart-svg">
+        <svg class="chart-svg" viewBox="0 0 520 290" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks1" :key="'gx'+t.v"
             :x1="t.x" :y1="mg1.top" :x2="t.x" :y2="SVG1_H-mg1.bottom"
@@ -493,7 +493,7 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
         </div>
 
         <!-- UMA chart -->
-        <svg :width="SVG2_W" :height="SVG2_H" class="chart-svg">
+        <svg class="chart-svg" viewBox="0 0 580 300" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks2" :key="'gx2'+t.v"
             :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG2_H-mg2.bottom"
@@ -592,7 +592,7 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
   color: var(--muted);
   line-height: 1.7;
   margin: 0;
-  max-width: 820px;
+  
 }
 
 /* ── Section 1 layout ── */

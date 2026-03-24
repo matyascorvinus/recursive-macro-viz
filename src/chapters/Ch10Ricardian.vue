@@ -276,7 +276,7 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
       </div>
 
       <div class="chart-center">
-        <svg :width="reW" :height="reH" style="overflow:visible">
+        <svg viewBox="0 0 440 380" style="width:100%;height:auto;overflow:visible">
           <g :transform="`translate(${reMargin.left},${reMargin.top})`">
             <!-- Grid -->
             <line v-for="t in xTicks1" :key="'rx'+t"
@@ -398,7 +398,7 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
       </div>
 
       <div class="chart-center">
-        <svg :width="bcW" :height="bcH" style="overflow:visible">
+        <svg viewBox="0 0 400 300" style="width:100%;height:auto;overflow:visible">
           <g :transform="`translate(${bcMargin.left},${bcMargin.top})`">
             <!-- Grid -->
             <line v-for="t in bcXTicks" :key="'bx'+t"

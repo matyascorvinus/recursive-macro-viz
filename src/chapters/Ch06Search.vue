@@ -483,7 +483,7 @@ const jovBandPath = computed(() => {
       <div class="charts-row">
         <div class="chart-panel">
           <div class="chart-label">Value Function V(w) and Wage Distribution f(w)</div>
-          <svg :width="mcW" :height="mcH">
+          <svg viewBox="0 0 560 280" style="width:100%; height:auto">
             <g :transform="`translate(${mcM.l},${mcM.t})`">
               <line v-for="t in mcXTicks" :key="'mxg-'+t"
                 :x1="mcXSc(t)" :x2="mcXSc(t)" :y1="0" :y2="mcIH"
@@ -577,7 +577,7 @@ const jovBandPath = computed(() => {
       </p>
 
       <div class="heatmap-wrap">
-        <svg :width="hmSvgW" :height="hmSvgH">
+        <svg viewBox="0 0 576 424" style="width:100%; height:auto">
           <!-- Cells -->
           <g v-for="bi in hmNBeta" :key="'hrow-'+bi">
             <g v-for="ci in hmNC" :key="'hcell-'+bi+'-'+ci">
@@ -659,7 +659,7 @@ const jovBandPath = computed(() => {
       <div class="charts-row">
         <div class="chart-panel">
           <div class="chart-label">Search Duration: Simulated vs Geometric(p={{ acceptProb.toFixed(3) }})</div>
-          <svg :width="durW" :height="durH">
+          <svg viewBox="0 0 480 240" style="width:100%; height:auto">
             <g :transform="`translate(${durM.l},${durM.t})`">
               <line v-for="t in durXSc.ticks(6)" :key="'dxg-'+t"
                 :x1="durXSc(t)" :x2="durXSc(t)" :y1="0" :y2="durIH"
@@ -747,7 +747,7 @@ const jovBandPath = computed(() => {
       <div class="charts-row">
         <div class="chart-panel">
           <div class="chart-label">Posterior Mean μ̂_t and Quit Decision</div>
-          <svg :width="jovW" :height="jovH">
+          <svg viewBox="0 0 580 240" style="width:100%; height:auto">
             <g :transform="`translate(${jovM.l},${jovM.t})`">
               <line v-for="t in jovXTicks" :key="'jxg-'+t"
                 :x1="jovXSc(t)" :x2="jovXSc(t)" :y1="0" :y2="jovIH"

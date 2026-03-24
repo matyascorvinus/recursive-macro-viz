@@ -253,7 +253,7 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
           </div>
         </div>
 
-        <svg :width="S1W" :height="S1H">
+        <svg viewBox="0 0 520 220" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks1" :key="'gx1'+t.v"
             :x1="t.x" :y1="mg1.top" :x2="t.x" :y2="S1H-mg1.bottom"
@@ -320,7 +320,7 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
         spell duration compared to flat benefits by inducing progressively higher search effort.
       </p>
 
-      <svg :width="S2W" :height="S2H" style="display:block;margin:0 0.5rem auto">
+      <svg viewBox="0 0 520 220" style="width:100%;height:auto">
         <!-- Grid -->
         <line v-for="t in xTicks2" :key="'gx2'+t.v"
           :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="S2H-mg2.bottom"

@@ -282,7 +282,7 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
           </div>
         </div>
 
-        <svg :width="S1W" :height="S1H">
+        <svg viewBox="0 0 380 280" style="width:100%; height:auto">
           <!-- Zero line -->
           <line :x1="mg1.left" :y1="zeroY1" :x2="S1W-mg1.right" :y2="zeroY1"
             stroke="#444" stroke-width="1" stroke-dasharray="4,3" />
@@ -387,7 +387,7 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
           </div>
         </div>
 
-        <svg :width="S2W" :height="S2H">
+        <svg viewBox="0 0 440 260" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks2" :key="'gx2'+t.v"
             :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="S2H-mg2.bottom"

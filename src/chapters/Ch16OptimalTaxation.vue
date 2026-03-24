@@ -304,7 +304,7 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
         <!-- Cumulative wedge chart -->
         <div class="chart-panel">
           <div class="chart-title">Effective capital tax wedge 1−(1−τ_k)ⁿ vs horizon n</div>
-          <svg :width="wedW" :height="wedH">
+          <svg viewBox="0 0 480 260" style="width:100%; height:auto">
             <g :transform="`translate(${wedM.left},${wedM.top})`">
               <line v-for="t in wedXTicks" :key="`wxg${t}`"
                 :x1="wedXSc(t)" :x2="wedXSc(t)" y1="0" :y2="wedIH"
@@ -361,7 +361,7 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
         <div style="display:flex; flex-direction:column; gap:14px">
           <div class="chart-panel">
             <div class="chart-title">DWL ≈ ½τ_k²·ε vs τ_k</div>
-            <svg :width="dwlW" :height="dwlH">
+            <svg viewBox="0 0 340 220" style="width:100%; height:auto">
               <g :transform="`translate(${dwlM.left},${dwlM.top})`">
                 <line v-for="t in dwlXTicks" :key="`dxg${t}`"
                   :x1="dwlXSc(t)" :x2="dwlXSc(t)" y1="0" :y2="dwlIH"
@@ -476,7 +476,7 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
         <div class="chart-title">
           Labour tax paths: BB (red) vs smooth τ̄ (dashed cyan), with G_t (yellow)
         </div>
-        <svg :width="txW" :height="txH">
+        <svg viewBox="0 0 520 220" style="width:100%; height:auto">
           <g :transform="`translate(${txM.left},${txM.top})`">
             <line v-for="t in txXTicks" :key="`txg${t}`"
               :x1="txXSc(t)" :x2="txXSc(t)" y1="0" :y2="txIH"
@@ -532,7 +532,7 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
 
       <div class="chart-panel">
         <div class="chart-title">Government debt path under smooth taxation</div>
-        <svg :width="dbW" :height="dbH">
+        <svg viewBox="0 0 520 180" style="width:100%; height:auto">
           <g :transform="`translate(${dbM.left},${dbM.top})`">
             <line v-for="t in dbXTicks" :key="`dbxg${t}`"
               :x1="dbXSc(t)" :x2="dbXSc(t)" y1="0" :y2="dbIH"

@@ -428,7 +428,7 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
         <!-- Policy function chart -->
         <div class="chart-panel">
           <div class="chart-title">Savings policy a'(a,y) vs 45° line</div>
-          <svg :width="pfW" :height="pfH">
+          <svg viewBox="0 0 400 280" style="width:100%; height:auto">
             <g :transform="`translate(${pfM.left},${pfM.top})`">
               <line v-for="t in pfXTicks" :key="`pfxg${t}`"
                 :x1="pfXSc(t)" :x2="pfXSc(t)" y1="0" :y2="pfIH"
@@ -486,7 +486,7 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
         <!-- Wealth distribution -->
         <div class="chart-panel">
           <div class="chart-title">Stationary wealth distribution μ(a) — marginal over income states</div>
-          <svg :width="dhW" :height="dhH">
+          <svg viewBox="0 0 400 220" style="width:100%; height:auto">
             <g :transform="`translate(${dhM.left},${dhM.top})`">
               <line v-for="t in dhXTicks" :key="`dhxg${t}`"
                 :x1="dhXSc(t)" :x2="dhXSc(t)" y1="0" :y2="dhIH"
@@ -610,7 +610,7 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
         <!-- Lorenz curve -->
         <div class="chart-panel">
           <div class="chart-title">Lorenz curve — incomplete markets (cyan) vs perfect equality (dashed)</div>
-          <svg :width="lcW" :height="lcH">
+          <svg viewBox="0 0 380 300" style="width:100%; height:auto">
             <g :transform="`translate(${lcM.left},${lcM.top})`">
               <line v-for="t in lcXTicks" :key="`lcxg${t}`"
                 :x1="lcXSc(t)" :x2="lcXSc(t)" y1="0" :y2="lcIH"

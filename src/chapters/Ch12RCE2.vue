@@ -327,7 +327,7 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
       </div>
 
       <div class="chart-center">
-        <svg :width="pdW" :height="pdH" style="overflow:visible">
+        <svg viewBox="0 0 460 360" style="width:100%;height:auto;overflow:visible">
           <g :transform="`translate(${pdMargin.left},${pdMargin.top})`">
             <!-- Grid -->
             <line v-for="t in xTicks" :key="'px'+t"
@@ -435,7 +435,7 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
         <!-- Panel: k -->
         <div class="irf-panel">
           <div class="irf-label">Capital k<sub>t</sub></div>
-          <svg :width="irfW" :height="irfPanelH" style="overflow:visible">
+          <svg viewBox="0 0 520 130" style="width:100%;height:auto;overflow:visible">
             <g :transform="`translate(${irfMargin.left},${irfMargin.top})`">
               <line v-for="t in kYTicks" :key="'kgy'+t"
                 x1="0" :y1="kYSc(t)" :x2="irfIW" :y2="kYSc(t)"
@@ -461,7 +461,7 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
         <!-- Panel: c -->
         <div class="irf-panel">
           <div class="irf-label">Consumption c<sub>t</sub></div>
-          <svg :width="irfW" :height="irfPanelH" style="overflow:visible">
+          <svg viewBox="0 0 520 130" style="width:100%;height:auto;overflow:visible">
             <g :transform="`translate(${irfMargin.left},${irfMargin.top})`">
               <line v-for="t in cYTicks" :key="'cgy'+t"
                 x1="0" :y1="cYSc(t)" :x2="irfIW" :y2="cYSc(t)"
@@ -486,7 +486,7 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
         <!-- Panel: r -->
         <div class="irf-panel">
           <div class="irf-label">Interest rate r<sub>t</sub></div>
-          <svg :width="irfW" :height="irfPanelH" style="overflow:visible">
+          <svg viewBox="0 0 520 130" style="width:100%;height:auto;overflow:visible">
             <g :transform="`translate(${irfMargin.left},${irfMargin.top})`">
               <line v-for="t in rYTicks" :key="'rgy'+t"
                 x1="0" :y1="rYSc(t)" :x2="irfIW" :y2="rYSc(t)"

@@ -321,7 +321,7 @@ const residualPath = computed(() => makeResidualPath())
         <!-- Value Function Chart -->
         <div class="chart-panel">
           <div class="chart-label">Value Function V(k)</div>
-          <svg :width="W" :height="H">
+          <svg viewBox="0 0 480 300" style="width:100%; height:auto">
             <g :transform="`translate(${m.l},${m.t})`">
               <!-- Grid -->
               <line v-for="t in xTicks" :key="`xg-${t}`"
@@ -378,7 +378,7 @@ const residualPath = computed(() => makeResidualPath())
         <!-- Policy Function Chart -->
         <div class="chart-panel">
           <div class="chart-label">Policy Function k'(k)</div>
-          <svg :width="W" :height="H">
+          <svg viewBox="0 0 480 300" style="width:100%; height:auto">
             <g :transform="`translate(${m.l},${m.t})`">
               <!-- Grid -->
               <line v-for="t in xTicks" :key="`xg-${t}`"
@@ -471,7 +471,7 @@ const residualPath = computed(() => makeResidualPath())
 
       <div class="chart-panel">
         <div class="chart-label">Euler Residual: βαAk'<sup>α-1</sup>(c'/c) − 1  across k</div>
-        <svg :width="W * 1.4" :height="H * 0.85">
+        <svg viewBox="0 0 672 255" style="width:100%; height:auto">
           <g :transform="`translate(${m.l},${m.t})`">
             <line v-for="t in xTicks" :key="`xg-${t}`"
               :x1="xSc(t)" :x2="xSc(t)" :y1="0" :y2="iH * 0.85"

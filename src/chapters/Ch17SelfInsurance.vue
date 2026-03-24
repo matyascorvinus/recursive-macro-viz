@@ -523,7 +523,7 @@ onUnmounted(() => {
       <!-- Consumption function chart -->
       <div class="chart-panel">
         <div class="chart-title">Consumption policy c(a, y) — VFI converged in {{ vfiResult.iters }} iterations</div>
-        <svg :width="s1W" :height="s1H">
+        <svg viewBox="0 0 480 320" style="width:100%; height:auto">
           <g :transform="`translate(${s1Margin.left},${s1Margin.top})`">
             <!-- Grid -->
             <line v-for="t in s1XTicks" :key="`xg-${t}`"
@@ -582,7 +582,7 @@ onUnmounted(() => {
       <!-- Precautionary gap -->
       <div class="chart-panel">
         <div class="chart-title">Precautionary Savings Gap: c_certainty(a) − c̄_uncertain(a)</div>
-        <svg :width="gapW" :height="gapH">
+        <svg viewBox="0 0 480 140" style="width:100%; height:auto">
           <g :transform="`translate(${gapMargin.left},${gapMargin.top})`">
             <line v-for="t in gapXTicks" :key="`gxg-${t}`"
               :x1="gapXSc(t)" :x2="gapXSc(t)" :y1="0" :y2="gapIH"
@@ -648,7 +648,7 @@ onUnmounted(() => {
         <!-- Histogram -->
         <div class="chart-panel">
           <div class="chart-title">Wealth distribution — period {{ simPeriod }}</div>
-          <svg :width="hW" :height="hH">
+          <svg viewBox="0 0 480 220" style="width:100%; height:auto">
             <g :transform="`translate(${hMargin.left},${hMargin.top})`">
               <line v-for="t in hYTicks" :key="`hyg-${t}`"
                 :x1="0" :x2="hIW" :y1="hYSc(t)" :y2="hYSc(t)"
@@ -700,7 +700,7 @@ onUnmounted(() => {
         <!-- Supermartingale panel -->
         <div class="chart-panel">
           <div class="chart-title">Supermartingale: E[a' | a] vs a</div>
-          <svg :width="smW" :height="smH">
+          <svg viewBox="0 0 280 220" style="width:100%; height:auto">
             <g :transform="`translate(${smMargin.left},${smMargin.top})`">
               <line v-for="t in smXTicks" :key="`smxg-${t}`"
                 :x1="smXSc(t)" :x2="smXSc(t)" :y1="0" :y2="smIH"

@@ -289,7 +289,7 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
         </div>
 
         <!-- Laffer chart -->
-        <svg :width="SVG1_W" :height="SVG1_H">
+        <svg viewBox="0 0 500 280" style="width:100%; height:auto">
           <!-- Feasible region -->
           <path v-if="feasibleShade" :d="feasibleShade" :fill="colors.green" opacity="0.18" />
           <!-- Grid -->
@@ -375,7 +375,7 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
         <SliderControl label="3rd-century crisis Δg (235 CE)" :min="0" :max="0.4" :step="0.01" v-model="crisisShock" />
       </div>
 
-      <svg :width="SVG2_W" :height="SVG2_H" style="display:block;margin:0 auto 0.5rem">
+      <svg viewBox="0 0 640 320" style="width:100%;height:auto">
         <!-- Grid -->
         <line v-for="t in xTicks2" :key="'gx2'+t.v"
           :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG2_H-mg2.bottom"

@@ -417,7 +417,7 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
       <div class="charts-row">
         <div class="chart-panel">
           <div class="chart-label">Riccati Value P<sub>n</sub> → P*</div>
-          <svg :width="ricW" :height="ricH">
+          <svg viewBox="0 0 480 260" style="width:100%; height:auto">
             <g :transform="`translate(${ricM.l},${ricM.t})`">
               <!-- Grid -->
               <line v-for="t in ricXTicks" :key="'rxg-'+t"
@@ -471,7 +471,7 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
 
         <div class="chart-panel">
           <div class="chart-label">Optimal Gain F<sub>n</sub> → F*</div>
-          <svg :width="ricW" :height="ricH">
+          <svg viewBox="0 0 480 260" style="width:100%; height:auto">
             <g :transform="`translate(${ricM.l},${ricM.t})`">
               <line v-for="t in ricXTicks" :key="'fxg-'+t"
                 :x1="ricXScale(t)" :x2="ricXScale(t)" :y1="0" :y2="ricIH"
@@ -554,7 +554,7 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
         <!-- State path -->
         <div class="chart-panel">
           <div class="chart-label">State x<sub>t</sub></div>
-          <svg :width="simW" :height="simH">
+          <svg viewBox="0 0 520 240" style="width:100%; height:auto">
             <g :transform="`translate(${simM.l},${simM.t})`">
               <line v-for="t in simXTicks" :key="'sxg-'+t"
                 :x1="simXScale(t)" :x2="simXScale(t)" :y1="0" :y2="simIH"
@@ -608,7 +608,7 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
         <!-- Control path -->
         <div class="chart-panel">
           <div class="chart-label">Control u<sub>t</sub> = F*x<sub>t</sub></div>
-          <svg :width="simW" :height="simH">
+          <svg viewBox="0 0 520 240" style="width:100%; height:auto">
             <g :transform="`translate(${simM.l},${simM.t})`">
               <line v-for="t in simXTicks" :key="'uxg-'+t"
                 :x1="simXScale(t)" :x2="simXScale(t)" :y1="0" :y2="simIH"
@@ -711,7 +711,7 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
 
       <div class="chart-panel">
         <div class="chart-label">Income y<sub>t</sub> vs Consumption c<sub>t</sub></div>
-        <svg :width="piW" :height="piH">
+        <svg viewBox="0 0 700 220" style="width:100%; height:auto">
           <g :transform="`translate(${piM.l},${piM.t})`">
             <line v-for="t in piXTicks" :key="'pixg-'+t"
               :x1="piXScale(t)" :x2="piXScale(t)" :y1="0" :y2="piIH"

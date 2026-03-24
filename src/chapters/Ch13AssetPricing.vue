@@ -278,7 +278,7 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
         <!-- P/D ratio vs σ sensitivity chart -->
         <div class="chart-panel">
           <div class="chart-title">P/D (boom) vs σ — sensitivity to risk aversion</div>
-          <svg :width="pd1W" :height="pd1H">
+          <svg viewBox="0 0 360 240" style="width:100%; height:auto">
             <g :transform="`translate(${pd1Margin.left},${pd1Margin.top})`">
               <line v-for="t in pd1XTicks" :key="`pxg-${t}`"
                 :x1="pd1XSc(t)" :x2="pd1XSc(t)" :y1="0" :y2="pd1IH"
@@ -382,7 +382,7 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
 
       <div class="chart-panel" style="align-self:flex-start">
         <div class="chart-title">Yield curve y_n(s) — maturity 1 to {{ MAX_MATURITY }} periods</div>
-        <svg :width="ycW" :height="ycH">
+        <svg viewBox="0 0 440 260" style="width:100%; height:auto">
           <g :transform="`translate(${ycMargin.left},${ycMargin.top})`">
             <line v-for="t in ycXTicks" :key="`ycxg-${t}`"
               :x1="ycXSc(t)" :x2="ycXSc(t)" :y1="0" :y2="ycIH"

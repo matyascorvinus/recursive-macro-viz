@@ -226,7 +226,7 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
 
       <!-- Chart 1: Tax rates -->
       <div class="chart-label">Tax rate τ<sub>t</sub> under three regimes</div>
-      <svg :width="SVG_W" :height="SVG_H" style="display:block;margin:0 auto 8px">
+      <svg viewBox="0 0 580 200" style="width:100%;height:auto">
         <!-- Grid -->
         <line v-for="t in xTicks" :key="'gx1'+t.v"
           :x1="t.x" :y1="mg.top" :x2="t.x" :y2="SVG_H-mg.bottom"
@@ -264,7 +264,7 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
 
       <!-- Chart 2: Debt levels -->
       <div class="chart-label">Cumulative debt b<sub>t</sub> = Σ<sub>s&lt;t</sub>(g<sub>s</sub> − τ<sub>s</sub>)</div>
-      <svg :width="SVG_W" :height="SVG_H" style="display:block;margin:0 auto 8px">
+      <svg viewBox="0 0 580 200" style="width:100%;height:auto">
         <line v-for="t in xTicks" :key="'gx2'+t.v"
           :x1="t.x" :y1="mg.top" :x2="t.x" :y2="SVG_H-mg.bottom"
           stroke="#222" stroke-width="0.5" />
@@ -316,7 +316,7 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
 
       <!-- x_t path -->
       <div class="chart-label">x<sub>t</sub> — implementability state variable path</div>
-      <svg :width="SVG_W" :height="SVG_H" style="display:block;margin:0 auto 8px">
+      <svg viewBox="0 0 580 200" style="width:100%;height:auto">
         <line v-for="t in xTicks" :key="'gx3'+t.v"
           :x1="t.x" :y1="mg.top" :x2="t.x" :y2="SVG_H-mg.bottom"
           stroke="#222" stroke-width="0.5" />

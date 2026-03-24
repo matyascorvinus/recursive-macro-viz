@@ -291,7 +291,7 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
 
           <!-- Labour supply chart -->
           <div class="chart-label">Labour supply: h vs wage w</div>
-          <svg :width="SVG1_W" :height="SVG1_H">
+          <svg viewBox="0 0 400 300" style="width:100%; height:auto">
             <!-- Grid -->
             <line v-for="tick in d3.ticks(0, 0.7, 5)" :key="'g1x'+tick"
               :x1="xS1(tick)" :y1="mg1.top" :x2="xS1(tick)" :y2="SVG1_H-mg1.bottom"
@@ -341,7 +341,7 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
         <!-- Indifference curves -->
         <div class="chart-col">
           <div class="chart-label">Indifference curves in (h, c) space</div>
-          <svg :width="SVG1b_W" :height="SVG1b_H">
+          <svg viewBox="0 0 380 280" style="width:100%; height:auto">
             <!-- No-lottery ICs (bowed-out) -->
             <path v-for="(path, i) in icNoLotteryPaths" :key="'icnl'+i"
               :d="path" fill="none" :stroke="colors.cyan"
@@ -436,7 +436,7 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
 
         <div class="chart-col">
           <!-- Hours vs tax rate -->
-          <svg :width="SVG2_W" :height="SVG2_H">
+          <svg viewBox="0 0 440 300" style="width:100%; height:auto">
             <!-- Grid -->
             <line v-for="t in xTicks2" :key="'g2x'+t.v"
               :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG2_H-mg2.bottom"
@@ -483,7 +483,7 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
           </svg>
 
           <!-- Ben-Porath bar chart -->
-          <svg :width="SVG3_W" :height="SVG3_H">
+          <svg viewBox="0 0 440 220" style="width:100%; height:auto">
             <text :x="mg3.left" :y="mg3.top-2" :fill="colors.muted" font-size="10">
               Ben-Porath: training fraction by age group
             </text>

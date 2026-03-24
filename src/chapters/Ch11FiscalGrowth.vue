@@ -342,7 +342,7 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
       />
 
       <div class="chart-center">
-        <svg :width="phW" :height="phH" style="overflow:visible">
+        <svg viewBox="0 0 480 400" style="width:100%;height:auto;overflow:visible">
           <g :transform="`translate(${phMargin.left},${phMargin.top})`">
             <!-- Grid -->
             <line v-for="t in xTicksP" :key="'px'+t"
@@ -463,7 +463,7 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
       </div>
 
       <div class="chart-center">
-        <svg :width="tsW" :height="tsH" style="overflow:visible">
+        <svg viewBox="0 0 420 280" style="width:100%;height:auto;overflow:visible">
           <g :transform="`translate(${tsMargin.left},${tsMargin.top})`">
             <!-- Grid -->
             <line v-for="t in tsXTicks" :key="'tx'+t"

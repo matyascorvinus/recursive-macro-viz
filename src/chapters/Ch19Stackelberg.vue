@@ -297,7 +297,7 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 
         <!-- Right: SVG -->
         <div class="chart-col">
-          <svg :width="SVG_W" :height="SVG_H">
+          <svg viewBox="0 0 420 340" style="width:100%; height:auto">
             <!-- Grid -->
             <g class="grid">
               <line v-for="t in xTicks1" :key="'gx'+t.v"
@@ -403,7 +403,7 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 
       <!-- Inflation paths chart -->
       <div class="chart-label">Inflation path (π_t)</div>
-      <svg :width="SVG_W2" :height="SVG_H2" style="display:block;margin:0 auto 8px">
+      <svg viewBox="0 0 560 200" style="width:100%;height:auto">
         <!-- Grid -->
         <line v-for="t in xTicks2" :key="'gx2'+t.v"
           :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG_H2-mg2.bottom"
@@ -441,7 +441,7 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 
       <!-- Cumulative loss chart -->
       <div class="chart-label">Cumulative discounted loss Σ β<sup>t</sup> L<sub>t</sub></div>
-      <svg :width="SVG_W2" :height="SVG_H2" style="display:block;margin:0 auto 8px">
+      <svg viewBox="0 0 560 200" style="width:100%;height:auto">
         <line v-for="t in xTicks2" :key="'gxL'+t.v"
           :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG_H2-mg2.bottom"
           stroke="#222" stroke-width="0.5" />

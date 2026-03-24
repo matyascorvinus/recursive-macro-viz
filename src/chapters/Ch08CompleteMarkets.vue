@@ -259,7 +259,7 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
 
       <div class="chart-panel" style="align-self:flex-start">
         <div class="chart-title">Edgeworth Box — A's frame (↗); B's frame (↙)</div>
-        <svg :width="ebW" :height="ebH">
+        <svg viewBox="0 0 460 400" style="width:100%; height:auto">
           <defs>
             <clipPath id="eb-clip">
               <rect x="0" y="0" :width="ebIW" :height="ebIH" />
@@ -372,7 +372,7 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
 
       <div class="chart-panel" style="align-self:flex-start">
         <div class="chart-title">q₁(Ω₁) for σ ∈ {0.5, 1, 2, 4} — π₁ = {{ pi1.toFixed(2) }}</div>
-        <svg :width="spW" :height="spH">
+        <svg viewBox="0 0 360 280" style="width:100%; height:auto">
           <g :transform="`translate(${spMargin.left},${spMargin.top})`">
             <line v-for="t in spXTicks" :key="`spxg-${t}`"
               :x1="spXSc(t)" :x2="spXSc(t)" :y1="0" :y2="spIH"

@@ -337,7 +337,7 @@ const sigmaStar = computed(() => {
         <!-- Main chart: EP and R_f vs σ -->
         <div class="chart-panel">
           <div class="chart-title">Equity premium &amp; risk-free rate vs. σ (risk aversion)</div>
-          <svg :width="ppW" :height="ppH">
+          <svg viewBox="0 0 520 280" style="width:100%; height:auto">
             <g :transform="`translate(${ppM.left},${ppM.top})`">
               <!-- Grid -->
               <line v-for="t in ppXTicks" :key="`xg${t}`"
@@ -469,7 +469,7 @@ const sigmaStar = computed(() => {
           <div class="chart-title">
             HJ bound: σ(m)/E[m] vs E[m] — CRRA curve must clear the dashed line
           </div>
-          <svg :width="hjW" :height="hjH">
+          <svg viewBox="0 0 440 280" style="width:100%; height:auto">
             <g :transform="`translate(${hjM.left},${hjM.top})`">
               <!-- Grid -->
               <line v-for="t in hjXTicks" :key="`hxg${t}`"

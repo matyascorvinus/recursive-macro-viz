@@ -458,7 +458,7 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
         <!-- Value function comparison -->
         <div class="chart-panel">
           <div class="chart-label">Value Function V(k) — all three vs V*</div>
-          <svg :width="W" :height="H">
+          <svg viewBox="0 0 520 280" style="width:100%; height:auto">
             <g :transform="`translate(${m.l},${m.t})`">
               <line v-for="t in xTicks" :key="'vxg-'+t"
                 :x1="xSc(t)" :x2="xSc(t)" :y1="0" :y2="iH"
@@ -522,7 +522,7 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
       <!-- Multi-series convergence chart -->
       <div class="chart-panel">
         <div class="chart-label">Convergence sup‖ΔV‖ — all three algorithms (log scale)</div>
-        <svg :width="W * 1.5" :height="Hconv">
+        <svg viewBox="0 0 780 200" style="width:100%; height:auto">
           <g :transform="`translate(${m.l},${m.t})`">
             <!-- Grid -->
             <line v-for="y in convYTicks" :key="'cyg-'+y"
@@ -602,7 +602,7 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
       <!-- Log-log accuracy chart -->
       <div class="chart-panel">
         <div class="chart-label">‖V_N − V*‖∞ at grid points  vs  N  (log-log)</div>
-        <svg :width="accW" :height="accH">
+        <svg viewBox="0 0 560 300" style="width:100%; height:auto">
           <g :transform="`translate(${accM.l},${accM.t})`">
             <!-- Grid -->
             <line v-for="t in accXTicks" :key="'axg-'+t"

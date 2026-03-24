@@ -491,7 +491,7 @@ function makeIrfPath(varIdx: number): string {
       <!-- Simulation path chart -->
       <div class="chart-panel">
         <div class="chart-label">Simulated State Path</div>
-        <svg :width="simW" :height="simH" class="sim-chart">
+        <svg class="sim-chart" viewBox="0 0 820 160" style="width:100%; height:auto">
           <g :transform="`translate(${simM.l},${simM.t})`">
             <!-- State bands -->
             <rect v-for="s in nStates" :key="'band-'+s"
@@ -646,7 +646,7 @@ function makeIrfPath(varIdx: number): string {
       <!-- State estimation chart -->
       <div class="chart-panel">
         <div class="chart-label">State Estimation: True x<sub>t</sub> vs Filtered x̂<sub>t</sub></div>
-        <svg :width="kfW" :height="kfH">
+        <svg viewBox="0 0 820 260" style="width:100%; height:auto">
           <g :transform="`translate(${kfM.l},${kfM.t})`">
             <!-- Grid -->
             <line v-for="t in kfXTicks" :key="'kfxg-'+t"
@@ -712,7 +712,7 @@ function makeIrfPath(varIdx: number): string {
       <div class="charts-row">
         <div class="chart-panel">
           <div class="chart-label">Posterior Variance Σ<sub>t</sub> → Σ<sub>∞</sub></div>
-          <svg :width="varW" :height="varH">
+          <svg viewBox="0 0 400 160" style="width:100%; height:auto">
             <g :transform="`translate(${varM.l},${varM.t})`">
               <line v-for="(_, i) in 4" :key="'vg-'+i"
                 :x1="0" :x2="varIW"
@@ -811,7 +811,7 @@ function makeIrfPath(varIdx: number): string {
       <!-- IRF chart -->
       <div class="chart-panel">
         <div class="chart-label">Impulse Response: shock to {{ irfShockVar === 0 ? 'x₁' : 'x₂' }}</div>
-        <svg :width="irfW" :height="irfH">
+        <svg viewBox="0 0 520 240" style="width:100%; height:auto">
           <g :transform="`translate(${irfM.l},${irfM.t})`">
             <!-- Grid -->
             <line v-for="t in irfXTicks" :key="'irfxg-'+t"

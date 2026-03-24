@@ -309,7 +309,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
         </div>
 
         <!-- Turnpike chart: velocity + credit share vs π -->
-        <svg :width="SVG1_W" :height="SVG1_H" class="chart-svg">
+        <svg class="chart-svg" viewBox="0 0 500 280" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks1" :key="'gx1'+t.v"
             :x1="t.x" :y1="mg1.top" :x2="t.x" :y2="SVG1_H-mg1.bottom"
@@ -442,7 +442,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
         </div>
 
         <!-- Multiplier chart -->
-        <svg :width="SVG2_W" :height="SVG2_H" class="chart-svg">
+        <svg class="chart-svg" viewBox="0 0 500 260" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks2" :key="'gx2'+t.v"
             :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG2_H-mg2.bottom"
@@ -541,7 +541,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
         </div>
 
         <!-- Bank run chart -->
-        <svg :width="SVG3_W" :height="SVG3_H" class="chart-svg">
+        <svg class="chart-svg" viewBox="0 0 500 240" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks3" :key="'gx3'+t.v"
             :x1="t.x" :y1="mg3.top" :x2="t.x" :y2="SVG3_H-mg3.bottom"
@@ -627,7 +627,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
   color: var(--muted);
   line-height: 1.7;
   margin: 0;
-  max-width: 820px;
+  
 }
 
 /* ── layouts ── */

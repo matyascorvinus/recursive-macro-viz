@@ -378,7 +378,7 @@ const cnProfitCollude = computed(() => {
         <!-- Cobweb Phase Diagram -->
         <div class="chart-panel">
           <div class="chart-title">Phase Diagram (q, p) — {{ cbType === 're' ? 'Rational' : cbType }} expectations</div>
-          <svg :width="cbW" :height="cbH">
+          <svg viewBox="0 0 380 320" style="width:100%; height:auto">
             <g :transform="`translate(${cbMargin.left},${cbMargin.top})`">
               <!-- Grid -->
               <line v-for="t in cbXTicks" :key="`xg-${t}`"
@@ -450,7 +450,7 @@ const cnProfitCollude = computed(() => {
         <!-- Time Series -->
         <div class="chart-panel">
           <div class="chart-title">Price dynamics p_t over time</div>
-          <svg :width="tsW" :height="tsH">
+          <svg viewBox="0 0 380 180" style="width:100%; height:auto">
             <g :transform="`translate(${tsMargin.left},${tsMargin.top})`">
               <line v-for="t in tsXTicks" :key="`txg-${t}`"
                 :x1="tsXSc(t)" :x2="tsXSc(t)" :y1="0" :y2="tsIH"
@@ -589,7 +589,7 @@ const cnProfitCollude = computed(() => {
         <!-- Phase diagram (q1, q2) -->
         <div class="chart-panel">
           <div class="chart-title">Reaction Functions &amp; Tatonnement Path</div>
-          <svg :width="cnW" :height="cnH">
+          <svg viewBox="0 0 360 320" style="width:100%; height:auto">
             <g :transform="`translate(${cnMargin.left},${cnMargin.top})`">
               <!-- Grid -->
               <line v-for="t in cnXTicks" :key="`cxg-${t}`"

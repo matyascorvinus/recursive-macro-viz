@@ -290,7 +290,7 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
         </div>
 
         <!-- Beveridge curve chart -->
-        <svg :width="SVG1_W" :height="SVG1_H">
+        <svg viewBox="0 0 480 360" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks1" :key="'gx'+t.v"
             :x1="t.x" :y1="mg1.top" :x2="t.x" :y2="SVG1_H-mg1.bottom"
@@ -392,7 +392,7 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
           </div>
         </div>
 
-        <svg :width="SVG2_W" :height="SVG2_H">
+        <svg viewBox="0 0 480 320" style="width:100%; height:auto">
           <!-- Grid -->
           <line v-for="t in xTicks2" :key="'g2x'+t.v"
             :x1="t.x" :y1="mg2.top" :x2="t.x" :y2="SVG2_H-mg2.bottom"
