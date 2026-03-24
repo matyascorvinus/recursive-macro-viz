@@ -358,10 +358,45 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Household objective (Chang)" :latex="eqHHUtil" tag="25.2.1" description="Utility over consumption and real money balances — money-in-utility setup" />
-        <EquationCard label="Government budget (seigniorage)" :latex="eqGovBC" tag="25.2.4" description="Tax revenue xₜ = −seigniorage: h_t is inverse money growth (silver content)" color="yellow" />
-        <EquationCard label="Trust state variable θ" :latex="eqTheta" tag="25.2.7" description="θ_{t+1} = marginal utility of real balances next period — the key state variable" color="magenta" />
-        <EquationCard label="Continuation Ramsey Bellman J(θ)" :latex="eqJBell" tag="25.3.3" description="J(θ): value of continuation Ramsey plan given trust level θ" color="accent" />
+        <EquationCard
+          label="Household objective (Chang)"
+          :latex="eqHHUtil"
+          tag="25.2.1"
+          description="Utility over consumption and real money balances — money-in-utility setup"
+          purpose="The money-in-utility model: households value consumption and real money balances directly."
+          intuition="Adding money to the utility function is a shortcut that captures the transaction services of money. The optimal money demand is where the marginal utility of real balances equals the opportunity cost (the nominal interest rate = inflation + real rate)."
+          notation="u(c,m) — utility over consumption c and real money balances m; β — discount factor; s_t — money holdings; p_t — price level"
+        />
+        <EquationCard
+          label="Government budget (seigniorage)"
+          :latex="eqGovBC"
+          tag="25.2.4"
+          description="Tax revenue xₜ = −seigniorage: h_t is inverse money growth (silver content)"
+          color="yellow"
+          purpose="Defines the government's revenue from seigniorage as a function of money growth."
+          intuition="The government raises revenue by expanding the money supply. Real seigniorage = (M_{t+1} - M_t)/P_t. The inverse money growth h_t parameterizes the policy: low h means high inflation, high h means low inflation. The seigniorage Laffer curve maps h to revenue."
+          notation="x_t — real seigniorage revenue; h_t — inverse money growth rate; m_t — real money balances; g — government expenditure"
+        />
+        <EquationCard
+          label="Trust state variable θ"
+          :latex="eqTheta"
+          tag="25.2.7"
+          description="θ_{t+1} = marginal utility of real balances next period — the key state variable"
+          color="magenta"
+          purpose="Defines the 'trust' state variable θ as the expected future marginal utility of money — a forward-looking measure of monetary credibility."
+          intuition="θ captures how much the public believes in future monetary restraint. High θ means the public expects low future inflation — high real money demand. The Chang model makes θ the state variable, replacing the history of money supply announcements with a single sufficient statistic."
+          notation="θ_{t+1} — trust state variable; u_2(·) — marginal utility of real balances; f(x) — money demand function; β — discount factor"
+        />
+        <EquationCard
+          label="Continuation Ramsey Bellman J(θ)"
+          :latex="eqJBell"
+          tag="25.3.3"
+          description="J(θ): value of continuation Ramsey plan given trust level θ"
+          color="accent"
+          purpose="The Bellman equation for the continuation Ramsey problem with trust θ as the state variable."
+          intuition="J(θ) gives the maximum welfare achievable starting with trust level θ. The Ramsey planner chooses current seigniorage x to balance current revenue and the effect on future trust θ'. Higher current inflation erodes trust (lowers θ'), reducing future welfare — the credibility trade-off."
+          notation="J(θ) — continuation Ramsey value; θ — trust state; x — seigniorage; u(c,f(x)) — period utility; β — discount factor; θ' — next-period trust"
+        />
         <EquationCard label="Feasibility constraint" :latex="eqJConst1" tag="25.3.4a" description="Money demand: marginal utility gap bounded by discounted future trust" color="cyan" />
         <EquationCard label="Implementability (θ definition)" :latex="eqJConst2" tag="25.3.4b" description="θ = u'(f(x))·(m+x): links trust to monetary quantities" color="green" />
       </div>

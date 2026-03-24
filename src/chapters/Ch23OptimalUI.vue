@@ -299,15 +299,39 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
       </div>
 
       <div class="eq-row">
-        <EquationCard label="Worker's Bellman equation" :latex="eqWorker" />
+        <EquationCard
+          label="Worker's Bellman equation"
+          :latex="eqWorker"
+          purpose="Defines the value of unemployment as the maximum expected utility from choosing search effort, subject to the promise-keeping constraint."
+          intuition="The government commits to a path of benefits, and the worker chooses how hard to search. Higher effort raises job-finding probability but is costly. The optimal effort trades off this cost against the gain from moving from unemployment value V_U to employment value V_E."
+          notation="V_U — value of unemployment; c — consumption (= benefit b); a — search effort; p(a) — job-finding probability; V_E — value of employment; β — discount factor"
+        />
         <EquationCard label="Front-loading result" :latex="eqFront" />
       </div>
 
       <div class="eq-grid">
         <EquationCard label="Employment value (benchmark)" :latex="eqAutarky" tag="23.2.2" description="V^e: present value once employed — exogenous boundary condition" />
         <EquationCard label="Autarky problem (no UI)" :latex="eqAutarkyU" tag="23.2.3" description="Uninsured worker chooses effort a to balance search cost against job-finding gain" color="yellow" />
-        <EquationCard label="Planner's cost minimisation" :latex="eqCostMin" tag="23.2.5" description="C(V): minimum cost of delivering promised value V — the key Bellman equation" color="cyan" />
-        <EquationCard label="Promise-keeping constraint" :latex="eqPKcost" tag="23.2.6" description="Worker's utility must reach promised value V — links benefit and effort" color="magenta" />
+        <EquationCard
+          label="Planner's cost minimisation"
+          :latex="eqCostMin"
+          tag="23.2.5"
+          description="C(V): minimum cost of delivering promised value V — the key Bellman equation"
+          color="cyan"
+          purpose="Defines the minimum cost C(V) of delivering promised utility V to an unemployed worker."
+          intuition="C(V) is the fundamental object in the optimal UI problem — it gives the cost of each level of promised welfare. The slope C'(V) is the shadow price of promising more utility. Optimality requires this slope to follow a martingale: C'(V) = E[C'(V')] — benefits are backloaded."
+          notation="C(V) — minimum cost of delivering promised utility V; b — benefit payment; a — required search effort; p(a) — job-finding probability; V^u — continuation promised utility"
+        />
+        <EquationCard
+          label="Promise-keeping constraint"
+          :latex="eqPKcost"
+          tag="23.2.6"
+          description="Worker's utility must reach promised value V — links benefit and effort"
+          color="magenta"
+          purpose="Requires that the benefit + search effort combination actually delivers the promised utility V to the worker."
+          intuition="This is the mechanism design commitment: the government promises V, so the benefit-effort pair (b,a) must be chosen to honor this promise. Combined with the planner's cost minimization, it pins down the optimal benefit schedule."
+          notation="V — promised utility; b — benefit; a — effort; p(a) — job-finding rate; V^u — continuation utility; V_E — value of employment"
+        />
       </div>
 
       <div class="insight-box">
@@ -379,7 +403,16 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
 
       <div class="eq-grid">
         <EquationCard label="Bellman (V^u as choice variable)" :latex="eqPKBell" tag="23.2.11" description="Eliminate c and a using constraints; minimise over continuation value V^u alone" color="accent" />
-        <EquationCard label="Inverse Euler (optimality)" :latex="eqInvEulerUI" tag="23.3.9a" description="At the optimum: inverse marginal utility = cost-to-deliver slope C_v — key efficiency condition" color="green" />
+        <EquationCard
+          label="Inverse Euler (optimality)"
+          :latex="eqInvEulerUI"
+          tag="23.3.9a"
+          description="At the optimum: inverse marginal utility = cost-to-deliver slope C_v — key efficiency condition"
+          color="green"
+          purpose="The key optimality condition: the inverse marginal utility is a martingale along the optimal benefit path."
+          intuition="1/u'(c_t) = E[1/u'(c_{t+1})] — the inverse marginal utility follows a martingale. This implies benefits decline over the spell (not consumption — if r > 0, consumption can still be smooth). The declining benefit creates a search incentive while the inverse Euler ensures cost efficiency."
+          notation="u'(c) — marginal utility of consumption; E — expectation; c_t — consumption in unemployment period t; C_v — derivative of cost function"
+        />
       </div>
 
       <div class="insight-box">

@@ -247,17 +247,26 @@ const gap50 = computed(() => {
           :latex="'k_{t+1} - k_t = s\\,f(k_t) - \\delta k_t, \\quad f(k) = k^\\alpha'"
           label="Capital accumulation"
           description="Steady state where Δk = 0: k* = (s/δ)^{1/(1-α)}"
+          purpose="The law of motion for capital per worker in the Solow model: new capital = investment minus depreciation."
+          intuition="The steady state k* satisfies s·f(k*) = δ·k*: investment equals depreciation. If k < k*, investment exceeds depreciation and capital accumulates; if k > k*, capital shrinks. The model converges to k* from any starting point."
+          notation="k_t — capital per effective worker; s — saving rate; f(k) = k^α — production function; δ — depreciation rate; k* — steady-state capital"
         />
         <EquationCard
           :latex="'k^* = \\left(\\frac{s}{\\delta}\\right)^{\\!\\frac{1}{1-\\alpha}}, \\quad k_{GR} = \\left(\\frac{\\alpha}{\\delta}\\right)^{\\!\\frac{1}{1-\\alpha}}'"
           label="Steady state &amp; Golden Rule"
           :color="colors.yellow"
           :highlight="true"
+          purpose="Defines the two key capital levels: the model's steady state k* and the welfare-maximizing Golden Rule k_GR."
+          intuition="The Golden Rule maximizes steady-state consumption. If k* < k_GR, the economy is saving too little — raising s increases both output and consumption in the long run. If k* > k_GR (dynamically inefficient, possible in OLG), saving too much."
+          notation="k* — steady-state capital; s — saving rate; δ — depreciation; k_GR — Golden Rule capital; α — capital share"
         />
         <EquationCard
           :latex="'c^* = (1-s)\\,f(k^*), \\quad c_{GR} = f(k_{GR}) - \\delta k_{GR}'"
           label="Steady-state consumption"
           :color="colors.cyan"
+          purpose="Gives the steady-state level of consumption per worker and the Golden Rule maximum."
+          intuition="The Golden Rule saving rate s_GR = α in the Cobb-Douglas case. At s_GR, the marginal product of capital f'(k_GR) = δ — exactly the Solow condition for maximizing consumption. The Ramsey model endogenously approaches the modified Golden Rule (where r = ρ + n), not the Golden Rule."
+          notation="c* — steady-state consumption; s — saving rate; f(k*) — output per worker; c_GR — Golden Rule consumption; δ — depreciation"
         />
       </div>
 
@@ -268,6 +277,9 @@ const gap50 = computed(() => {
           tag="15.2.8"
           description="Intertemporal optimality: MRS equals gross return on capital"
           :color="colors.cyan"
+          purpose="The Ramsey model's optimality condition linking current and future marginal utility to the net return on capital."
+          intuition="Unlike Solow, the Ramsey model's saving rate is determined by this Euler equation, not assumed. The economy is at the optimum when the return on saving (r+1-δ) equals the cost of delaying consumption (1/β). This gives the modified Golden Rule r* = ρ in steady state."
+          notation="u'(c_t) — marginal utility of consumption; β — discount factor; r_{t+1} — return on capital; δ — depreciation rate"
         />
         <EquationCard
           latex="\left(\frac{c_{t+1}}{c_t}\right)^{\sigma} = \beta \left[f'\!\left(\hat{K}_{t+1}\right) + 1 - \delta\right]"
@@ -276,6 +288,9 @@ const gap50 = computed(() => {
           description="CRRA Euler condition: consumption grows when net return exceeds ρ = β^{-1}−1"
           :color="colors.yellow"
           :highlight="true"
+          purpose="Determines the optimal consumption growth rate as a function of the net return and the elasticity of intertemporal substitution."
+          intuition="This is the continuous-time Ramsey rule: c̃/c = (r-ρ)/σ where σ is the inverse EIS. Higher returns induce more saving (substitution effect). A higher ρ (impatience) means less saving. At steady state, r = ρ and consumption is constant."
+          notation="c_{t+1}/c_t — gross consumption growth; σ — CRRA / inverse EIS; β — discount factor; f'(K̂) — marginal product of capital; δ — depreciation"
         />
         <EquationCard
           latex="f'\!\left(\hat{K}^*\right) = \beta^{-1} - (1-\delta)"

@@ -362,6 +362,9 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
           tag="Def. A.1.7"
           color="cyan"
           description="A map f on a metric space is a contraction if it shrinks distances uniformly by factor k < 1. By the Banach fixed-point theorem, f has a unique fixed point."
+          purpose="Defines a contraction: a map T that strictly reduces distances by a factor β < 1 — the mathematical foundation for convergence of VFI."
+          intuition="The key property: repeated application of T brings any two points closer together. In DP, T is the Bellman operator and x represents value functions. The contraction property guarantees that VFI converges from any initial guess — the starting point doesn't matter."
+          notation="T — operator (e.g. Bellman operator); d(·,·) — metric; β ∈ (0,1) — contraction modulus; x,y — elements of metric space S"
         />
         <EquationCard
           label="Banach fixed-point estimate"
@@ -369,6 +372,9 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
           tag="Banach"
           color="yellow"
           description="Cauchy convergence bound: iterates x_n = f^n(x) converge geometrically; the gap shrinks at rate k^m as m grows."
+          purpose="Gives a computable bound on how far the current iterate T^n x₀ is from the fixed point x*."
+          intuition="This error bound is extremely useful in practice: it tells you how many VFI iterations to run before the approximation error is below tolerance. Since β < 1, the error shrinks geometrically — doubling iterations halves the log of the error."
+          notation="T^n x₀ — n-th iterate of T starting at x₀; x* — fixed point; β — contraction modulus; d(T x₀, x₀) — distance moved in first iteration"
         />
         <EquationCard
           label="Discounted DP Bellman equation (A.2.1)"
@@ -376,6 +382,9 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
           tag="A.2.1"
           color="green"
           description="The Bellman operator T is a contraction on the space of bounded continuous functions when β ∈ (0,1) — Blackwell's conditions are sufficient."
+          purpose="The standard Bellman equation for discounted dynamic programming — the fixed-point equation that value function iteration solves."
+          intuition="Bellman's principle of optimality: whatever the current state and action, the remaining decisions must be optimal from the next state onward. This principle converts the infinite sequence problem into a single functional equation, enabling recursive solution methods."
+          notation="V*(x) — optimal value function; F(x,a) — stage return; β — discount factor; T(x,a) — state transition; Γ(x) — feasible action set"
         />
         <EquationCard
           label="Blackwell's sufficient conditions"
@@ -383,12 +392,18 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
           tag="Blackwell"
           color="magenta"
           description="Monotonicity + discounting implies T is a contraction with modulus β. Used to establish existence and uniqueness of the value function."
+          purpose="Two easy-to-check conditions (monotonicity + discounting) that together guarantee the Bellman operator is a contraction."
+          intuition="Blackwell's theorem is the practical workhorse: instead of verifying the contraction property directly (which requires bounding all distances), just check these two conditions. Monotonicity holds if higher value functions map to higher images; discounting holds because of the β < 1 multiplier."
+          notation="T — Bellman operator; f,g — bounded functions with f ≤ g; β ∈ (0,1) — discount factor; a ≥ 0 — constant shift"
         />
         <EquationCard
           label="Policy improvement theorem"
           :latex="eqPolicyImprove"
           tag="Pol. impr."
           description="The policy improvement algorithm produces a weakly better policy at every step; convergence to v* follows from the contraction property of T_mu."
+          purpose="States that replacing the current policy with its greedy improvement always (weakly) increases value — the foundation of policy iteration."
+          intuition="If you greedily maximize V^π today (taking V^π as given), the resulting policy π' satisfies V^{π'} ≥ V^π everywhere. Repeating this process converges to V* faster than VFI — typically in far fewer iterations since each iteration solves a linear system rather than a max."
+          notation="V^π — value of policy π; T^π — policy evaluation operator; T — Bellman operator; π' — greedy improvement of π"
         />
       </div>
     </section>

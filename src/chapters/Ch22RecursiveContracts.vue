@@ -356,16 +356,48 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
       </div>
 
       <div class="eq-row">
-        <EquationCard label="No-default constraint" :latex="eqNoDefault" />
+        <EquationCard
+          label="No-default constraint"
+          :latex="eqNoDefault"
+          purpose="Ensures the borrower never prefers to default on their debt — the endogenous borrowing limit."
+          intuition="The borrower defaults if the benefit (keeping the debt) exceeds the cost (losing market access forever). The tightest self-enforcing debt limit sets the borrower exactly indifferent — the maximum sustainable debt. Beyond this limit, the lender will not lend."
+          notation="V^def — value of defaulting; V^cont — value of repaying and continuing; B — debt level"
+        />
         <EquationCard label="Endogenous debt limit" :latex="eqDebtLimit" />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Sustainability (both sides)" :latex="eqSustain1" tag="22.2.1a" description="Agent's expected gain from contract must be non-negative at all histories" />
-        <EquationCard label="Thomas-Worrall Bellman" :latex="eqTWBell" tag="22.3.1a" description="Pareto frontier Q_s(x): planner's type-2 surplus given promised surplus x to type 1" color="cyan" />
+        <EquationCard
+          label="Sustainability (both sides)"
+          :latex="eqSustain1"
+          tag="22.2.1a"
+          description="Agent's expected gain from contract must be non-negative at all histories"
+          purpose="Both parties' incentive constraints must hold simultaneously — each must prefer to honor the contract over the alternative."
+          intuition="In bilateral contracting without third-party enforcement, both sides must be willing to participate. The sustainable set is the intersection of both parties' participation constraints. With symmetric agents this creates a 'zone of cooperation' around equal sharing."
+          notation="V^1, V^2 — continuation values for parties 1 and 2; V̄^1, V̄^2 — outside option values; x — state variable (promised surplus)"
+        />
+        <EquationCard
+          label="Thomas-Worrall Bellman"
+          :latex="eqTWBell"
+          tag="22.3.1a"
+          description="Pareto frontier Q_s(x): planner's type-2 surplus given promised surplus x to type 1"
+          color="cyan"
+          purpose="The Bellman equation for the Pareto frontier: the planner maximizes type-2 surplus given a promised surplus x to type 1."
+          intuition="The promised surplus x replaces the history as the state variable. By tracking only this number (instead of the entire history of reports and allocations), the problem becomes recursive. The Pareto frontier Q(x) is the key object — optimal contracts are points on this frontier."
+          notation="Q_s(x) — Pareto frontier in state s; x — promised surplus to type 1; c — consumption allocation; β — discount factor; E — expectations over next-period state"
+        />
         <EquationCard label="Participation constraint" :latex="eqTWPC" tag="22.3.1b" description="Type-1 surplus (discounted) must exceed promised value x" color="yellow" />
         <EquationCard label="Optimal consumption slope" :latex="eqParetoCon" tag="22.3.5a" description="On the Pareto frontier: slope = MRS. Consumption increases with promised value" color="accent" />
-        <EquationCard label="Consumption dynamics" :latex="eqConDyn" tag="22.4.3" description="Consumption is clipped to the state-contingent interval [c̲_j, c̄_j]" color="magenta" />
+        <EquationCard
+          label="Consumption dynamics"
+          :latex="eqConDyn"
+          tag="22.4.3"
+          description="Consumption is clipped to the state-contingent interval [c̲_j, c̄_j]"
+          color="magenta"
+          purpose="Describes how the optimal consumption allocation clips to state-specific bounds — the limited commitment analogue of the Euler equation."
+          intuition="Without limited commitment, consumption would follow the complete-markets rule. With limited commitment, when a participation constraint binds (lucky agent wants to defect), consumption is 'clipped' at the constraint level. This creates history-dependence: past lucky states permanently raise consumption."
+          notation="c_{j,t} — consumption in state j at time t; c̲_j, c̄_j — state-contingent consumption bounds; state j — endowment realization"
+        />
       </div>
 
       <div class="insight-box">

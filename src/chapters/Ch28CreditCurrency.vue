@@ -381,11 +381,31 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Pareto social welfare (28.3.1)" :latex="eqPareto" tag="28.3.1" description="Planner's objective: weight θ on odd agents, (1−θ) on even agents." />
-        <EquationCard label="Market clearing (28.3.2)" :latex="eqMktClear" tag="28.3.2" color="cyan" description="Goods market clears each period: odd and even consumption sum to aggregate endowment." />
-        <EquationCard label="Complete-markets CE (28.3.5)" :latex="eqCMEq" tag="28.3.5" color="yellow" description="Arrow-Debreu equilibrium: odd agents (endowed in even periods) are relatively impatient." />
-        <EquationCard label="Friedman rule optimality (28.6.4)" :latex="eqFriedmanCond" tag="28.6.4" color="green" description="At the Friedman rule the marginal utility ratio equals β — no opportunity cost of holding money." />
-        <EquationCard label="Price level: monetary economy (28.4.5)" :latex="eqPriceLevel" tag="28.4.5" color="magenta" description="Quantity theory: price level is M divided by aggregate real demand for currency (N odd agents)." />
+        <EquationCard label="Pareto social welfare (28.3.1)" :latex="eqPareto" tag="28.3.1" description="Planner's objective: weight θ on odd agents, (1−θ) on even agents."
+          purpose="Defines the social planner's objective as a weighted sum of odd and even agents' utilities."
+          intuition="By varying the welfare weight θ, the planner traces out the Pareto frontier. The competitive monetary equilibrium corresponds to a specific θ — typically not equal to 1/2, meaning the market may not implement the symmetric optimum."
+          notation="W — social welfare; θ — welfare weight on odd agents; U^odd, U^even — lifetime utilities of odd and even agents"
+        />
+        <EquationCard label="Market clearing (28.3.2)" :latex="eqMktClear" tag="28.3.2" color="cyan" description="Goods market clears each period: odd and even consumption sum to aggregate endowment."
+          purpose="Goods market clearing: the total endowment is allocated between odd and even agents each period."
+          intuition="In a pure exchange economy, total endowment is fixed. Trade between agents improves allocation — young agents trade with old agents. Money facilitates this trade when double coincidence of wants fails."
+          notation="c^odd, c^even — consumption of odd and even agents; ω — total endowment; t — time period"
+        />
+        <EquationCard label="Complete-markets CE (28.3.5)" :latex="eqCMEq" tag="28.3.5" color="yellow" description="Arrow-Debreu equilibrium: odd agents (endowed in even periods) are relatively impatient."
+          purpose="The Arrow-Debreu equilibrium allocation when all contingent claims can be traded — the benchmark for efficiency."
+          intuition="With complete markets, risk is fully shared and the allocation is Pareto optimal. The difference between complete-markets and monetary equilibrium reveals the welfare cost of using fiat money (which cannot condition on all states) instead of Arrow-Debreu securities."
+          notation="c̄^odd, c̄^even — complete-markets consumption; β — discount factor; odd/even — timing of endowment receipt"
+        />
+        <EquationCard label="Friedman rule optimality (28.6.4)" :latex="eqFriedmanCond" tag="28.6.4" color="green" description="At the Friedman rule the marginal utility ratio equals β — no opportunity cost of holding money."
+          purpose="The optimality condition at the Friedman rule: the marginal utility ratio equals β, eliminating the opportunity cost of money."
+          intuition="The Friedman rule sets the nominal interest rate to zero: deflate at rate β to make the return on money equal the return on bonds. At this point, agents hold the socially optimal quantity of real balances — the satiation point. Any positive inflation creates a distortion."
+          notation="u' — marginal utility; β — discount factor; c — consumption; M/P — real money balances; Friedman rule: i = 0"
+        />
+        <EquationCard label="Price level: monetary economy (28.4.5)" :latex="eqPriceLevel" tag="28.4.5" color="magenta" description="Quantity theory: price level is M divided by aggregate real demand for currency (N odd agents)."
+          purpose="Determines the equilibrium price level as the ratio of money supply to aggregate real money demand."
+          intuition="This is the quantity theory of money: P = M·V/Y. In the Lagos-Wright model, real money demand (N·c_0 where c_0 is the old agents' cash demand) is endogenous — it depends on the inflation rate through the Euler equation. Higher inflation reduces demand, raising the price level more than proportionally."
+          notation="p_t — price level; M_t — nominal money supply; N — number of old (odd) agents; c_0 — real money demand per old agent"
+        />
         <EquationCard label="Commodity money equilibrium (28.7.4–5)" :latex="eqCommodMoney" tag="28.7.4–5" description="Inflationary finance: gross money return R and Euler equation pin c₀ and R simultaneously." />
       </div>
     </section>

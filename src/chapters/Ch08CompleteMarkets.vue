@@ -207,6 +207,9 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
           label="8.2.1 — Consumer utility"
           tag="8.2.1"
           description="Expected discounted utility over histories s^t; the primitive of the complete-markets model"
+          purpose="Prices state-contingent claims: q(s'|s) is the price today of one unit of consumption in state s' tomorrow."
+          intuition="With complete markets, any consumption stream can be replicated by trading these contingent claims. The SDF m(s'|s) = β Π(s'|s) u'(c(s'))/u'(c(s)) gives the competitive prices that clear all markets."
+          notation="U_i — agent i's lifetime utility; c^i — agent i's consumption plan; β — discount factor; u_i — period utility; π_t(s^t) — probability of history s^t"
         />
         <EquationCard
           latex="\frac{u_i'(c_t^i(s^t))}{u_j'(c_t^j(s^t))} = \frac{\lambda_j}{\lambda_i}"
@@ -215,6 +218,9 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
           description="Optimal risk sharing: MRS equated across agents in every state — basis for full insurance"
           :highlight="true"
           :color="colors.accent"
+          purpose="States that with complete markets, the ratio of marginal utilities is equalized across all agents at all dates and states."
+          intuition="Full risk sharing means no agent's consumption is more volatile than aggregate consumption. Every agent's consumption moves in proportion to aggregate consumption — idiosyncratic shocks are completely pooled."
+          notation="u'(c_i) — marginal utility of agent i; λ_i — Lagrange multiplier (agent i's wealth); C — aggregate consumption"
         />
       </div>
 
@@ -222,6 +228,9 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
         <EquationCard
           latex="\max_{\{c_s\}} \sum_s \pi_s u(c_s) \;\text{ s.t. }\; \sum_s q_s c_s = \sum_s q_s \omega_s"
           label="Agent's problem"
+          purpose="Prices any asset as the expected discounted payoff, using the equilibrium SDF as the discount factor."
+          intuition="In equilibrium, no-arbitrage requires p = E[m·x]. Assets that co-vary positively with m (pay off when marginal utility is high, i.e. in recessions) are expensive — they provide insurance. Assets that co-vary negatively are cheap."
+          notation="c_s — consumption in state s; π_s — probability of state s; q_s — Arrow-Debreu price; ω_s — endowment in state s"
         />
         <EquationCard
           latex="q_s \propto \pi_s \,\Omega_s^{-\sigma}"
@@ -229,12 +238,18 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
           :color="colors.cyan"
           :highlight="true"
           description="Scarce states (low Ω) command high prices — the risk premium"
+          purpose="Prices state-contingent claims: q(s'|s) is the price today of one unit of consumption in state s' tomorrow."
+          intuition="With complete markets, any consumption stream can be replicated by trading these contingent claims. The SDF m(s'|s) = β Π(s'|s) u'(c(s'))/u'(c(s)) gives the competitive prices that clear all markets."
+          notation="q(s'|s) — price of Arrow-Debreu security; m(s'|s) — SDF pricing kernel; β — discount factor; Π — transition probability; u'(c) — marginal utility"
         />
         <EquationCard
           latex="c_A^*(s) = \lambda_A\,\Omega(s)"
           label="Full risk sharing"
           :color="colors.yellow"
           description="Pareto weight λ_A determined by endowment wealth"
+          purpose="States that with complete markets, the ratio of marginal utilities is equalized across all agents at all dates and states."
+          intuition="Full risk sharing means no agent's consumption is more volatile than aggregate consumption. Every agent's consumption moves in proportion to aggregate consumption — idiosyncratic shocks are completely pooled."
+          notation="u'(c_i) — marginal utility of agent i; λ_i — Lagrange multiplier (agent i's wealth); C — aggregate consumption"
         />
       </div>
 
@@ -363,6 +378,9 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
           tag="8.5.4"
           description="FOC: MU of consumption proportional to Arrow-Debreu price — stochastic discount factor origin"
           :color="colors.yellow"
+          purpose="Prices state-contingent claims: q(s'|s) is the price today of one unit of consumption in state s' tomorrow."
+          intuition="With complete markets, any consumption stream can be replicated by trading these contingent claims. The SDF m(s'|s) = β Π(s'|s) u'(c(s'))/u'(c(s)) gives the competitive prices that clear all markets."
+          notation="q(s'|s) — price of Arrow-Debreu security; m(s'|s) — SDF pricing kernel; β — discount factor; Π — transition probability; u'(c) — marginal utility"
         />
         <EquationCard
           latex="1 = E_\tau\!\left[\frac{\beta u'(c_{\tau+1})}{u'(c_\tau)} R_{\tau+1}\right] \equiv E_\tau[m_{\tau+1} R_{\tau+1}]"
@@ -371,6 +389,9 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
           description="SDF m_{t+1} = β u'(c_{t+1})/u'(c_t) prices all assets in equilibrium"
           :highlight="true"
           :color="colors.cyan"
+          purpose="Prices any asset as the expected discounted payoff, using the equilibrium SDF as the discount factor."
+          intuition="In equilibrium, no-arbitrage requires p = E[m·x]. Assets that co-vary positively with m (pay off when marginal utility is high, i.e. in recessions) are expensive — they provide insurance. Assets that co-vary negatively are cheap."
+          notation="p — asset price; m — stochastic discount factor; x — asset payoff; E — expectations operator"
         />
       </div>
 
@@ -379,6 +400,9 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
         label="Normalised state price"
         :highlight="true"
         description="When Ω₁ is low (state 1 scarce), q₁ > π₁ — the insurance premium"
+        purpose="Prices state-contingent claims: q(s'|s) is the price today of one unit of consumption in state s' tomorrow."
+        intuition="With complete markets, any consumption stream can be replicated by trading these contingent claims. The SDF m(s'|s) = β Π(s'|s) u'(c(s'))/u'(c(s)) gives the competitive prices that clear all markets."
+        notation="q_1 — normalised price of state-1 Arrow-Debreu security; π_1 — probability of state 1; Ω_1 — aggregate endowment in state 1; σ — CRRA coefficient"
       />
 
       <div class="chart-panel" style="align-self:flex-start">

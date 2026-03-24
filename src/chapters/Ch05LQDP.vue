@@ -684,6 +684,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
         description="The optimal feedback gain F* is the same whether c=0 (deterministic) or c>0 (stochastic). The noise only affects the value function constant d, not the policy."
         :highlight="true"
         color="var(--green)"
+        purpose="The optimal control is a linear feedback rule: control u depends linearly on the current state x."
+        intuition="The gain matrix F is computed from P via F = β(R+βB'PB)^{-1}B'PA. Certainty equivalence says this same rule is optimal under uncertainty (stochastic shocks) — the optimal response to the state doesn't depend on shock variance."
+        notation="u_t — optimal control vector; F — feedback gain matrix; x_t — state vector; P — solution to Riccati equation"
       />
 
       <div class="ce-insight">
@@ -720,6 +723,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
         tag="5.6.3"
         description="Consumption = annuity value of total wealth (financial + human). Changes only with news about permanent income."
         color="var(--magenta)"
+        purpose="The optimal consumption level equals the annuity value of all expected future income plus current wealth."
+        intuition="Hall's (1978) insight: under quadratic utility, consumption today equals lifetime average income. News about future income causes a permanent shift in consumption — the random-walk result. Temporary windfalls barely move consumption."
+        notation="c_t — consumption; r — real interest rate; a_t — financial assets; y_t — current income; ρ — income persistence parameter"
       />
 
       <div class="params-grid">
@@ -806,6 +812,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
           tag="5.2.8"
           description="General multivariate optimal linear regulator. R penalizes states, Q penalizes controls. The stochastic term C does not affect the policy."
           :highlight="true"
+          purpose="Defines the quadratic stage return: Q penalizes state deviations, R penalizes control costs."
+          intuition="The quadratic form is special: it means the optimal policy will be linear in the state. Small deviations are penalized lightly (quadratic near zero), large deviations heavily — a natural loss function for control problems."
+          notation="x — state vector; u — control vector; Q — state penalty matrix (positive semidefinite); R — control penalty matrix (positive definite)"
         />
         <EquationCard
           latex="P = R + \beta A'PA - \beta^2 A'PB(Q + \beta B'PB)^{-1}B'PA"
@@ -813,6 +822,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
           tag="5.2.9"
           description="The fixed point P* is found by iterating P_{n+1} = T(P_n) starting from P_0 = 0. Guarantees convergence under stabilizability."
           color="var(--cyan)"
+          purpose="The matrix-valued fixed-point equation whose solution P gives the optimal value function V(x) = x'Px."
+          intuition="This is the LQ analogue of the Bellman equation. Solving for P is equivalent to finding the optimal value function. The unique positive-definite solution exists whenever (A,B) is stabilizable and (A,Q^{1/2}) is detectable."
+          notation="P — value matrix (V(x) = x'Px); Q — state cost; R — control cost; A — state transition; B — control matrix; β — discount factor"
         />
         <EquationCard
           latex="F = \beta(Q + \beta B'PB)^{-1} B'PA"
@@ -820,6 +832,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
           tag="5.3.6"
           description="The optimal control u_t = -Fx_t. Same F for stochastic and deterministic problems — certainty equivalence."
           color="var(--yellow)"
+          purpose="The optimal control is a linear feedback rule: control u depends linearly on the current state x."
+          intuition="The gain matrix F is computed from P via F = β(R+βB'PB)^{-1}B'PA. Certainty equivalence says this same rule is optimal under uncertainty (stochastic shocks) — the optimal response to the state doesn't depend on shock variance."
+          notation="u_t — optimal control vector; F — feedback gain matrix; x_t — state vector; P — solution to Riccati equation"
         />
         <EquationCard
           latex="d = \beta(1-\beta)^{-1}\operatorname{trace}(PCC')"
@@ -827,6 +842,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
           tag="5.3.5"
           description="The noise enters only the additive constant d = β trace(PCC')/(1−β). The policy F is unchanged, confirming certainty equivalence."
           color="var(--green)"
+          purpose="Defines the quadratic stage return: Q penalizes state deviations, R penalizes control costs."
+          intuition="The quadratic form is special: it means the optimal policy will be linear in the state. Small deviations are penalized lightly (quadratic near zero), large deviations heavily — a natural loss function for control problems."
+          notation="d — value function constant; P — Riccati solution; C — noise matrix; β — discount factor; trace(PCC') — noise-weighted curvature"
         />
       </div>
     </section>

@@ -301,11 +301,17 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
         <EquationCard
           :latex="'\\dfrac{c_{t+1}}{c_t} = \\Bigl[\\beta\\bigl((1-\\tau_k)\\alpha k_t^{\\alpha-1} + 1 - \\delta\\bigr)\\Bigr]^{1/\\sigma}'"
           label="Euler with capital tax"
+          purpose="The consumption growth equation when capital income is taxed: only the after-tax return drives intertemporal substitution."
+          intuition="A capital tax at rate τ_k reduces the effective gross return from r to (1-τ_k)r + 1 - δ. Agents save less (or consume more today) when the after-tax return is lower — the tax drives a wedge in the Euler equation, distorting the saving decision."
+          notation="c_{t+1}/c_t — consumption growth; β — discount factor; τ_k — capital income tax; α — capital share; k_t — capital; δ — depreciation; σ — IES parameter"
         />
         <EquationCard
           :latex="'k_{t+1} = (1-\\delta)k_t + k_t^\\alpha - c_t - g'"
           label="Resource constraint"
           :color="colors.cyan"
+          purpose="The economy-wide goods market clearing condition: output must equal consumption plus investment plus government spending."
+          intuition="Every unit of output is either consumed privately, consumed publicly (government), or invested. Fiscal policy choices that raise g crowd out private consumption and investment — the 'crowding out' effect captured by this equation."
+          notation="k_{t+1} — next-period capital; δ — depreciation; k_t — current capital; α — capital share; c_t — private consumption; g — government spending"
         />
         <EquationCard
           :latex="'k^* = \\Bigl[\\tfrac{(1-\\tau_k)\\alpha}{1/\\beta - 1 + \\delta}\\Bigr]^{1/(1-\\alpha)}'"

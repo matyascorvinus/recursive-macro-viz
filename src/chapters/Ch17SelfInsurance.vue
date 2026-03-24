@@ -460,11 +460,17 @@ onUnmounted(() => {
         <EquationCard
           latex="V(a,y) = \max_{a' \ge \bar{a}} u\!\left((1+r)a + y - a'\right) + \beta \sum_{y'} \Pi(y,y') V(a',y')"
           label="Bellman equation"
+          purpose="Defines the value of holding assets a in income state y as the best achievable utility, subject to the borrowing constraint."
+          intuition="The borrowing constraint a' ≥ ā is the key friction: it prevents agents from borrowing enough to smooth consumption fully. Near the constraint, agents consume less than their permanent income would suggest — the excess sensitivity of consumption to current income."
+          notation="V(a,y) — value function; a — assets; y — income; ā — borrowing limit; r — interest rate; β — discount factor; Π(y,y') — income transition probability"
         />
         <EquationCard
           latex="u(c) = \dfrac{c^{1-\sigma}}{1-\sigma}"
           label="CRRA utility"
           :color="colors.cyan"
+          purpose="Defines the constant relative risk aversion utility function used throughout the chapter."
+          intuition="CRRA preferences have the property that risk aversion (the curvature of u) is constant as a fraction of wealth: -cu''(c)/u'(c) = σ. This makes behavior scale-invariant and is the standard assumption in quantitative macro. As σ→1, CRRA approaches log utility."
+          notation="u(c) — period utility; c — consumption; σ — coefficient of relative risk aversion; 1-σ — exponent in denominator"
         />
         <EquationCard
           latex="u''(c) < 0 \Rightarrow \text{precautionary saving}"
@@ -472,6 +478,9 @@ onUnmounted(() => {
           :color="colors.yellow"
           description="Prudent agents (u‴ > 0) save extra against income risk"
           :highlight="true"
+          purpose="States the mathematical condition for precautionary saving: convex marginal utility (u'' < 0, u''' > 0) implies agents save extra against income uncertainty."
+          intuition="With u'' < 0, marginal utility is convex (u''' > 0). Jensen's inequality then implies E[u'(c')] > u'(E[c']), meaning the expected marginal utility of future consumption exceeds its certainty-equivalent. Agents save more to reduce this expected marginal utility — precautionary saving."
+          notation="u''(c) — second derivative of utility (concavity); u'''(c) — third derivative (convexity of marginal utility); E — expectations operator"
         />
       </div>
 
@@ -482,6 +491,9 @@ onUnmounted(() => {
           tag="17.2.2"
           description="Assets next period = gross savings plus stochastic income; (1+r)β = 1 typically"
           :color="colors.cyan"
+          purpose="The law of motion for individual assets: save all after-consumption resources at gross rate (1+r)."
+          intuition="This is the microeconomic analogue of the national savings identity. Each agent's asset accumulation depends on their own savings decision — unlike complete-markets models, individual consumption tracks individual income shocks (imperfectly)."
+          notation="a_{t+1} — assets next period; r — net interest rate; a_t — current assets; c_t — consumption; y_{t+1} — next-period income"
         />
         <EquationCard
           latex="u'(c_t) \geq \sum_{s=1}^{S} \beta(1+r)\,\Pi_s\, V'\!\left[(1+r)(a_t-c_t)+\bar{y}_s\right]"
@@ -490,6 +502,9 @@ onUnmounted(() => {
           description="With binding borrowing constraint the Euler equation holds with inequality"
           :color="colors.yellow"
           :highlight="true"
+          purpose="The first-order condition for consumption: an inequality because the borrowing constraint may bind."
+          intuition="When the constraint doesn't bind (interior solution), this holds with equality — the standard Euler equation. When the constraint binds (agent wants to borrow but cannot), marginal utility is higher than the right side: the agent is consuming less than optimal and would like to borrow more."
+          notation="u'(c_t) — marginal utility today; β — discount factor; r — interest rate; Π_s — probability of income state s; ȳ_s — income in state s; V'(·) — derivative of value function"
         />
         <EquationCard
           latex="u'(c_t) \geq \sum_{s=1}^{S} \beta(1+r)\,\Pi_s\, u'(c_s')"

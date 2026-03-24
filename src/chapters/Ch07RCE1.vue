@@ -322,6 +322,9 @@ const cnProfitCollude = computed(() => {
           description="Representative agent's Bellman: x = individual state, X = aggregate state, Z = exogenous shocks"
           :highlight="true"
           :color="colors.accent"
+          purpose="Defines the individual agent's value function in the recursive competitive equilibrium, taking aggregate dynamics as given."
+          intuition="The agent takes X (aggregate capital) as exogenous when solving their own problem. Equilibrium requires that when every agent acts this way and x=X, the actual law of motion for X matches what agents expect. This 'big K, little k' discipline pins down equilibrium prices."
+          notation="v — individual value function; x — individual state (e.g. capital); X — aggregate state; Z — exogenous shock; u — individual control; R — period return; β — discount factor"
         />
         <EquationCard
           latex="X' = G_A(X, Z)"
@@ -329,6 +332,9 @@ const cnProfitCollude = computed(() => {
           tag="7.3.6"
           description="Consistency: perceived law G must equal actual law G_A when x=X — the 'big K, little k' discipline"
           :color="colors.cyan"
+          purpose="Defines the law of motion H(K) for aggregate capital that must be consistent with individual optimization in the RCE."
+          intuition="In equilibrium, when all agents are identical (x=X), their optimal saving decisions must collectively generate the aggregate capital law of motion G_A. Finding G_A such that G = G_A is the equilibrium-consistency condition — the core of RCE computation."
+          notation="X' — next-period aggregate state; G_A — actual aggregate law of motion; X — current aggregate state; Z — exogenous shock"
         />
       </div>
 
@@ -337,6 +343,9 @@ const cnProfitCollude = computed(() => {
           latex="p_t = a - q_t \qquad q_t = d_s \cdot \mathbb{E}_t[p_t]"
           label="Supply-demand"
           description="Unit demand slope; supply responds to expected price"
+          purpose="Defines the factor price functions w(K) and r(K) that clear markets in the recursive competitive equilibrium."
+          intuition="In the RCE, factor prices are determined by the aggregate capital stock K alone. Firms pay the marginal product of labor and capital, which are functions of K through the production technology. Individual agents take these prices as given."
+          notation="p_t — market price; a — demand intercept; q_t — quantity supplied; d_s — supply elasticity; 𝔼_t — expectations operator"
         />
         <EquationCard
           latex="p^* = \dfrac{a}{1+d_s}"
@@ -344,12 +353,18 @@ const cnProfitCollude = computed(() => {
           :color="colors.cyan"
           :highlight="true"
           description="Stable cobweb iff d_s < 1"
+          purpose="Defines the factor price functions w(K) and r(K) that clear markets in the recursive competitive equilibrium."
+          intuition="Under rational expectations, agents immediately coordinate on the unique fixed point p*. No learning dynamics are needed — the equilibrium price is the only one consistent with both market clearing and correct beliefs about prices."
+          notation="p* — rational expectations equilibrium price; a — demand intercept; d_s — supply slope"
         />
         <EquationCard
           latex="p_{t+1} = a - d_s \, p_t \quad \text{(naive)}"
           label="Cobweb recursion"
           :color="colors.yellow"
           description="Converges ↔ d_s < 1; oscillation amplitude ∝ |d_s − 1|"
+          purpose="Defines the individual agent's value function in the recursive competitive equilibrium, taking aggregate dynamics as given."
+          intuition="With naive expectations, producers use last period's price to forecast this period's price, generating the cobweb spiral. Convergence requires the supply curve to be steeper than the demand curve (|d_s| < 1). This is the classic example of expectational instability."
+          notation="p_{t+1} — next-period price; a — demand intercept; d_s — supply slope; p_t — current price"
         />
       </div>
 
@@ -550,6 +565,9 @@ const cnProfitCollude = computed(() => {
           description="Markov perfect: each firm's value depends only on payoff-relevant state (y_i, y_{-i})"
           :highlight="true"
           :color="colors.yellow"
+          purpose="Defines each firm's value function in the Markov Perfect Equilibrium, conditioning only on payoff-relevant state variables."
+          intuition="In an MPE, strategies depend only on the current state (y_i, y_{-i}), not the full history. This Markovian restriction rules out complex punishment strategies but yields a tractable equilibrium concept where each firm's Bellman equation can be solved given the other firm's policy."
+          notation="v_i — firm i's value function; y_{it} — firm i's state; y_{-i,t} — rival firm's state; R_{it} — period profit; β — discount factor"
         />
         <EquationCard
           latex="F_{1t} = (B_{1t}' P_{1t+1} B_{1t} + Q_1)^{-1} B_{1t}' P_{1t+1}(A_t - B_{2t} F_{2t})"
@@ -557,6 +575,9 @@ const cnProfitCollude = computed(() => {
           tag="7.7.4"
           description="Stacked Riccati solution — nnash algorithm in QuantEcon"
           :color="colors.cyan"
+          purpose="Gives the linear feedback policy for each firm in the LQ Markov Perfect Equilibrium, solved via coupled Riccati equations."
+          intuition="When payoffs are quadratic and transitions are linear, each firm's MPE policy is linear in the state. But the two firms' Riccati equations are coupled — firm 1's gain depends on firm 2's gain and vice versa. The nnash algorithm solves this fixed-point system iteratively."
+          notation="F_{1t} — firm 1's feedback gain matrix; B_{it} — firm i's control matrix; P_{it} — firm i's Riccati solution; Q_i — firm i's cost matrix; A_t — state transition matrix"
         />
       </div>
 
@@ -564,11 +585,17 @@ const cnProfitCollude = computed(() => {
         <EquationCard
           latex="p = A - q_1 - q_2 \qquad \pi_i = (p-c)\,q_i"
           label="Duopoly model"
+          purpose="Defines the factor price functions w(K) and r(K) that clear markets in the recursive competitive equilibrium."
+          intuition="In the RCE, factor prices are determined by the aggregate capital stock K alone. Firms pay the marginal product of labor and capital, which are functions of K through the production technology. Individual agents take these prices as given."
+          notation="p — market price; A — demand intercept; q_1, q_2 — firm quantities; π_i — firm i's profit; c — marginal cost"
         />
         <EquationCard
           latex="\text{BR}_i(q_j) = \dfrac{A - c - q_j}{2}"
           label="Best response"
           :color="colors.cyan"
+          purpose="Defines each firm's value function in the Markov Perfect Equilibrium, conditioning only on payoff-relevant state variables."
+          intuition="In an MPE, strategies depend only on the current state (y_i, y_{-i}), not the full history. This Markovian restriction rules out complex punishment strategies but yields a tractable equilibrium concept where each firm's Bellman equation can be solved given the other firm's policy."
+          notation="BR_i — best response of firm i; A — demand intercept; c — marginal cost; q_j — rival's quantity"
         />
         <EquationCard
           latex="q^* = \dfrac{A-c}{3} \quad \text{(Nash)}"
@@ -576,6 +603,9 @@ const cnProfitCollude = computed(() => {
           :color="colors.yellow"
           :highlight="true"
           description="Collusive: (A-c)/4 each.  Competitive: (A-c)/2 each."
+          purpose="Defines the law of motion H(K) for aggregate capital that must be consistent with individual optimization in the RCE."
+          intuition="In equilibrium, when all agents are identical (x=X), their optimal saving decisions must collectively generate the aggregate capital law of motion G_A. Finding G_A such that G = G_A is the equilibrium-consistency condition — the core of RCE computation."
+          notation="q* — symmetric Nash equilibrium quantity; A — demand intercept; c — marginal cost"
         />
       </div>
 

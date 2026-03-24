@@ -307,8 +307,25 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Household objective (Lucas-Stokey)" :latex="eqObjLS" tag="20.2.1" description="Ramsey planner maximises household welfare over histories sᵗ" />
-        <EquationCard label="Feasibility (resource constraint)" :latex="eqFeasLS" tag="20.2.2" description="Private + government consumption equals labour n_t" color="cyan" />
+        <EquationCard
+          label="Household objective (Lucas-Stokey)"
+          :latex="eqObjLS"
+          tag="20.2.1"
+          description="Ramsey planner maximises household welfare over histories sᵗ"
+          purpose="The Ramsey planner maximizes the representative household's welfare over all possible histories of aggregate shocks."
+          intuition="The Ramsey planner internalizes that tax rates affect equilibrium prices and quantities. The 'primal approach' (Lucas-Stokey) solves for allocations directly, then backs out the tax rates — avoiding the need to optimize over tax rates explicitly."
+          notation="β — discount factor; u(c,1-n) — period utility; s^t — shock history; π_t(s^t) — probability of history; c_t, n_t — consumption and labor at history s^t"
+        />
+        <EquationCard
+          label="Feasibility (resource constraint)"
+          :latex="eqFeasLS"
+          tag="20.2.2"
+          description="Private + government consumption equals labour n_t"
+          color="cyan"
+          purpose="The aggregate resource constraint: total output (labor n_t) must equal private consumption plus government spending."
+          intuition="In this simplified model with only labor, resource feasibility requires c_t + g_t = n_t. Combined with the implementability constraint, this pins down the set of allocations a Ramsey planner can implement — the primal approach reduces the problem to choosing (c,n) sequences directly."
+          notation="c_t — consumption; g_t — government spending; n_t — labor supply; g_t — exogenous government spending"
+        />
         <EquationCard label="Riccati (continuation planner)" :latex="eqRiccatiRam" description="LQ Riccati equation from the continuation Ramsey problem" color="yellow" />
         <EquationCard label="Optimal feedback rule" :latex="eqPolicyF" description="State-contingent policy in LQ Ramsey representation" color="accent" />
       </div>
@@ -350,8 +367,20 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
       </svg>
 
       <div class="eq-row">
-        <EquationCard label="Implementability" :latex="eqImpl" />
-        <EquationCard label="Martingale (Ramsey)" :latex="eqMart" />
+        <EquationCard
+          label="Implementability"
+          :latex="eqImpl"
+          purpose="The constraint that any tax-implementing allocation must satisfy: derived from the household's lifetime budget evaluated at equilibrium."
+          intuition="This equation encodes all the equilibrium conditions a Ramsey allocation must satisfy. It is one equation in {c_t, n_t}, replacing the infinitely many conditions on prices and tax rates. The Lagrange multiplier Φ on this constraint is constant across time — tax smoothing."
+          notation="u_c — marginal utility of consumption; u_l — marginal utility of leisure; c_t — consumption; n_t — labor; β — discount factor; Φ — Lagrange multiplier"
+        />
+        <EquationCard
+          label="Martingale (Ramsey)"
+          :latex="eqMart"
+          purpose="States that the Lagrange multiplier on government debt follows a martingale under the optimal Ramsey plan."
+          intuition="The martingale property of the debt multiplier implies that government debt follows a random walk — news about spending shocks is immediately and permanently incorporated into the debt level. This is the Barro (1979) tax-smoothing result."
+          notation="μ_t — multiplier on government budget constraint; E_t — conditional expectation; μ_{t+1} — next-period multiplier"
+        />
       </div>
 
       <div class="eq-grid">

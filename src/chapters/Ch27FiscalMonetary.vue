@@ -450,11 +450,31 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
       <div class="eq-grid">
         <EquationCard label="Quantity Theory" :latex="eqQT" />
         <EquationCard label="Friedman Rule" :latex="eqFriedman" />
-        <EquationCard label="Resource constraint (27.2.1)" :latex="eqResourceCon" tag="27.2.1" description="Goods market clearing in the shopping-time endowment economy." />
-        <EquationCard label="Shopping-time technology (27.2.3–5)" :latex="eqShoppingTime" tag="27.2.3–5" color="cyan" description="Time budget and the Clower shopping-time constraint: real balances reduce shopping time." />
-        <EquationCard label="Euler + money demand (27.2.14,17)" :latex="eqEuler" tag="27.2.14,17" color="yellow" description="Bond Euler equation and real money demand derived from household optimisation." />
-        <EquationCard label="Stationary equilibrium seigniorage (27.2.22)" :latex="eqStatEq" tag="27.2.22" color="green" description="Government budget balance in stationary equilibrium: deficit financed by inflation tax." />
-        <EquationCard label="Price Level Determination / FTPL (27.2.23)" :latex="eqFTPL" tag="27.2.23" color="magenta" description="Fiscal theory: the initial price level p₀ is pinned by the government intertemporal budget constraint." />
+        <EquationCard label="Resource constraint (27.2.1)" :latex="eqResourceCon" tag="27.2.1" description="Goods market clearing in the shopping-time endowment economy."
+          purpose="Goods market clearing in the shopping-time economy: endowment equals consumption plus time spent shopping."
+          intuition="Shopping time is the 'real cost' of using money. Higher inflation reduces real balances, forcing households to spend more time shopping and less time producing or enjoying leisure. This is the welfare cost of inflation in the shopping-time model."
+          notation="y — endowment; c — consumption; l_s — shopping time; total time = 1"
+        />
+        <EquationCard label="Shopping-time technology (27.2.3–5)" :latex="eqShoppingTime" tag="27.2.3–5" color="cyan" description="Time budget and the Clower shopping-time constraint: real balances reduce shopping time."
+          purpose="Defines how real money balances reduce the time needed for transactions — the micro-foundation for money demand."
+          intuition="More real balances (m) reduce shopping time: ∂l_s/∂m < 0. The elasticity of this reduction is αm, the money demand elasticity. Higher αm means more elastic money demand — inflation reduces real balances more, cutting seigniorage revenue faster."
+          notation="l_s — shopping time; m = M/P — real money balances; αm — money demand elasticity; v — velocity of money"
+        />
+        <EquationCard label="Euler + money demand (27.2.14,17)" :latex="eqEuler" tag="27.2.14,17" color="yellow" description="Bond Euler equation and real money demand derived from household optimisation."
+          purpose="The household's optimal conditions: the bond Euler equation and the money demand equation derived from shopping-time optimization."
+          intuition="Money demand falls with the nominal interest rate i: m = c/(i·αm) approximately. Higher inflation raises i (Fisher effect), reducing m — fewer real balances mean more shopping time, which is the inflation tax. The Euler equation ensures intertemporal smoothing is optimal."
+          notation="i — nominal interest rate; π — inflation; r — real interest rate; m — real money balances; c — consumption; αm — money demand elasticity"
+        />
+        <EquationCard label="Stationary equilibrium seigniorage (27.2.22)" :latex="eqStatEq" tag="27.2.22" color="green" description="Government budget balance in stationary equilibrium: deficit financed by inflation tax."
+          purpose="The government's budget balance condition in steady state: the inflation tax must cover the deficit."
+          intuition="This pins down the equilibrium inflation rate given a deficit. The Laffer curve shape means there are two solutions (low and high inflation equilibria). The low-inflation equilibrium is stable; the high-inflation equilibrium is unstable — small perturbations cause explosive or deflationary dynamics."
+          notation="d — fiscal deficit; S(π) — seigniorage revenue; π — steady-state inflation; m(π) — equilibrium real money demand"
+        />
+        <EquationCard label="Price Level Determination / FTPL (27.2.23)" :latex="eqFTPL" tag="27.2.23" color="magenta" description="Fiscal theory: the initial price level p₀ is pinned by the government intertemporal budget constraint."
+          purpose="The fiscal theory of the price level: the initial price level is determined by the government's intertemporal budget constraint, not just money supply."
+          intuition="Government nominal debt is like equity in the government: its real value must equal the present value of future surpluses. If the government promises a fixed nominal path of surpluses, the price level adjusts to make the real value of debt equal to the PV of surpluses — even if money is not adjusted."
+          notation="p_0 — initial price level; B_0 — nominal government debt; PV(τ-g) — present value of primary surpluses; τ — tax revenue; g — government spending"
+        />
         <EquationCard label="Open-market neutrality (27.3.1)" :latex="eqOpenMkt" tag="27.3.1" description="Bond-for-money swap that leaves inflation unchanged: requires offsetting tax adjustment." />
       </div>
     </section>

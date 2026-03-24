@@ -393,15 +393,53 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
       </div>
 
       <div class="eq-row">
-        <EquationCard label="Incentive Compatibility (IC)" :latex="eqIC" />
-        <EquationCard label="Participation Constraint (PC)" :latex="eqPC" />
+        <EquationCard
+          label="Incentive Compatibility (IC)"
+          :latex="eqIC"
+          purpose="Requires that each agent type prefers their own contract to any other type's contract — self-selection."
+          intuition="IC ensures agents truthfully reveal their type. A high-productivity type could pretend to be low-type and get less work and less pay — but the contract is designed so this is not profitable. IC is the binding constraint that limits information rents."
+          notation="u(c,y;θ) — utility of type θ consuming c and producing y; IC — incentive compatibility constraint; θ_H, θ_L — high and low type"
+        />
+        <EquationCard
+          label="Participation Constraint (PC)"
+          :latex="eqPC"
+          purpose="Ensures each agent is willing to participate: the contract must offer at least the outside option utility."
+          intuition="The PC pins down the minimum utility each type must receive. Typically the PC binds for the low type (they are just indifferent between participating and not), while high types earn information rents above their outside option."
+          notation="ū(θ) — outside option utility of type θ; u — achieved utility under contract"
+        />
         <EquationCard label="Second-best wage gap" :latex="eqSB" />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Full-pooling value" :latex="eqVPool" tag="21.2.2" description="Complete risk sharing: consume average endowment every period" />
-        <EquationCard label="Autarky value" :latex="eqVAut" tag="21.3.2" description="Outside option: consume own endowment each period forever" color="yellow" />
-        <EquationCard label="Self-enforcement constraint" :latex="eqSEConst" tag="21.3.3" description="Participation must hold state-by-state at every date-event" color="magenta" />
+        <EquationCard
+          label="Full-pooling value"
+          :latex="eqVPool"
+          tag="21.2.2"
+          description="Complete risk sharing: consume average endowment every period"
+          purpose="Defines the welfare value of perfect consumption insurance — equal consumption every period regardless of endowment realization."
+          intuition="This is the first-best outcome: no consumption volatility, maximum welfare. The equilibrium under a self-enforcing contract must deliver at least the autarky value to be credible, and at most the full-pooling value (which requires full commitment)."
+          notation="V^P — pooling (full-insurance) value; ȳ — average endowment; β — discount factor; u(·) — period utility"
+        />
+        <EquationCard
+          label="Autarky value"
+          :latex="eqVAut"
+          tag="21.3.2"
+          description="Outside option: consume own endowment each period forever"
+          color="yellow"
+          purpose="Defines the outside option value: consuming your own endowment forever without any insurance."
+          intuition="Autarky is the threat point in limited-commitment contracting. If a party's utility ever falls below their autarky value, they will defect. The efficient contract must therefore satisfy participation constraints in every state, limiting how much risk can be shared."
+          notation="V^aut(s) — autarky value in state s; y_s — endowment in state s; β — discount factor; F — transition matrix for endowments"
+        />
+        <EquationCard
+          label="Self-enforcement constraint"
+          :latex="eqSEConst"
+          tag="21.3.3"
+          description="Participation must hold state-by-state at every date-event"
+          color="magenta"
+          purpose="Requires that neither party wants to walk away from the contract in any state at any date."
+          intuition="Unlike standard IC in mechanism design, self-enforcement must hold event by event, not just in expectation. This means full risk sharing is generally not achievable: in good states the lucky party wants to keep their income, limiting insurance for the unlucky party."
+          notation="W_i(c,s) — continuation value of party i; V_i^aut(s) — autarky value of party i; c — contracted consumption; s — current state"
+        />
         <EquationCard label="FOC: inverse Euler" :latex="eqFOCcw" tag="21.3.12" description="At the optimum: ratio of marginal utilities equals slope of profit function" color="cyan" />
       </div>
 

@@ -379,6 +379,9 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           :latex="'V(a,y) = \\max_{a\'\\geq\\underline{a}}\\left\\{u(c) + \\beta\\sum_{y\'}\\Pi(y,y\')\\,V(a\',y\')\\right\\}'"
           label="Bellman equation"
           description="c = (1+r)a + y − a' ≥ 0; borrowing limit a' ≥ ā"
+          purpose="The individual optimization problem in the Aiyagari model: choose saving a' to maximize utility plus continuation value."
+          intuition="This is essentially Ch17's Bellman but in general equilibrium: r and w are now endogenous prices determined by aggregate capital K = ∫a dμ. The key difference from complete markets is that there is no insurance against idiosyncratic income shocks s_t."
+          notation="V(a,y) — value function; a' — next-period assets; ā — borrowing floor; u(c) — period utility; β — discount factor; Π(y,y') — income transition; r,w — equilibrium interest rate and wage"
         />
         <EquationCard
           :latex="'K = \\int a\\,d\\mu(a,y), \\quad r = f\'(K) - \\delta'"
@@ -386,12 +389,18 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           :color="colors.yellow"
           :highlight="true"
           description="Aggregate K clears capital market; partial equilibrium here: r exogenous"
+          purpose="Defines the general equilibrium: aggregate capital equals the mean of the stationary wealth distribution, and prices clear markets."
+          intuition="In complete markets, r = 1/β - 1. With incomplete markets and precautionary saving, households want to save more — excess demand for assets drives r down below 1/β - 1. The equilibrium r* is determined by the fixed-point condition K = ∫a dμ."
+          notation="K — aggregate capital; μ(a,y) — stationary wealth distribution; r = f'(K) - δ — equilibrium interest rate; f'(K) — marginal product of capital; δ — depreciation"
         />
         <EquationCard
           :latex="'r^{\\text{CM}} = \\frac{1}{\\beta}-1 > r^{\\text{Aiyagari}}'"
           label="Precautionary savings wedge"
           :color="colors.cyan"
           description="Uninsured risk → over-saving → lower equilibrium r"
+          purpose="Shows that the incomplete-markets interest rate lies strictly below the complete-markets rate — the 'precautionary wedge.'"
+          intuition="At r^CM = 1/β - 1, agents have zero net saving in the complete-markets model. But with uninsurable risk, they want positive precautionary savings even at that rate. The market must lower r to clear — the lower r^ is the hallmark of Aiyagari equilibrium."
+          notation="r^CM — complete markets interest rate; r^Aiyagari — incomplete markets equilibrium rate; β — discount factor"
         />
       </div>
 
@@ -402,6 +411,9 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           tag="18.2.2"
           description="Household budget: consumption plus next-period assets equals wealth plus labor income"
           :color="colors.cyan"
+          purpose="The household's flow budget constraint in the Aiyagari model with labor income."
+          intuition="Labor income w·s_t varies with idiosyncratic productivity s_t while the interest rate r is aggregate. Because s_t is not insurable, this equation directly links consumption to individual luck — the fundamental source of wealth inequality in the model."
+          notation="c_t — consumption; a_{t+1} — next-period assets; r — interest rate; a_t — current assets; w — wage rate; s_t — idiosyncratic productivity"
         />
         <EquationCard
           latex="\lambda_{t+1}(a',s') = \sum_s \sum_{\{a:\,a'=g(a,s)\}} \lambda_t(a,s)\,\mathcal{P}(s,s')"
@@ -410,6 +422,9 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           description="Law of motion for the joint wealth-employment distribution; fixed point = stationary distribution"
           :color="colors.yellow"
           :highlight="true"
+          purpose="Describes how the cross-sectional distribution of assets and income evolves over time."
+          intuition="The distribution λ_{t+1} is a linear mapping of λ_t via the optimal policy g(a,s) and the Markov transition 𝒫(s,s'). In steady state, λ_t = λ_{t+1} — the distribution is invariant. This fixed-point equation characterizes the stationary wealth distribution."
+          notation="λ_t(a,s) — cross-sectional density; g(a,s) — optimal saving policy; 𝒫(s,s') — income transition; a' — next-period assets; s' — next income state"
         />
         <EquationCard
           latex="u'(c_t) \geq \beta(1+r)\,E_t u'(c_{t+1}), \quad = \text{ if } a_{t+1} > \underline{a}"

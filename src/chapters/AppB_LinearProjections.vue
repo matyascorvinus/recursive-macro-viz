@@ -265,6 +265,9 @@ const obsDisplaySlice = computed(() => {
           tag="Proj. thm."
           color="cyan"
           description="The projection Ŷ = P_X Y minimises mean-squared error; residuals are orthogonal to all predictors. Foundation of the Kalman filter and rational expectations."
+          purpose="The fundamental theorem of least squares: the OLS residual is orthogonal to the space of regressors."
+          intuition="Geometrically, OLS finds the closest point in the column space of X to y. 'Closest' means the residual e = y - Xβ̂ is perpendicular to every column of X. This orthogonality is equivalent to X'e = 0 — the normal equations. All least-squares results follow from this single geometric fact."
+          notation="ŷ = Xβ̂ — OLS fitted values (projection); e = y - ŷ — residual vector; X — regressor matrix; span(X) — column space of X"
         />
         <EquationCard
           label="OLS / projection formula"
@@ -272,6 +275,9 @@ const obsDisplaySlice = computed(() => {
           tag="OLS"
           color="yellow"
           description="Best linear predictor: β̂ = (X'X)^{-1}X'Y. The hat matrix P_X = X(X'X)^{-1}X' projects Y onto the column space of X."
+          purpose="Gives the explicit formula for the OLS estimator as a matrix expression."
+          intuition="β̂ = (X'X)^{-1}X'y is the solution to the normal equations X'Xβ = X'y. The hat matrix P_X = X(X'X)^{-1}X' is the projection matrix onto span(X) — it is symmetric and idempotent (P²=P). The residual maker M_X = I - P_X is also idempotent and projects onto the orthogonal complement."
+          notation="β̂ — OLS estimator; X — regressor matrix; y — dependent variable; P_X = X(X'X)^{-1}X' — projection matrix; M_X = I - P_X — residual maker"
         />
         <EquationCard
           label="Hidden Markov state-space (B.2)"
@@ -279,12 +285,18 @@ const obsDisplaySlice = computed(() => {
           tag="B.2 HMM"
           color="green"
           description="Linear state-space form of a hidden Markov chain: transition noise v_{t+1} and observation noise u_t. Used in Ch. 2 (Kalman) and Ch. 14 (asset pricing with hidden states)."
+          purpose="Defines a linear state-space model where the state is unobserved but observations depend linearly on it — the setting for the Kalman filter."
+          intuition="Economic applications: the true GDP growth rate (hidden state) generates noisy measurements. The Kalman filter optimally estimates the hidden state from noisy observations using exactly the OLS projection formula applied recursively — Bayesian updating in the Gaussian case."
+          notation="x_t — hidden state vector; A — state transition matrix; y_t — observed measurement vector; G — measurement matrix; w_t — state noise; v_t — measurement noise"
         />
         <EquationCard
           label="Conditional state distribution"
           :latex="eqBayesFilter"
           tag="Filter"
           description="The hidden-state posterior μ_t(i) = Pr{x_t=i | history} is the quantity the nonlinear filter tracks recursively."
+          purpose="The Kalman filter's prediction: the distribution of the hidden state conditional on all past observations."
+          intuition="Before seeing y_t, the best estimate of x_t is its conditional mean μ_{t|t-1} with covariance Σ_{t|t-1}. After observing y_t, we update using Bayes' rule — which for Gaussians is just a linear projection. The Kalman gain K_t determines how much to update the estimate."
+          notation="μ_{t|t-1} — predicted state mean; Σ_{t|t-1} — predicted state covariance; y_t — observation; G — measurement matrix; R — measurement noise covariance"
         />
         <EquationCard
           label="Recursive Bayesian update"
@@ -292,6 +304,9 @@ const obsDisplaySlice = computed(() => {
           tag="B.3 update"
           color="magenta"
           description="Forward algorithm: predict (multiply by P') then update (weight by emission Q_j) then normalise. Exact analogue of the Kalman filter for discrete hidden states."
+          purpose="The Kalman filter update step: revises the state estimate after observing new data."
+          intuition="The innovation y_t - Gμ_{t|t-1} is the 'surprise' in the new observation. The Kalman gain K_t = Σ_{t|t-1}G'(GΣG'+R)^{-1} determines how much this surprise shifts the state estimate. Higher measurement noise (R) → lower K → less updating. This is Bayesian inference made recursive."
+          notation="K_t — Kalman gain matrix; Σ — state covariance; G — measurement matrix; R — measurement noise covariance; innovation = y_t - G·μ_{t|t-1}"
         />
       </div>
     </section>

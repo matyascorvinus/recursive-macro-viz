@@ -249,12 +249,36 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
       <div class="eq-grid">
         <EquationCard label="Beveridge curve" :latex="eqBeveridge" tag="Bev. curve" />
         <EquationCard label="Matching rates" :latex="eqMatching" tag="DMP" />
-        <EquationCard label="Nash wage (29.3.11)" :latex="eqNashWage2" tag="29.3.11" color="cyan" description="Nash wage equals the annuity value of unemployment plus φ share of the total match surplus." />
-        <EquationCard label="Free entry (29.3.5)" :latex="eqFreeEntryJ" tag="29.3.5" color="yellow" description="Free-entry condition: vacancy creation cost equals the discounted value of a filled job." />
-        <EquationCard label="Wage from surplus (29.3.6)" :latex="eqWageSurplus" tag="29.3.6" color="green" description="Wage equals output minus the per-period cost of vacancies amortised over the matching rate." />
-        <EquationCard label="Employment value (29.3.7)" :latex="eqEmpValue" tag="29.3.7" description="Worker value of employment: wage plus continuation probability-weighted continuation values." />
-        <EquationCard label="Unemployment value (29.3.8)" :latex="eqUnempValue" tag="29.3.8" color="magenta" description="Worker value of unemployment: flow benefit z plus probability of finding a job." />
-        <EquationCard label="Nash bargaining (29.3.10)" :latex="eqNashBarg" tag="29.3.10" description="Match surplus is split: worker gets φS, firm gets (1−φ)S." />
+        <EquationCard label="Nash wage (29.3.11)" :latex="eqNashWage2" tag="29.3.11" color="cyan" description="Nash wage equals the annuity value of unemployment plus φ share of the total match surplus."
+          purpose="The equilibrium wage from Nash bargaining: worker gets unemployment value plus their share of match surplus."
+          intuition="The wage splits the surplus between worker and firm. Higher worker bargaining power φ raises wages but reduces firm profit, decreasing vacancy creation and raising unemployment. The Hosios condition φ = α (matching elasticity) is the sweet spot for efficiency."
+          notation="w — Nash wage; z — value of non-employment; φ — worker bargaining share; J — firm value of match; W — worker value of employment; U — worker value of unemployment"
+        />
+        <EquationCard label="Free entry (29.3.5)" :latex="eqFreeEntryJ" tag="29.3.5" color="yellow" description="Free-entry condition: vacancy creation cost equals the discounted value of a filled job."
+          purpose="The equilibrium condition for vacancy creation: expected profit from opening a vacancy equals the vacancy posting cost."
+          intuition="In equilibrium, the expected value of a filled job, discounted by the matching rate q(θ), equals the cost of posting a vacancy c. This pins down market tightness θ: higher wages or lower productivity reduce J and therefore θ — fewer vacancies, higher unemployment."
+          notation="c — vacancy posting cost; q(θ) — firm's matching rate; J — value of filled job; θ — market tightness (v/u)"
+        />
+        <EquationCard label="Wage from surplus (29.3.6)" :latex="eqWageSurplus" tag="29.3.6" color="green" description="Wage equals output minus the per-period cost of vacancies amortised over the matching rate."
+          purpose="Alternative expression for the Nash wage: output minus the amortized cost of recruiting."
+          intuition="The wage equals production p minus the per-period cost of the vacancy (c amortized over the expected matching rate). This captures the worker's ability to appropriate the recruiting cost savings — the firm paid c·r/q to find the worker, which the worker extracts."
+          notation="w — wage; p — output; c — vacancy cost; q(θ) — matching rate; r — discount rate"
+        />
+        <EquationCard label="Employment value (29.3.7)" :latex="eqEmpValue" tag="29.3.7" description="Worker value of employment: wage plus continuation probability-weighted continuation values."
+          purpose="The Bellman equation for a matched worker: wage income plus the probability-weighted continuation value."
+          intuition="A matched worker earns w each period but faces separation rate s. With probability s they become unemployed (value U); with probability 1-s they remain employed (value W). This recursive equation, combined with the free-entry condition, determines equilibrium wages and unemployment."
+          notation="W — worker value of employment; w — wage; r — discount rate; s — separation rate; U — value of unemployment"
+        />
+        <EquationCard label="Unemployment value (29.3.8)" :latex="eqUnempValue" tag="29.3.8" color="magenta" description="Worker value of unemployment: flow benefit z plus probability of finding a job."
+          purpose="The Bellman equation for an unemployed worker: flow value of unemployment plus option value of job search."
+          intuition="Unemployment has value z (home production, leisure, benefits) plus the expected gain from finding a job. The option value θ·q(θ)·(W-U) is increasing in market tightness θ — in tight labor markets, unemployment is brief and the option value is high."
+          notation="U — value of unemployment; z — flow value of non-employment; r — discount rate; θ — market tightness; q(θ) — job-finding rate; W — employment value"
+        />
+        <EquationCard label="Nash bargaining (29.3.10)" :latex="eqNashBarg" tag="29.3.10" description="Match surplus is split: worker gets φS, firm gets (1−φ)S."
+          purpose="States how the match surplus is split between worker and firm according to Nash bargaining."
+          intuition="Total match surplus is S = J + W - U (firm value plus worker gain from employment). Nash bargaining gives the worker fraction φ and the firm fraction (1-φ). The Hosios condition ensures the decentralized equilibrium is efficient: φ = α (the matching elasticity)."
+          notation="φ — worker bargaining power; S — total match surplus; J — firm surplus; W-U — worker surplus; α — matching function elasticity"
+        />
       </div>
 
       <div class="s1-layout">

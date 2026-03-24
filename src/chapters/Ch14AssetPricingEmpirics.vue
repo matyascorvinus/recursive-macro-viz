@@ -263,6 +263,9 @@ const sigmaStar = computed(() => {
           :latex="'R_f(s) = \\dfrac{1}{\\sum_{s\'} \\Pi(s,s\')\\,\\beta\\, g(s\')^{-\\sigma}}'"
           label="Risk-free rate"
           description="Euler eq. for riskless bond; falls sharply with σ"
+          purpose="Gives the equilibrium risk-free rate as a function of the expected inverse SDF."
+          intuition="R_f is the reciprocal of the expected SDF. Higher risk aversion σ or lower expected consumption growth both raise E[m] and lower R_f. The risk-free rate puzzle: matching the equity premium with high σ drives R_f to implausibly low levels."
+          notation="R_f(s) — risk-free gross return in state s; Π(s,s') — transition probability; β — discount factor; g(s') — consumption growth; σ — CRRA"
         />
         <EquationCard
           :latex="'\\mathrm{EP}(s) = E_s[R_e] - R_f(s) = \\dfrac{\\mathrm{Cov}_s(m, R_e)}{E_s[m]}'"
@@ -270,11 +273,17 @@ const sigmaStar = computed(() => {
           :color="colors.yellow"
           :highlight="true"
           description="Puzzle: historical EP ≈ 6% requires σ ≈ 30–50"
+          purpose="Decomposes the equity premium into the covariance between the SDF and equity returns — the price of risk times the quantity of risk."
+          intuition="The equity premium equals -Cov(m, R_e)/E[m]. Stocks pay off in booms (low m), so they co-vary negatively with m — investors demand compensation. With smooth consumption (low Cov), the model-implied premium is tiny, creating the equity premium puzzle."
+          notation="EP(s) — equity premium in state s; E_s[R_e] — expected equity return; R_f — risk-free rate; Cov_s(m, R_e) — covariance of SDF with equity return; E_s[m] — expected SDF"
         />
         <EquationCard
           :latex="'m_{t+1} = \\beta\\left(\\frac{c_{t+1}}{c_t}\\right)^{-\\sigma} = \\beta\\, g_{t+1}^{-\\sigma}'"
           label="CRRA stochastic discount factor"
           :color="colors.cyan"
+          purpose="The specific form of the SDF under constant relative risk aversion (CRRA) preferences."
+          intuition="With CRRA, the SDF is a power function of consumption growth. This means the volatility of m scales with σ. To match observed Sharpe ratios, we need σ(m)/E[m] ≥ 0.5, but observed consumption growth is too smooth — the heart of the equity premium puzzle."
+          notation="m_{t+1} — SDF; β — discount factor; c_{t+1}/c_t = g_{t+1} — consumption growth; σ — coefficient of relative risk aversion"
         />
       </div>
 
@@ -284,6 +293,9 @@ const sigmaStar = computed(() => {
           label="14.3.1 — Euler equation"
           tag="14.3.1"
           description="Fundamental asset pricing restriction: expected return times SDF equals 1"
+          purpose="The optimality condition that must hold for both stocks (i=s) and bonds (i=b) simultaneously in equilibrium."
+          intuition="This single equation must hold for every asset class. The equity premium puzzle arises because stocks and bonds both satisfy this equation, but doing so simultaneously requires either implausibly high risk aversion or a highly volatile SDF."
+          notation="β — discount factor; r^s — equity return; r^b — bond return; u'(C) — marginal utility; E_t — conditional expectation"
         />
         <EquationCard
           latex="\log(1+r^s) - \log(1+r^b) = \gamma\operatorname{cov}(\varepsilon_s, \varepsilon_c) - \operatorname{cov}(\varepsilon_b, \varepsilon_c)"
@@ -291,6 +303,9 @@ const sigmaStar = computed(() => {
           tag="14.3.6"
           description="Under lognormality: equity premium proportional to γ × cov(stock return, consumption growth)"
           :color="colors.yellow"
+          purpose="Decomposes the log equity premium into the covariance of equity returns and bond returns with consumption growth."
+          intuition="The equity premium equals γ·Cov(ε_s, ε_c) - Cov(ε_b, ε_c). If equity returns are uncorrelated with consumption (ε_s ⊥ ε_c), the premium is zero regardless of risk aversion — the puzzle is that empirically equity and consumption co-move little but the premium is large."
+          notation="γ — coefficient of relative risk aversion; ε_s — equity return innovation; ε_b — bond return innovation; ε_c — consumption growth innovation; Cov — covariance"
         />
         <EquationCard
           latex="E_t R_{t+1} \leq R_{f,t+1} + \left( \frac{\sigma_t(m_{t+1})}{E_t m_{t+1}} \right) \sigma_t(R_{t+1})"

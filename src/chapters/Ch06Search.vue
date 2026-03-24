@@ -458,6 +458,9 @@ const jovBandPath = computed(() => {
           tag="6.2.1"
           description="Two options: accept (get w/(1-β) forever) or reject (get c + discounted expected value)."
           :highlight="true"
+          purpose="Defines the reservation value of unemployment as the fixed point between accepting the best available wage and continuing to search."
+          intuition="The unemployed worker faces a stopping problem: accept wage w (and receive w/(1-β) forever) or search again. The reservation wage w* equates these two options — accept anything above w*, reject anything below."
+          notation="V_u — value of unemployment; b — unemployment benefit; β — discount factor; w — wage offer; F(w) — wage offer distribution; w* — reservation wage"
         />
         <EquationCard
           latex="w^* : \;\frac{w^*}{1-\beta} = c + \beta \sum_j V(w_j)\, f(w_j)"
@@ -465,6 +468,9 @@ const jovBandPath = computed(() => {
           tag="6.2.4"
           description="Accept iff w ≥ w*. Increasing in β (patient workers wait longer) and c (higher benefits raise option value)."
           color="var(--cyan)"
+          purpose="Pins down w* as the wage that makes you indifferent between accepting and continuing to search."
+          intuition="Raising b, increasing patience (β↑), or shifting F rightward all raise w*. Workers become pickier when search is less costly. The reservation wage also rises with the variance of the offer distribution (option value of search)."
+          notation="w* — reservation wage; b — unemployment benefit; β — discount factor; F(w) — CDF of wage offers; V(w) = w/(1-β) — value of employment at wage w"
         />
       </div>
 
@@ -665,6 +671,9 @@ const jovBandPath = computed(() => {
         tag="6.3.2"
         description="With i.i.d. offers, no duration dependence — the hazard rate p is constant. Duration dependence requires non-stationary search or declining reservation wages."
         :highlight="true"
+        purpose="Defines the reservation value of unemployment as the fixed point between accepting the best available wage and continuing to search."
+        intuition="The unemployed worker faces a stopping problem: accept wage w (and receive w/(1-β) forever) or search again. The reservation wage w* equates these two options — accept anything above w*, reject anything below."
+        notation="T — unemployment duration; p — acceptance probability P(w ≥ w*); w* — reservation wage; 𝔼[T] = 1/p — expected duration"
       />
 
       <div class="charts-row">
@@ -745,6 +754,9 @@ const jovBandPath = computed(() => {
         description="The posterior mean follows the Kalman filter update. Variance Σ_t shrinks monotonically — workers become increasingly certain about match quality over time."
         color="var(--yellow)"
         :highlight="true"
+        purpose="Pins down w* as the wage that makes you indifferent between accepting and continuing to search."
+        intuition="Raising b, increasing patience (β↑), or shifting F rightward all raise w*. Workers become pickier when search is less costly. The reservation wage also rises with the variance of the offer distribution (option value of search)."
+        notation="μ̂_t — posterior mean of match quality; K_t — Kalman gain; y_t — noisy output signal; Σ_t — posterior variance; σ_ε — signal noise standard deviation"
       />
 
       <div class="params-grid">
@@ -868,6 +880,9 @@ const jovBandPath = computed(() => {
           tag="6.3.3"
           description="The reservation wage is set where the gain from waiting (option value) exactly equals the cost of foregone income. Closed form for uniform F."
           :highlight="true"
+          purpose="Pins down w* as the wage that makes you indifferent between accepting and continuing to search."
+          intuition="Raising b, increasing patience (β↑), or shifting F rightward all raise w*. Workers become pickier when search is less costly. The reservation wage also rises with the variance of the offer distribution (option value of search)."
+          notation="w* — reservation wage; b — unemployment benefit; β — discount factor; F(w) — CDF of wage offers; V(w) = w/(1-β) — value of employment at wage w"
         />
         <EquationCard
           latex="h(w) = \frac{\beta}{1-\beta} \int_w^B (w' - w)\, dF(w'), \quad h'(w) < 0"
@@ -875,6 +890,9 @@ const jovBandPath = computed(() => {
           tag="6.3.4"
           description="h(w) is strictly decreasing: higher current wage → lower value of waiting for a better offer. Reservation wage w* satisfies w* - c = h(w*)."
           color="var(--cyan)"
+          purpose="Defines the reservation value of unemployment as the fixed point between accepting the best available wage and continuing to search."
+          intuition="The unemployed worker faces a stopping problem: accept wage w (and receive w/(1-β) forever) or search again. The reservation wage w* equates these two options — accept anything above w*, reject anything below."
+          notation="h(w) — option value of continued search at current wage w; B — upper bound of wage distribution; F(w) — CDF of wage offers; β — discount factor"
         />
         <EquationCard
           latex="Ep = \int_0^B [1 - F(p)]\, dp"
@@ -882,6 +900,9 @@ const jovBandPath = computed(() => {
           tag="6.2.2"
           description="Integration-by-parts formula for the mean. Used throughout Ch. 6 to compute expected wages and option values analytically."
           color="var(--yellow)"
+          purpose="Defines the reservation value of unemployment as the fixed point between accepting the best available wage and continuing to search."
+          intuition="The unemployed worker faces a stopping problem: accept wage w (and receive w/(1-β) forever) or search again. The reservation wage w* equates these two options — accept anything above w*, reject anything below."
+          notation="p — wage or offer value; F(p) — CDF of the distribution; B — upper bound; E[p] — expected value"
         />
         <EquationCard
           latex="E\max(p_1,\ldots,p_n) = B - \int_0^B F(p)^n\, dp"
@@ -889,6 +910,9 @@ const jovBandPath = computed(() => {
           tag="6.2.4"
           description="The gain from drawing n offers rather than one. As n→∞ this → B, the upper bound. Underlies the optimal sequential search problem."
           color="var(--green)"
+          purpose="Defines the reservation value of unemployment as the fixed point between accepting the best available wage and continuing to search."
+          intuition="The unemployed worker faces a stopping problem: accept wage w (and receive w/(1-β) forever) or search again. The reservation wage w* equates these two options — accept anything above w*, reject anything below."
+          notation="p_1,...,p_n — i.i.d. wage draws; F(p) — CDF; B — upper bound; n — number of draws"
         />
       </div>
     </section>

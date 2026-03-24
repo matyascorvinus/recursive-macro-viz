@@ -487,6 +487,9 @@ const residualPath = computed(() => makeResidualPath())
         label="Euler Equation (log utility)"
         tag="3.1.6"
         description="With log utility, u'(c)=1/c. The residual plotted below is βαAk'^{α-1}(c'/c) - 1."
+        purpose="States that the discounted expected return on any asset, weighted by marginal utility, must equal 1 at an optimum."
+        intuition="If βE[R·u'(c')/u'(c)] < 1, you could increase welfare by consuming more today. Equality at the optimum means you are indifferent between consuming now and saving."
+        notation="β — discount factor; R_{t+1} = αAk_{t+1}^{α-1} — gross return on capital; u'(c) = 1/c — marginal utility under log utility; c_t — consumption"
       />
 
       <div class="chart-panel">
@@ -529,6 +532,9 @@ const residualPath = computed(() => makeResidualPath())
         description="The derivative of the value function equals today's marginal utility times the marginal product of capital. No need to differentiate through the policy function — the envelope theorem eliminates that term."
         :highlight="true"
         color="var(--yellow)"
+        purpose="Gives the exact value function in the Brock-Mirman model, used to verify that VFI algorithms converge correctly."
+        intuition="The value function is log-linear in capital. The coefficient F = α/(1-αβ) captures the infinite-horizon return to capital: a 1% increase in capital raises lifetime utility by F%. Use this as a benchmark to check numerical VFI."
+        notation="V'(k) — derivative of value function; u'(c*) — marginal utility at optimal consumption; f'(k) — marginal product of capital; α — capital share; A — TFP"
       />
       <p class="section-desc">
         This formula is the bridge between the value-function approach and the Euler-equation approach.
@@ -551,6 +557,9 @@ const residualPath = computed(() => makeResidualPath())
           tag="3.1.3"
           description="Choose a policy sequence to maximize discounted sum of period returns. The DP approach converts this into a fixed-point problem."
           :highlight="true"
+          purpose="Decomposes the infinite-horizon problem into a single-period optimization plus a continuation value, giving a functional equation for V."
+          intuition="The key insight of dynamic programming: if V* is the true value function, then V*(k) satisfies this equation. Conversely, any solution to this equation is V*. VFI exploits this by iterating T[V] until convergence."
+          notation="V(x_0) — lifetime value from initial state x_0; u_t — control at time t; x_t — state at time t; r(x,u) — period return; β — discount factor"
         />
         <EquationCard
           latex="E_0 \sum_{t=0}^{\infty} \beta^t r(x_t, u_t), \quad x_{t+1} = g(x_t, u_t, \varepsilon_{t+1})"
@@ -558,6 +567,9 @@ const residualPath = computed(() => makeResidualPath())
           tag="3.2.1"
           description="Adding uncertainty: the state transition now includes an i.i.d. shock. The Bellman operator becomes a conditional expectation."
           color="var(--cyan)"
+          purpose="Decomposes the infinite-horizon problem into a single-period optimization plus a continuation value, giving a functional equation for V."
+          intuition="The key insight of dynamic programming: if V* is the true value function, then V*(k) satisfies this equation. Conversely, any solution to this equation is V*. VFI exploits this by iterating T[V] until convergence."
+          notation="E_0 — expectation at time 0; r(x_t,u_t) — period return; g — state transition; ε_{t+1} — i.i.d. shock; β — discount factor"
         />
         <EquationCard
           latex="v(k) = E + F \ln k, \quad \hat{k} = \beta\alpha A k^\alpha"
@@ -565,6 +577,9 @@ const residualPath = computed(() => makeResidualPath())
           tag="3.1.12–14"
           description="With log utility and Cobb-Douglas tech, the value function is log-linear and the policy is a fixed fraction αβ of output."
           color="var(--yellow)"
+          purpose="Gives the exact value function in the Brock-Mirman model, used to verify that VFI algorithms converge correctly."
+          intuition="The value function is log-linear in capital. The coefficient F = α/(1-αβ) captures the infinite-horizon return to capital: a 1% increase in capital raises lifetime utility by F%. Use this as a benchmark to check numerical VFI."
+          notation="V*(k) — optimal value function; E — constant term; F = α/(1-αβ) — slope; k̂ — optimal next-period capital; α — capital share; β — discount factor; A — TFP"
         />
         <EquationCard
           latex="1 = \beta \frac{u'(c_{t+1})}{u'(c_t)} f'(k_{t+1})"
@@ -572,6 +587,9 @@ const residualPath = computed(() => makeResidualPath())
           tag="3.1 (Euler)"
           description="The stochastic Euler equation derived via Benveniste-Scheinkman. In equilibrium, discounted marginal utility gain from saving = 1."
           color="var(--green)"
+          purpose="States that the discounted expected return on any asset, weighted by marginal utility, must equal 1 at an optimum."
+          intuition="If βE[R·u'(c')/u'(c)] < 1, you could increase welfare by consuming more today. Equality at the optimum means you are indifferent between consuming now and saving."
+          notation="β — discount factor; u'(c) — marginal utility of consumption; f'(k_{t+1}) — marginal product of capital (gross return); c_t — consumption"
         />
       </div>
     </section>

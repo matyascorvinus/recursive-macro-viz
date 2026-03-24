@@ -270,6 +270,9 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
           label="12.2.1 — Stochastic growth objective"
           tag="12.2.1"
           description="Representative household maximises expected discounted utility over stochastic histories s^t"
+          purpose="The household maximizes expected discounted utility over consumption and leisure across all histories of aggregate shocks."
+          intuition="Summing over all date-event histories s^t (rather than just time paths) is the Arrow-Debreu approach to stochastic problems. This formulation is equivalent to the recursive Bellman approach but makes the role of uncertainty explicit."
+          notation="β — discount factor; u(c,ℓ) — period utility; s^t — history of shocks up to time t; π_t(s^t) — probability of history s^t; c_t, ℓ_t — consumption and leisure at history s^t"
         />
         <EquationCard
           latex="u_c(s^t)\,\pi_t(s^t) = \beta \sum_{s^{t+1}} u_c(s^{t+1})\,\pi_{t+1}(s^{t+1})\!\left[A_{t+1}F_k(s^{t+1}) + (1-\delta)\right]"
@@ -278,6 +281,9 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
           description="Planner's intertemporal optimality: expected future MU discounted by stochastic return to capital"
           :highlight="true"
           :color="colors.accent"
+          purpose="The optimality condition for capital: the cost of saving one more unit must equal the expected discounted benefit."
+          intuition="In a stochastic model, you invest in capital today and receive a state-contingent return tomorrow. The Euler equation says the expected discounted marginal product of capital — averaged across all future states weighted by marginal utility — must equal the marginal cost of investment today."
+          notation="u_c(s^t) — marginal utility of consumption at history s^t; π_t — probability; A_{t+1} — TFP shock; F_k — marginal product of capital; δ — depreciation"
         />
         <EquationCard
           latex="\hat{Q}_t(s_{t+1}|s^t) = \beta\,\frac{u_c(\hat{c}_{t+1}(s^{t+1}), 1-\hat{n}_{t+1})}{u_c(\hat{c}_t(s^t), 1-\hat{n}_t)}\,\pi(s_{t+1}|s^t)"
@@ -285,6 +291,9 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
           tag="12.5.3b"
           description="One-period Arrow-Debreu price in sequential trading: stochastic discount factor × transition probability"
           :color="colors.cyan"
+          purpose="The Arrow-Debreu price of one unit of consumption in state s_{t+1} in sequential trading equilibrium."
+          intuition="In sequential trading (assets retraded each period), the price of a contingent claim equals the SDF — the ratio of next-period to this-period marginal utility, times the transition probability. This is the recursive foundation of complete-markets asset pricing."
+          notation="Q̂_t — Arrow-Debreu price; β — discount factor; u_c — marginal utility; c^hat — equilibrium consumption; π(s'|s) — transition probability"
         />
       </div>
 
@@ -295,6 +304,9 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
           :highlight="true"
           :color="colors.accent"
           description="Closed form — no VFI needed"
+          purpose="The exact optimal investment rule when utility is log and shocks are multiplicative: always invest fraction αβ of output."
+          intuition="With log utility, income and substitution effects on saving cancel, giving a constant saving rate αβ regardless of the shock realization. This makes the model analytically tractable — a rare gift in stochastic dynamic programming."
+          notation="k' — next-period capital; α — capital share; β — discount factor; z — TFP shock; k — current capital"
         />
         <EquationCard
           :latex="'B = \\dfrac{\\alpha}{1-\\alpha\\beta} = ' + B.toFixed(3)"

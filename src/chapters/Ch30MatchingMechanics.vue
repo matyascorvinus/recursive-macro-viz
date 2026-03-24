@@ -244,9 +244,17 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
       <div class="eq-grid">
         <EquationCard label="AR(1) productivity" :latex="eqAR1" />
         <EquationCard label="Equilibrium unemployment" :latex="eqUstar" />
-        <EquationCard label="Hosios efficiency condition" :latex="eqHosios" tag="Hosios" color="green" description="Worker bargaining power φ must equal the matching elasticity α for the decentralised equilibrium to be efficient." />
+        <EquationCard label="Hosios efficiency condition" :latex="eqHosios" tag="Hosios" color="green" description="Worker bargaining power φ must equal the matching elasticity α for the decentralised equilibrium to be efficient."
+          purpose="States the condition under which the decentralized search equilibrium achieves the social optimum."
+          intuition="The matching process creates externalities: more vacancies help workers (thick market) but hurt existing firms (congestion). When φ = α, these externalities exactly cancel — the worker's bargaining share internalizes the matching externalities. When φ ≠ α, there are too many or too few vacancies."
+          notation="φ — worker bargaining share; α — elasticity of matching function M(u,v) with respect to v; u — unemployment; v — vacancies"
+        />
         <EquationCard label="Nash share / worker surplus (30.4.8)" :latex="eqNashShare" tag="30.4.8" color="cyan" description="Age-dependent Nash bargaining: worker surplus equals φ/(1−φ) times firm's match value." />
-        <EquationCard label="Market tightness elasticity (30.2.3)" :latex="eqElasThetaY" tag="30.2.3" color="yellow" description="Shimer puzzle: small numerator (1−φ)/φ, large denominator → tiny dθ/dy → little unemployment volatility." />
+        <EquationCard label="Market tightness elasticity (30.2.3)" :latex="eqElasThetaY" tag="30.2.3" color="yellow" description="Shimer puzzle: small numerator (1−φ)/φ, large denominator → tiny dθ/dy → little unemployment volatility."
+          purpose="Gives the elasticity of market tightness (and hence unemployment) with respect to productivity — the key to the Shimer puzzle."
+          intuition="The Shimer puzzle: dθ/dy in the standard DMP model is approximately (1-φ)/φ divided by the fundamental surplus f = (y-z)/y. With calibrated parameters, this elasticity is small, generating only 1/10 of observed unemployment volatility. The model needs high z (close to y) to amplify."
+          notation="θ — market tightness; y — productivity; φ — bargaining share; f — fundamental surplus fraction; z — value of non-employment"
+        />
       </div>
 
       <div class="s1-layout">
@@ -343,9 +351,17 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
       </p>
 
       <div class="eq-grid">
-        <EquationCard label="Fundamental surplus" :latex="eqFS" tag="FS" />
+        <EquationCard label="Fundamental surplus" :latex="eqFS" tag="FS"
+          purpose="Defines the fraction of output left after paying the worker's outside option — the key to DMP volatility."
+          intuition="The fundamental surplus f = (y-z)/y measures how much of output is 'up for grabs' in a match. When z ≈ y, f is small and the model is highly sensitive to productivity shocks — small changes in y cause large changes in surplus and tightness. This is the Hagedorn-Manovskii amplification mechanism."
+          notation="f — fundamental surplus fraction; y — match productivity; z — value of non-employment; 1-f — worker's outside option as fraction of output"
+        />
         <EquationCard label="Mortensen-Nagypál amplification" :latex="eqNMamp" tag="MN amp." />
-        <EquationCard label="Firm surplus / free entry (30.2.12)" :latex="eqFirmSurplus" tag="30.2.12" color="cyan" description="Free-entry condition with fixed matching cost H: amortised cost equals discounted firm's match surplus." />
+        <EquationCard label="Firm surplus / free entry (30.2.12)" :latex="eqFirmSurplus" tag="30.2.12" color="cyan" description="Free-entry condition with fixed matching cost H: amortised cost equals discounted firm's match surplus."
+          purpose="The free-entry condition with a fixed matching cost: the per-period cost of recruiting equals the discounted firm surplus."
+          intuition="When firms pay a fixed cost H to match (instead of a flow cost c), the free-entry condition changes. The amortized cost H·(r+s) must equal the discounted surplus (y-w)/(r+s). This gives a different sensitivity of market tightness to productivity shocks."
+          notation="H — fixed matching cost; r — discount rate; s — separation rate; y — productivity; w — wage; θ — market tightness"
+        />
         <EquationCard label="JC curve with matching cost (30.2.13)" :latex="eqJCFixed" tag="30.2.13" color="yellow" description="Job-creation condition: profitability gap y−z−β(r+s)H must cover tightness-related costs." />
         <EquationCard label="Sticky wage (30.2.15)" :latex="eqStickyW" tag="30.2.15" color="green" description="Hall (2005): any constant wage in [z, y−(r+s)c] supports an equilibrium — wages need not move with y." />
         <EquationCard label="Sticky wage amplification (30.2.16)" :latex="eqStickyAmp" tag="30.2.16" color="magenta" description="Sticky wages amplify: elasticity is γ·y/(y−ŵ) >> Nash bargaining elasticity because ŵ stays fixed." />

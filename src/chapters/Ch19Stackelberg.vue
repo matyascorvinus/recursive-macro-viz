@@ -375,18 +375,59 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 
       <!-- Equation cards -->
       <div class="eq-row">
-        <EquationCard label="CB Loss" :latex="eqLoss" />
-        <EquationCard label="Best Response" :latex="eqBR" />
-        <EquationCard label="Nash" :latex="eqNash" />
-        <EquationCard label="Commitment" :latex="eqCommit" />
+        <EquationCard
+          label="CB Loss"
+          :latex="eqLoss"
+          purpose="Defines the central bank's quadratic loss function over inflation and output — the standard monetary policy objective."
+          intuition="The quadratic form implies symmetric penalties: inflation above or below target is equally costly, as is output above or below potential. The relative weight on inflation vs. output determines the 'hawkishness' of the central bank."
+          notation="L — loss function; π — inflation; y — output gap; λ — relative weight on output stabilization"
+        />
+        <EquationCard
+          label="Best Response"
+          :latex="eqBR"
+          purpose="The central bank's optimal policy given private sector wage/price-setting expectations."
+          intuition="The central bank exploits inflation surprises (π > π^e) to boost output. But private agents anticipate this, setting π^e accordingly — generating the inflation bias in equilibrium. The best-response function is the source of the time-consistency problem."
+          notation="π — chosen inflation; π^e — expected inflation; y^* — output target; λ — loss weight on output"
+        />
+        <EquationCard
+          label="Nash"
+          :latex="eqNash"
+          purpose="The discretion (Nash) equilibrium: inflation is positive even though output equals potential — pure welfare loss."
+          intuition="In Nash equilibrium, π^e = π (expectations are correct) and π = λy* > 0. Despite higher inflation, output equals potential. Society would prefer the commitment equilibrium π = 0 but cannot achieve it without a credible commitment device."
+          notation="π^N — Nash equilibrium inflation; λ — loss weight; y* — output target above potential"
+        />
+        <EquationCard
+          label="Commitment"
+          :latex="eqCommit"
+          purpose="The first-best outcome under commitment: zero inflation and target output, achieving the social optimum."
+          intuition="A committed central bank announces π = 0, private agents set π^e = 0, and both inflation and the output gap are zero. This is better than Nash for everyone — but it requires the CB to resist the temptation to inflate once expectations are set."
+          notation="π^C — commitment inflation (= 0); L^C — commitment loss; L^N — Nash loss"
+        />
         <EquationCard label="Loss Gap" :latex="eqBias" />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Stage reward" :latex="eqReward" tag="19.2.1" description="One-period payoff in LQ Stackelberg problem" />
+        <EquationCard
+          label="Stage reward"
+          :latex="eqReward"
+          tag="19.2.1"
+          description="One-period payoff in LQ Stackelberg problem"
+          purpose="The one-period payoff in the LQ Stackelberg game between leader and followers."
+          intuition="In the LQ Stackelberg framework, both leader and followers have quadratic objectives. The stage reward is a quadratic form in state z and control u. The leader chooses u to minimize cumulative discounted stage rewards, anticipating the followers' reactions."
+          notation="r(y,u) — stage reward; y — augmented state vector [z, x]'; u — leader's control; z — exogenous state; x — follower's jump variable"
+        />
         <EquationCard label="State transition" :latex="eqStateEq" tag="19.2.5" description="Augmented state y = [z, x]' includes forward-looking variables" />
         <EquationCard label="Stackelberg Bellman (Sub-problem 1)" :latex="eqBellman" tag="19.4.3" description="Value function solves this Bellman equation with leader's choice of u" color="cyan" />
-        <EquationCard label="Riccati equation" :latex="eqRiccati" tag="19.4.5" description="Matrix Riccati equation determining the optimal value matrix P" color="accent" />
+        <EquationCard
+          label="Riccati equation"
+          :latex="eqRiccati"
+          tag="19.4.5"
+          description="Matrix Riccati equation determining the optimal value matrix P"
+          color="accent"
+          purpose="The matrix Riccati equation whose solution P gives the optimal value matrix for the Stackelberg subproblem."
+          intuition="This is the LQ version of the Bellman equation. The solution P = P' > 0 gives V(y) = y'Py. The Riccati iteration converges geometrically, just as value function iteration converges for standard Bellman equations — with the same stability conditions."
+          notation="P — symmetric value matrix; A, B — state and control matrices; R, Q — cost matrices; β — discount factor"
+        />
       </div>
 
       <div class="insight-box">

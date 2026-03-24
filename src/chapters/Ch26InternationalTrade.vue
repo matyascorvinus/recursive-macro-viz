@@ -351,9 +351,21 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
         <EquationCard label="Credibility threshold β̲" :latex="eqCredTrade" tag="Cred. condition" />
         <EquationCard label="Present values" :latex="eqVFree" />
         <EquationCard label="Per-period payoff" :latex="eqPayoff" />
-        <EquationCard label="Nash tariff (26.3.11)" :latex="eqNashTariff" tag="26.3.11" color="cyan" description="Country L's Nash tariff: maximise own welfare, capped by comparative advantage bound 1−γ_S." />
-        <EquationCard label="β_c threshold (26.3.23)" :latex="eqBetaC" tag="26.3.23" color="yellow" description="Critical discount factor below which no time-invariant transfer e_S can sustain free trade." />
-        <EquationCard label="Utility possibility frontier (26.3.24)" :latex="eqUPF" tag="26.3.24" description="Trade-off between country L and S welfare on the Pareto frontier." />
+        <EquationCard label="Nash tariff (26.3.11)" :latex="eqNashTariff" tag="26.3.11" color="cyan" description="Country L's Nash tariff: maximise own welfare, capped by comparative advantage bound 1−γ_S."
+          purpose="The optimal tariff a large country imposes when acting non-cooperatively — ignoring the effect on its trading partner."
+          intuition="The Nash tariff is positive because a large country can improve its terms of trade by restricting imports. But when both countries impose Nash tariffs, both are worse off — a prisoner's dilemma. Free trade is better for everyone but requires cooperation."
+          notation="τ^N — Nash tariff rate; γ_S, γ_L — comparative advantage parameters for small (S) and large (L) countries"
+        />
+        <EquationCard label="β_c threshold (26.3.23)" :latex="eqBetaC" tag="26.3.23" color="yellow" description="Critical discount factor below which no time-invariant transfer e_S can sustain free trade."
+          purpose="The minimum discount factor below which cooperation on free trade cannot be sustained even with optimal transfers."
+          intuition="If β < β_c, even the most patient strategy (Nash reversion punishment) cannot make free trade incentive-compatible. This critical threshold rises when trade gains are large or punishment is mild — more patient countries can sustain cooperation more easily."
+          notation="β_c — critical discount factor for sustaining free trade; β — actual discount factor; V^FT — value under free trade; V^N — Nash value"
+        />
+        <EquationCard label="Utility possibility frontier (26.3.24)" :latex="eqUPF" tag="26.3.24" description="Trade-off between country L and S welfare on the Pareto frontier."
+          purpose="Defines the Pareto frontier of welfare allocations achievable under free trade — the set of jointly feasible outcomes."
+          intuition="The UPF shows the trade-off between the two countries' welfare. Points on the frontier are efficient; points inside are wasteful. Side payments (transfers) allow the two countries to move along the frontier — crucial for sustaining free trade when one country has relatively little to gain."
+          notation="U_L, U_S — welfare of large and small country; UPF — utility possibility frontier; e — transfer from L to S"
+        />
       </div>
 
       <div class="insight-box">
@@ -464,8 +476,16 @@ const eqUPF        = 'v_S = \\dfrac{u_W(0)}{1-\\beta} - v_L'
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Gradualism path" :latex="eqGradualism" tag="Gradualism" description="Tariff declines geometrically; ρ is calibrated so the participation constraint binds each period." />
-        <EquationCard label="Constrained planner (26.3.26)" :latex="eqGradBell" tag="26.3.26" color="cyan" description="Bellman equation for the constrained-optimal trade reform path under limited commitment." />
+        <EquationCard label="Gradualism path" :latex="eqGradualism" tag="Gradualism" description="Tariff declines geometrically; ρ is calibrated so the participation constraint binds each period."
+          purpose="Describes the optimal path of trade liberalization when commitment is limited — tariffs decline gradually rather than jumping to zero."
+          intuition="With limited commitment, free trade cannot be achieved immediately. Instead, tariffs decline gradually, each period satisfying the participation constraint with equality. This 'gradualism' is the constrained-optimal path — faster liberalization would violate credibility constraints."
+          notation="τ_t — tariff at time t; ρ — geometric decline rate; τ_0 — initial tariff; participation constraint — each period's commitment condition"
+        />
+        <EquationCard label="Constrained planner (26.3.26)" :latex="eqGradBell" tag="26.3.26" color="cyan" description="Bellman equation for the constrained-optimal trade reform path under limited commitment."
+          purpose="The Bellman equation for the constrained-optimal trade reform path — the planner maximizes welfare subject to period-by-period credibility constraints."
+          intuition="This is the recursive formulation of the international cooperation problem. The planner maximizes the sum of both countries' welfare, subject to neither country wanting to deviate. The solution is the gradualism path — a sequence of tariff reductions that maintains credibility at each step."
+          notation="W — joint welfare; τ_t — tariff; V^dev — value of deviating; β — discount factor; IC — incentive compatibility constraint"
+        />
       </div>
 
       <div class="insight-box">

@@ -315,9 +315,35 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Recursive value (24.5.2)" :latex="eqRecurVal" tag="24.5.2" description="Decompose infinite-horizon payoff into current period plus continuation value" />
-        <EquationCard label="Trigger strategy condition" :latex="eqTrigger" tag="24.7.2" description="Cooperation is credible if one-period gain from deviation ≤ discounted loss from Nash reversion" color="yellow" />
-        <EquationCard label="Barro-Gordon payoff" :latex="eqBGWelfare" tag="24.16" description="Quadratic welfare loss in the Kydland-Prescott inflation-targeting game" color="magenta" />
+        <EquationCard
+          label="Recursive value (24.5.2)"
+          :latex="eqRecurVal"
+          tag="24.5.2"
+          description="Decompose infinite-horizon payoff into current period plus continuation value"
+          purpose="Decomposes the infinite-horizon government payoff into current-period gain plus discounted continuation value."
+          intuition="This recursive decomposition is the key to analyzing sustainable equilibria. By writing payoffs recursively, we can characterize sustainability period by period: a policy is sustainable if (current payoff + continuation value) ≥ deviation payoff + worst punishment."
+          notation="v — equilibrium payoff; r(·) — current-period return; w — continuation value; β — discount factor"
+        />
+        <EquationCard
+          label="Trigger strategy condition"
+          :latex="eqTrigger"
+          tag="24.7.2"
+          description="Cooperation is credible if one-period gain from deviation ≤ discounted loss from Nash reversion"
+          color="yellow"
+          purpose="The incentive constraint for cooperation: one-period gain from cheating must not exceed the discounted cost of being punished forever."
+          intuition="This is the folk theorem condition for repeated games. Cooperation is sustainable if β is high enough (patient players care about the future) and punishment is severe enough (Nash reversion is bad enough). The critical β_c = (v^cheat - v^coop)/(v^cheat - v^Nash) is the minimum discount factor for cooperation."
+          notation="β — discount factor; v^cheat — payoff from deviating; v^coop — cooperative payoff; v^Nash — Nash punishment payoff"
+        />
+        <EquationCard
+          label="Barro-Gordon payoff"
+          :latex="eqBGWelfare"
+          tag="24.16"
+          description="Quadratic welfare loss in the Kydland-Prescott inflation-targeting game"
+          color="magenta"
+          purpose="The quadratic welfare loss in the Kydland-Prescott inflation game between the central bank and wage-setters."
+          intuition="The central bank wants to surprise-inflate to boost output, but rational workers anticipate this. In Nash equilibrium, inflation is positive but output is at potential — pure welfare loss. The welfare cost is the triangle under the loss function at the Nash equilibrium inflation rate."
+          notation="W — welfare; π — inflation; π^e — expected inflation; y — output; ȳ — output target; α,λ — parameters of loss function"
+        />
         <EquationCard label="Worst SPE value" :latex="eqVWorst" tag="24.13.1" description="The worst equilibrium is self-enforcing — minimise subject to IC with v² = underline-v" color="cyan" />
       </div>
     </section>
@@ -383,7 +409,13 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
       </svg>
 
       <div class="eq-row">
-        <EquationCard label="B(W) operator" :latex="eqBW" />
+        <EquationCard
+          label="B(W) operator"
+          :latex="eqBW"
+          purpose="Defines the APS set-valued operator that maps a set of equilibrium payoffs into achievable payoffs given continuation values in that set."
+          intuition="The fixed point W* = B(W*) is the set of all subgame-perfect equilibrium payoffs. Starting from a large initial set W_0 ⊃ W* and iterating B gives a nested sequence that converges to W*. This is the APS algorithm — the fixed-point analogue of value function iteration."
+          notation="B(W) — image of set W under APS operator; W — set of continuation payoffs; v — equilibrium payoff; IC — incentive constraint"
+        />
       </div>
 
       <div class="eq-grid">

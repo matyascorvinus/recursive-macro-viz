@@ -226,17 +226,26 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
           latex="f(s) = \beta \sum_{s'} \Pi(s,s')\, g(s')^{1-\sigma}\, [1 + f(s')]"
           label="P/D fixed point"
           description="f(s) = P(s)/D — closed-form solution via 2×2 linear system"
+          purpose="Defines the price-dividend ratio f(s) as the solution to a recursive equation across aggregate states."
+          intuition="The P/D ratio is a fixed point: it depends on tomorrow's P/D ratio (via [1+f(s')]) but tomorrow's P/D depends on the day after, and so on. The only non-explosive solution is the fixed point f(s) = (I - βΠG)^{-1}βΠG·1 where G is the dividend growth matrix."
+          notation="f(s) — price-dividend ratio in state s; β — discount factor; Π(s,s') — transition probability; g(s') — gross dividend growth in state s'; σ — risk aversion"
         />
         <EquationCard
           latex="m_{t+1}(s,s') = \beta \left(\frac{D_{t+1}}{D_t}\right)^{-\sigma} = \beta\, g(s')^{-\sigma}"
           label="Stochastic discount factor"
           :color="colors.cyan"
           :highlight="true"
+          purpose="Defines the SDF for a CRRA agent as discounted relative consumption growth raised to -σ."
+          intuition="The SDF is high when consumption growth is low (bad times) — exactly when you most want insurance. A large σ makes the SDF very volatile, which is needed to explain the large observed equity premium but creates the risk-free rate puzzle."
+          notation="m_{t+1} — stochastic discount factor; β — discount factor; g(s') = D_{t+1}/D_t — gross dividend/consumption growth; σ — risk aversion (CRRA)"
         />
         <EquationCard
           latex="E_s[m \cdot R] = 1 \quad \Rightarrow \quad R_f(s) = 1\big/\!\sum_{s'} m(s,s')"
           label="Euler equation"
           :color="colors.yellow"
+          purpose="The no-arbitrage condition: for any asset, expected discounted returns equal 1; the risk-free rate inverts the expected SDF."
+          intuition="This holds for every asset in equilibrium. For the risk-free asset, there is no risk so E[m] pins down R_f directly: R_f = 1/E[m]. Higher risk aversion (larger σ, more volatile m) lowers R_f — the risk-free rate puzzle."
+          notation="m — stochastic discount factor; R — gross return; R_f(s) — risk-free rate in state s; s' — next period's state"
         />
       </div>
 
@@ -345,6 +354,9 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
         label="Zero-coupon yield"
         :highlight="true"
         description="Normal curve: long yields > short yields. Inverted: high σ + persistent bad state."
+        purpose="The annualized yield on a bond paying 1 unit in n periods: computed from the n-period SDF product."
+        intuition="Long yields are geometric averages of expected future short rates plus a term premium. In the Lucas model, the term structure is driven entirely by consumption dynamics — recession fears (high m) raise long yields as investors demand compensation for duration risk."
+        notation="y_n(s) — n-period zero-coupon yield in state s; q_n(s) — n-period bond price; β — discount factor; M^n — n-th power of SDF transition matrix"
       />
 
       <div class="eq-grid">
@@ -354,6 +366,9 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
           tag="13.9.1"
           description="j-step Arrow-Debreu price: β^j times MRS times j-step transition density"
           :color="colors.cyan"
+          purpose="Prices Arrow-Debreu securities as the product of discounting, probability, and the ratio of marginal utilities."
+          intuition="Q_j(s_j|s) is the price today of one unit of consumption in state s_j at time j. It equals the SDF accumulated over j periods times the probability of reaching s_j — reflecting both time preference and state-contingent risk."
+          notation="Q_j — Arrow-Debreu price for date j, state s_j; β — discount factor; u' — marginal utility; f^j — j-period transition probability"
         />
         <EquationCard
           latex="R_{jt}^{-1} = \beta^j E_t \left[ \frac{u'(s_{t+j})}{u'(s_t)} \right]"

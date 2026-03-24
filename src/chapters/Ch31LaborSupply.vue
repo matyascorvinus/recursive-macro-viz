@@ -272,10 +272,22 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
 
       <div class="eq-grid">
         <EquationCard label="No lottery" :latex="eqNoLottery" />
-        <EquationCard label="With lotteries" :latex="eqLotteryU" tag="Lottery utility" color="cyan" description="Hansen-Rogerson: with employment lotteries utility is linear in employment rate n → infinite Frisch elasticity." />
-        <EquationCard label="Planner's problem (31.5.3)" :latex="eqLotteryPlanner" tag="31.5.3" color="yellow" description="Social planner maximises utility minus disutility of work, subject to budget and feasibility constraints." />
+        <EquationCard label="With lotteries" :latex="eqLotteryU" tag="Lottery utility" color="cyan" description="Hansen-Rogerson: with employment lotteries utility is linear in employment rate n → infinite Frisch elasticity."
+          purpose="Shows that employment lotteries linearize utility in the employment rate, giving infinite aggregate labor supply elasticity."
+          intuition="Hansen (1985): if agents randomize over full-time employment and unemployment, and share consumption equally, aggregate behavior is as if there is a representative agent with linear disutility of work. This explains how low individual Frisch elasticity is consistent with high aggregate elasticity — the key to reconciling micro and macro evidence."
+          notation="U — utility with lotteries; ψ — employment probability; h̄ — hours if employed; u(c) — consumption utility; χ — disutility of work per hour"
+        />
+        <EquationCard label="Planner's problem (31.5.3)" :latex="eqLotteryPlanner" tag="31.5.3" color="yellow" description="Social planner maximises utility minus disutility of work, subject to budget and feasibility constraints."
+          purpose="The social planner's objective in the lottery model: maximize utility minus the social cost of disutility of work."
+          intuition="The planner internalizes that employment lotteries allow separating consumption smoothing from labor supply. By randomizing who works, the planner achieves the first-best — consumption is smoothed across all agents while labor is concentrated on those working full time."
+          notation="U — social welfare; n — employment rate; ψ — fraction of households employed; h̄ — hours per employed worker; c — consumption; A — weight on leisure"
+        />
         <EquationCard label="Budget with lottery (31.5.4)" :latex="eqLotteryBC" tag="31.5.4" description="Consumption bounded by wage income of employed fraction ψ working h̄ hours above the minimum n̲." />
-        <EquationCard label="FOC: labour-leisure (31.5.5a)" :latex="eqLotteryFOC" tag="31.5.5a" color="green" description="Optimality: marginal utility of consumption times wage equals marginal utility of leisure at the optimum." />
+        <EquationCard label="FOC: labour-leisure (31.5.5a)" :latex="eqLotteryFOC" tag="31.5.5a" color="green" description="Optimality: marginal utility of consumption times wage equals marginal utility of leisure at the optimum."
+          purpose="The optimality condition for labor in the lottery model: the wage must equal the marginal rate of substitution between leisure and consumption."
+          intuition="This Intratemporal condition must hold for the employment rate to be optimal. Combined with the Euler equation (intertemporal condition), it pins down both consumption and hours. The wedge between the wage and MRS measures how much labor taxes distort labor supply."
+          notation="u'(c) — marginal utility of consumption; w — real wage; A — leisure preference weight; h̄ — hours if working; MRS — marginal rate of substitution"
+        />
       </div>
 
       <div class="s1-layout">
@@ -406,8 +418,16 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
       </p>
 
       <div class="eq-grid">
-        <EquationCard label="Prescott labour FOC" :latex="eqPrescottFOC" tag="Prescott" color="cyan" description="After-tax wage equals MRS of leisure to consumption: taxes compress hours by raising the leisure-wage wedge." />
-        <EquationCard label="Ben-Porath training (31.6.1)" :latex="eqBenPorath2" tag="31.6.1" color="yellow" description="Human capital produced from training time m with diminishing returns; γ governs the tax-sensitivity of human capital." />
+        <EquationCard label="Prescott labour FOC" :latex="eqPrescottFOC" tag="Prescott" color="cyan" description="After-tax wage equals MRS of leisure to consumption: taxes compress hours by raising the leisure-wage wedge."
+          purpose="Prescott's (2004) optimality condition: the after-tax wage equals the MRS of leisure to consumption."
+          intuition="Prescott argued that differences in hours worked between the US and Europe can be explained entirely by tax differences. The model predicts that a 10 percentage point increase in the labor tax rate reduces hours by ~5-8%, consistent with cross-country evidence."
+          notation="τ — labor income tax rate; w — pre-tax wage; c — consumption; A — leisure weight; n — hours worked; MRS = A·c/n(1-n)"
+        />
+        <EquationCard label="Ben-Porath training (31.6.1)" :latex="eqBenPorath2" tag="31.6.1" color="yellow" description="Human capital produced from training time m with diminishing returns; γ governs the tax-sensitivity of human capital."
+          purpose="The human capital production function: training time m produces new human capital with diminishing returns."
+          intuition="The Ben-Porath model explains the life-cycle pattern of human capital investment: heavy training when young (high return), declining to zero near retirement (short payoff horizon). The parameter γ governs how quickly returns diminish and how sensitive training is to taxation."
+          notation="ΔH — human capital investment; m — training time; γ — returns-to-scale parameter; H — current human capital stock"
+        />
         <EquationCard label="Budget + FOC: Ben-Porath (31.6.3–4a)" :latex="eqBenPBudget" tag="31.6.3–4a" description="Optimal training m balances marginal product γT against the cost (1−τε)/(1−τ); substitution effect varies with γ." />
         <EquationCard label="Optimal career length (31.6.5)" :latex="eqCareerLen" tag="31.6.5" color="green" description="Career length T is independent of taxes if τ=τε — taxes are neutral when applied symmetrically to work and training." />
       </div>

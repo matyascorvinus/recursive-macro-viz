@@ -260,17 +260,26 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
           label="Compound capital tax wedge"
           :highlight="true"
           description="Even small τ_k → 100% effective tax on distant savings"
+          purpose="Shows that a per-period capital tax τ_k compounds over n periods into an ever-larger effective tax on future consumption."
+          intuition="Taxing capital income at rate τ_k each period is equivalent to taxing consumption n periods from now at rate 1-(1-τ_k)^n → 1 as n→∞. A constant capital income tax becomes an infinite effective tax on distant consumption — the key insight driving the Chamley-Judd zero capital tax result."
+          notation="τ_k^eff(n) — effective tax on consumption n periods away; τ_k — per-period capital income tax rate; n — horizon (number of periods)"
         />
         <EquationCard
           :latex="'\\mathrm{DWL}(\\tau_k) \\approx \\tfrac{1}{2}\\,\\tau_k^2\\,\\varepsilon \\implies \\tau_k^* = 0'"
           label="Deadweight loss (Ramsey)"
           :color="colors.yellow"
           description="Quadratic DWL: optimal to set τ_k=0 and rely on labour tax"
+          purpose="Approximates the welfare cost of a capital income tax and shows it is zero at the Ramsey optimum (τ_k* = 0)."
+          intuition="Deadweight loss scales with τ_k² and the elasticity of capital supply ε. At τ_k = 0, first-order welfare gains from reducing τ_k are zero — but the second-order cost of a small τ_k is negligible. The Ramsey planner sets τ_k* = 0 to avoid the infinite long-run cost."
+          notation="DWL — deadweight loss; τ_k — capital tax rate; ε — capital supply elasticity; τ_k* — optimal (Ramsey) capital tax"
         />
         <EquationCard
           :latex="'\\tau_k^* = 0 \\text{ (s.s.)},\\quad \\tau_l^* = \\bar{\\tau}_l \\text{ (smooth)}'"
           label="Ramsey optimum"
           :color="colors.cyan"
+          purpose="States the long-run Ramsey tax result: zero capital income tax and constant (smooth) labor income tax."
+          intuition="Zero capital tax avoids the compounding distortion; constant labor tax (tax smoothing) avoids distortions from volatile tax rates. Both results require commitment — a government that can reoptimize will always want to levy a capital tax on existing (sunk) capital."
+          notation="τ_k* — optimal long-run capital tax (= 0); τ_l* = τ̄_l — constant optimal labor tax"
         />
       </div>
 
@@ -282,6 +291,9 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
           description="The single constraint on the Ramsey planner: household budget constraint in present-value form"
           :color="colors.yellow"
           :highlight="true"
+          purpose="A necessary condition that any implementable allocation must satisfy: the household budget constraint evaluated at competitive equilibrium prices."
+          intuition="This single equation, derived from the household's intertemporal budget, summarizes all the distortions that taxes can create. The Ramsey planner maximizes welfare subject to this constraint — it encodes the requirement that tax rates and allocations must be consistent with competitive equilibrium."
+          notation="u_c(t) — marginal utility of consumption; u_l(t) — marginal utility of leisure; c_t — consumption; n_t — labor; A — initial wealth term; β — discount factor"
         />
         <EquationCard
           latex="V(c_t, n_t, \Phi) = u(c_t, 1-n_t) + \Phi\left[u_c(t)\,c_t - u_l(t)\,n_t\right]"
@@ -289,6 +301,9 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
           tag="16.5.7"
           description="Ramsey planner's modified utility: shadow price Φ on implementability constraint"
           :color="colors.magenta"
+          purpose="Transforms the Ramsey problem using the Lagrangian: the 'Ramsey objective' V embeds the implementability constraint directly into the planner's objective."
+          intuition="By adding the implementability constraint with multiplier Φ to the utility function, the Ramsey planner can maximize V(c,n,Φ) over allocations directly, without separately tracking tax rates. This 'primal approach' (Lucas-Stokey) is the standard method for solving Ramsey problems."
+          notation="V(c_t,n_t,Φ) — augmented Ramsey objective; u(c,1-n) — household utility; Φ — Lagrange multiplier on implementability constraint; u_c,u_l — partial derivatives of utility"
         />
         <EquationCard
           latex="q_t^0 = \beta^t \frac{u_c(t)}{u_c(0)}"
