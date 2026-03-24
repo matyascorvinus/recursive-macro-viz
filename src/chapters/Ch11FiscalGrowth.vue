@@ -274,6 +274,9 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
           label="11.2.1 — Household objective"
           tag="11.2.1"
           description="Representative household over consumption and leisure; no uncertainty"
+          purpose="The household maximizes discounted utility over consumption and leisure in a production economy."
+          intuition="Including labor supply n_t makes this richer than the Ramsey model: taxes on labor income distort the leisure-consumption margin, and taxes on capital distort the intertemporal margin. Optimal fiscal policy must balance both."
+          notation="β — discount factor; U(c,1-n) — utility over consumption and leisure; c_t — consumption; n_t — labor supply; 1-n_t — leisure"
         />
         <EquationCard
           latex="\eta_{t+1} = \delta + \frac{r_{t+1}}{1-\tau_{k,t+1}}"
@@ -281,6 +284,9 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
           tag="11.5.5"
           description="Capital tax τ_k drives a wedge between pre-tax return and required return; shifts steady-state k*"
           :color="colors.cyan"
+          purpose="Defines the required pre-tax return on capital, which includes the capital income tax τ_k and depreciation."
+          intuition="A capital tax drives a wedge between the before-tax return r and the after-tax return (1-τ_k)r. For the capital market to clear, the pre-tax return must be high enough to compensate for both tax and depreciation — reducing the equilibrium capital stock."
+          notation="η_{t+1} — user cost of capital; δ — depreciation rate; r_{t+1} — gross return on capital; τ_{k,t+1} — capital income tax rate"
         />
         <EquationCard
           latex="r_{0,t} = t^{-1}(r_{0,1} + r_{1,2} + \cdots + r_{t-1,t})"

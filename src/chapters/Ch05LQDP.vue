@@ -371,6 +371,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
           tag="5.3.4"
           description="Iterating this operator from P₀=0 converges monotonically to P*."
           :highlight="true"
+          purpose="The matrix-valued fixed-point equation whose solution P gives the optimal value function V(x) = x'Px."
+          intuition="This is the LQ analogue of the Bellman equation. Solving for P is equivalent to finding the optimal value function. The unique positive-definite solution exists whenever (A,B) is stabilizable and (A,Q^{1/2}) is detectable."
+          notation="P — value matrix (V(x) = x'Px); Q — state cost; R — control cost; A — state transition; B — control matrix; β — discount factor"
         />
         <EquationCard
           latex="u_t^* = F x_t, \quad F = -\frac{\beta a b P^*}{q + \beta b^2 P^*}"
@@ -378,6 +381,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
           tag="5.3.7"
           description="The certainty-equivalent optimal control is linear in the state."
           color="var(--cyan)"
+          purpose="The optimal control is a linear feedback rule: control u depends linearly on the current state x."
+          intuition="The gain matrix F is computed from P via F = β(R+βB'PB)^{-1}B'PA. Certainty equivalence says this same rule is optimal under uncertainty (stochastic shocks) — the optimal response to the state doesn't depend on shock variance."
+          notation="u_t — optimal control vector; F — feedback gain matrix; x_t — state vector; P — solution to Riccati equation"
         />
         <EquationCard
           latex="V(x) = -P^* x^2 - d, \quad d = \frac{\beta c^2 P^*}{1 - \beta}"
@@ -385,6 +391,9 @@ const piYTicks = computed(() => piYScale.value.ticks(5))
           tag="5.3.8"
           description="Quadratic in x with curvature P*. The constant d captures future noise costs."
           color="var(--yellow)"
+          purpose="Defines the quadratic stage return: Q penalizes state deviations, R penalizes control costs."
+          intuition="The quadratic form is special: it means the optimal policy will be linear in the state. Small deviations are penalized lightly (quadratic near zero), large deviations heavily — a natural loss function for control problems."
+          notation="x — state vector; u — control vector; Q — state penalty matrix (positive semidefinite); R — control penalty matrix (positive definite)"
         />
       </div>
 

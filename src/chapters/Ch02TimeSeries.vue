@@ -408,6 +408,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.2.1"
           description="Rows of P are probability distributions over next states."
           :highlight="true"
+          purpose="Stacks a system of linear difference equations into a single first-order vector system."
+          intuition="Any VAR(p) can be written as a VAR(1) by augmenting the state. The companion matrix A captures the full dynamics: impulse responses are powers A^k applied to the shock vector."
+          notation="z_t — state vector; A — companion / transition matrix; C — constant term; ε_t — vector of innovations; Σ — covariance matrix of innovations"
         />
         <EquationCard
           latex="\pi^* = \pi^* P, \quad \pi^* \mathbf{1} = 1"
@@ -415,6 +418,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.2.8"
           description="The unique π* satisfying this is the long-run frequency if P is irreducible and aperiodic."
           color="var(--cyan)"
+          purpose="Decomposes the variance of a stationary process by frequency, showing where fluctuations are concentrated."
+          intuition="The area under the spectral density between frequencies ω₁ and ω₂ equals the variance attributable to that frequency band. Business-cycle researchers focus on cycles of 6–32 quarters."
+          notation="S(ω) — spectral density at frequency ω; γ(j) — autocovariance at lag j; ω — angular frequency in [0,π]; i — imaginary unit"
         />
       </div>
 
@@ -585,6 +591,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.2.2"
           description="Row-vector of probabilities evolves by right-multiplying by P. After k steps: π_k = π_0 P^k."
           :highlight="true"
+          purpose="Stacks a system of linear difference equations into a single first-order vector system."
+          intuition="Any VAR(p) can be written as a VAR(1) by augmenting the state. The companion matrix A captures the full dynamics: impulse responses are powers A^k applied to the shock vector."
+          notation="z_t — state vector; A — companion / transition matrix; C — constant term; ε_t — vector of innovations; Σ — covariance matrix of innovations"
         />
         <EquationCard
           latex="\pi' = \pi' P, \quad \pi' \mathbf{1} = 1"
@@ -592,6 +601,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.2.3"
           description="Fixed point of the distribution law of motion. Unique for irreducible, aperiodic chains."
           color="var(--cyan)"
+          purpose="Decomposes the variance of a stationary process by frequency, showing where fluctuations are concentrated."
+          intuition="The area under the spectral density between frequencies ω₁ and ω₂ equals the variance attributable to that frequency band. Business-cycle researchers focus on cycles of 6–32 quarters."
+          notation="S(ω) — spectral density at frequency ω; γ(j) — autocovariance at lag j; ω — angular frequency in [0,π]; i — imaginary unit"
         />
         <EquationCard
           latex="\frac{1}{T}\sum_{t=1}^{T} y_t \to E[y_t]"
@@ -599,6 +611,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.2.14"
           description="Time averages equal ensemble averages for ergodic chains. Justifies using simulated moments to estimate model parameters."
           color="var(--yellow)"
+          purpose="Defines a linear process where current values depend on past values plus noise."
+          intuition="The coefficient ρ governs persistence. When |ρ| < 1, shocks die out geometrically; the process is stationary and reverts to its mean. The half-life of a shock is -ln(2)/ln(ρ)."
+          notation="x_t — time series value; ρ — autocorrelation / persistence; ε_t — white noise innovation; σ — standard deviation of innovations"
         />
         <EquationCard
           latex="E[y_{t+k} \mid x_t] = P^k \bar{y}"
@@ -606,6 +621,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.2.10"
           description="The k-period ahead forecast of y is (P^k)i row applied to the payoff vector. Present value: (I-βP)^{-1}ȳ."
           color="var(--green)"
+          purpose="Stacks a system of linear difference equations into a single first-order vector system."
+          intuition="Any VAR(p) can be written as a VAR(1) by augmenting the state. The companion matrix A captures the full dynamics: impulse responses are powers A^k applied to the shock vector."
+          notation="z_t — state vector; A — companion / transition matrix; C — constant term; ε_t — vector of innovations; Σ — covariance matrix of innovations"
         />
       </div>
     </section>
@@ -628,6 +646,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.7.1"
           description="Hidden state evolves as an AR(1) with Gaussian shocks."
           :highlight="true"
+          purpose="Defines a linear process where current values depend on past values plus noise."
+          intuition="The coefficient ρ governs persistence. When |ρ| < 1, shocks die out geometrically; the process is stationary and reverts to its mean. The half-life of a shock is -ln(2)/ln(ρ)."
+          notation="x_t — time series value; ρ — autocorrelation / persistence; ε_t — white noise innovation; σ — standard deviation of innovations"
         />
         <EquationCard
           latex="y_t = g \, x_t + v_t, \quad v_t \sim \mathcal{N}(0, \sigma_v^2)"
@@ -635,6 +656,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.7.2"
           description="We observe a noisy linear function of the state."
           color="var(--cyan)"
+          purpose="Stacks a system of linear difference equations into a single first-order vector system."
+          intuition="Any VAR(p) can be written as a VAR(1) by augmenting the state. The companion matrix A captures the full dynamics: impulse responses are powers A^k applied to the shock vector."
+          notation="z_t — state vector; A — companion / transition matrix; C — constant term; ε_t — vector of innovations; Σ — covariance matrix of innovations"
         />
         <EquationCard
           latex="K_t = \frac{a \, \Sigma_t^- \, g}{g^2 \Sigma_t^- + \sigma_v^2}"
@@ -642,6 +666,9 @@ function makeIrfPath(varIdx: number): string {
           tag="2.7.5"
           description="Optimal weight on new observation vs. prior. Converges to K∞ as Σ→Σ∞."
           color="var(--yellow)"
+          purpose="Decomposes the variance of a stationary process by frequency, showing where fluctuations are concentrated."
+          intuition="The area under the spectral density between frequencies ω₁ and ω₂ equals the variance attributable to that frequency band. Business-cycle researchers focus on cycles of 6–32 quarters."
+          notation="S(ω) — spectral density at frequency ω; γ(j) — autocovariance at lag j; ω — angular frequency in [0,π]; i — imaginary unit"
         />
       </div>
 
@@ -790,6 +817,9 @@ function makeIrfPath(varIdx: number): string {
         tag="2.4.3"
         description="The IRF is the t-th column of A^t. Decay rate governed by eigenvalues of A."
         :highlight="true"
+        purpose="Stacks a system of linear difference equations into a single first-order vector system."
+        intuition="Any VAR(p) can be written as a VAR(1) by augmenting the state. The companion matrix A captures the full dynamics: impulse responses are powers A^k applied to the shock vector."
+        notation="z_t — state vector; A — companion / transition matrix; C — constant term; ε_t — vector of innovations; Σ — covariance matrix of innovations"
       />
 
       <div class="params-grid">

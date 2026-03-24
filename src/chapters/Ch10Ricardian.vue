@@ -225,6 +225,9 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
           label="10.2.1 — Household utility"
           tag="10.2.1"
           description="Infinitely lived agent; Ricardian household internalises government's intertemporal constraint"
+          purpose="The representative household maximizes the present value of utility over an infinite horizon."
+          intuition="The infinite horizon (or equivalently, operative bequest motive) is what makes Ricardian equivalence hold. With a finite horizon, future tax burdens fall on different people, breaking the neutrality result."
+          notation="β — discount factor; u(c_t) — period utility; c_t — consumption at time t"
         />
         <EquationCard
           latex="B_t + g_t = \tau_t + R^{-1} B_{t+1}"
@@ -232,6 +235,9 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
           tag="10.3.1"
           description="Period-by-period: outstanding debt + spending = tax revenue + new debt"
           :color="colors.accent"
+          purpose="States that government spending plus debt repayment must equal tax revenue plus new borrowing each period."
+          intuition="This is the flow budget constraint — it must hold period by period. Ricardian equivalence follows from the intertemporal version: the present value of taxes must equal the present value of spending, regardless of the timing of borrowing."
+          notation="B_t — government debt (bonds outstanding); g_t — government spending; τ_t — tax revenue; R — gross interest rate on bonds"
         />
         <EquationCard
           latex="\sum_{t=0}^{\infty} R^{-t}\hat{\tau}_t = \sum_{t=0}^{\infty} R^{-t}\tau_t"
@@ -240,6 +246,9 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
           description="Any rearrangement with same PV of taxes leaves consumption unchanged — Ricardian Equivalence"
           :highlight="true"
           :color="colors.cyan"
+          purpose="States that two tax policies with the same present value produce identical allocations — the timing of taxes is irrelevant."
+          intuition="If the government cuts taxes today and raises them tomorrow (in present value terms), rational households save the tax cut to pay the future bill. Private saving rises exactly to offset public dis-saving — national saving is unchanged."
+          notation="R — gross return; τ_t — taxes in period t; τ̂_t — alternative tax schedule; PV(τ) — present value of taxes"
         />
       </div>
 
@@ -247,6 +256,9 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
         <EquationCard
           :latex="'c_1 + \\dfrac{c_2}{1+r} = w_1 + \\dfrac{w_2}{1+r} - G_1 - \\dfrac{G_2}{1+r}'"
           label="Household budget (both regimes)"
+          purpose="The household's lifetime budget constraint: lifetime consumption cannot exceed lifetime after-tax income."
+          intuition="Whether the government taxes now or borrows and taxes later, this equation is identical — confirming Ricardian equivalence. The household faces the same intertemporal budget regardless of how the government finances its spending."
+          notation="c_1, c_2 — period 1 and 2 consumption; w_1, w_2 — wages; r — real interest rate; G_1, G_2 — government spending (both periods)"
         />
         <EquationCard
           :latex="'\\tau_1 + \\dfrac{\\tau_2}{1+r} = G_1 + \\dfrac{G_2}{1+r}'"
@@ -254,6 +266,9 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
           :highlight="true"
           :color="colors.accent"
           description="PV of taxes = PV of spending regardless of timing"
+          purpose="The government's present-value budget constraint: spending must be financed by taxes in present value terms."
+          intuition="This is the intertemporal analogue of the flow budget constraint. It makes clear that deficits must eventually be repaid with surpluses — there is no free lunch. Under Ricardian equivalence, households internalize this exactly."
+          notation="τ_1, τ_2 — taxes in periods 1 and 2; r — real interest rate; G_1, G_2 — government spending"
         />
       </div>
 

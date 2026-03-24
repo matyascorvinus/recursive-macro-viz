@@ -409,6 +409,9 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
           tag="4.2.1"
           description="One application of T per iteration. Convergence rate = β."
           :highlight="true"
+          purpose="Decomposes the infinite-horizon problem into a single-period optimization plus a continuation value, giving a functional equation for V."
+          intuition="The key insight of dynamic programming: if V* is the true value function, then V*(k) satisfies this equation. Conversely, any solution to this equation is V*. VFI exploits this by iterating T[V] until convergence."
+          notation="V(k) — value function given capital k; k' — next-period capital; A — total factor productivity; α — capital share; β — discount factor"
         />
         <EquationCard
           latex="(T_\sigma^k V)(i) = r(i,\sigma(i)) + \beta V(\sigma(i)), \quad k\text{ times}"
@@ -416,6 +419,9 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
           tag="4.3.2"
           description="After improving the policy, evaluate it k times before the next improvement. k=1 recovers VFI, k=∞ gives full PI."
           color="var(--cyan)"
+          purpose="Updates the value estimate by repeatedly applying the current policy without changing it, trading off evaluation cost against iteration count."
+          intuition="More evaluation steps (larger k) give a better value estimate before the next policy improvement, reducing the total number of outer iterations. k=∞ solves the policy exactly and yields quadratic convergence."
+          notation="T_σ — policy evaluation operator for policy σ; k — number of evaluation steps; r(i,σ(i)) — period return; β — discount factor; V — current value estimate"
         />
         <EquationCard
           latex="V_\sigma = (I - \beta P_\sigma)^{-1} r_\sigma"
@@ -423,6 +429,9 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
           tag="4.3.5"
           description="Solve the linear system exactly after each policy improvement. 5–8 outer iterations typically suffice."
           color="var(--yellow)"
+          purpose="Computes the exact value of a fixed policy by solving a linear system, enabling the next policy improvement to start from the true value."
+          intuition="Evaluating a policy exactly is equivalent to summing the geometric series of discounted returns. Since (I-βP_σ) is invertible when β < 1, the solution is direct. This eliminates all inner-loop error and gives Howard PI its speed advantage."
+          notation="V_σ — value vector under policy σ; I — identity matrix; β — discount factor; P_σ — transition matrix under σ; r_σ — period-return vector under σ"
         />
       </div>
 
@@ -601,12 +610,18 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
           tag="4.5.2"
           description="Zeros of the N-th Chebyshev polynomial, mapped to [a,b]. Dense near endpoints, sparse in middle — opposite of intuition, but optimal for smooth functions."
           color="var(--cyan)"
+          purpose="Places grid nodes at locations that minimize the maximum interpolation error for smooth functions on [a,b]."
+          intuition="Uniform grids over-sample the interior and under-sample the edges where functions curve most. Chebyshev nodes correct this by clustering near the boundaries, halving the approximation error with each added node exponentially fast."
+          notation="x_i^Cheb — i-th Chebyshev node; a, b — interval endpoints; N — number of nodes; i — node index"
         />
         <EquationCard
           latex="\|V_N - V^*\|_\infty \sim \mathcal{O}(N^{-2}) \text{ (uniform)}, \quad e^{-cN} \text{ (Chebyshev)}"
           label="Decay Rates"
           tag="4.5.5"
           description="Algebraic decay for uniform grids, exponential for Chebyshev — visible as the steeper slope on the log-log chart."
+          purpose="Bounds the discretization error as a function of grid size N, showing how quickly the numerical solution converges to the true value function."
+          intuition="Algebraic O(N^{-2}) decay for uniform grids means doubling N halves the error twice. Exponential e^{-cN} decay for Chebyshev means each added node provides a constant multiplicative improvement — far superior for smooth value functions."
+          notation="V_N — numerical value function on N-point grid; V* — true value function; N — number of grid points; c — decay constant depending on function smoothness"
         />
       </div>
 
@@ -698,6 +713,9 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
           tag="4.4.1"
           description="The value vector v_P satisfies this fixed-point equation. The Bellman operator T maps v to the RHS."
           :highlight="true"
+          purpose="Expresses the Bellman equation in matrix form, making the linear-system structure of policy evaluation explicit."
+          intuition="Writing v = c_P + βP_σ v as a linear system (I-βP_σ)v = c_P reveals that solving for V under a fixed policy is a simple matrix inversion — no optimization required. This is the key that makes Howard PI fast."
+          notation="v_P — value vector; c_P — period-return vector; β — discount factor; P — transition matrix; ℳ — set of admissible policies"
         />
         <EquationCard
           latex="(I - \beta P_n)\, v_{P_n} = c_{P_n}"
@@ -705,6 +723,9 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
           tag="4.4.3"
           description="Given policy σ_n, evaluate it exactly by solving this linear system. This is the inner loop of Howard PI."
           color="var(--cyan)"
+          purpose="Computes the exact value of a fixed policy by solving a linear system, enabling the next policy improvement to start from the true value."
+          intuition="Evaluating a policy exactly is equivalent to summing the geometric series of discounted returns. Since (I-βP_σ) is invertible when β < 1, the solution is direct. This eliminates all inner-loop error and gives Howard PI its speed advantage."
+          notation="I — identity matrix; β — discount factor; P_n — transition matrix under policy n; v_{P_n} — value vector; c_{P_n} — period-return vector"
         />
         <EquationCard
           latex="v_{P_{n+1}} = v_{P_n} + (I - \beta P_{n+1})^{-1} B v_{P_n}"
@@ -712,6 +733,9 @@ function makeAccPath(key: 'uniformErr' | 'chebErr'): string {
           tag="4.4.6"
           description="The policy improvement step is a Newton step on the Bellman fixed-point equation G(v)=Tv-v=0. Explains super-linear convergence."
           color="var(--yellow)"
+          purpose="Shows that each Howard PI improvement step is a Newton iteration on the Bellman fixed-point equation, explaining its super-linear convergence rate."
+          intuition="Near the true solution, Newton steps halve the residual at each iteration (quadratic convergence). VFI only reduces it by factor β. This is why Howard PI converges in 5–8 iterations regardless of β, while VFI can require hundreds when β ≈ 1."
+          notation="v_{P_n} — current value vector; P_{n+1} — improved policy's transition matrix; B — residual matrix; I — identity; β — discount factor"
         />
       </div>
     </section>

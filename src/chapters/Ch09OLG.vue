@@ -210,6 +210,9 @@ const inefPath = computed(() => {
           label="9.1.1a — OLG preferences"
           tag="9.1.1a"
           description="Agent i lives for two periods: young (period i) and old (period i+1)"
+          purpose="Defines lifetime utility for generation i: they care only about consumption when young and when old."
+          intuition="The two-period structure is what makes OLG different from the Ramsey model. Agents don't care about future generations' welfare (no bequest motive), so they save 'just enough' for their own retirement — potentially too much from a social standpoint."
+          notation="U^i — lifetime utility of generation i; c_i^i — consumption when young; c_{i+1}^i — consumption when old; u(·) — period utility function"
         />
         <EquationCard
           latex="c_i^i + \frac{m_i^i}{p_i} \leq y_i^i \qquad c_{i+1}^i \leq \frac{m_i^i}{p_{i+1}} + y_{i+1}^i"
@@ -217,6 +220,9 @@ const inefPath = computed(() => {
           tag="9.4.1"
           description="Young saves in currency; old decumulates — fiat money valued in OLG when r < n"
           :color="colors.cyan"
+          purpose="The young save by holding money; the old redeem money for goods. Money is the only store of value."
+          intuition="Money has value in OLG because the young are willing to hold it in exchange for goods from the old next period. This works as an equilibrium because the chain never ends — but there is also an equilibrium where money has no value (sunspot)."
+          notation="m_i^i — money held by generation i when young; p_i — price level; y_i^i — young-period endowment; y_{i+1}^i — old-period endowment"
         />
         <EquationCard
           latex="f(R)(1-R) = d"
@@ -225,6 +231,9 @@ const inefPath = computed(() => {
           description="Steady-state deficit d financed by inflation tax; two solutions R_lo < 1 < R_hi"
           :highlight="true"
           :color="colors.yellow"
+          purpose="Relates government revenue from money creation to the inflation rate — a Laffer curve with a revenue-maximizing peak."
+          intuition="Higher inflation reduces real money demand f(R), so even though each unit is taxed more, there are fewer units. Revenue first rises then falls with inflation. The peak gives the maximum feasible seigniorage."
+          notation="f(R) — real money demand as function of gross inflation R; d — government deficit; R — gross inflation rate (R = 1+π)"
         />
       </div>
 
@@ -232,12 +241,18 @@ const inefPath = computed(() => {
         <EquationCard
           :latex="'s_t = \\dfrac{w_t}{1 + \\beta^{-1/\\sigma}(1+r_{t+1})^{(\\sigma-1)/\\sigma}}'"
           label="Optimal saving (Euler)"
+          purpose="Gives the closed-form saving rate when preferences are CRRA and factor prices follow from Cobb-Douglas production."
+          intuition="The saving rate s_t = w_t/(1 + β^{-1/σ}(1+r_{t+1})^{(σ-1)/σ}) depends on the expected return r_{t+1} in a way controlled by σ. When σ = 1 (log utility), the denominator simplifies to 1+1/β — a constant saving rate."
+          notation="s_t — savings of generation t; w_t — wage income when young; β — discount factor; σ — CRRA coefficient; r_{t+1} — return to capital when old"
         />
         <EquationCard
           :latex="'k_{t+1} = s\\bigl(w(k_t),\\, r(k_t)\\bigr)'"
           label="Law of motion"
           :highlight="true"
           :color="colors.accent"
+          purpose="Closes the OLG model: all saving by the young becomes next period's capital stock."
+          intuition="Because the old dissave completely and there is no other asset, capital equals the savings of the young. This simple equation contains the entire dynamics of the model — given k_t, wages and returns are determined, saving follows, and k_{t+1} is pinned down."
+          notation="k_{t+1} — capital per worker next period; s(·,·) — saving function; w(k_t) — competitive wage; r(k_t) — competitive return"
         />
         <EquationCard
           :latex="'w(k)=(1-\\alpha)k^\\alpha,\\quad r(k)=\\alpha k^{\\alpha-1}-\\delta'"

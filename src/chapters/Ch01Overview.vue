@@ -296,6 +296,9 @@ const paramLatex = computed(
         tag="1.1"
         description="The fundamental first-order condition for intertemporal optimization. Equality holds when the budget constraint is not binding."
         :highlight="true"
+        purpose="States that the discounted expected return on any asset, weighted by marginal utility, must equal 1 at an optimum."
+        intuition="If βE[R·u'(c')/u'(c)] < 1, you could increase welfare by consuming more today. Equality at the optimum means you are indifferent between consuming now and saving."
+        notation="β — discount factor; R_{t+1} — gross return on savings; u'(c) — marginal utility of consumption; 𝔼_t — expectation conditional on time-t information"
       />
 
       <div class="explorer-grid">
@@ -396,6 +399,9 @@ const paramLatex = computed(
           tag="1.3.2"
           description="Wealth next period = gross return × (wealth + income − consumption). The foundation of all intertemporal models."
           :highlight="true"
+          purpose="Describes how wealth evolves over time: invest what you don't consume, earn the gross return."
+          intuition="This is the fundamental accounting identity of dynamic models. Every dollar of wealth today becomes R dollars next period; every dollar consumed is permanently gone. The constraint links all periods together."
+          notation="A_t — wealth (assets) at time t; R_{t+1} — gross return on assets; y_t — labor income; c_t — consumption"
         />
         <EquationCard
           latex="c_t = \left[\frac{r}{1+r}\right] E_t \sum_{j=0}^{\infty} \left(\frac{1}{1+r}\right)^j y_{t+j} + A_t"
@@ -403,6 +409,9 @@ const paramLatex = computed(
           tag="1.3.5"
           description="Consumption = annuity value of expected lifetime income plus current wealth. Hall's random-walk result follows."
           color="var(--cyan)"
+          purpose="The optimal consumption level equals the annuity value of all expected future income plus current wealth."
+          intuition="Hall's (1978) insight: under quadratic utility, consumption today equals lifetime average income. News about future income causes a permanent shift in consumption — the random-walk result. Temporary windfalls barely move consumption."
+          notation="c_t — consumption; r — real interest rate; y_{t+j} — income j periods ahead; A_t — current wealth; E_t — expectations operator"
         />
         <EquationCard
           latex="m_{t+1,t} = \beta \frac{u'(c_{t+1})}{u'(c_t)}"
@@ -410,6 +419,9 @@ const paramLatex = computed(
           tag="1.3.16"
           description="The SDF prices all assets via E[m R] = 1. Organizes all of Ch. 13–14 asset pricing theory."
           color="var(--yellow)"
+          purpose="Defines the pricing kernel m that correctly discounts risky payoffs — it is the ratio of tomorrow's to today's marginal utility."
+          intuition="Assets that pay off in bad states (when u'(c) is high) are worth more than assets paying off in good states. The SDF encodes this risk-price — it is high when consumption is low and marginal utility is high."
+          notation="m_{t+1,t} — stochastic discount factor from t to t+1; β — subjective discount factor; u'(c) — marginal utility of consumption"
         />
         <EquationCard
           latex="q_t = E_t(m_{t+1,t}\, a_{t+1})"
@@ -417,6 +429,9 @@ const paramLatex = computed(
           tag="1.3.18"
           description="Price of any asset = expected discounted payoff. The recursive formulation used throughout the book."
           color="var(--green)"
+          purpose="Every asset's price today equals the expected discounted payoff tomorrow, with m as the discount rate."
+          intuition="This is the universal pricing equation. It holds for stocks, bonds, options, and any other asset. Different assets have different prices only because they co-vary differently with m (i.e. with consumption growth)."
+          notation="q_t — asset price at time t; m_{t+1,t} — stochastic discount factor; a_{t+1} — asset payoff next period; 𝔼_t — conditional expectation"
         />
         <EquationCard
           latex="V(A, s) = \max_c \left\{u(c) + \beta E[V(A', s') \mid s]\right\}"
@@ -424,6 +439,9 @@ const paramLatex = computed(
           tag="1.4.2"
           description="The recursive value function. Consumption and savings decisions are encoded in a time-invariant policy c=f(A,s)."
           color="var(--magenta)"
+          purpose="Expresses the lifetime value of holding assets A in income state s as a recursive optimization."
+          intuition="Instead of choosing an infinite sequence of consumptions, the agent solves a single fixed-point equation each period. The state (A, s) summarizes all that matters for future decisions — the rest of history is irrelevant."
+          notation="V(A,s) — value function: lifetime utility given assets A and income state s; β — discount factor; A' — next-period assets; s' — next-period income state"
         />
         <EquationCard
           latex="P(v) = \max_{c_s, w_s} \left[\bar{y}_s - c_s + \beta P(w_s)\right] \Pi_s"
@@ -431,6 +449,9 @@ const paramLatex = computed(
           tag="1.4.10"
           description="Dynamic contracting: the principal's profit function with promised utility v as the state. Previews Ch. 19–21 recursive contracts."
           color="var(--blue)"
+          purpose="The principal (insurer/employer) chooses contracts to maximize profit while delivering promised utility v to the agent."
+          intuition="By making v (promised utility) the state variable rather than the history of reports, the infinite-horizon contracting problem becomes recursive. This 'promise-keeping' device is the key to recursive contract theory."
+          notation="P(v) — principal's profit given promised utility v; c_s — consumption in state s; w_s — promised continuation utility in state s; β — discount factor; Π_s — probability of state s"
         />
       </div>
     </section>

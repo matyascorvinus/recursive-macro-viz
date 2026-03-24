@@ -270,6 +270,9 @@ const residualPath = computed(() => makeResidualPath())
           tag="3.1.5"
           description="The recursive formulation: today's value = today's utility + discounted tomorrow's value."
           :highlight="true"
+          purpose="Decomposes the infinite-horizon problem into a single-period optimization plus a continuation value, giving a functional equation for V."
+          intuition="The key insight of dynamic programming: if V* is the true value function, then V*(k) satisfies this equation. Conversely, any solution to this equation is V*. VFI exploits this by iterating T[V] until convergence."
+          notation="V(k) — value function: lifetime utility given capital k; k' — next-period capital; A — total factor productivity; α — capital share; β — discount factor"
         />
         <EquationCard
           latex="k_{t+1}^*(k_t) = \alpha\beta A k_t^\alpha"
@@ -277,6 +280,9 @@ const residualPath = computed(() => makeResidualPath())
           tag="3.1.14"
           description="The exact optimal policy when utility is log and technology is Cobb-Douglas."
           color="var(--cyan)"
+          purpose="Gives the exact optimal saving rule when utility is log and technology is Cobb-Douglas — a rare analytical solution."
+          intuition="The agent always saves a fixed fraction αβ of output, regardless of capital. This is because income and substitution effects cancel exactly under log utility. The policy function is linear — a lucky coincidence."
+          notation="k_{t+1}^* — optimal next-period capital; α — capital share in production; β — discount factor; A — TFP; k_t — current capital"
         />
         <EquationCard
           latex="V^*(k) = E + F \ln k, \quad F = \frac{\alpha}{1-\alpha\beta}"
@@ -284,6 +290,9 @@ const residualPath = computed(() => makeResidualPath())
           tag="3.1.12"
           description="The VFI converges to this exact log-linear function. Use it to verify algorithm convergence."
           color="var(--yellow)"
+          purpose="Gives the exact value function in the Brock-Mirman model, used to verify that VFI algorithms converge correctly."
+          intuition="The value function is log-linear in capital. The coefficient F = α/(1-αβ) captures the infinite-horizon return to capital: a 1% increase in capital raises lifetime utility by F%. Use this as a benchmark to check numerical VFI."
+          notation="V*(k) — optimal value function; E — constant term; F = α/(1-αβ) — slope of log-linear value function; k — capital"
         />
       </div>
     </section>
