@@ -106,7 +106,8 @@ data = Dict(
 
 # ── Write output ──────────────────────────────────────────────────────────────
 
-# Relative path from scripts/ → ../../roman-credibility-viz/src/data/
+# Output: roman_simulation_visualize/roman-credibility-viz/src/data/oha_results.json
+# Path:   scripts/ → RomanCredibility.jl/ → roman_simulation_visualize/ → roman-credibility-viz/src/data/
 output_path = joinpath(
     dirname(@__DIR__),           # RomanCredibility.jl/
     "..",                        # roman_simulation_visualize/
