@@ -1,0 +1,175 @@
+/* KaTeX — must be first */
+@import 'katex/dist/katex.min.css';
+
+/* ============================================================
+   Anthropic Warm Dark Theme — Global CSS Variables
+   ============================================================ */
+:root {
+  --bg:           #1a1815;
+  --panel:        #201d18;
+  --card:         #2a251d;
+  --highlight:    #252118;
+  --border:       #3a352b;
+  --text:         #e8e6e3;
+  --muted:        #9a9389;
+  --dim:          #6a6158;
+  --accent:       #C15F3C;
+  --accent-dark:  #A14A2F;
+  --accent-light: #D4795A;
+  --red:          #ff6b6b;
+  --green:        #4caf50;
+  --yellow:       #f3df31;
+  --blue:         #42a5f5;
+  --magenta:      #ab47bc;
+  --cyan:         #26c6da;
+
+  /* Roman regime colors */
+  --stable:   #6EC4E8;
+  --erosion:  #F2D06B;
+  --collapse: #E88CC1;
+  --recommit: #A8E6CF;
+
+  /* Typography */
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Spacing */
+  --radius:    6px;
+  --radius-lg: 10px;
+  --gap:       16px;
+
+  /* Sidebar */
+  --sidebar-w: 240px;
+}
+
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app { height: 100%; display: flex; }
+
+/* ============================================================
+   Scrollbars
+   ============================================================ */
+::-webkit-scrollbar          { width: 6px; height: 6px; }
+::-webkit-scrollbar-track    { background: var(--panel); }
+::-webkit-scrollbar-thumb    { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--dim); }
+
+/* ============================================================
+   Typography utilities
+   ============================================================ */
+.mono { font-family: var(--font-mono); }
+
+.text-accent   { color: var(--accent); }
+.text-muted    { color: var(--muted); }
+.text-dim      { color: var(--dim); }
+.text-cyan     { color: var(--cyan); }
+.text-yellow   { color: var(--yellow); }
+.text-magenta  { color: var(--magenta); }
+.text-stable   { color: var(--stable); }
+.text-erosion  { color: var(--erosion); }
+.text-collapse { color: var(--collapse); }
+.text-recommit { color: var(--recommit); }
+
+/* ============================================================
+   KaTeX overrides — warm dark
+   ============================================================ */
+.katex { color: var(--text); font-size: 1.05em; }
+.katex-display { margin: 0.8em 0; overflow-x: auto; overflow-y: hidden; }
+
+/* ============================================================
+   Layout utilities
+   ============================================================ */
+.flex           { display: flex; }
+.flex-col       { flex-direction: column; }
+.items-center   { align-items: center; }
+.justify-center { justify-content: center; }
+.gap-2          { gap: 8px; }
+.gap-4          { gap: 16px; }
+.gap-6          { gap: 24px; }
+.flex-1         { flex: 1; }
+
+/* ============================================================
+   Chapter page layout
+   ============================================================ */
+.chapter-page,
+.chapter {
+  padding: 32px 40px 60px;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* ============================================================
+   Regime badge
+   ============================================================ */
+.regime-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 4px;
+  padding: 3px 10px;
+}
+.regime-badge.stable   { background: color-mix(in srgb, var(--stable)   15%, transparent); color: var(--stable);   }
+.regime-badge.erosion  { background: color-mix(in srgb, var(--erosion)  15%, transparent); color: var(--erosion);  }
+.regime-badge.collapse { background: color-mix(in srgb, var(--collapse) 15%, transparent); color: var(--collapse); }
+.regime-badge.recommit { background: color-mix(in srgb, var(--recommit) 15%, transparent); color: var(--recommit); }
+
+/* ============================================================
+   Section header
+   ============================================================ */
+.section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+.section-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   Card
+   ============================================================ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+/* ============================================================
+   SVG charts
+   ============================================================ */
+.chart-wrap svg { display: block; max-width: 100%; height: auto; }
+
+/* ============================================================
+   Transitions
+   ============================================================ */
+.fade-enter-active, .fade-leave-active { transition: opacity 0.2s ease; }
+.fade-enter-from, .fade-leave-to       { opacity: 0; }

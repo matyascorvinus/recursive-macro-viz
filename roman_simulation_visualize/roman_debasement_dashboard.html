@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Georgia',serif;background:#1a1815;color:#e8e6e3;min-height:100vh}
+  .hdr{background:#201d18;border-bottom:2px solid #C15F3C;padding:14px 22px 10px;text-align:center}
+  .hdr h1{font-size:19px;color:#C15F3C;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px}
+  .hdr p{font-size:11px;color:#9a9389;font-style:italic}
+  .tabs{display:flex;background:#201d18;border-bottom:1px solid #3a352b;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:8px 14px;font-size:10px;color:#9a9389;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.4px;text-transform:uppercase;font-family:'Georgia',serif}
+  .tab:hover{color:#e8e6e3;background:rgba(193,95,60,.08)}
+  .tab.active{color:#e8e6e3;border-bottom-color:#C15F3C;background:#1a1815}
+  .panel{display:none;padding:12px}
+  .panel.active{display:block}
+  .cc{background:#201d18;border:1px solid #3a352b;border-radius:6px;padding:13px;margin-bottom:11px}
+  .ct{font-size:11px;color:#C15F3C;letter-spacing:.8px;text-transform:uppercase;margin-bottom:2px}
+  .cs{font-size:10px;color:#6a6158;font-style:italic;margin-bottom:9px}
+  canvas{max-height:250px!important}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+  .note{background:#252118;border-left:3px solid #C15F3C;border-radius:3px;padding:9px 12px;margin-bottom:10px;font-size:11px;line-height:1.6;color:#9a9389}
+  .note strong{color:#e8e6e3}
+  .bx{display:inline-block;background:rgba(193,95,60,.15);border:1px solid rgba(193,95,60,.3);border-radius:3px;padding:1px 6px;font-size:10px;color:#C15F3C;margin:2px 1px}
+  .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-bottom:11px}
+  .sc{background:#201d18;border:1px solid #3a352b;border-radius:5px;padding:9px 11px;text-align:center}
+  .sv{font-size:18px;color:#C15F3C;font-weight:bold}
+  .sl{font-size:9px;color:#6a6158;letter-spacing:.4px;text-transform:uppercase;margin-top:3px}
+  .ss{font-size:10px;color:#9a9389;margin-top:1px}
+  @media(max-width:640px){.g2,.g3{grid-template-columns:1fr}canvas{max-height:200px!important}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>The Roman Monetary &amp; Fiscal Crisis — Complete Statistical Atlas</h1>
+  <p>All data from R. Duncan-Jones, <em>Money and Government in the Roman Empire</em> (Cambridge, 1994)</p>
+</div>
+
+<div class="tabs">
+  <div class="tab active"  onclick="T(0)">Overview</div>
+  <div class="tab" onclick="T(1)">Denarius Fineness</div>
+  <div class="tab" onclick="T(2)">Gold Coinage</div>
+  <div class="tab" onclick="T(3)">Bronze &amp; Zinc</div>
+  <div class="tab" onclick="T(4)">Imperial Budget</div>
+  <div class="tab" onclick="T(5)">Revenue &amp; Expenditure</div>
+  <div class="tab" onclick="T(6)">Mint Output</div>
+  <div class="tab" onclick="T(7)">Dies &amp; Coin Populations</div>
+  <div class="tab" onclick="T(8)">Weight Loss</div>
+  <div class="tab" onclick="T(9)">Prices &amp; Inflation</div>
+  <div class="tab" onclick="T(10)">Egypt Taxation</div>
+  <div class="tab" onclick="T(11)">Coin Hoards</div>
+  <div class="tab" onclick="T(12)">Alexandrian Tetradrachm</div>
+  <div class="tab" onclick="T(13)">Complete Arc: Augustus→Diocletian</div>
+</div>
+
+<!-- 0 OVERVIEW -->
+<div class="panel active" id="p0">
+  <div class="sg">
+    <div class="sc"><div class="sv">98%</div><div class="sl">Denarius fineness</div><div class="ss">Augustus</div></div>
+    <div class="sc"><div class="sv">45%</div><div class="sl">Denarius fineness</div><div class="ss">Severus Alexander</div></div>
+    <div class="sc"><div class="sv">7.87g</div><div class="sl">Aureus weight</div><div class="ss">Augustus</div></div>
+    <div class="sc"><div class="sv">5.57g</div><div class="sl">Aureus weight</div><div class="ss">S. Alexander (low)</div></div>
+    <div class="sc"><div class="sv">85→227</div><div class="sl">Denarii/lb silver</div><div class="ss">Augustus→Elagabalus</div></div>
+    <div class="sc"><div class="sv">12→5.5</div><div class="sl">Gold:Silver ratio</div><div class="ss">Augustus→Severans</div></div>
+    <div class="sc"><div class="sv">HS832m</div><div class="sl">Annual budget c.150</div><div class="ss">Low estimate</div></div>
+    <div class="sc"><div class="sv">~75%</div><div class="sl">Army share of budget</div><div class="ss">c.AD 150</div></div>
+    <div class="sc"><div class="sv">32%</div><div class="sl">Tetradrachm fineness</div><div class="ss">Tiberius</div></div>
+    <div class="sc"><div class="sv">7%</div><div class="sl">Tetradrachm fineness</div><div class="ss">Commodus</div></div>
+  </div>
+  <div class="note"><strong>The Long Debasement.</strong> For the Julio-Claudians (31 BC–AD 68), the denarius was struck from ~98% pure silver. The first decisive fall came under <strong>Nero in AD 64</strong> (–4.5%). A slow descent followed; then under the <strong>Severans</strong> (193–235), silver content collapsed from ~64% to ~45% in a single generation. The Alexandrian tetradrachm collapsed even further — from 32% under Tiberius to just 7% under Commodus. Egypt's tax system, the budget structure, and coin hoards all reflect the same fiscal crisis.</div>
+  <div class="cc"><div class="ct">Complete Debasement Arc — Denarius Silver Fineness (%)</div><div class="cs">Table 15.5 — Walker XRF data, 31 BC–AD 235</div><canvas id="c0"></canvas></div>
+</div>
+
+<!-- 1 DENARIUS FINENESS -->
+<div class="panel" id="p1">
+  <div class="note"><strong>Four phases:</strong> <span class="bx">Stability 31 BC–AD 54</span> ~98%. <span class="bx">Nero's Break AD 64</span> –4.5%. <span class="bx">Gradual Erosion 68–180</span> 91%→74%. <span class="bx">Collapse 193–235</span> silver halves in 40 years. The coefficient of variation tells the parallel story of quality control breakdown.</div>
+  <div class="cc"><div class="ct">Denarius Silver Fineness — Timeline</div><div class="cs">Tables 15.7, 15.8, 15.9 — median Walker XRF readings, 31 BC–AD 235</div><canvas id="c1a"></canvas></div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Coefficient of Variation in Fineness (%)</div><div class="cs">Table 15.5 — minting quality; green &lt;3%, yellow &lt;8%, red 8%+</div><canvas id="c1b"></canvas></div>
+    <div class="cc"><div class="ct">Denarius Weight Standard (grams)</div><div class="cs">Table 15.5 — target weights from hoard regression</div><canvas id="c1c"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Denarii Struck Per Pound of Silver — The Debasement Multiplier</div><div class="cs">Table 15.6 — rising = more coins from same silver</div><canvas id="c1d"></canvas></div>
+</div>
+
+<!-- 2 GOLD -->
+<div class="panel" id="p2">
+  <div class="note"><strong>Aureus debasement was slower but real.</strong> Weight reduced from 8.07g (Caesar) to 5.57g (S. Alexander low). Gold:silver ratio fell 12:1 → 5.5:1. Gold purity stayed ~99.3% throughout — only weight was manipulated.</div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Aureus Target Weight (grams)</div><div class="cs">Table 15.2</div><canvas id="c2a"></canvas></div>
+    <div class="cc"><div class="ct">Nominal Gold:Silver Ratio</div><div class="cs">Table 15.3</div><canvas id="c2b"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Coins Per Pound of Metal — Aurei &amp; Denarii (dual axis)</div><div class="cs">Table 15.3 — left: denarii/lb, right: aurei/lb</div><canvas id="c2c"></canvas></div>
+</div>
+
+<!-- 3 BRONZE -->
+<div class="panel" id="p3">
+  <div class="note"><strong>Bronze coinage deteriorated too.</strong> Zinc in orichalcum sestertii fell from 22.8% (Augustus) to 3.4% (Commodus). Galba is now correctly included in the sequence — note the brief Galba spike back toward higher zinc before the Flavian decline resumes. The Garonne hoard reveals perfect weight stability Vespasian→Trajan, then progressive reduction.</div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Mean Zinc % in Orichalcum Sestertii (13 Emperors)</div><div class="cs">Table 15.11 — corrected; includes Galba; Garonne hoard &amp; Riederer museum samples</div><canvas id="c3a"></canvas></div>
+    <div class="cc"><div class="ct">Sestertii Struck Per Pound (Target Weight Rising)</div><div class="cs">Ch. 15 p.237 — from sestertius hoard regressions</div><canvas id="c3b"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Garonne Hoard: Observed vs. Fitted Sestertius Weights (grams)</div><div class="cs">Tables 13.6, 13.7 — Vespasian–Trajan: perfect linearity; Hadrian onwards: divergence</div><canvas id="c3c"></canvas></div>
+</div>
+
+<!-- 4 BUDGET -->
+<div class="panel" id="p4">
+  <div class="note"><strong>Army dominated the budget at ~75%.</strong> Total grew from ~HS656m (early Flavian) to HS832m (c.150) to HS1,462m (c.215). Civilian salaries were modest at HS75m. Building: HS20–60m/year normal, up to HS900m for Domitian's full programme.</div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Budget Composition c. AD 150 (Low Estimate, HS832m total)</div><div class="cs">Table 3.7</div><canvas id="c4a"></canvas></div>
+    <div class="cc"><div class="ct">Budget Composition c. AD 215 (Low Estimate, HS1,462m total)</div><div class="cs">Table 3.7</div><canvas id="c4b"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Budget Categories Over Time — Stacked Comparison (HS millions)</div><div class="cs">Table 3.7 — four scenarios</div><canvas id="c4c"></canvas></div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Army Salary Cost by Period (HS millions)</div><div class="cs">Tables 3.2, 3.3</div><canvas id="c4d"></canvas></div>
+    <div class="cc"><div class="ct">Civilian Salary Costs c. AD 192 (HS millions)</div><div class="cs">Table 3.5</div><canvas id="c4e"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Congiaria &amp; Donatives Per Reign-Year (HS millions)</div><div class="cs">Table 3.6</div><canvas id="c4f"></canvas></div>
+</div>
+
+<!-- 5 REVENUE & EXPENDITURE -->
+<div class="panel" id="p5">
+  <div class="note"><strong>Known surpluses and major one-off expenditures</strong> from Tables 1.1–1.2. Duncan-Jones cautions that many large round figures (HS300m, HS2,700m) were proverbial stereotypes. Also shown: military donative rates (Appendix 7), which ranged from HS100/yr for ordinary legionaries up to HS20,000 for Praetorians at Marcus's accession.</div>
+  <div class="cc"><div class="ct">Treasury Surpluses &amp; Tax Remissions in the Sources (HS millions)</div><div class="cs">Table 1.1</div><canvas id="c5a"></canvas></div>
+  <div class="cc"><div class="ct">Major One-Off Expenditures (HS millions)</div><div class="cs">Table 1.2</div><canvas id="c5b"></canvas></div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Donative Rates — Praetorians (HS per head)</div><div class="cs">Table A.4 — Appendix 7; special occasions</div><canvas id="c5c"></canvas></div>
+    <div class="cc"><div class="ct">Donative Rates — Other Troops (HS per head)</div><div class="cs">Table A.4 — Appendix 7</div><canvas id="c5d"></canvas></div>
+  </div>
+</div>
+
+<!-- 6 MINT OUTPUT -->
+<div class="panel" id="p6">
+  <div class="note"><strong>Mint output estimates</strong> from hoard profiles, die-populations and wastage modelling. Vespasian's gold output was ~3.6× Hadrian per year. Silver collapsed under Commodus (index 1.0) then surged under Severus (5.0) and Elagabalus. Second-century gold: ~1.1–1.4m aurei/yr.</div>
+  <div class="cc"><div class="ct">Silver (Denarius) Output Index — Annual Rate per Reign-Year (Commodus = 1.00)</div><div class="cs">Table 8.7 — raw index and base-metal-compensated index compared</div><canvas id="c6a"></canvas></div>
+  <div class="cc"><div class="ct">Gold Output Index — Annual Rate per Reign-Year (×100)</div><div class="cs">Table 8.5</div><canvas id="c6b"></canvas></div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Aurei Minted by Reign (millions + per year)</div><div class="cs">Table 11.1 — AD 64–180</div><canvas id="c6c"></canvas></div>
+    <div class="cc"><div class="ct">Denarii Minted by Reign (millions + per year)</div><div class="cs">Table 11.2 — AD 64–235</div><canvas id="c6d"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Gold &amp; Silver % of Total Precious-Metal Output by Reign</div><div class="cs">Table 8.8 — AD 64–180</div><canvas id="c6e"></canvas></div>
+</div>
+
+<!-- 7 DIES & COIN POPULATIONS -->
+<div class="panel" id="p7">
+  <div class="note"><strong>Die populations</strong> estimated via negative binomial from the 80,000-coin Reka Devnia hoard. Hadrian's silver die total: ~40,000 reverse dies; gold: equivalent of ~530 high-output or ~1,030 low-output dies. Coin survival: remarkably consistent at ~1 coin per 12,000–19,000 struck. Total coin circulating c.AD 160: ~HS20 billion.</div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Hadrian Gold — Observed vs NB-Projected Die Totals</div><div class="cs">Table 10.11</div><canvas id="c7a"></canvas></div>
+    <div class="cc"><div class="ct">Coin Survival Ratios (1 coin per N struck)</div><div class="cs">Table 11.3</div><canvas id="c7b"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Reka Devnia — Type Predictions: NB vs. PLN vs. Actual Missing</div><div class="cs">Table 10.2 — NB is consistently more accurate than PLN</div><canvas id="c7c"></canvas></div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Total Coin in Circulation c. AD 160s (HS millions)</div><div class="cs">Ch. 11 §3 — very approximate; total ~HS20 billion</div><canvas id="c7d"></canvas></div>
+    <div class="cc"><div class="ct">Silver Currency Liquidity Index — 25 Hoards</div><div class="cs">Ch. 14 p.193 — representation index before/after AD 160</div><canvas id="c7e"></canvas></div>
+  </div>
+</div>
+
+<!-- 8 WEIGHT LOSS -->
+<div class="panel" id="p8">
+  <div class="note"><strong>Weight-loss rates</strong> follow the hierarchy: bronze fastest (circulated most), then silver, then gold. Roman silver wore 2.5–4× slower than 19th-c. European silver. Gold lost value equivalent to 1 as every 7 years; denarius every 104 years; sestertius every 137 years.</div>
+  <div class="cc"><div class="ct">Annual Weight-Loss Rate by Denomination vs. Modern Comparisons</div><div class="cs">Tables 13.11, 13.12 — % of full coin weight per year</div><canvas id="c8a"></canvas></div>
+  <div class="g2">
+    <div class="cc"><div class="ct">La Magura Hoard: Median Denarius Weights by Reign (grams)</div><div class="cs">Table 13.4 — pre-Severan coin, hoard end-date AD 196</div><canvas id="c8b"></canvas></div>
+    <div class="cc"><div class="ct">Puy-Dieu Sestertius Hoard: Weights by Reign (grams)</div><div class="cs">Table 13.9 — hoard dated AD 244/9; Commodus weight drop is dramatic</div><canvas id="c8c"></canvas></div>
+  </div>
+</div>
+
+<!-- 9 PRICES & INFLATION -->
+<div class="panel" id="p9">
+  <div class="note"><strong>Inflation was real but gradual — until the 3rd century.</strong> Wine: 3 dr (AD 45) → 16.6 dr (AD 260). Ephesus bread: +175% over 120 years (0.83%/yr compound). Egypt wheat: 8 dr/artaba → 24 dr (AD 246) = +200%. The 3rd-century acceleration reflects Severan debasement finally working through prices.</div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Wine Prices in Egypt (drachmas per keramion)</div><div class="cs">Table 2.1</div><canvas id="c9a"></canvas></div>
+    <div class="cc"><div class="ct">Daily Wages &amp; Donkey-Hire in Egypt (obols)</div><div class="cs">Tables 2.2, 2.3</div><canvas id="c9b"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Daily Wages for Digging in Egypt (obols)</div><div class="cs">Table 2.4</div><canvas id="c9c"></canvas></div>
+</div>
+
+<!-- 10 EGYPT TAXATION -->
+<div class="panel" id="p10">
+  <div class="note"><strong>Egypt provides Rome's only detailed provincial tax record.</strong> The composite land-tax rate was ~2.23 artabas/aroura (~25% of gross yield). Public land paid 3× more than private. Revenue fell substantially from Principate to Late Empire, suggesting progressive over-taxation and land abandonment.</div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Land Tax Rates by Land Category (artabas per aroura)</div><div class="cs">Table 4.1 — nine Egyptian land-lists from the Principate</div><canvas id="c10a"></canvas></div>
+    <div class="cc"><div class="ct">% Public Land in Egyptian Land-Lists (Declining Over Time)</div><div class="cs">Table 4.2 — seven registers; shows steady privatisation</div><canvas id="c10b"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Poll-Tax Specimen Rates by Location (drachmas/head)</div><div class="cs">Table 4.5 — rural rates higher than urban; Arsinoite highest</div><canvas id="c10c"></canvas></div>
+    <div class="cc"><div class="ct">Total Tax Revenue from Egypt — Composition (%)</div><div class="cs">Table 4.6 — total ~259 million drachmas; grain = 54%</div><canvas id="c10d"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Grain Tax Rates: Principate vs. Late Empire (artabas per aroura)</div><div class="cs">Table 4.7 — public and private rates; systematic fall from Principate to 4th–6th centuries</div><canvas id="c10e"></canvas></div>
+  <div class="cc"><div class="ct">The 15-Year Tax Cycle — Events AD 41–178</div><div class="cs">Table 4.8 — tax-reviews and remissions aligned to cycle; Hadrian's HS900m remission stands out</div><canvas id="c10f"></canvas></div>
+</div>
+
+<!-- 11 COIN HOARDS -->
+<div class="panel" id="p11">
+  <div class="note"><strong>Most surviving hoards derive from army donatives</strong>, not casual savings. They correlate strongly with congiaria in Rome (r² = 0.892–0.937). Garrisoned frontier zones produce far more hoards than urbanised interior regions. Gold represents ~70–74% of hoard face-value — coin was mostly a gold economy by value.</div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Gold as % of Precious-Metal Value — Stray Finds by Region</div><div class="cs">Table 5.1 — five regional samples; gold ~70% across most of empire</div><canvas id="c11a"></canvas></div>
+    <div class="cc"><div class="ct">Regional Hoard Summary — Number &amp; Median Value (HS)</div><div class="cs">Table 5.2 — threshold HS400; West Continent dominates by total value</div><canvas id="c11b"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Hoards &amp; Congiaria Per Reign — Number and Hoard Sum (HS)</div><div class="cs">Table 5.5 — 15 major reigns; strong correlation shows hoards track army donatives</div><canvas id="c11c"></canvas></div>
+  <div class="note"><strong>Correlation statistics:</strong> AD 41–117 (Claudius–Trajan): r² = 0.892, equation: hoards = (congiaria × 4.75) − 1.9. AD 161–235 (Marcus–S. Alexander): r² = 0.937, equation: hoards = (congiaria × 12.09) − 42.3. The stronger relationship in the later period reflects increased donative frequency under the Severi.</div>
+</div>
+
+<!-- 12 ALEXANDRIAN TETRADRACHM -->
+<div class="panel" id="p12">
+  <div class="note"><strong>The Alexandrian tetradrachm collapsed far more dramatically than the denarius.</strong> Starting at 32% silver (Tiberius), fineness fell to just 7% (Commodus) — while in the same span the denarius fell from 98% to ~74%. By Commodus the tetradrachm contained only 35.9% of the silver in a denarius, having started at 115% of it under Tiberius. Egypt's local currency was ruthlessly debased.</div>
+  <div class="cc"><div class="ct">Tetradrachm vs. Denarius — Silver Fineness (%) Compared</div><div class="cs">Table 15.10 — Walker fineness data; tetradrachm (solid), denarius (dashed)</div><canvas id="c12a"></canvas></div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Tetradrachm as % of Denarius in Silver Content</div><div class="cs">Table 15.10 — 115% → 36%; tetradrachm starts better, ends far worse</div><canvas id="c12b"></canvas></div>
+    <div class="cc"><div class="ct">Target Weights Compared — Tetradrachm &amp; Denarius (grams)</div><div class="cs">Table 15.10 — tetradrachm weight targets of 24/26/27 to the pound</div><canvas id="c12c"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Implied Silver Weight Per Coin — Tetradrachm &amp; Denarius (grams)</div><div class="cs">Table 15.10 — the actual silver content: tetradrachm 4.24g (Tiberius) → 0.85g (Commodus)</div><canvas id="c12d"></canvas></div>
+</div>
+
+<!-- 13 COMPLETE ARC: AUGUSTUS → DIOCLETIAN -->
+<div class="panel" id="p13">
+  <div class="note"><strong>The Complete Lifecycle of Roman Monetary Credibility (27 BCE – 305 CE).</strong> This tab extends the Duncan-Jones denarius data (Walker XRF, Tables 15.5–15.9) with post-235 CE antoninianus data compiled from NGC Ancients (Parts I &amp; II), Ferretti et al. (2022, PMC), and MER-RIC monetary system documentation. <strong>Caveat:</strong> Post-215 CE the dominant denomination shifts from denarius to antoninianus to aurelianianus to argenteus. Silver percentages across denomination changes are not directly comparable — the "Silver Grams per Coin" chart (bottom) normalises this. Post-235 data points carry wider uncertainty bands than the Walker XRF pre-235 series.</div>
+  <div class="sg">
+    <div class="sc"><div class="sv">98%</div><div class="sl">Augustus</div><div class="ss">27 BCE — Denarius</div></div>
+    <div class="sc"><div class="sv">2.5%</div><div class="sl">Gallienus</div><div class="ss">c. 267 — Antoninianus</div></div>
+    <div class="sc"><div class="sv">5%</div><div class="sl">Aurelian reform</div><div class="ss">274 — Aurelianianus</div></div>
+    <div class="sc"><div class="sv">~0%</div><div class="sl">Diocletian pre-reform</div><div class="ss">c. 290 — Post-reform radiate</div></div>
+    <div class="sc"><div class="sv">95%</div><div class="sl">Diocletian argenteus</div><div class="ss">294 — Full re-commitment</div></div>
+    <div class="sc"><div class="sv">330 yrs</div><div class="sl">Full lifecycle</div><div class="ss">27 BCE → 305 CE</div></div>
+  </div>
+  <div class="cc"><div class="ct">Silver Fineness (%) — Complete Arc, 27 BCE to 305 CE</div><div class="cs">Pre-235: Walker XRF via Duncan-Jones (1994). Post-235: NGC Ancients, Ferretti et al. (2022), MER-RIC. Colour = denomination type.</div><canvas id="c13a"></canvas></div>
+  <div class="g2">
+    <div class="cc"><div class="ct">Silver Grams Per Coin — Denomination-Normalised</div><div class="cs">Fineness × weight: the actual silver in each coin regardless of denomination</div><canvas id="c13b"></canvas></div>
+    <div class="cc"><div class="ct">Rate of Decline — Fineness Change Per Decade (%)</div><div class="cs">Negative = debasement. Note the nonlinear acceleration post-250 CE.</div><canvas id="c13c"></canvas></div>
+  </div>
+  <div class="cc"><div class="ct">Four Phases of Credibility — Annotated Timeline</div><div class="cs">Model mapping: Stability (high &Omega;) → Gradual erosion → Nonlinear collapse (g &gt; g*) → Re-commitment attempt</div><canvas id="c13d"></canvas></div>
+  <div class="note"><strong>Model interpretation (Chang/APS framework):</strong> Phase I (27 BCE–64 CE): Full credibility, &Omega; at maximum. Phase II (64–235): Gradual &Omega; contraction — each emperor debases slightly more, but sustainable set still nonempty. Phase III (235–274): g exceeds g* — the sustainable set collapses rapidly and nonlinearly. Phase IV (274–305): Re-commitment attempts (Aurelian at 5%, Diocletian at 95%) — both fail because the fiscal fundamentals (g<sub>t</sub>) have not changed. The argenteus was immediately hoarded (Gresham's Law), leaving the debased nummus as circulating money.</div>
+</div>
+
+<script>
+// ═══ THEME ══════════════════════════════════════
+const C={bg:'#1a1815',bg2:'#201d18',bg3:'#2a251d',fg:'#e8e6e3',
+  acc:'#C15F3C',acc2:'#A14A2F',bdr:'#3a352b',mut:'#9a9389',dim:'#6a6158',
+  grn:'#4caf50',red:'#ff6b6b',ylw:'#f3df31',blu:'#42a5f5',
+  cyn:'#26c6da',pur:'#ab47bc',org:'#ff9800'};
+Chart.defaults.color=C.mut;
+Chart.defaults.borderColor=C.bdr;
+Chart.defaults.font.family='Georgia,serif';
+const TIP={backgroundColor:C.bg3,titleColor:C.fg,bodyColor:C.mut,borderColor:C.acc,borderWidth:1};
+const LEG={labels:{color:C.mut,font:{size:10},boxWidth:11}};
+const xS=(r=0)=>({ticks:{color:C.dim,font:{size:9},maxRotation:r},grid:{color:C.bdr+'66'}});
+const yS=(cb=null,t=null)=>({ticks:{color:C.dim,font:{size:9},...(cb?{callback:cb}:{})},grid:{color:C.bdr+'66'},...(t?{title:{display:true,text:t,color:C.dim,font:{size:9}}}:{})});
+const OPT=(s={})=>({responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:TIP},scales:{x:xS(),y:yS(),...s}});
+function fc(v){return v>=95?C.grn:v>=85?C.ylw:v>=70?C.acc:v>=55?C.acc2:C.red}
+
+// ═══ DATA ═══════════════════════════════════════
+
+// Table 15.5
+const FD=[{l:'Augustus',d:-15,f:98.0,w:3.80},{l:'Tiberius',d:20,f:98.0,w:3.75},{l:'Claudius',d:45,f:98.0,w:3.75},{l:'Nero 54–64',d:59,f:97.5,w:3.63},{l:'Nero 64–68',d:66,f:93.5,w:3.36},{l:'Vespasian',d:74,f:91.25,w:3.36},{l:'Titus',d:80,f:92.5,w:3.47},{l:'Domitian 85–96',d:90,f:93.5,w:3.51},{l:'Nerva',d:97,f:93.25,w:3.47},{l:'Trajan',d:107,f:91.5,w:3.36},{l:'Hadrian',d:127,f:90.0,w:3.36},{l:'A. Pius',d:149,f:88.0,w:3.36},{l:'M. Aurelius',d:168,f:78.5,w:3.36},{l:'Commodus 180–6',d:183,f:74.5,w:3.16},{l:'Commodus 187–92',d:189,f:73.4,w:2.83},{l:'Severus 193–8',d:195,f:64.0,w:3.16},{l:'Severus 198–211',d:204,f:55.5,w:3.36},{l:'Caracalla',d:213,f:51.0,w:3.23},{l:'Elagabalus',d:220,f:45.5,w:3.05},{l:'S. Alexander',d:228,f:45.0,w:3.10}];
+const CV=[1.0,0.7,0.8,0.9,1.2,4.7,2.9,0.8,0.8,4.0,4.8,6.7,7.0,6.5,7.2,16.2,11.6,9.7,14.7,19.0];
+const DPP_D=[84.95,86.08,86.08,89.38,100.7,103.2,98.56,96.39,97.76,102.9,104.6,107.0,119.9,134.4,152.3,156.4,169.6,192.0,228.0,226.8];
+
+// Table 15.2 aureus
+const AW_L=['Caesar\n46 BC','Augustus\n11 BC','Tiberius\nAD 13','Nero\n60–4','Nero\n64–8','Domitian\n82–5','Domitian\n85–96','Trajan\n100–17','Commodus','Caracalla\n215','S.Alex\n(high)','S.Alex\n(low)'];
+const AW_D=[8.07,7.87,7.78,7.69,7.34,7.78,7.64,7.34,7.25,6.46,6.46,5.57];
+
+// Table 15.3
+const RD=[{l:'Augustus',den:84.95,aur:41,rat:12.07},{l:'Tiberius',den:86.08,aur:41.5,rat:12.05},{l:'Claudius',den:86.08,aur:41.5,rat:12.05},{l:'Nero 54–64',den:89.38,aur:42,rat:11.75},{l:'Nero 64–68',den:100.7,aur:44,rat:10.92},{l:'Vespasian',den:103.2,aur:44,rat:10.66},{l:'Titus',den:98.56,aur:41.5,rat:10.53},{l:'Domitian',den:96.39,aur:42.25,rat:10.96},{l:'Nerva',den:97.76,aur:42.25,rat:10.80},{l:'Trajan',den:102.9,aur:44,rat:10.69},{l:'Hadrian',den:104.6,aur:44,rat:10.52},{l:'A. Pius',den:107.0,aur:44,rat:10.28},{l:'M. Aurelius',den:119.9,aur:44,rat:9.17},{l:'Comm. 180–6',den:134.4,aur:44.5,rat:8.27},{l:'Comm. 187–92',den:152.3,aur:44.5,rat:7.30},{l:'Sev. 193–8',den:156.4,aur:44.5,rat:7.11},{l:'Sev. 198–211',den:169.6,aur:44.5,rat:6.56},{l:'Caracalla',den:192.0,aur:50,rat:6.51},{l:'Elagabalus',den:228.0,aur:50.5,rat:5.54},{l:'S. Alexander',den:226.8,aur:50,rat:5.51}];
+
+// Table 15.11 — CORRECTED with Galba
+const ZL=['Augustus','Claudius','Nero','Galba','Vespasian','Titus','Domitian','Nerva','Trajan','Hadrian','A. Pius','M. Aurelius','Commodus'];
+const ZD=[22.8,20.4,15.7,19.6,18.6,16.4,15.7,15.3,14.5,13.0,12.4,7.0,3.4];
+
+const SL=['Claudius','Nero','Vespasian','Mid-Hadrian','A.Pius early','A.Pius late','M. Aurelius','Commodus'];
+const SD=[11.5,12,12,12.5,12.5,12.8,13.3,17.5];
+const GAR_L=['Vespasian\n69–79','Domitian\n85–91','Nerva\n96–97','Trajan\n112–14','Hadrian\n128–9','A.Pius\n145–8','A.Pius\n149–56'];
+const GAR_OBS=[22.85,23.52,23.95,24.64,24.865,25.08,24.785];
+const GAR_FIT=[22.88,23.52,23.94,24.67,25.365,26.19,26.47];
+
+// Budget Table 3.7
+const BUDC=['Army','Civilian\nEmployees','Handouts','Building','Other'];
+const B150L=[643,75,44,20,50],B150H=[704,75,44,60,100];
+const B215L=[1127,75,140,20,100],B215H=[1188,75,140,60,150];
+const ARM_SAL=[450,600,800,1080],ARM_TOT=[493,643,847,1127];
+const CIV_L=['Senatorial gov.\n& legates','Legionary\nlegates','Equestrian\nprocurators','Prefects','Freedman &\nslave staff'];
+const CIV_D=[31.5,12.0,15.4,0.9,15.0];
+const CONG_L=['Augustus','Tiberius','Claudius','Nero','Vespasian','Domitian','Trajan','Hadrian','A.Pius','M.Aurelius','Commodus','Severus','Caracalla','Elagabalus','S.Alexander'];
+const CONG_O=[9,7,7,4,5,9,12,22,22,25,39,41,70,113,42];
+const CONG_C=[18,14,14,8,10,18,24,44,44,50,78,82,140,226,84];
+
+// Table 1.1 / 1.2
+const SURP_L=['Payments to\naerarium\n(Aug)','Treasury\nfunds (Gaius)','Proscriptions\n(Gaius)','Emperor to\naerarium\n(Nero)','Annual surplus\n(Nero)','Hadrian tax\nremission','Treasury\n(Marcus acc.)','Surplus left\nby Severus'];
+const SURP_V=[150,2700,600,40,60,900,2700,70];
+const EXP_L=['Payments &\nhandouts\n(Augustus)','Emperor\nlegacy (Tib)','Loan –\ncredit crisis','Two aqueducts\n(Claudius)','Nero gifts to\nfavourites','Capitol gilding\n(Domitian)','Donative for\nAelius (Hadr)','Caracalla\narmy pay rise\n(annual)','Peace with\nParthia\n(Macrinus)'];
+const EXP_V=[2400,100,100,350,2200,288,350,280,200];
+// Appendix 7 — donatives
+const PRAE_L=['Marcus acc.\n161','Claudius acc.\n41','Severus\n193','Praetorian\nUrban coh.\n64','Urban cohorts\n37','Army in Gaul\n14','Annual grant\nClaudius'];
+const PRAE_V=[20000,15000,12000,2000,1000,1000,100];
+const LEG_L=['Caracalla\n218','Augustus\n29 BC','Severus\n196','Aug legacy\n14','Tib legacy\n37','Caligula\n40','Augustus\nlegacy 14','Tib legacy\n37'];
+const LEG_V=[4000,1000,1000,500,500,400,300,300];
+
+// Output indices
+const IDX_L=['Nero\n64–68','Vespasian','Trajan','Hadrian','A. Pius','M. Aurelius','Commodus','Severus','Caracalla','Elagabalus','S. Alexander'];
+const IDX_YR=[7.5,35.3,17.5,14.7,18.1,14.6,7.8,28.3,18.6,48.7,20.5];
+const IDX_COMPYR=[7.5,34.5,17.3,14.1,17.0,12.3,6.2,16.8,10.2,23.7,9.9];
+const GIDX_L=['Nero\n54–64','Nero\n64–68','Vespasian','Titus','Trajan','Hadrian','A. Pius','M. Aurelius'];
+const GIDX_D=[30,291,131,63,44,40,51,45];
+const AUREI_L=['Nero 64–68','Vespasian','Trajan','Hadrian','A. Pius','M. Aurelius'];
+const AUREI_T=[32.26,34.33,24.03,22.70,32.42,23.70],AUREI_Y=[8.07,3.61,1.23,1.11,1.41,1.24];
+const DEN_L=['Nero 64–68','Vespasian','Trajan','Hadrian','A. Pius','M. Aurelius','Commodus','Severus','Caracalla','Elagabalus','S. Alexander'];
+const DEN_T=[31.9,357.6,362.9,319.3,442.7,294.8,106.4,532.1,122.3,196.8,284.1],DEN_Y=[8.0,37.6,18.6,15.6,19.2,15.5,8.3,30.1,19.8,51.6,21.8];
+const PCT_L=['Nero\n64–68','Vespasian','Trajan','Hadrian','A. Pius','M. Aurelius'];
+const PCT_G=[19.1,20.2,14.2,13.4,19.1,14.0],PCT_S=[1.8,19.8,20.0,17.6,24.5,16.3];
+
+// Die populations
+const GDE_L=['Jupiter\nstanding','Jupiter\nseated','Hadrian\nhorseback','Hadrian\ngalloping','Wolf &\ntwins'];
+const GDE_OBS=[23,18,23,22,16],GDE_PROJ=[50,43,75,78,50];
+const SURV_L=['Aelius\nConcordia/\nPietas (Ag)','Hadrian\nlow (Au)','Hadrian\nhigh (Au)','Vespasian\nVictory (Au)','Trajan\nHercules (Au)'];
+const SURV_R=[14136,13482,12239,13524,18957];
+const REKA_L=['Vespasian','Trajan','Hadrian','A. Pius','M. Aurelius','Commodus','Severus','Caracalla','Elagabalus','S. Alexander'];
+const REKA_M=[137,58,101,62,82,36,214,36,79,62],REKA_NB=[122,58,157,55,64,17,411,35,54,16],REKA_PLN=[23,13,42,16,17,6,83,10,11,4];
+const CIRC_L=['Gold\n(aurei)','Silver\n(denarii)','Eastern silver\n(est.)','Bronze\n(est. ~8%)'];
+const CIRC_V=[12000,5148,1716,1649];
+const REPRES_D=[8.8,12.3,12.0];
+
+// Weight loss
+const WL_AN=[0.034,0.061,0.18];
+const MAG_L=['Vespasian','Titus','Domitian\n85–96','Trajan','Hadrian'];
+const MAG_W=[3.11,3.20,3.29,3.19,3.21];
+const PUY_W=[21.725,22.775,23.74,23.25,23.26,18.68];
+
+// Egypt Taxation
+// Table 4.1
+const LAND_L=['All Public','All Private','Prosodikos','Ousiac','Basilikos','Hieratic','Cleruchic','Royal→\nPrivate','Catoecic'];
+const LAND_D=[4.13,1.29,7.79,4.67,4.30,1.76,1.71,1.40,1.08];
+// Table 4.2
+const PUBLAND_L=['Naboo\nAD 119','Theadelphia\n158/9','Hiera Nesos\n167','Karanis\n312','Seven villages\n~300','Arsinoite\n~300','Hermopolite\n300-350'];
+const PUBLAND_D=[68.5,59.1,52.8,47.2,33.6,27.6,19.2];
+// Table 4.5 poll tax
+const POLL_L=['Arsinoite\n(unprivileged)','Heracleopolite','Arsinoe\n(city)','Thebes\n(mid)','Elephantine','Oxyrhynchite','Various towns\n(privileged)','Memphis /\nHermopolis'];
+const POLL_D=[42,24.3,20,17,16.5,16,12,8];
+// Table 4.6 revenue
+const REV_L=['Grain revenue\n54%','Money tax\non land 1.8%','Tree crops\n6.5%','Poll &\noccupational 7.7%','Customs &\nother money 30%'];
+const REV_D=[140,4.7,16.9,20,77.4];
+// Table 4.7 grain tax
+const GRAINL=['Principate\nComposite','Late Arsinoite\nc.312','Late Oxyrhynchite\nc.300–350','Late Antaeopolis\nmid-c6'];
+const GRAIN_PUB=[4.098,2.19,3.43,1.29];
+const GRAIN_PRI=[1.292,1.09,1.14,null];
+const GRAIN_AGG=[2.23,null,1.59,1.29];
+// Table 4.8 15yr cycle
+const CYCLE_Y=[42,57,73,118,133,147,178];
+const CYCLE_L=['AD 42\nBoard for\ntax-arrears','AD 57–8\nNero tax\nreforms','AD 73\nCensus\nof Italy','AD 118\nHadrian\nHS900m\nremission','AD 133\n(arrears\nwritten off)','AD 147\nTax-arrears\nwritten off','AD 178\nMarcus\ndebt remission'];
+const CYCLE_V=[10,15,10,900,50,50,50]; // approximate significance
+
+// Coin hoards
+// Table 5.1 gold stray finds %
+const GS_L=['SW Germany\n31BC–AD192','SW Germany\n31BC–AD235','SE Alpine','Carnuntum','DDR'];
+const GS_D=[71.4,53.3,68.1,30.8,68.5];
+// Table 5.2 regional
+const REG_L=['Britain','West\nContinent','Italy','Danube','East'];
+const REG_HOARDS=[41,75,14,83,17];
+const REG_MED=[1186,4492,7064,1900,3132];
+// Table 5.5
+const H55_L=['Augustus','Tiberius','Claudius','Nero','Vespasian','Domitian','Trajan','Hadrian','A.Pius','Marcus','Commodus','Severus','Caracalla','Elagabalus','S.Alexander'];
+const H55_H=[10,3,9,2,3,10,14,22,16,47,24,28,8,7,18];
+const H55_S=[45644,91704,44652,21780,1536,60272,51424,70100,65248,465780,324718,388372,18968,149896,76780];
+const H55_C=[5,4,2,1,1,3,3,7,9,7,6,6,4,4,5];
+
+// Tetradrachm Table 15.10
+const TET_L=['Tiberius','Claudius','Nero\nAD 57','Nero\n59–67','Marcus\n167–9','Commodus'];
+const TET_FINE=[32.0,22.5,19.5,16.0,10.5,7.13];
+const TET_WT=[13.45,13.45,13.45,13.45,12.42,11.96];
+const TET_SILV=[4.24,2.97,2.59,2.10,1.29,0.85];
+const DEN_FINE6=[98.0,98.0,97.5,93.5,78.5,74.5]; // matching reigns
+const DEN_SILV6=[3.68,3.68,3.54,3.14,2.64,2.40];
+const TET_PDEN=[115.2,80.7,75.7,66.9,48.9,35.9];
+const DEN_WT6=[3.75,3.75,3.63,3.36,3.36,3.16];
+
+// ═══ COMPLETE ARC DATA (Tab 13) ═════════════════
+// Pre-235: Walker XRF via Duncan-Jones Table 15.5 (denarius)
+// Post-235: NGC Ancients Parts I & II, Ferretti et al. 2022 (PMC), MER-RIC
+// Each entry: l=label, d=midpoint date (AD, negative=BC), f=fineness%, w=weight(g), t=coin type
+const ARC=[
+  // === DENARIUS (Walker XRF) ===
+  {l:'Augustus',d:-15,f:98.0,w:3.80,t:'den'},
+  {l:'Tiberius',d:20,f:98.0,w:3.75,t:'den'},
+  {l:'Claudius',d:45,f:98.0,w:3.75,t:'den'},
+  {l:'Nero (pre-64)',d:59,f:97.5,w:3.63,t:'den'},
+  {l:'Nero (64-68)',d:66,f:93.5,w:3.36,t:'den'},
+  {l:'Vespasian',d:74,f:91.25,w:3.36,t:'den'},
+  {l:'Titus',d:80,f:92.5,w:3.47,t:'den'},
+  {l:'Domitian',d:90,f:93.5,w:3.51,t:'den'},
+  {l:'Nerva',d:97,f:93.25,w:3.47,t:'den'},
+  {l:'Trajan',d:107,f:91.5,w:3.36,t:'den'},
+  {l:'Hadrian',d:127,f:90.0,w:3.36,t:'den'},
+  {l:'A. Pius',d:149,f:88.0,w:3.36,t:'den'},
+  {l:'M. Aurelius',d:168,f:78.5,w:3.36,t:'den'},
+  {l:'Commodus',d:186,f:74.0,w:3.00,t:'den'},
+  {l:'Septimius Sev.',d:200,f:57.0,w:3.26,t:'den'},
+  {l:'Caracalla (den)',d:213,f:51.0,w:3.23,t:'den'},
+  // === ANTONINIANUS (post-215 dominant coin) ===
+  {l:'Elagabalus',d:220,f:40.8,w:5.6,t:'ant'},
+  {l:'S. Alexander',d:228,f:45.0,w:5.0,t:'ant'},
+  {l:'Maximinus',d:236,f:40.0,w:5.0,t:'ant'},
+  {l:'Gordian III',d:241,f:40.0,w:4.5,t:'ant'},
+  {l:'Philip I',d:247,f:40.0,w:4.2,t:'ant'},
+  {l:'Trajan Decius',d:250,f:41.0,w:4.0,t:'ant'},
+  {l:'Treb. Gallus',d:252,f:35.0,w:3.8,t:'ant'},
+  {l:'Valerian (early)',d:255,f:20.0,w:3.5,t:'ant'},
+  {l:'Valerian/Gall.',d:259,f:15.0,w:3.2,t:'ant'},
+  {l:'Gallienus (sole)',d:264,f:5.0,w:2.9,t:'ant'},
+  {l:'Gallienus (late)',d:267,f:2.5,w:2.8,t:'ant'},
+  {l:'Claudius II',d:269,f:3.0,w:2.8,t:'ant'},
+  // === AURELIANIANUS (274 reform) ===
+  {l:'Aurelian (pre)',d:272,f:2.5,w:3.0,t:'ant'},
+  {l:'Aurelian (reform)',d:274,f:5.0,w:4.0,t:'aur'},
+  {l:'Tacitus',d:276,f:4.5,w:3.9,t:'aur'},
+  {l:'Probus',d:279,f:4.0,w:3.8,t:'aur'},
+  {l:'Carus',d:283,f:3.0,w:3.5,t:'aur'},
+  // === DIOCLETIAN ERA ===
+  {l:'Diocletian (radiate)',d:289,f:0.5,w:3.0,t:'rad'},
+  {l:'Diocletian (argenteus)',d:296,f:95.0,w:3.40,t:'arg'},
+  {l:'Diocletian (nummus)',d:298,f:4.0,w:10.3,t:'num'}
+];
+// Compute silver grams per coin
+const ARC_AG=ARC.map(a=>+(a.f*a.w/100).toFixed(2));
+// Compute rate of decline per decade (forward difference)
+const ARC_RATE=ARC.map((a,i)=>{
+  if(i===0) return 0;
+  const df=a.f-ARC[i-1].f;
+  const dt=(a.d-ARC[i-1].d)||1;
+  return +(df/dt*10).toFixed(1); // % per decade
+});
+// Denomination colour map
+function denomCol(t){return t==='den'?C.blu:t==='ant'?C.acc:t==='aur'?C.ylw:t==='arg'?C.grn:t==='num'?C.pur:C.red}
+function denomName(t){return t==='den'?'Denarius':t==='ant'?'Antoninianus':t==='aur'?'Aurelianianus':t==='arg'?'Argenteus':t==='num'?'Nummus':'Radiate'}
+
+// ═══ CHART BUILDERS ═════════════════════════════
+
+function mk0(){
+  new Chart(document.getElementById('c0'),{type:'bar',data:{labels:FD.map(d=>d.l),datasets:[{label:'Silver Fineness (%)',data:FD.map(d=>d.f),backgroundColor:FD.map(d=>fc(d.f)+'cc'),borderColor:FD.map(d=>fc(d.f)),borderWidth:1,borderRadius:3,yAxisID:'y'},{label:'Weight (g) ×25',data:FD.map(d=>d.w*25),type:'line',borderColor:C.blu,backgroundColor:'transparent',pointRadius:2,pointBackgroundColor:C.blu,borderWidth:1.5,tension:.3,yAxisID:'y'}]},options:{...OPT({x:xS(50),y:{min:0,max:105,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}}),plugins:{legend:LEG,tooltip:{...TIP,callbacks:{label:c=>c.datasetIndex===0?` Fineness: ${c.raw}%`:` Weight: ${(c.raw/25).toFixed(2)}g`}}}}});
+}
+
+function mk1(){
+  new Chart(document.getElementById('c1a'),{type:'line',data:{labels:FD.map(d=>d.d),datasets:[{label:'Silver Fineness (%)',data:FD.map(d=>d.f),borderColor:C.acc,backgroundColor:C.acc+'18',fill:true,pointRadius:4,pointBackgroundColor:FD.map(d=>fc(d.f)),pointBorderColor:C.bg,borderWidth:2,tension:.2}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:{...TIP,callbacks:{title:i=>FD[FD.map(d=>d.d).indexOf(Number(i[0].label))]?.l||'',label:c=>` Fineness: ${c.raw}%`}}},scales:{x:{type:'linear',ticks:{color:C.dim,font:{size:9},callback:v=>v<0?Math.abs(v)+' BC':'AD '+v},grid:{color:C.bdr+'55'}},y:{min:40,max:100,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}}}});
+  new Chart(document.getElementById('c1b'),{type:'bar',data:{labels:FD.map(d=>d.l),datasets:[{label:'CVar (%)',data:CV,backgroundColor:CV.map(v=>v<3?C.grn+'aa':v<8?C.ylw+'aa':C.red+'aa'),borderWidth:1,borderRadius:2}]},options:OPT({x:xS(50)})});
+  new Chart(document.getElementById('c1c'),{type:'line',data:{labels:FD.map(d=>d.l),datasets:[{label:'Target weight (g)',data:FD.map(d=>d.w),borderColor:C.blu,backgroundColor:C.blu+'18',fill:true,pointRadius:3,pointBackgroundColor:C.blu,borderWidth:2,tension:.2}]},options:OPT({x:xS(50),y:{min:2.5,max:4.0,ticks:{color:C.dim,font:{size:9},callback:v=>v+'g'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c1d'),{type:'line',data:{labels:FD.map(d=>d.l),datasets:[{label:'Denarii per lb silver',data:DPP_D,borderColor:C.acc,backgroundColor:C.acc+'18',fill:true,pointRadius:3,pointBackgroundColor:DPP_D.map(v=>v<90?C.grn:v<110?C.ylw:v<160?C.acc:C.red),borderWidth:2,tension:.2}]},options:OPT({x:xS(50),y:{min:80,ticks:{color:C.dim,font:{size:9}},grid:{color:C.bdr+'66'}}})});
+}
+
+function mk2(){
+  new Chart(document.getElementById('c2a'),{type:'line',data:{labels:AW_L,datasets:[{label:'Target weight (g)',data:AW_D,borderColor:C.acc,backgroundColor:C.acc+'18',fill:true,pointRadius:4,pointBackgroundColor:C.acc,borderWidth:2.5,tension:.2}]},options:OPT({x:xS(40),y:{min:5,max:8.5,ticks:{color:C.dim,font:{size:9},callback:v=>v+'g'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c2b'),{type:'line',data:{labels:RD.map(d=>d.l),datasets:[{label:'Gold:Silver Ratio',data:RD.map(d=>d.rat),borderColor:C.ylw,backgroundColor:C.ylw+'18',fill:true,pointRadius:3,pointBackgroundColor:C.ylw,borderWidth:2,tension:.3}]},options:OPT({x:xS(50),y:{min:4,max:13}})});
+  new Chart(document.getElementById('c2c'),{type:'line',data:{labels:RD.map(d=>d.l),datasets:[{label:'Denarii/lb silver',data:RD.map(d=>d.den),borderColor:C.acc,backgroundColor:C.acc+'18',fill:true,pointRadius:3,pointBackgroundColor:C.acc,borderWidth:2,tension:.2,yAxisID:'yL'},{label:'Aurei/lb gold',data:RD.map(d=>d.aur),borderColor:C.ylw,backgroundColor:'transparent',pointRadius:3,pointBackgroundColor:C.ylw,borderWidth:2,tension:.2,yAxisID:'yR'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:TIP},scales:{x:xS(50),yL:{position:'left',min:80,ticks:{color:C.acc,font:{size:9}},grid:{color:C.bdr+'66'},title:{display:true,text:'Denarii/lb',color:C.acc,font:{size:9}}},yR:{position:'right',min:39,max:60,ticks:{color:C.ylw,font:{size:9}},grid:{display:false},title:{display:true,text:'Aurei/lb',color:C.ylw,font:{size:9}}}}}});
+}
+
+function mk3(){
+  new Chart(document.getElementById('c3a'),{type:'bar',data:{labels:ZL,datasets:[{label:'Mean Zinc %',data:ZD,backgroundColor:ZD.map(v=>{const t=v/23;return`rgba(${Math.round(193*t+80*(1-t))},${Math.round(95*t+60*(1-t))},${Math.round(60*(1-t))},.85)`;}),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(25),y:{min:0,max:26,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c3b'),{type:'bar',data:{labels:SL,datasets:[{label:'Sestertii/lb',data:SD,backgroundColor:SD.map(v=>{const t=(v-11)/7;return`rgba(${Math.round(193*t+80*(1-t))},${Math.round(60*(1-t))},${ Math.round(48*(1-t))},.8)`;}),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(25),y:{min:10}})});
+  new Chart(document.getElementById('c3c'),{type:'bar',data:{labels:GAR_L,datasets:[{label:'Observed median weight',data:GAR_OBS,backgroundColor:C.cyn+'77',borderColor:C.cyn,borderWidth:1,borderRadius:3},{label:'Fitted (linear reg)',data:GAR_FIT,backgroundColor:'transparent',borderColor:C.red,borderWidth:2,type:'line',pointRadius:4,pointBackgroundColor:C.red,tension:.2}]},options:OPT({x:xS(25),y:{min:21,max:27,ticks:{color:C.dim,font:{size:9},callback:v=>v+'g'},grid:{color:C.bdr+'66'}}})});
+}
+
+function mk4(){
+  const PIE_OPT={responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:C.mut,font:{size:9},boxWidth:9}},tooltip:{...TIP,callbacks:{label:c=>` ${c.label}: HS${c.raw}m`}}}};
+  const COLS=[C.acc+'cc',C.blu+'cc',C.ylw+'cc',C.grn+'cc',C.pur+'cc'];
+  new Chart(document.getElementById('c4a'),{type:'doughnut',data:{labels:BUDC,datasets:[{data:B150L,backgroundColor:COLS,borderColor:C.bg2,borderWidth:2}]},options:PIE_OPT});
+  new Chart(document.getElementById('c4b'),{type:'doughnut',data:{labels:BUDC,datasets:[{data:B215L,backgroundColor:COLS,borderColor:C.bg2,borderWidth:2}]},options:PIE_OPT});
+  new Chart(document.getElementById('c4c'),{type:'bar',data:{labels:['c.150\n(low)','c.150\n(high)','c.215\n(low)','c.215\n(high)'],datasets:[{label:'Army',data:[643,704,1127,1188],backgroundColor:C.acc+'bb',stack:'s'},{label:'Civilian',data:[75,75,75,75],backgroundColor:C.blu+'bb',stack:'s'},{label:'Handouts',data:[44,44,140,140],backgroundColor:C.ylw+'bb',stack:'s'},{label:'Building',data:[20,60,20,60],backgroundColor:C.grn+'bb',stack:'s'},{label:'Other',data:[50,100,100,150],backgroundColor:C.pur+'bb',stack:'s'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:TIP},scales:{x:{stacked:true,ticks:{color:C.dim,font:{size:9}},grid:{color:C.bdr+'66'}},y:{stacked:true,ticks:{color:C.dim,font:{size:9}},grid:{color:C.bdr+'66'},title:{display:true,text:'HS millions',color:C.dim,font:{size:9}}}}}});
+  new Chart(document.getElementById('c4d'),{type:'bar',data:{labels:['31 BC–AD 84','AD 84–202','202–212','212+'],datasets:[{label:'Salaries',data:ARM_SAL,backgroundColor:[C.grn+'aa',C.ylw+'aa',C.acc+'aa',C.red+'aa'],borderWidth:1,borderRadius:4},{label:'+ Praemia',data:ARM_TOT,type:'line',borderColor:C.fg,backgroundColor:'transparent',borderWidth:2,pointRadius:5,pointBackgroundColor:C.fg,tension:.3}]},options:OPT({x:xS(0),y:{title:{display:true,text:'HS millions',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c4e'),{type:'bar',data:{labels:CIV_L,datasets:[{label:'Annual cost (HS m)',data:CIV_D,backgroundColor:[C.acc+'bb',C.blu+'bb',C.ylw+'bb',C.grn+'bb',C.pur+'bb'],borderWidth:1,borderRadius:4}]},options:OPT({x:xS(25),y:{title:{display:true,text:'HS millions',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c4f'),{type:'bar',data:{labels:CONG_L,datasets:[{label:'Congiaria only',data:CONG_O,backgroundColor:C.blu+'55',borderWidth:1,borderRadius:2},{label:'+ Donatives',data:CONG_C,backgroundColor:C.acc+'55',borderColor:C.acc,borderWidth:1,borderRadius:2}]},options:OPT({x:xS(45),y:{title:{display:true,text:'HS millions/yr',color:C.dim,font:{size:9}}}})});
+}
+
+function mk5(){
+  new Chart(document.getElementById('c5a'),{type:'bar',data:{labels:SURP_L,datasets:[{label:'Amount (HS m)',data:SURP_V,backgroundColor:SURP_V.map(v=>v===900?C.ylw+'88':C.grn+'88'),borderColor:SURP_V.map(v=>v===900?C.ylw:C.grn),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(25),y:{title:{display:true,text:'HS millions',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c5b'),{type:'bar',data:{labels:EXP_L,datasets:[{label:'Amount (HS m)',data:EXP_V,backgroundColor:EXP_V.map(v=>v>1000?C.red+'88':v>300?C.acc+'88':C.ylw+'88'),borderColor:EXP_V.map(v=>v>1000?C.red:v>300?C.acc:C.ylw),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(25),y:{title:{display:true,text:'HS millions',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c5c'),{type:'bar',data:{labels:PRAE_L,datasets:[{label:'Praetorian donative (HS/head)',data:PRAE_V,backgroundColor:PRAE_V.map(v=>v>=10000?C.red+'aa':v>=5000?C.acc+'aa':v>=1000?C.ylw+'aa':C.grn+'aa'),borderWidth:1,borderRadius:4}]},options:OPT({x:xS(20),y:{title:{display:true,text:'HS per head',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c5d'),{type:'bar',data:{labels:LEG_L,datasets:[{label:'Legionary/auxiliary (HS/head)',data:LEG_V,backgroundColor:LEG_V.map(v=>v>=2000?C.acc+'aa':v>=800?C.ylw+'aa':C.grn+'aa'),borderWidth:1,borderRadius:4}]},options:OPT({x:xS(20),y:{title:{display:true,text:'HS per head',color:C.dim,font:{size:9}}}})});
+}
+
+function mk6(){
+  new Chart(document.getElementById('c6a'),{type:'bar',data:{labels:IDX_L,datasets:[{label:'Annual index (raw)',data:IDX_YR,backgroundColor:IDX_YR.map(v=>v>30?C.acc+'cc':v>15?C.ylw+'cc':C.grn+'cc'),borderWidth:1,borderRadius:3,yAxisID:'y'},{label:'Compensated for debasement',data:IDX_COMPYR,backgroundColor:'transparent',borderColor:C.red,borderWidth:2,type:'line',pointRadius:4,pointBackgroundColor:C.red,tension:.2,yAxisID:'y'}]},options:OPT()});
+  new Chart(document.getElementById('c6b'),{type:'bar',data:{labels:GIDX_L,datasets:[{label:'Annual gold index (×100)',data:GIDX_D,backgroundColor:GIDX_D.map(v=>v>200?C.acc+'cc':v>70?C.ylw+'cc':C.grn+'cc'),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(20)})});
+  new Chart(document.getElementById('c6c'),{type:'bar',data:{labels:AUREI_L,datasets:[{label:'Total aurei (m)',data:AUREI_T,backgroundColor:C.ylw+'88',borderWidth:1,borderRadius:3,yAxisID:'y'},{label:'Per year (m)',data:AUREI_Y,type:'line',borderColor:C.acc,backgroundColor:'transparent',borderWidth:2,pointRadius:4,pointBackgroundColor:C.acc,tension:.2,yAxisID:'yR'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:TIP},scales:{x:xS(20),y:{position:'left',ticks:{color:C.ylw,font:{size:9}},grid:{color:C.bdr+'66'},title:{display:true,text:'Total (m)',color:C.ylw,font:{size:9}}},yR:{position:'right',min:0,ticks:{color:C.acc,font:{size:9}},grid:{display:false},title:{display:true,text:'Per yr (m)',color:C.acc,font:{size:9}}}}}});
+  new Chart(document.getElementById('c6d'),{type:'bar',data:{labels:DEN_L,datasets:[{label:'Total denarii (m)',data:DEN_T,backgroundColor:C.acc+'88',borderWidth:1,borderRadius:3,yAxisID:'y'},{label:'Per year (m)',data:DEN_Y,type:'line',borderColor:C.ylw,backgroundColor:'transparent',borderWidth:2,pointRadius:4,pointBackgroundColor:C.ylw,tension:.2,yAxisID:'yR'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:TIP},scales:{x:xS(20),y:{position:'left',ticks:{color:C.acc,font:{size:9}},grid:{color:C.bdr+'66'},title:{display:true,text:'Total (m)',color:C.acc,font:{size:9}}},yR:{position:'right',min:0,ticks:{color:C.ylw,font:{size:9}},grid:{display:false},title:{display:true,text:'Per yr (m)',color:C.ylw,font:{size:9}}}}}});
+  new Chart(document.getElementById('c6e'),{type:'bar',data:{labels:PCT_L,datasets:[{label:'Gold %',data:PCT_G,backgroundColor:C.ylw+'88',borderWidth:1,borderRadius:3,stack:'s'},{label:'Silver %',data:PCT_S,backgroundColor:C.acc+'88',borderWidth:1,borderRadius:3,stack:'s'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:TIP},scales:{x:{stacked:true,...xS(20)},y:{stacked:true,max:45,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}}}});
+}
+
+function mk7(){
+  new Chart(document.getElementById('c7a'),{type:'bar',data:{labels:GDE_L,datasets:[{label:'Observed dies',data:GDE_OBS,backgroundColor:C.blu+'88',borderWidth:1,borderRadius:3},{label:'NB projected total',data:GDE_PROJ,backgroundColor:C.acc+'88',borderWidth:1,borderRadius:3}]},options:OPT({x:xS(15)})});
+  new Chart(document.getElementById('c7b'),{type:'bar',data:{labels:SURV_L,datasets:[{label:'1 surviving per N struck',data:SURV_R,backgroundColor:[C.acc+'88',C.ylw+'88',C.ylw+'55',C.grn+'88',C.grn+'55'],borderWidth:1,borderRadius:3}]},options:{...OPT({x:xS(15),y:{min:10000,max:20000,ticks:{color:C.dim,font:{size:9},callback:v=>'1:'+v.toLocaleString()},grid:{color:C.bdr+'66'}}}),plugins:{legend:LEG,tooltip:{...TIP,callbacks:{label:c=>`Survival: 1 per ${c.raw.toLocaleString()} struck`}}}}});
+  new Chart(document.getElementById('c7c'),{type:'bar',data:{labels:REKA_L,datasets:[{label:'Actually missing',data:REKA_M,backgroundColor:C.dim+'88',borderWidth:1,borderRadius:2},{label:'NB estimate',data:REKA_NB,backgroundColor:C.acc+'88',borderWidth:1,borderRadius:2},{label:'PLN estimate',data:REKA_PLN,backgroundColor:C.red+'55',borderWidth:1,borderRadius:2}]},options:OPT({x:xS(15)})});
+  new Chart(document.getElementById('c7d'),{type:'doughnut',data:{labels:CIRC_L,datasets:[{data:CIRC_V,backgroundColor:[C.ylw+'cc',C.acc+'cc',C.org+'cc',C.blu+'cc'],borderColor:C.bg2,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:C.mut,font:{size:9},boxWidth:9}},tooltip:{...TIP,callbacks:{label:c=>`${c.label}: HS${c.raw.toLocaleString()}m`}}}}});
+  new Chart(document.getElementById('c7e'),{type:'bar',data:{labels:['Before AD 160','AD 160–192','AD 193–235'],datasets:[{label:'Representation Index (median)',data:REPRES_D,backgroundColor:[C.grn+'aa',C.ylw+'aa',C.acc+'aa'],borderWidth:1,borderRadius:4}]},options:OPT({x:xS(0),y:{min:7,max:14}})});
+}
+
+function mk8(){
+  const ML=['Roman aureus','Roman denarius','Roman sestertius','Dutch 25¢\n1890–1935','French franc\n1884–8','English shilling\n1906–9'];
+  const MD=[0.034,0.061,0.18,0.15,0.22,0.26];
+  new Chart(document.getElementById('c8a'),{type:'bar',data:{labels:ML,datasets:[{label:'Annual % weight-loss',data:MD,backgroundColor:[C.ylw+'aa',C.acc+'aa',C.red+'aa',C.blu+'55',C.blu+'88',C.blu+'bb'],borderWidth:1,borderRadius:4}]},options:{...OPT({x:xS(15),y:{ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}}),plugins:{legend:LEG,tooltip:{...TIP,callbacks:{label:c=>`${c.raw}%/yr`}}}}});
+  new Chart(document.getElementById('c8b'),{type:'line',data:{labels:MAG_L,datasets:[{label:'Median weight (g)',data:MAG_W,borderColor:C.cyn,backgroundColor:C.cyn+'18',fill:true,pointRadius:5,pointBackgroundColor:C.cyn,borderWidth:2,tension:.2}]},options:OPT({x:xS(15),y:{min:3.0,max:3.5,ticks:{color:C.dim,font:{size:9},callback:v=>v+'g'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c8c'),{type:'bar',data:{labels:['Domitian','Trajan','Hadrian','A. Pius','M. Aurelius','Commodus'],datasets:[{label:'Median weight (g)',data:PUY_W,backgroundColor:PUY_W.map(v=>v>23?C.grn+'aa':v>21?C.ylw+'aa':C.red+'aa'),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(0),y:{min:17,max:25,ticks:{color:C.dim,font:{size:9},callback:v=>v+'g'},grid:{color:C.bdr+'66'}}})});
+}
+
+function mk9(){
+  new Chart(document.getElementById('c9a'),{type:'line',data:{labels:['AD 45','AD 46','AD 247','AD 252','AD 262'],datasets:[{label:'Wine (dr/keramion)',data:[3,4.4,9.4,10.4,16.6],borderColor:C.cyn,backgroundColor:C.cyn+'18',fill:true,pointRadius:6,pointBackgroundColor:C.cyn,borderWidth:2.5,tension:.2}]},options:OPT({x:xS(0),y:{min:0,title:{display:true,text:'Drachmas',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c9b'),{type:'line',data:{labels:['AD 78','AD 109','AD 117','AD 152','AD 166','AD 215','AD 255','AD 258'],datasets:[{label:'Harvest wages',data:[2,null,null,null,null,null,null,20],borderColor:C.grn,backgroundColor:C.grn+'18',pointRadius:6,pointBackgroundColor:C.grn,borderWidth:2,tension:.3,spanGaps:true},{label:'Donkey-hire',data:[4.5,4,4,8.5,14,28,28,null],borderColor:C.ylw,backgroundColor:C.ylw+'18',pointRadius:6,pointBackgroundColor:C.ylw,borderWidth:2,tension:.3,spanGaps:true}]},options:OPT({x:xS(30),y:{min:0,title:{display:true,text:'Obols/day',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c9c'),{type:'line',data:{labels:['28 BC','AD 78','AD 78','AD 122','AD 258'],datasets:[{label:'Digging wages (obols/day)',data:[4,2,4,6,20],borderColor:C.org,backgroundColor:C.org+'18',fill:true,pointRadius:6,pointBackgroundColor:C.org,borderWidth:2,tension:.2}]},options:OPT({x:xS(0),y:{min:0,title:{display:true,text:'Obols/day',color:C.dim,font:{size:9}}}})});
+}
+
+function mk10(){
+  new Chart(document.getElementById('c10a'),{type:'bar',data:{labels:LAND_L,datasets:[{label:'Tax rate (artabas/aroura)',data:LAND_D,backgroundColor:LAND_D.map(v=>v>5?C.red+'88':v>3?C.acc+'88':v>1.5?C.ylw+'88':C.grn+'88'),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(20),y:{title:{display:true,text:'Artabas/aroura',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c10b'),{type:'bar',data:{labels:PUBLAND_L,datasets:[{label:'% Public land',data:PUBLAND_D,backgroundColor:PUBLAND_D.map(v=>v>60?C.acc+'aa':v>40?C.ylw+'aa':C.grn+'aa'),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(20),y:{min:0,max:80,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c10c'),{type:'bar',data:{labels:POLL_L,datasets:[{label:'Rate (drachmas/head)',data:POLL_D,backgroundColor:POLL_D.map(v=>v>=40?C.red+'aa':v>=20?C.acc+'aa':v>=15?C.ylw+'aa':C.grn+'aa'),borderWidth:1,borderRadius:3}]},options:OPT({x:xS(20),y:{title:{display:true,text:'Drachmas',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c10d'),{type:'doughnut',data:{labels:REV_L,datasets:[{data:REV_D,backgroundColor:[C.acc+'cc',C.blu+'cc',C.grn+'cc',C.ylw+'cc',C.pur+'cc'],borderColor:C.bg2,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:C.mut,font:{size:9},boxWidth:9}},tooltip:{...TIP,callbacks:{label:c=>`${c.label}: ${c.raw}m dr`}}}}});
+  new Chart(document.getElementById('c10e'),{type:'bar',data:{labels:GRAINL,datasets:[{label:'Public rate',data:GRAIN_PUB,backgroundColor:[C.acc+'aa',C.acc+'66',C.acc+'55',C.acc+'44'],borderWidth:1,borderRadius:3},{label:'Private rate',data:GRAIN_PRI,backgroundColor:[C.grn+'aa',C.grn+'66',C.grn+'55',C.grn+'44'],borderWidth:1,borderRadius:3},{label:'Aggregate composite',data:GRAIN_AGG,type:'line',borderColor:C.ylw,backgroundColor:'transparent',borderWidth:2,pointRadius:5,pointBackgroundColor:C.ylw,tension:.2,spanGaps:true}]},options:OPT({x:xS(15),y:{title:{display:true,text:'Artabas/aroura',color:C.dim,font:{size:9}}}})});
+  new Chart(document.getElementById('c10f'),{type:'bar',data:{labels:CYCLE_L,datasets:[{label:'Significance (HS millions where known)',data:CYCLE_V,backgroundColor:CYCLE_V.map(v=>v>=900?C.acc+'cc':v>=50?C.ylw+'88':C.grn+'66'),borderWidth:1,borderRadius:3}]},options:{...OPT({x:xS(10),y:{title:{display:true,text:'Relative significance',color:C.dim,font:{size:9}}}}),plugins:{legend:LEG,tooltip:{...TIP,callbacks:{label:c=>c.dataIndex===3?` Hadrian: HS900m remission (biggest known)`:c.dataIndex===0?` First formal tax-review board`:` Tax event at cycle date`}}}}});
+}
+
+function mk11(){
+  new Chart(document.getElementById('c11a'),{type:'bar',data:{labels:GS_L,datasets:[{label:'Gold as % of precious-metal value',data:GS_D,backgroundColor:GS_D.map(v=>v>65?C.ylw+'aa':v>50?C.acc+'aa':C.red+'aa'),borderWidth:1,borderRadius:4}]},options:OPT({x:xS(15),y:{min:0,max:85,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c11b'),{type:'bar',data:{labels:REG_L,datasets:[{label:'Number of hoards',data:REG_HOARDS,backgroundColor:[C.blu+'88',C.acc+'88',C.grn+'88',C.ylw+'88',C.pur+'88'],borderWidth:1,borderRadius:4,yAxisID:'y'},{label:'Median value (HS)',data:REG_MED,type:'line',borderColor:C.fg,backgroundColor:'transparent',borderWidth:2,pointRadius:6,pointBackgroundColor:C.fg,tension:.2,yAxisID:'yR'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:TIP},scales:{x:xS(0),y:{position:'left',ticks:{color:C.acc,font:{size:9}},grid:{color:C.bdr+'66'},title:{display:true,text:'Number of hoards',color:C.acc,font:{size:9}}},yR:{position:'right',min:0,ticks:{color:C.fg,font:{size:9},callback:v=>'HS'+v.toLocaleString()},grid:{display:false},title:{display:true,text:'Median value (HS)',color:C.fg,font:{size:9}}}}}});
+  new Chart(document.getElementById('c11c'),{type:'bar',data:{labels:H55_L,datasets:[{label:'Number of hoards',data:H55_H,backgroundColor:H55_H.map(v=>v>=30?C.red+'aa':v>=15?C.acc+'aa':v>=8?C.ylw+'aa':C.grn+'aa'),borderWidth:1,borderRadius:3,yAxisID:'y'},{label:'Congiaria',data:H55_C,type:'line',borderColor:C.cyn,backgroundColor:'transparent',borderWidth:2,pointRadius:5,pointBackgroundColor:C.cyn,tension:.3,yAxisID:'yR'}]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:TIP},scales:{x:xS(40),y:{position:'left',ticks:{color:C.acc,font:{size:9}},grid:{color:C.bdr+'66'},title:{display:true,text:'Hoards (bars)',color:C.acc,font:{size:9}}},yR:{position:'right',min:0,max:12,ticks:{color:C.cyn,font:{size:9}},grid:{display:false},title:{display:true,text:'Congiaria (line)',color:C.cyn,font:{size:9}}}}}});
+}
+
+function mk12(){
+  new Chart(document.getElementById('c12a'),{type:'line',data:{labels:TET_L,datasets:[{label:'Tetradrachm fineness (%)',data:TET_FINE,borderColor:C.acc,backgroundColor:C.acc+'18',fill:false,pointRadius:5,pointBackgroundColor:C.acc,borderWidth:2.5,tension:.2},{label:'Denarius fineness (%)',data:DEN_FINE6,borderColor:C.cyn,backgroundColor:'transparent',pointRadius:5,pointBackgroundColor:C.cyn,borderWidth:2.5,tension:.2,borderDash:[5,3]}]},options:OPT({x:xS(15),y:{min:0,max:105,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c12b'),{type:'bar',data:{labels:TET_L,datasets:[{label:'Tetradrachm as % of denarius silver',data:TET_PDEN,backgroundColor:TET_PDEN.map(v=>v>=100?C.grn+'aa':v>=70?C.ylw+'aa':v>=50?C.acc+'aa':C.red+'aa'),borderWidth:1,borderRadius:4}]},options:OPT({x:xS(15),y:{min:0,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c12c'),{type:'line',data:{labels:TET_L,datasets:[{label:'Tetradrachm weight (g)',data:TET_WT,borderColor:C.acc,backgroundColor:C.acc+'18',fill:false,pointRadius:5,pointBackgroundColor:C.acc,borderWidth:2,tension:.2},{label:'Denarius weight (g)',data:DEN_WT6,borderColor:C.cyn,backgroundColor:'transparent',pointRadius:5,pointBackgroundColor:C.cyn,borderWidth:2,tension:.2,borderDash:[5,3]}]},options:OPT({x:xS(15),y:{min:2.5,max:15,ticks:{color:C.dim,font:{size:9},callback:v=>v+'g'},grid:{color:C.bdr+'66'}}})});
+  new Chart(document.getElementById('c12d'),{type:'bar',data:{labels:TET_L,datasets:[{label:'Tetradrachm silver (g)',data:TET_SILV,backgroundColor:C.acc+'88',borderWidth:1,borderRadius:3},{label:'Denarius silver (g)',data:DEN_SILV6,backgroundColor:C.cyn+'88',borderWidth:1,borderRadius:3}]},options:OPT({x:xS(15),y:{title:{display:true,text:'grams of silver',color:C.dim,font:{size:9}}}})});
+}
+
+function mk13(){
+  // 13a: Complete fineness arc — scatter by date, coloured by denomination
+  const arcDates=ARC.map(a=>a.d);
+  const arcFine=ARC.map(a=>a.f);
+  const arcBg=ARC.map(a=>denomCol(a.t)+'cc');
+  const arcBdr=ARC.map(a=>denomCol(a.t));
+  // Build separate datasets per denomination for legend clarity
+  const denomTypes=['den','ant','aur','rad','arg','num'];
+  const denomSets=denomTypes.filter(t=>ARC.some(a=>a.t===t)).map(t=>{
+    const pts=ARC.map((a,i)=>a.t===t?{x:a.d,y:a.f}:null).filter(Boolean);
+    return {label:denomName(t),data:pts,backgroundColor:denomCol(t)+'cc',borderColor:denomCol(t),pointRadius:6,pointHoverRadius:8,showLine:false};
+  });
+  // Add a connecting line (all points, thin, grey)
+  const connLine={label:'Trajectory',data:ARC.map(a=>({x:a.d,y:a.f})),borderColor:C.dim+'66',borderWidth:1.5,pointRadius:0,showLine:true,tension:.2,fill:false};
+  new Chart(document.getElementById('c13a'),{type:'scatter',data:{datasets:[connLine,...denomSets]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:{...TIP,callbacks:{title:i=>{const idx=ARC.findIndex(a=>a.d===i[0].parsed.x&&a.f===i[0].parsed.y);return idx>=0?ARC[idx].l:'';},label:c=>[` Fineness: ${c.parsed.y}%`,` Date: ${c.parsed.x<0?Math.abs(c.parsed.x)+' BC':'AD '+c.parsed.x}`,` Type: ${denomName(ARC.find(a=>a.d===c.parsed.x)?.t||'?')}`,` Weight: ${ARC.find(a=>a.d===c.parsed.x)?.w||'?'}g`]}}},scales:{x:{type:'linear',min:-30,max:310,ticks:{color:C.dim,font:{size:9},callback:v=>v<0?Math.abs(v)+' BC':'AD '+v,stepSize:50},grid:{color:C.bdr+'44'},title:{display:true,text:'Year',color:C.dim,font:{size:9}}},y:{min:0,max:105,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'},title:{display:true,text:'Silver Fineness (%)',color:C.dim,font:{size:9}}}}}});
+
+  // 13b: Silver grams per coin
+  // Exclude nummus (different denomination purpose — base metal workhorse)
+  const agFilter=ARC.filter(a=>a.t!=='num');
+  const agData=agFilter.map(a=>+(a.f*a.w/100).toFixed(2));
+  new Chart(document.getElementById('c13b'),{type:'bar',data:{labels:agFilter.map(a=>a.l),datasets:[{label:'Silver grams/coin',data:agData,backgroundColor:agFilter.map(a=>denomCol(a.t)+'88'),borderColor:agFilter.map(a=>denomCol(a.t)),borderWidth:1,borderRadius:3}]},options:{...OPT({x:xS(55),y:{min:0,ticks:{color:C.dim,font:{size:9},callback:v=>v+'g'},grid:{color:C.bdr+'66'},title:{display:true,text:'Grams of silver',color:C.dim,font:{size:9}}}})}});
+
+  // 13c: Rate of decline per decade
+  const rateFilter=ARC.filter((a,i)=>i>0&&a.t!=='num');
+  const rateData=rateFilter.map((a,i)=>{
+    const idx=ARC.indexOf(a);
+    const df=a.f-ARC[idx-1].f;
+    const dt=(a.d-ARC[idx-1].d)||1;
+    return +(df/dt*10).toFixed(1);
+  });
+  new Chart(document.getElementById('c13c'),{type:'bar',data:{labels:rateFilter.map(a=>a.l),datasets:[{label:'% change per decade',data:rateData,backgroundColor:rateData.map(v=>v>0?C.grn+'88':v>-10?C.ylw+'88':v>-30?C.acc+'88':C.red+'88'),borderWidth:1,borderRadius:3}]},options:{...OPT({x:xS(55),y:{ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'},title:{display:true,text:'Fineness change per decade',color:C.dim,font:{size:9}}}})}});
+
+  // 13d: Annotated phase chart — fineness as area with phase bands
+  const phaseData=ARC.filter(a=>a.t!=='num').map(a=>({x:a.d,y:a.f}));
+  new Chart(document.getElementById('c13d'),{type:'line',data:{datasets:[
+    // Phase background bands (invisible lines, just for annotation via plugins)
+    {label:'Silver Fineness (%)',data:phaseData,borderColor:C.acc,backgroundColor:C.acc+'15',fill:true,pointRadius:4,pointBackgroundColor:ARC.filter(a=>a.t!=='num').map(a=>denomCol(a.t)),pointBorderColor:C.bg,borderWidth:2,tension:.2}
+  ]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:LEG,tooltip:{...TIP,callbacks:{title:i=>{const p=i[0].parsed;const a=ARC.filter(x=>x.t!=='num').find(x=>x.d===p.x);return a?a.l:'';},label:c=>` ${c.parsed.y}%`}}},scales:{x:{type:'linear',min:-30,max:310,ticks:{color:C.dim,font:{size:9},callback:v=>v<0?Math.abs(v)+' BC':'AD '+v,stepSize:50},grid:{color:C.bdr+'44'}},y:{min:0,max:105,ticks:{color:C.dim,font:{size:9},callback:v=>v+'%'},grid:{color:C.bdr+'66'}}}}});
+}
+
+// ═══ TAB SWITCHER ════════════════════════════════
+const BLDRS=[mk0,mk1,mk2,mk3,mk4,mk5,mk6,mk7,mk8,mk9,mk10,mk11,mk12,mk13];
+const DONE=new Array(14).fill(false);
+function T(n){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+  document.querySelectorAll('.panel').forEach((p,i)=>p.classList.toggle('active',i===n));
+  if(!DONE[n]){BLDRS[n]();DONE[n]=true;}
+}
+window.addEventListener('DOMContentLoaded',()=>T(0));
+setTimeout(()=>{if(!DONE[0])T(0);},400);
+</script>
+</body>
+</html>
