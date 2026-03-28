@@ -3,12 +3,11 @@
 # Roman Monetary Credibility — Dev Launcher
 #
 # Starts Julia OHA backend (port 8080) + Vue dev server (port 5173) together.
-# Usage: ./start.sh            (from roman_simulation_visualize/)
-#        bash start.sh         (from anywhere)
+# Usage: ./start.sh   OR   bash start.sh   OR   sh start.sh
 # ─────────────────────────────────────────────────────────────────────────────
-set -e
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# $0 works in both bash and sh; BASH_SOURCE is bash-only
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 JULIA_DIR="$SCRIPT_DIR/RomanCredibility.jl"
 VUE_DIR="$SCRIPT_DIR/roman-credibility-viz"
 
@@ -21,25 +20,45 @@ echo "║  Frontend : Vue dev server    → http://localhost:5173 ║"
 echo "╚══════════════════════════════════════════════════════╝"
 echo ""
 
+# ── Resolve julia (juliaup does not add itself to PATH in non-interactive shells)
+if ! command -v julia >/dev/null 2>&1; then
+  for _candidate in \
+      "$HOME/.juliaup/bin/julia" \
+      "$HOME/.local/bin/julia" \
+      "/usr/local/bin/julia" \
+      "/usr/bin/julia"; do
+    if [ -x "$_candidate" ]; then
+      export PATH="$(dirname "$_candidate"):$PATH"
+      break
+    fi
+  done
+fi
+
 # ── Sanity checks ─────────────────────────────────────────────────────────────
-if ! command -v julia &>/dev/null; then
-  echo "ERROR: julia not found in PATH"
+if ! command -v julia >/dev/null 2>&1; then
+  echo "ERROR: julia not found. Tried:"
+  echo "  ~/.juliaup/bin/julia   ~/.local/bin/julia   /usr/local/bin/julia"
+  echo "  Add julia to PATH and re-run."
   exit 1
 fi
-if ! command -v npm &>/dev/null; then
+if ! command -v npm >/dev/null 2>&1; then
   echo "ERROR: npm not found in PATH"
   exit 1
 fi
 if [ ! -f "$JULIA_DIR/Project.toml" ]; then
-  echo "ERROR: RomanCredibility.jl/Project.toml not found at: $JULIA_DIR"
+  echo "ERROR: Project.toml not found at: $JULIA_DIR"
   exit 1
 fi
 if [ ! -f "$VUE_DIR/package.json" ]; then
-  echo "ERROR: roman-credibility-viz/package.json not found at: $VUE_DIR"
+  echo "ERROR: package.json not found at: $VUE_DIR"
   exit 1
 fi
 
-# Check node_modules
+echo "  julia : $(command -v julia)"
+echo "  npm   : $(command -v npm)"
+echo ""
+
+# ── Install Vue deps if missing ───────────────────────────────────────────────
 if [ ! -d "$VUE_DIR/node_modules" ]; then
   echo "Installing Vue dependencies..."
   (cd "$VUE_DIR" && npm install)
@@ -49,12 +68,12 @@ fi
 JULIA_PID=""
 VUE_PID=""
 
-# ── Cleanup on exit (Ctrl+C or SIGTERM) ──────────────────────────────────────
+# ── Cleanup on Ctrl+C / SIGTERM ───────────────────────────────────────────────
 cleanup() {
   echo ""
   echo "Shutting down..."
-  [ -n "$JULIA_PID" ] && kill "$JULIA_PID" 2>/dev/null && echo "  Julia server stopped (PID $JULIA_PID)"
-  [ -n "$VUE_PID"   ] && kill "$VUE_PID"   2>/dev/null && echo "  Vue server stopped   (PID $VUE_PID)"
+  [ -n "$JULIA_PID" ] && kill "$JULIA_PID" 2>/dev/null && echo "  Julia stopped (PID $JULIA_PID)"
+  [ -n "$VUE_PID"   ] && kill "$VUE_PID"   2>/dev/null && echo "  Vue stopped   (PID $VUE_PID)"
   echo "Done."
   exit 0
 }
@@ -62,7 +81,7 @@ trap cleanup INT TERM
 
 # ── Start Julia backend ───────────────────────────────────────────────────────
 echo "▶  Starting Julia OHA server..."
-echo "   (First-run JIT warmup ~15–30s — watch for 'Listening on 0.0.0.0:8080')"
+echo "   (First-run JIT warmup ~15–30s — wait for 'Listening on 0.0.0.0:8080')"
 echo ""
 cd "$JULIA_DIR"
 julia --project=. src/server.jl &
@@ -81,5 +100,5 @@ echo "  Julia PID : $JULIA_PID"
 echo "  Vue PID   : $VUE_PID"
 echo ""
 
-# Wait for either process to exit (e.g., crash)
-wait -n 2>/dev/null || wait
+# Wait — if either exits unexpectedly, keep waiting for the other
+wait
