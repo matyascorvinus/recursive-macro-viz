@@ -369,6 +369,26 @@ const filteredCount = computed(() => filtered.value.length)
         <SliderControl v-model="params.h_floor"     :min="0.00" :max="0.15" :step="0.005"  label="h_{\rm floor}"       :decimals="3" />
         <SliderControl v-model="params.delta_trade" :min="0.00" :max="0.10" :step="0.005"  label="\delta_{\rm trade}"  :decimals="3" />
       </div>
+      <!-- Variable descriptions -->
+      <div class="param-hints">
+        <div class="hint">
+          <span class="hint-sym">β</span>
+          <span class="hint-text"><strong>Discount factor</strong> — government's patience. Low β = myopic ruler who prefers debasement today over credibility tomorrow. Julio-Claudian ≈ 0.82; Crisis dynasty ≈ 0.22.</span>
+        </div>
+        <div class="hint">
+          <span class="hint-sym">g</span>
+          <span class="hint-text"><strong>Fiscal pressure</strong> (spending gap ÷ GDP). Seigniorage must cover this; if g &gt; g* no low-inflation equilibrium exists. Antonine era ≈ 0.056; Crisis era ≈ 0.208.</span>
+        </div>
+        <div class="hint">
+          <span class="hint-sym">h<sub>floor</sub></span>
+          <span class="hint-text"><strong>Minimum debasement rate</strong> — minting technology floor. Even a credible emperor cannot purify coin below this level; clamps the sustainable commitment range.</span>
+        </div>
+        <div class="hint">
+          <span class="hint-sym">δ<sub>trade</sub></span>
+          <span class="hint-text"><strong>Trade-openness premium</strong> — extra benefit from maintaining fineness (foreign merchants accept only high-quality coin). Raises the credibility payoff; expands the sustainable set Ω*.</span>
+        </div>
+      </div>
+
       <div class="preset-row">
         <span class="preset-label">Presets:</span>
         <button class="preset-btn stable"   @click="applyPreset('augustan')">Augustan</button>
@@ -596,6 +616,36 @@ const filteredCount = computed(() => filtered.value.length)
   gap: 12px;
   margin-bottom: 14px;
 }
+.param-hints {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+.hint {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  background: var(--surface, #1e1c19);
+  border-radius: 6px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--border);
+}
+.hint-sym {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 32px;
+  flex-shrink: 0;
+  font-family: var(--font-math, serif);
+}
+.hint-text {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.hint-text strong { color: var(--dim); }
+
 .preset-row {
   display: flex;
   align-items: center;
