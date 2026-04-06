@@ -59,6 +59,128 @@ function handle_oha(req::HTTP.Request)
     end
 end
 
+function handle_fullmodel(req::HTTP.Request)
+    try
+        body    = JSON3.read(req.body)
+        β       = clamp(Float64(body.beta),        0.10, 0.99)
+        g       = clamp(Float64(body.g),           0.01, 0.30)
+        h_floor = clamp(Float64(body.h_floor),     0.00, 0.20)
+        δ_trade = clamp(Float64(body.delta_trade), 0.00, 0.15)
+
+        # ── 1. OHA: CE and S sets in (w, θ) space ────────────────────────────
+        ls_model    = ChangLSModel(; β = β)
+        oha_result  = solve_chang_oha(ls_model; maxiter = 80, verbose = false)
+
+        oha_block = Dict(
+            "ce_vertices"        => extract_vertices(oha_result.z_ce),
+            "s_vertices"         => extract_vertices(oha_result.z_s),
+            "ramsey_w"           => oha_result.ramsey_w,
+            "ramsey_theta"       => oha_result.ramsey_θ,
+            "ramsey_sustainable" => oha_result.ramsey_sustainable,
+            "converged"          => oha_result.converged,
+            "iterations"         => oha_result.iterations,
+        )
+
+        # ── 2. Laffer curve: h(1-h)M form, M=1 normalised ────────────────────
+        τ_max  = 0.25
+        M      = 1.0
+        pts    = laffer_curve_points(M; n = 200)
+        h_grid = [p[1] for p in pts]
+        s_vals = [p[2] for p in pts]
+        g_star = fiscal_threshold(τ_max, M)
+        bounds = h_bounds(g, τ_max, M)
+
+        laffer_block = Dict(
+            "h_grid"      => h_grid,
+            "seigniorage" => s_vals,
+            "h_star"      => 0.5,
+            "s_max"       => M / 4.0,
+            "g_star"      => g_star,
+            "g_line"      => g,
+            "feasible"    => !isnothing(bounds),
+            "h_lo"        => isnothing(bounds) ? NaN : bounds[1],
+            "h_hi"        => isnothing(bounds) ? NaN : bounds[2],
+        )
+
+        # ── 3. Calibration: historical arc + dynasty comparison ───────────────
+        raw_data  = roman_debasement_data()
+        dyn_betas = dynasty_discount_factors()
+
+        arc = [Dict(
+            "year"     => d.year,
+            "fineness" => d.fineness,
+            "h_t"      => d.fineness / 100.0,
+            "regime"   => String(d.regime),
+            "dynasty"  => d.label,
+        ) for d in raw_data]
+
+        β_thresh(dg) = min(0.99, 0.55 * (dg / 0.056)^0.25)
+
+        dynasties = [Dict(
+            "name"        => d.name,
+            "beta"        => d.β,
+            "g"           => d.start == -27 ? 0.056 :
+                             d.start == 235 ? 0.208 :
+                             d.start == 284 ? 0.167 :
+                             d.start == 193 ? 0.130 :
+                             d.start == 69  ? 0.065 : 0.072,
+            "sustainable" => d.β ≥ 0.55,
+            "years"       => [d.start, d.stop],
+        ) for d in dyn_betas]
+
+        periods = regime_periods()
+        bands = [Dict(
+            "name"   => p.name,
+            "start"  => p.start,
+            "stop"   => p.stop,
+            "regime" => String(p.regime),
+            "color"  => p.color,
+        ) for p in periods]
+
+        calibration_block = Dict(
+            "debasement_arc" => arc,
+            "dynasties"      => dynasties,
+            "regime_bands"   => bands,
+        )
+
+        # ── 4. Commodity money: D(Ω) in θ-space with melt + Gresham ──────────
+        fiat_base  = ChangFiatModel(; β = β, g = g)
+        cm_model   = CommodityMoneyModel(fiat_base; h_floor = h_floor,
+                                          δ_trade = δ_trade, gresham_rate = 0.5)
+        Ω_cm       = compute_omega(cm_model; maxiter = 200, verbose = false)
+        θ_lo, θ_hi = omega_bounds(Ω_cm)
+        n_sust     = count(Ω_cm)
+        sust_thetas = Ω_cm.θ_grid[Ω_cm.membership]
+
+        commodity_block = Dict(
+            "melt_binding"          => h_floor > 0.0,
+            "gresham_active"        => true,
+            "effective_h_floor"     => h_floor,
+            "sustainable_with_melt" => n_sust > 0,
+            "theta_min_cm"          => isnan(θ_lo) ? nothing : θ_lo,
+            "theta_max_cm"          => isnan(θ_hi) ? nothing : θ_hi,
+            "n_sustainable"         => n_sust,
+            "theta_grid_cm"         => length(sust_thetas) > 50
+                                       ? sust_thetas[1:5:end]
+                                       : sust_thetas,
+        )
+
+        # ── Assemble response ─────────────────────────────────────────────────
+        data = Dict(
+            "params"      => Dict("beta"=>β, "g"=>g, "h_floor"=>h_floor, "delta_trade"=>δ_trade),
+            "oha"         => oha_block,
+            "laffer"      => laffer_block,
+            "calibration" => calibration_block,
+            "commodity"   => commodity_block,
+        )
+        return HTTP.Response(200, CORS_HEADERS, JSON3.write(data))
+
+    catch e
+        err = Dict("error" => sprint(showerror, e))
+        return HTTP.Response(500, CORS_HEADERS, JSON3.write(err))
+    end
+end
+
 function handle_request(req::HTTP.Request)
     # CORS preflight
     req.method == "OPTIONS" && return HTTP.Response(204, CORS_HEADERS)
@@ -71,6 +193,11 @@ function handle_request(req::HTTP.Request)
     # OHA computation
     if req.method == "POST" && req.target == "/oha"
         return handle_oha(req)
+    end
+
+    # Full model computation
+    if req.method == "POST" && req.target == "/fullmodel"
+        return handle_fullmodel(req)
     end
 
     HTTP.Response(404, CORS_HEADERS, JSON3.write(Dict("error" => "not found")))
@@ -91,6 +218,7 @@ end
 println()
 println("Julia OHA server running → http://localhost:$PORT")
 println("  POST /oha   {\"beta\": 0.8}")
+println("  POST /fullmodel {\"beta\":0.8, \"g\":0.056, \"h_floor\":0.02, \"delta_trade\":0.0}")
 println("  GET  /health")
 println()
 

@@ -1,9 +1,69 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
+import * as d3 from 'd3'
+import SliderControl from '@/components/SliderControl.vue'
 import EquationCard from '@/components/EquationCard.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import type { FullModelResponse } from '@/types/fullmodel'
+import PanelOHA from '@/chapters/panels/PanelOHA.vue'
+import PanelLaffer from '@/chapters/panels/PanelLaffer.vue'
+import PanelDebAsementArc from '@/chapters/panels/PanelDebAsementArc.vue'
+import PanelDynastyPhase from '@/chapters/panels/PanelDynastyPhase.vue'
 
-// ── Equation catalog ──────────────────────────────────────────────────────────
+// ── Simulation state ──────────────────────────────────────────────────────────
+const params = reactive({ beta: 0.82, g: 0.056, h_floor: 0.02, delta_trade: 0.0 })
+const lastRunParams = ref<typeof params | null>(null)
+const result = ref<FullModelResponse | null>(null)
+const status = ref<'idle' | 'loading' | 'done' | 'error'>('idle')
+const errorMsg = ref('')
+
+const isStale = computed(() =>
+  lastRunParams.value !== null &&
+  JSON.stringify({ ...params }) !== JSON.stringify(lastRunParams.value)
+)
+
+const statusLabel = computed(() => {
+  if (status.value === 'loading') return 'Computing…'
+  if (status.value === 'error')   return `Error: ${errorMsg.value}`
+  if (status.value === 'done' && result.value)
+    return `Converged in ${result.value.oha.iterations} iterations`
+  return 'Ready'
+})
+
+// ── Dynasty presets ───────────────────────────────────────────────────────────
+function applyPreset(name: 'augustan' | 'crisis' | 'diocletian') {
+  const presets = {
+    augustan:   { beta: 0.82, g: 0.056, h_floor: 0.02, delta_trade: 0.00 },
+    crisis:     { beta: 0.22, g: 0.208, h_floor: 0.02, delta_trade: 0.05 },
+    diocletian: { beta: 0.36, g: 0.167, h_floor: 0.02, delta_trade: 0.03 },
+  }
+  Object.assign(params, presets[name])
+}
+
+// ── Run simulation ────────────────────────────────────────────────────────────
+async function runSimulation() {
+  status.value = 'loading'
+  errorMsg.value = ''
+  try {
+    const res = await fetch('http://localhost:8080/fullmodel', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ ...params }),
+    })
+    if (!res.ok) {
+      const err = await res.json()
+      throw new Error(err.error ?? `HTTP ${res.status}`)
+    }
+    result.value = await res.json() as FullModelResponse
+    lastRunParams.value = { ...params }
+    status.value = 'done'
+  } catch (e) {
+    status.value = 'error'
+    errorMsg.value = String(e)
+  }
+}
+
+// ── Equation catalog (unchanged from original) ────────────────────────────────
 interface Eq {
   latex: string
   tag: string
@@ -288,67 +348,125 @@ const filteredCount = computed(() => filtered.value.length)
 
 <template>
   <div class="chapter">
-    <h1 class="ch-title">Full Model Compendium</h1>
+    <h1 class="ch-title">Full Model — Live Simulation</h1>
 
     <ChapterIntro
-      overview="All equations from the Roman monetary credibility model in one place — from the Cagan seigniorage approximation used in chapters 2–5, to the exact L&S functional forms computed by the Julia backend, to the Roman calibration identities linking XRF silver data to model parameters."
+      overview="Run the complete Roman commodity-money model. Adjust parameters and click Run Simulation — the Julia OHA server computes CE/S sets, the Laffer curve, historical calibration paths, and the commodity-money sustainable set, then all panels update simultaneously."
       :keyIdeas="[
-        'Cagan approximation (Ch02–05): m(θ)=exp(−αθ), S(θ)=θ·exp(−αθ). Closed-form Laffer curve. Used for interactive sliders.',
-        'Credibility theory (Ch01–03): D(Ω) operator, SPE fixed point Ω*, credibility threshold β_thresh=(g/S_max)^{1/4}.',
-        'L&S exact model (Ch06, Julia): u=log, v=√m(m̄−m/2)/500, f(x)=180−(0.4x)². Full OHA computation gives CE and S sets.',
-        'Roman calibration (Ch04): h_t from XRF silver data, g_net from B150/B215 budgets, m̄ from CIRC_V scaled by fineness.',
+        'OHA (Phase Plane): CE and S sets in (w, θ) space — shows which welfare-promise pairs are self-enforcing.',
+        'Laffer (Seigniorage): h(1-h)·M curve with fiscal threshold g* — infeasible when g > g*.',
+        'Debasement Arc: 330-year fineness data with model h*(t) overlay and regime bands.',
+        'Dynasty Phase Plane: 6 dynasties in (β, g) space — sustainable vs. autarky.',
+        'Commodity Extension: D(Ω) sustainable set with melt constraint + Gresham\'s Law.',
       ]"
     />
 
-    <!-- Controls -->
-    <div class="controls-bar">
-      <div class="section-tabs">
-        <button v-for="s in SECTIONS" :key="s"
-          class="sec-tab"
-          :class="{ active: activeSection === s }"
-          @click="activeSection = s">
-          {{ s }}
-          <span v-if="s !== 'All'" class="sec-count">
-            {{ ALL_EQUATIONS.filter(e => e.section === s).length }}
-          </span>
+    <!-- ① Parameter panel -->
+    <div class="param-panel">
+      <div class="sliders-grid">
+        <SliderControl v-model="params.beta"        :min="0.10" :max="0.99" :step="0.01"   label="\beta"               :decimals="2" />
+        <SliderControl v-model="params.g"           :min="0.02" :max="0.25" :step="0.005"  label="g"                   :decimals="3" />
+        <SliderControl v-model="params.h_floor"     :min="0.00" :max="0.15" :step="0.005"  label="h_{\rm floor}"       :decimals="3" />
+        <SliderControl v-model="params.delta_trade" :min="0.00" :max="0.10" :step="0.005"  label="\delta_{\rm trade}"  :decimals="3" />
+      </div>
+      <div class="preset-row">
+        <span class="preset-label">Presets:</span>
+        <button class="preset-btn stable"   @click="applyPreset('augustan')">Augustan</button>
+        <button class="preset-btn collapse" @click="applyPreset('crisis')">Crisis</button>
+        <button class="preset-btn recommit" @click="applyPreset('diocletian')">Diocletian</button>
+        <span v-if="isStale" class="stale-badge">⟳ Parameters changed</span>
+        <button class="run-btn" :disabled="status === 'loading'" @click="runSimulation">
+          {{ status === 'loading' ? 'Computing…' : 'Run Simulation' }}
         </button>
       </div>
-      <div class="search-wrap">
-        <input
-          v-model="searchQuery"
-          class="search-input"
-          placeholder="Search equations…"
-          type="text"
-        />
-        <span class="eq-count">{{ filteredCount }} / {{ totalCount }}</span>
+    </div>
+
+    <!-- ② Status bar -->
+    <div class="status-bar" :class="status">
+      <span v-if="status === 'loading'" class="spinner" />
+      <span class="status-text">{{ statusLabel }}</span>
+      <span v-if="status === 'done' && result" class="convergence-badge"
+            :class="result.oha.converged ? 'ok' : 'warn'">
+        {{ result.oha.converged ? '✓ Converged' : '⚠ Did not converge' }}
+      </span>
+    </div>
+
+    <!-- Panels: shown only after first successful run -->
+    <template v-if="result">
+
+      <!-- ③ CE/S Phase Plane -->
+      <PanelOHA :result="result" />
+
+      <!-- ④ Seigniorage Laffer -->
+      <PanelLaffer :result="result" />
+
+      <!-- ⑤ 330-year Debasement Arc -->
+      <PanelDebAsementArc :result="result" />
+
+      <!-- ⑥ Dynasty Phase Diagram -->
+      <PanelDynastyPhase :result="result" :params="params" />
+
+    </template>
+
+    <div v-else class="run-prompt">
+      Click <strong>Run Simulation</strong> to compute the full model.
+    </div>
+
+    <!-- ⑦ Equation catalog (unchanged) -->
+    <div class="eq-catalog-section">
+      <h2 class="section-heading">Equation Compendium</h2>
+
+      <!-- Controls bar -->
+      <div class="controls-bar">
+        <div class="section-tabs">
+          <button v-for="s in SECTIONS" :key="s"
+            class="sec-tab"
+            :class="{ active: activeSection === s }"
+            @click="activeSection = s">
+            {{ s }}
+            <span v-if="s !== 'All'" class="sec-count">
+              {{ ALL_EQUATIONS.filter(e => e.section === s).length }}
+            </span>
+          </button>
+        </div>
+        <div class="search-wrap">
+          <input
+            v-model="searchQuery"
+            class="search-input"
+            placeholder="Search equations…"
+            type="text"
+          />
+          <span class="eq-count">{{ filteredCount }} / {{ totalCount }}</span>
+        </div>
+      </div>
+
+      <!-- Equation grid grouped by section -->
+      <div v-if="filtered.length === 0" class="empty-state">
+        No equations match "{{ searchQuery }}"
+      </div>
+
+      <div v-for="grp in grouped" :key="grp.section" class="section-group">
+        <h2 class="group-title">
+          <span class="group-tag">{{ grp.section }}</span>
+          <span class="group-bar" />
+          <span class="group-count">{{ grp.eqs.length }} equation{{ grp.eqs.length !== 1 ? 's' : '' }}</span>
+        </h2>
+        <div class="eq-grid">
+          <EquationCard
+            v-for="eq in grp.eqs"
+            :key="eq.tag"
+            :latex="eq.latex"
+            :tag="eq.tag"
+            :label="eq.label"
+            :purpose="eq.purpose"
+            :intuition="eq.intuition"
+            :notation="eq.notation"
+            :color="eq.color"
+          />
+        </div>
       </div>
     </div>
 
-    <!-- Equation grid grouped by section -->
-    <div v-if="filtered.length === 0" class="empty-state">
-      No equations match "{{ searchQuery }}"
-    </div>
-
-    <div v-for="grp in grouped" :key="grp.section" class="section-group">
-      <h2 class="group-title">
-        <span class="group-tag">{{ grp.section }}</span>
-        <span class="group-bar" />
-        <span class="group-count">{{ grp.eqs.length }} equation{{ grp.eqs.length !== 1 ? 's' : '' }}</span>
-      </h2>
-      <div class="eq-grid">
-        <EquationCard
-          v-for="eq in grp.eqs"
-          :key="eq.tag"
-          :latex="eq.latex"
-          :tag="eq.tag"
-          :label="eq.label"
-          :purpose="eq.purpose"
-          :intuition="eq.intuition"
-          :notation="eq.notation"
-          :color="eq.color"
-        />
-      </div>
-    </div>
   </div>
 </template>
 
@@ -462,5 +580,87 @@ const filteredCount = computed(() => filtered.value.length)
   .eq-grid { grid-template-columns: 1fr; }
   .controls-bar { flex-direction: column; }
   .search-input { width: 100%; }
+}
+
+/* Parameter panel */
+.param-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.preset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.preset-label { font-size: 11px; color: var(--muted); }
+.preset-btn {
+  font-size: 11px; padding: 5px 12px; border-radius: 99px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--muted); cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  font-family: var(--font-sans);
+}
+.preset-btn.stable:hover   { background: var(--stable);   color: #000; }
+.preset-btn.collapse:hover { background: var(--collapse);  color: #fff; }
+.preset-btn.recommit:hover { background: var(--recommit);  color: #000; }
+.stale-badge {
+  font-size: 11px; color: var(--yellow); margin-left: 8px;
+}
+.run-btn {
+  margin-left: auto; padding: 7px 20px;
+  background: var(--accent); color: #fff; border: none;
+  border-radius: var(--radius); font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: var(--font-sans);
+  transition: opacity 0.15s;
+}
+.run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Status bar */
+.status-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 14px; border-radius: var(--radius);
+  font-size: 12px; margin-bottom: 20px;
+  background: var(--panel); border: 1px solid var(--border);
+}
+.status-bar.loading { border-color: var(--cyan); }
+.status-bar.error   { border-color: #e57373; }
+.status-bar.done    { border-color: var(--green, #4caf50); }
+.status-text { color: var(--muted); }
+.convergence-badge { padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+.convergence-badge.ok   { background: color-mix(in srgb, #4caf50 20%, transparent); color: #4caf50; }
+.convergence-badge.warn { background: color-mix(in srgb, #ff9800 20%, transparent); color: #ff9800; }
+.spinner {
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid var(--border); border-top-color: var(--cyan);
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.run-prompt {
+  text-align: center; color: var(--dim); font-size: 13px;
+  padding: 48px 0; border: 1px dashed var(--border);
+  border-radius: var(--radius); margin-bottom: 32px;
+}
+.panels-placeholder {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 32px;
+  font-size: 12px; color: var(--muted);
+}
+.eq-catalog-section { margin-top: 48px; }
+.section-heading {
+  font-size: 14px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--accent);
+  margin-bottom: 20px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
 }
 </style>
