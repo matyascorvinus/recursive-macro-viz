@@ -32,9 +32,17 @@ export interface LafferBlock {
 export interface DebAsementPoint {
   year: number
   fineness: number
-  h_t: number
   regime: 'stable' | 'erosion' | 'collapse' | 'recommit'
   dynasty: string
+}
+
+export interface ModelPathPoint {
+  year: number
+  fineness: number
+  h: number
+  g: number
+  beta: number
+  regime: string
 }
 
 export interface DynastyPoint {
@@ -55,6 +63,7 @@ export interface RegimeBand {
 
 export interface CalibrationBlock {
   debasement_arc: DebAsementPoint[]
+  model_path: ModelPathPoint[]
   dynasties: DynastyPoint[]
   regime_bands: RegimeBand[]
 }

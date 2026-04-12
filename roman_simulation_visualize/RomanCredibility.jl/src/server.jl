@@ -109,24 +109,67 @@ function handle_fullmodel(req::HTTP.Request)
         arc = [Dict(
             "year"     => d.year,
             "fineness" => d.fineness,
-            "h_t"      => d.fineness / 100.0,
             "regime"   => String(d.regime),
             "dynasty"  => d.label,
         ) for d in raw_data]
 
         β_thresh(dg) = min(0.99, 0.55 * (dg / 0.056)^0.25)
 
+        # Dynasty g-values lookup
+        dyn_g = Dict(
+            -27 => 0.056, 69 => 0.065, 96 => 0.072,
+            193 => 0.130, 235 => 0.208, 284 => 0.167,
+        )
+
         dynasties = [Dict(
             "name"        => d.name,
             "beta"        => d.β,
-            "g"           => d.start == -27 ? 0.056 :
-                             d.start == 235 ? 0.208 :
-                             d.start == 284 ? 0.167 :
-                             d.start == 193 ? 0.130 :
-                             d.start == 69  ? 0.065 : 0.072,
+            "g"           => get(dyn_g, d.start, 0.072),
             "sustainable" => d.β ≥ 0.55,
             "years"       => [d.start, d.stop],
         ) for d in dyn_betas]
+
+        # ── Model-predicted h*(t): Laffer equilibrium selection per dynasty ──
+        τ_max = 0.25
+        M     = 1.0
+        g_path = fiscal_pressure_path(-27, 305;
+                     g0 = g, plague_shock = 0.10,
+                     crisis_shock = 0.20, reform_relief = 0.14)
+
+        model_path = Vector{Dict{String,Any}}()
+        for pt in g_path
+            yr = pt.year
+            # Find dynasty β for this year
+            β_yr = 0.50  # default
+            for d in dyn_betas
+                if d.start ≤ yr ≤ d.stop
+                    β_yr = d.β
+                    break
+                end
+            end
+            # Compute equilibrium h from Laffer curve
+            bounds = h_bounds(pt.g, τ_max, M)
+            if isnothing(bounds)
+                # Infeasible: g > g*, collapse — use near-total debasement
+                h_model = 0.95
+            elseif β_yr ≥ β_thresh(pt.g)
+                # Sustainable: select low-debasement equilibrium
+                h_model = bounds[1]
+            else
+                # Not sustainable: select high-debasement equilibrium
+                h_model = bounds[2]
+            end
+            # Fineness = (1 - h) × 100
+            fineness_model = (1.0 - h_model) * 100.0
+            push!(model_path, Dict(
+                "year"     => yr,
+                "fineness" => fineness_model,
+                "h"        => h_model,
+                "g"        => pt.g,
+                "beta"     => β_yr,
+                "regime"   => String(pt.regime),
+            ))
+        end
 
         periods = regime_periods()
         bands = [Dict(
@@ -139,6 +182,7 @@ function handle_fullmodel(req::HTTP.Request)
 
         calibration_block = Dict(
             "debasement_arc" => arc,
+            "model_path"     => model_path,
             "dynasties"      => dynasties,
             "regime_bands"   => bands,
         )

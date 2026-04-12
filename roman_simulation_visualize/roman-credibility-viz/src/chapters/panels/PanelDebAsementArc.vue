@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import * as d3 from 'd3'
-import type { FullModelResponse, DebAsementPoint } from '@/types/fullmodel'
+import type { FullModelResponse, ModelPathPoint } from '@/types/fullmodel'
 
 const props = defineProps<{ result: FullModelResponse }>()
 
@@ -10,26 +10,31 @@ const mg = { top: 20, right: 24, bottom: 44, left: 52 }
 const iW = W - mg.left - mg.right
 const iH = H - mg.top - mg.bottom
 
-const arc   = computed(() => props.result.calibration.debasement_arc)
-const bands = computed(() => props.result.calibration.regime_bands)
+const arc       = computed(() => props.result.calibration.debasement_arc)
+const modelPath = computed(() => props.result.calibration.model_path)
+const bands     = computed(() => props.result.calibration.regime_bands)
 
 const xS = computed(() => d3.scaleLinear().domain([-27, 305]).range([0, iW]))
 const yS = computed(() => d3.scaleLinear().domain([0, 105]).range([iH, 0]))
 
-// Historical scatter dots
+// Historical scatter dots (observed XRF data)
 const dots = computed(() => arc.value.map(d => ({
   ...d,
   cx: xS.value(d.year),
   cy: yS.value(d.fineness),
 })))
 
-// Model h*(t) line — h_t * 100 as fineness proxy
+// Model h*(t) line — Laffer equilibrium selection per dynasty (β, g)
 const modelLinePath = computed(() => {
-  const line = d3.line<DebAsementPoint>()
+  const pts = modelPath.value
+  if (!pts || pts.length === 0) return ''
+  // Sample every 5 years for a smooth but not overly dense line
+  const sampled = pts.filter((_, i) => i % 5 === 0 || i === pts.length - 1)
+  const line = d3.line<ModelPathPoint>()
     .x(d => xS.value(d.year))
-    .y(d => yS.value(d.h_t * 100))
+    .y(d => yS.value(d.fineness))
     .curve(d3.curveMonotoneX)
-  return line(arc.value) ?? ''
+  return line(sampled) ?? ''
 })
 
 const REGIME_COLORS: Record<string, string> = {
@@ -60,7 +65,7 @@ function hideTip() { tooltip.value.visible = false }
 <template>
   <div class="panel">
     <h2 class="panel-title">330-year Debasement Arc</h2>
-    <p class="panel-sub">Historical XRF fineness (dots) vs. model h*(t) (dashed). Phase bands: Stable → Erosion → Collapse → Recommitment.</p>
+    <p class="panel-sub">Historical XRF fineness (dots) vs. model-predicted fineness (dashed) from Laffer equilibrium selection given each dynasty's (β, g). Phase bands: Stable → Erosion → Collapse → Recommitment.</p>
     <div style="position:relative">
       <svg :width="W" :height="H">
         <g :transform="`translate(${mg.left},${mg.top})`">
@@ -75,7 +80,7 @@ function hideTip() { tooltip.value.visible = false }
           <!-- Grid -->
           <line v-for="t in yTicks" :key="t.v" :x1="0" :x2="iW" :y1="t.y" :y2="t.y" stroke="var(--border)" stroke-width="0.5"/>
           <!-- Model h*(t) dashed line -->
-          <path :d="modelLinePath" fill="none" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="6,3" opacity="0.5"/>
+          <path :d="modelLinePath" fill="none" stroke="#ff8a65" stroke-width="2.5" stroke-dasharray="8,4" opacity="0.9"/>
           <!-- Historical dots -->
           <circle v-for="d in dots" :key="d.year"
             :cx="d.cx" :cy="d.cy" r="5"
@@ -119,7 +124,7 @@ function hideTip() { tooltip.value.visible = false }
         {{ regime }}
       </span>
       <span class="leg-item">
-        <span class="swatch dashed" /> model h*(t)
+        <span class="swatch dashed" /> model h*(t) — Laffer eq.
       </span>
     </div>
   </div>
@@ -138,5 +143,5 @@ function hideTip() { tooltip.value.visible = false }
 .legend { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
 .leg-item { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
 .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
-.swatch.dashed { background: none; border-bottom: 2px dashed var(--text); opacity: 0.5; border-radius: 0; }
+.swatch.dashed { background: none; border-bottom: 2px dashed #ff8a65; opacity: 0.9; border-radius: 0; }
 </style>
