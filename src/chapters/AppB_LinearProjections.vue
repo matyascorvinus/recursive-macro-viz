@@ -306,7 +306,7 @@ const obsDisplaySlice = computed(() => {
           description="Forward algorithm: predict (multiply by P') then update (weight by emission Q_j) then normalise. Exact analogue of the Kalman filter for discrete hidden states."
           purpose="The Kalman filter update step: revises the state estimate after observing new data."
           intuition="The innovation y_t - Gμ_{t|t-1} is the 'surprise' in the new observation. The Kalman gain K_t = Σ_{t|t-1}G'(GΣG'+R)^{-1} determines how much this surprise shifts the state estimate. Higher measurement noise (R) → lower K → less updating. This is Bayesian inference made recursive."
-          notation="K_t — Kalman gain matrix; Σ — state covariance; G — measurement matrix; R — measurement noise covariance; innovation = y_t - G·μ_{t|t-1}"
+          notation="K_t — Kalman gain matrix; Σ — state covariance; G — measurement matrix; R — measurement noise covariance; y_t - G\mu_{t|t-1} — innovation (forecast error of the observation)"
         />
       </div>
     </section>

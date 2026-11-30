@@ -375,8 +375,9 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
       <p class="section-desc">
         When households face a borrowing constraint c<sub>1</sub> ≤ y<sub>1</sub> + ā, shifting taxes to the future
         (reducing τ<sub>1</sub>) raises disposable income today and relaxes the constraint —
-        consumption rises above the unconstrained RE benchmark. The gap between the constrained (red)
-        and unconstrained (grey) c<sub>1</sub> shows the RE breakdown.
+        constrained consumption rises toward the unconstrained RE benchmark (it can never exceed it). Ricardian
+        equivalence fails only while the constraint binds: the gap between the constrained (red)
+        and unconstrained (grey) c<sub>1</sub> shows the breakdown.
       </p>
 
       <div class="eq-row">
@@ -385,11 +386,17 @@ const curConY = computed(() => bcYSc.value(c1Con.value))
           label="Borrowing constraint"
           :highlight="true"
           :color="colors.magenta"
+          purpose="Replaces the natural borrowing limit with an ad hoc one: period-1 consumption cannot exceed disposable income plus a borrowing allowance ā."
+          intuition="Ricardian equivalence (Proposition 1) needs only the present value of taxes to matter, which is true under the natural debt limit. With this tighter constraint the timing of taxes matters whenever the constraint binds. Cutting τ_1 and financing it with debt raises y_1 = w_1 − τ_1 and relaxes the constraint, so c_1 rises even though lifetime wealth is unchanged. If the constraint is slack before and after the tax change, equivalence survives (the restricted Proposition 2)."
+          notation="c_1 — period-1 consumption; y_1 — period-1 disposable income w_1 − τ_1; \bar{a} — maximum period-1 borrowing"
         />
         <EquationCard
           :latex="'c_1^{\\text{con}} = \\min\\!\\left(c_1^{\\text{unc}},\\; y_1 + \\bar{a}\\right)'"
           label="Constrained optimum"
           :color="colors.cyan"
+          purpose="The household's period-1 choice under the borrowing limit: the Ricardian optimum if it is affordable, otherwise the corner where the limit binds."
+          intuition="With log utility and β = 1 as in this panel, c_1^unc is half of after-tax lifetime wealth, so it does not depend on how G_1 is financed. While y_1 + ā < c_1^unc, consumption sits at the corner and moves one-for-one with a cut in τ_1, a marginal propensity to consume of 1 out of the tax cut. Once the debt-financed cut is large enough for the constraint to stop binding, c_1 stays flat at c_1^unc: the red curve meets the grey one and Ricardian equivalence returns. Whatever wealth is left goes to period-2 consumption."
+          notation="c_1^{\text{con}} — period-1 consumption under the borrowing limit; c_1^{\text{unc}} — unconstrained (Ricardian) period-1 consumption; y_1 — period-1 disposable income; \bar{a} — borrowing limit"
         />
       </div>
 

@@ -1,0 +1,167 @@
+{
+ "0": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Expected discounted lifetime utility of a consumer with discount factor β. It is the objective of the savings problem that runs through the whole book."
+ },
+ "1": {
+  "orig": "A_{t+1} = R_{t+1} (A_t + ",
+  "explanation": "Budget constraint of the savings problem: assets carried into next period equal this period's assets plus income minus consumption, grossed up by the return R. It links today's consumption choice to tomorrow's wealth."
+ },
+ "2": {
+  "orig": "\\beta E_t R_{t+1} \\frac{u",
+  "explanation": "Consumption Euler inequality: the discounted, return-weighted ratio of marginal utilities is at most one, with equality whenever the borrowing limit does not bind. The book calls it the common ancestor of macroeconomic theory."
+ },
+ "3": {
+  "orig": "E_t c_{t+1} = c_t",
+  "explanation": "With quadratic utility and βR = 1 the Euler equation says expected future consumption equals current consumption, so consumption is a martingale (Hall's random-walk result)."
+ },
+ "4": {
+  "orig": "c_t = \\left[\\frac{r}{1+r}",
+  "explanation": "Permanent income rule of the linear-quadratic model: consumption equals the annuity value of financial assets plus the expected present value of future labor income."
+ },
+ "5": {
+  "orig": "U_c(l) = \\beta U_c(l+1) [",
+  "latex": "U_c(t) = \\beta U_c(t+1) \\left[F_k(t+1) + (1-\\delta)\\right]",
+  "explanation": "Growth-model Euler equation with leisure: today's marginal utility of consumption equals discounted tomorrow's marginal utility times the gross return on capital, the marginal product net of depreciation."
+ },
+ "6": {
+  "orig": "\\rho + \\delta = f'(\\bar{k",
+  "latex": "\\rho + \\delta = f'(k)",
+  "explanation": "Steady-state version of the growth Euler equation: the net marginal product of capital equals the rate of time preference plus depreciation. It pins down the 'augmented Golden rule' capital-labor ratio."
+ },
+ "7": {
+  "orig": "U_c(l) = \\beta U_c(l+1) [",
+  "latex": "U_c(t) = \\beta U_c(t+1) \\left[F_k(t+1)(1-\\tau_{k,t+1}) + (1-\\delta)\\right]",
+  "explanation": "Household Euler equation when capital income is taxed at rate τ_k: only the after-tax marginal product of capital enters the return that rewards saving."
+ },
+ "8": {
+  "orig": "\\rho + \\delta = (1 - \\tau",
+  "latex": "\\rho + \\delta = (1 - \\tau_k) f'(k)",
+  "explanation": "Steady state with a constant capital tax: the after-tax marginal product must cover ρ + δ, so taxing capital lowers the steady-state capital-labor ratio."
+ },
+ "9": {
+  "orig": "W_c(l) = \\beta W_c(l+1) [",
+  "latex": "W_c(t) = \\beta W_c(t+1) \\left[F_k(t+1) + (1-\\delta)\\right]",
+  "explanation": "Euler equation for the Ramsey planner, written with the pseudo-utility W in place of U. Combined with the household's Euler equation it delivers the Chamley-Judd zero limiting capital tax."
+ },
+ "10": {
+  "orig": "W(s_t, k_t) = U(s_t, k_t)",
+  "latex": "W(c_t, \\ell_t) = U(c_t, \\ell_t) + \\Phi \\left[U_c(t)\\, c_t - U_\\ell(t)\\,(1-\\ell_t)\\right]",
+  "explanation": "Pseudo-utility of the primal Ramsey problem: ordinary utility plus Φ times the household's implementability term, where Φ is the multiplier on the government's intertemporal budget constraint."
+ },
+ "12": {
+  "orig": "E_t \\beta \\frac{u'(c_{t+1",
+  "explanation": "Euler equation for pricing a stock: the stochastic discount factor times the gross return (next price plus dividend over today's price) has conditional expectation one."
+ },
+ "13": {
+  "orig": "E_t \\beta \\frac{u'(c_{t+1",
+  "explanation": "The consumption Euler equation holds for every traded asset j, so each gross return, weighted by the intertemporal marginal rate of substitution, has expected value one."
+ },
+ "14": {
+  "orig": "m_{t+1,t} = \\beta \\frac{u",
+  "explanation": "Defines the stochastic discount factor as the discounted ratio of next period's to this period's marginal utility of consumption."
+ },
+ "15": {
+  "orig": "E_t m_{t+1,t} R_{j,t+1} =",
+  "explanation": "Compact asset pricing restriction: for every asset, the expected product of the stochastic discount factor and the gross return equals one."
+ },
+ "17": {
+  "orig": "q_t = E_t (m_{t+1,t} a_{t",
+  "explanation": "Pricing formula: an asset's price equals the expected value of its payoff weighted by the stochastic discount factor, which is why m is called a discount factor."
+ },
+ "18": {
+  "orig": "\\frac{R_f}{E_t m_{t+1,t}}",
+  "explanation": "Hansen-Jagannathan type bound: the price of risk, the ratio of the standard deviation to the mean of the stochastic discount factor, limits how much expected payoff can exceed its risk-free valuation. Data on returns thus restrict the volatility of m."
+ },
+ "19": {
+  "orig": "\\beta E_t R_{t+1} \\frac{u",
+  "explanation": "The consumption Euler inequality restated: households at a borrowing limit satisfy it with strict inequality, so only unconstrained households price assets."
+ },
+ "20": {
+  "orig": "c_t = f(A_t, s_t)",
+  "explanation": "Recursive solution for consumption: optimal consumption is a time-invariant function of the state, current assets and the Markov state s."
+ },
+ "21": {
+  "orig": "A_{t+1} = g(A_t, s_t)",
+  "explanation": "Companion policy function: next period's assets are a time-invariant function of current assets and the Markov state."
+ },
+ "22": {
+  "orig": "c = f(A, s)",
+  "explanation": "Stationary consumption policy obtained from the Bellman equation of the savings problem, written without time subscripts."
+ },
+ "23": {
+  "orig": "A' = g(A, s)",
+  "explanation": "Stationary asset accumulation policy from the same Bellman equation: next period's assets as a function of today's assets and shock."
+ },
+ "24": {
+  "orig": "v(A_0) = \\sum_s V(A_0, s)",
+  "explanation": "Ex ante value of the savings problem: the value function averaged over the initial distribution of the Markov state before it is drawn."
+ },
+ "25": {
+  "orig": "v(\\epsilon) = \\sum_{s_0} ",
+  "explanation": "Ex ante value of an arbitrary history-dependent consumption plan σ, computed by summing discounted utility over all histories weighted by their probabilities.",
+  "latex": "v(c) = \\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t u\\left(\\sigma_t\\left(s^t\\right)\\right) \\pi_t\\left(s^t\\right)"
+ },
+ "26": {
+  "orig": "v = \\sum_{s_0} \\left[u\\le",
+  "explanation": "Recursive split of a plan's value: today's state-contingent utility plus discounted continuation values, averaged over the initial state. Continuation values w summarize the future."
+ },
+ "27": {
+  "orig": "v = \\max_{c_{s_0}, w_{s_0",
+  "explanation": "Bellman equation in promised values: the optimal ex ante value maximizes over state-contingent consumption and continuation values, subject to the agent's trading constraints. This is 'dynamic programming squared'."
+ },
+ "28": {
+  "orig": "c_s = f(v, s)",
+  "explanation": "Consumption policy in the promised-value formulation: consumption depends on the promised value v and the current state."
+ },
+ "29": {
+  "orig": "w_s = g(v, s)",
+  "explanation": "Continuation-value policy: next period's promised value depends on today's promised value and the realized state, which encodes history dependence."
+ },
+ "30": {
+  "orig": "P(v) = \\max_{c_s, w_s} \\l",
+  "explanation": "Principal's Bellman equation: the planner's value of delivering promised value v equals expected endowment minus consumption plus the discounted value of continuation promises."
+ },
+ "31": {
+  "orig": "u(c_s) + \\beta w_s \\geq u",
+  "explanation": "Participation constraint: in each state the contract must give the household at least what it gets by consuming its endowment and reverting to autarky. It limits risk sharing when commitment is one-sided."
+ },
+ "32": {
+  "orig": "u(c_s) + \\beta w_s \\geq u",
+  "explanation": "Truth-telling constraint: a household in state s must prefer reporting s to claiming any other state r, so the contract is incentive compatible under private information."
+ },
+ "add": [
+  {
+   "after": 4,
+   "tag": "1.3.6",
+   "page": "46",
+   "section": "Section 1.3.3: Complete markets, insurance, and the distribution of wealth",
+   "latex": "Q(s_{t+1} \\mid s_t) = \\beta \\frac{u'\\left(c^i_{t+1}(s_{t+1})\\right)}{u'\\left(c^i_t(s_t)\\right)} \\pi(s_{t+1} \\mid s_t)",
+   "explanation": "First-order condition for trading one-period state-contingent claims: the price of consumption in state s_{t+1} equals each household's discounted marginal rate of substitution times the transition probability. Summing over states recovers the Euler equation (1.3.3)."
+  },
+  {
+   "after": 4,
+   "tag": "1.3.7",
+   "page": "46",
+   "section": "Section 1.3.3: Complete markets, insurance, and the distribution of wealth",
+   "latex": "Q(s_{t+1} \\mid s_t) = \\beta \\pi(s_{t+1} \\mid s_t)",
+   "explanation": "With no aggregate risk, complete markets let households fully insure, so consumption is constant and state-contingent prices equal the discount factor times the transition probability."
+  },
+  {
+   "after": 21,
+   "tag": "1.4.2",
+   "page": "56",
+   "section": "Section 1.4: Recursive methods",
+   "latex": "V(A, s) = \\max_{c, A'} \\left\\{ u(c) + \\beta E\\left[V(A', s') \\mid s\\right] \\right\\}",
+   "explanation": "Bellman equation of the savings problem: the value of assets A in Markov state s is the best current utility plus discounted expected next-period value, subject to A′ = R(A + y − c) and y = y(s)."
+  },
+  {
+   "after": 25,
+   "tag": "1.4.6",
+   "page": "60",
+   "section": "Section 1.4.4: History dependence and 'dynamic programming squared'",
+   "latex": "v(c) = \\sum_{s_0} \\left[ u\\left(c_0(s_0)\\right) + \\beta v\\left(c|_{s_0}\\right) \\right] \\pi_0(s_0)",
+   "explanation": "Recursive representation of an allocation's ex ante value: utility of time-0 consumption plus the discounted continuation value v(c|s₀) of the continuation allocation, averaged over the initial state."
+  }
+ ]
+}

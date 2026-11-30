@@ -1,0 +1,208 @@
+{
+  "4": {
+    "orig": "f(\\tau) = \\begin{cases} \\",
+    "latex": "\\ell(\\tau) = \\begin{cases} \\frac{\\alpha}{1-\\tau} & \\text{if } \\tau \\in [0,\\, 1-\\alpha]; \\\\ 1 & \\text{if } \\tau > 1-\\alpha. \\end{cases}"
+  },
+  "5": {
+    "orig": "W^*(\\tau) = f(\\tau) + \\lo",
+    "latex": "W^c(\\tau) = \\ell(\\tau) + \\log\\{\\alpha + (1-\\tau)[1-\\ell(\\tau)]\\} + \\log\\{\\alpha + \\tau[1-\\ell(\\tau)]\\}"
+  },
+  "7": {
+    "orig": "v = (1 - \\delta) r(x, x, ",
+    "explanation": "Promise-keeping in the APS Bellman approach: the government's value v splits into a (1−δ)-weighted current return plus a δ-weighted continuation value v₁ for following the prescribed action.",
+    "latex": "v = (1 - \\delta) u(x, x, y) + \\delta v_1"
+  },
+  "8": {
+    "orig": "v \\geq (1 - \\delta) r(x, ",
+    "explanation": "Incentive constraint: following the prescribed action y must be worth at least as much as any deviation η, which earns the deviation return now and the punishment continuation value v₂ afterwards.",
+    "latex": "v \\geq (1 - \\delta) u(x, x, \\eta) + \\delta v_2, \\quad \\forall \\eta \\in Y"
+  },
+  "11": {
+    "orig": "V_g(\\vec{x}, \\vec{y}) = \\",
+    "explanation": "The government's payoff from a whole path of private and government actions: a normalized discounted sum of one-period returns r(x_t, y_t), scaled so that values share the units of r."
+  },
+  "15": {
+    "orig": "V_g(\\vec{x}, \\vec{y}) = (",
+    "explanation": "Recursive form of the government's payoff: today's return weighted by 1−δ plus δ times the value of the continuation path, which is the basis for dynamic programming squared."
+  },
+  "16": {
+    "orig": "(x_t, y_t) \\in C",
+    "explanation": "Each period's outcome must be a competitive equilibrium: the private action x_t and government action y_t lie in the set C of feasible competitive pairs."
+  },
+  "20": {
+    "orig": "\\hat{v} = (1 - \\delta) r(",
+    "latex": "\\tilde v = (1-\\delta)\\, r(\\tilde x, \\tilde y) + \\delta \\tilde v \\geq (1-\\delta)\\, r(\\tilde x, \\eta) + \\delta v^N",
+    "explanation": "Trigger-strategy condition: repeating the better-than-Nash outcome yields ṽ, which must beat a one-shot deviation followed by permanent reversion to the Nash value v^N."
+  },
+  "22": {
+    "orig": "(1 - \\delta) r(x, y) + \\d",
+    "latex": "(1-\\delta)\\, r(x,y) + \\delta v_1 \\geq (1-\\delta)\\, r(x,\\eta) + \\delta v_2 \\quad \\forall\\, \\eta \\in Y",
+    "explanation": "Incentive constraint for admissibility: adhering to y with continuation v₁ must be at least as good as deviating to any η and receiving continuation value v₂."
+  },
+  "24": {
+    "orig": "(1 - \\delta) r(x, y) + \\d",
+    "latex": "(1-\\delta)\\, r(x,y) + \\delta w_1 \\geq (1-\\delta)\\, r(x,\\eta) + \\delta w_2, \\quad \\forall\\, \\eta \\in Y",
+    "explanation": "Admissibility with respect to a candidate set W: continuation values w₁ for adhering and w₂ for deviating, drawn from W, must make adherence to y weakly optimal."
+  },
+  "26": {
+    "orig": "Q = T(Q)",
+    "explanation": "The McCall search Bellman equation written as a fixed point of an operator T; the B operator on sets of values is introduced as its analogue for credible policy."
+  },
+  "27": {
+    "orig": "\\max_{y \\in Y: (x,y) \\in ",
+    "latex": "\\max_{\\eta \\in Y} r(\\tilde x, \\eta) - r(\\tilde x, \\tilde y) \\leq \\frac{\\delta}{1-\\delta}(\\tilde v - v^N)",
+    "explanation": "Equivalent form of the trigger-strategy condition: the best one-period gain from deviating cannot exceed the discounted loss δ/(1−δ)(ṽ − v^N) from reverting to Nash forever."
+  },
+  "28": {
+    "orig": "w = (1 - \\delta) r(x_t, y",
+    "latex": "w = (1-\\delta)\\, r(x,y) + \\delta w_1 \\geq (1-\\delta)\\, r(x,\\eta) + \\delta w_2 \\quad \\forall \\eta \\in Y"
+  },
+  "29": {
+    "orig": "w_1 = (1 - \\delta) r(\\hat",
+    "latex": "w_1 = (1-\\delta)\\, r(\\tilde x, \\tilde y) + \\delta \\tilde w_1 \\geq (1-\\delta)\\, r(\\tilde x, \\eta) + \\delta \\tilde w_2, \\quad \\forall\\, \\eta \\in Y"
+  },
+  "30": {
+    "orig": "\\overline{v}_1 = \\max_{(x",
+    "latex": "\\overline{w}_1 = \\max_{(x,y) \\in C} (1-\\delta)\\, r(x,y) + \\delta \\overline{w}_0"
+  },
+  "31": {
+    "orig": "(1 - \\delta) r(x, y) + \\d",
+    "latex": "(1-\\delta)\\, r(x,y) + \\delta \\overline{w}_0 \\geq (1-\\delta)\\, r(x,\\eta) + \\delta \\underline{w}_0 \\quad \\text{for all } \\eta \\in Y"
+  },
+  "32": {
+    "orig": "\\underline{v}_1 = \\min_{(",
+    "latex": "\\underline{w}_1 = \\min_{(x,y) \\in C;\\, (w_1,w_2) \\in [\\underline{w}_0, \\overline{w}_0]^2} (1-\\delta)\\, r(x,y) + \\delta w_1"
+  },
+  "33": {
+    "orig": "\\underline{v} = \\min \\lef",
+    "latex": "\\underline{v} = \\min_{y,v} \\left\\{ (1-\\delta)\\, r(h(y),y) + \\delta v \\right\\} = (1-\\delta) r(h(\\tilde y), \\tilde y) + \\delta \\tilde v",
+    "explanation": "Defines the worst subgame perfect value: minimize current plus discounted continuation value over government actions and equilibrium continuation values, attained at outcome (h(ỹ), ỹ) and continuation ṽ."
+  },
+  "34": {
+    "orig": "(1-\\delta) \\, r(h(g), g) ",
+    "latex": "(1-\\delta)\\, r(h(y),y) + \\delta v \\geq (1-\\delta)\\, r(h(y),\\eta) + \\delta \\underline{v} \\quad \\text{for all } \\eta \\in Y",
+    "explanation": "Incentive constraint for the worst equilibrium: the worst value itself serves as the punishment, so adhering must beat any deviation η followed by restarting at v̲."
+  },
+  "35": {
+    "orig": "v_1 \\in R \\text{ is given",
+    "latex": "\\begin{aligned} v_1 &\\in \\mathbb{R} \\text{ is given} \\\\ x_t &= z^h(v_t) \\\\ y_t &= z^g(v_t) \\\\ v_{t+1} &= \\mathcal{V}(v_t, x_t, y_t) \\end{aligned}",
+    "explanation": "A recursive strategy: a given initial promised value v₁ determines the private action, the government action, and next period's promised value through the functions z^h, z^g and 𝒱."
+  },
+  "36": {
+    "orig": "v = (1-\\delta) r\\left[z^h",
+    "latex": "\\begin{aligned} v &= (1-\\delta) r\\left[z^h(v), z^g(v)\\right] + \\delta \\mathcal{V}\\left[v, z^h(v), z^g(v)\\right] \\\\ &\\geq (1-\\delta) r\\left[z^h(v), \\eta\\right] + \\delta \\mathcal{V}\\left[v, z^h(v), \\eta\\right] \\end{aligned}",
+    "explanation": "Subgame perfection for recursive strategies: the promised value v is delivered by the prescribed outcome and continuation, and no deviation η with its continuation value is better."
+  },
+  "37": {
+    "orig": "x_t = h(y_t) = h\\left[z^g",
+    "explanation": "Rational expectations in the recursive formulation: the private sector's action is its competitive-equilibrium response h to the government action it expects, z^g(v_t)."
+  },
+  "38": {
+    "orig": "v = (1-\\delta) r(x, y) + ",
+    "latex": "\\begin{aligned} v &= (1-\\delta) r(x,y) + \\delta v' \\\\ &\\geq (1-\\delta) r(x,\\eta) + \\delta \\tilde v(\\eta), \\quad \\forall \\eta \\in Y \\end{aligned}"
+  },
+  "39": {
+    "orig": "v = (1-\\delta) r(x,y) + \\",
+    "latex": "\\begin{aligned} v &= (1-\\delta) r(x,y) + \\delta v' \\\\ &\\geq (1-\\delta) r(x,\\eta) + \\delta \\tilde v(\\eta), \\quad \\forall \\eta \\in Y \\end{aligned}"
+  },
+  "40": {
+    "orig": "v_1 = v^b, \\\\ z^h(v) = x^",
+    "latex": "\\begin{aligned} v_1 &= v^N, \\\\ z^h(v) &= x^N \\ \\forall\\, v, \\\\ z^g(v) &= y^N \\ \\forall\\, v, \\text{ and} \\\\ \\mathcal{V}(v,x,y) &= v^N, \\ \\forall\\, (v,x,y) \\end{aligned}"
+  },
+  "42": {
+    "orig": "r\\left[x^b, H(y^b)\\right]",
+    "latex": "r\\left[x^b, H(x^b)\\right] - r(x^b, y^b) \\leq \\frac{\\delta}{1-\\delta}(v^b - v^N)",
+    "explanation": "Sustainability of a better-than-Nash outcome under Nash reversion: the one-period gain from deviating to the best response H(x^b) must not exceed the discounted cost of losing v^b − v^N."
+  },
+  "43": {
+    "orig": "v_1 = v^b, \\\\ z^h(v) = \\b",
+    "latex": "\\begin{aligned} v_1 &= v^b \\\\ z^h(v) &= \\begin{cases} x^b & \\text{if } v = v^b; \\\\ x^N & \\text{otherwise;} \\end{cases} \\\\ z^g(v) &= \\begin{cases} y^b & \\text{if } v = v^b; \\\\ y^N & \\text{otherwise;} \\end{cases} \\\\ \\mathcal{V}(v,x,y) &= \\begin{cases} v^b & \\text{if } (v,x,y) = (v^b, x^b, y^b); \\\\ v^N & \\text{otherwise.} \\end{cases} \\end{aligned}"
+  },
+  "44": {
+    "orig": "v^b = r(x^b, y^b) = (1-\\d",
+    "explanation": "Best value supportable by Nash reversion: the incentive constraint binds, so following the plan yields exactly the payoff from deviating once and then reverting to Nash forever."
+  },
+  "45": {
+    "orig": "\\hat{v} = (1-\\delta) r(x^",
+    "latex": "\\tilde v = (1-\\delta) r(x^\\#, y^\\#) + \\delta\\, v^R \\geq (1-\\delta) r\\left[x^\\#, H(x^\\#)\\right] + \\delta\\, v^*",
+    "explanation": "Abreu's stick-and-carrot value: accept the bad outcome (x^#, y^#) once and then earn the Ramsey value forever, which must beat deviating and receiving the punishment value v*."
+  },
+  "46": {
+    "orig": "v_1 = \\hat{v} \\\\ z^h(v) =",
+    "latex": "\\begin{aligned} v_1 &= \\tilde v \\\\ z^h(v) &= \\begin{cases} x^R & \\text{if } v = v^R; \\\\ x^\\# & \\text{otherwise;} \\end{cases} \\\\ z^g(v) &= \\begin{cases} y^R & \\text{if } v = v^R; \\\\ y^\\# & \\text{otherwise;} \\end{cases} \\\\ \\mathcal{V}(v,x,y) &= \\begin{cases} v^R & \\text{if } (x,y) = [z^h(v), z^g(v)]; \\\\ \\tilde v & \\text{otherwise.} \\end{cases} \\end{aligned}",
+    "explanation": "The stick-and-carrot strategy profile: play Ramsey when promised v^R, otherwise the bad outcome; any deviation restarts the punishment with value ṽ, so the equilibrium is self-enforcing."
+  },
+  "47": {
+    "orig": "\\underline{v} = \\min_{y \\",
+    "latex": "\\underline{v} = \\min_{y \\in Y,\\, v_1 \\in V} \\left\\{ (1-\\delta)\\, r\\left[h(y), y\\right] + \\delta v_1 \\right\\}",
+    "explanation": "Programming problem for the worst SPE value: choose the government action y and continuation v₁ to minimize the government's value, repeating equation 24.10.2 in reduced form."
+  },
+  "48": {
+    "orig": "(1-\\delta) r\\left[h(g), g",
+    "latex": "(1-\\delta)\\, r[h(y), y] + \\delta v_1 \\geq (1-\\delta)\\, r\\left\\{h(y), H[h(y)]\\right\\} + \\delta \\underline{v}",
+    "explanation": "Incentive constraint for the worst SPE: adhering to y with continuation v₁ must beat deviating to the best response H[h(y)] and being punished with v̲."
+  },
+  "50": {
+    "orig": "\\overline{v} = \\max_{y} r",
+    "latex": "\\overline{v} = \\max_{y \\in Y} r[h(y), y]"
+  },
+  "51": {
+    "orig": "r[h(g), y] \\geq (1-\\delta",
+    "latex": "r[h(y), y] \\geq (1-\\delta)\\, r\\left\\{h(y), H[h(y)]\\right\\} + \\delta \\underline{v}"
+  },
+  "52": {
+    "orig": "\\underline{v} = r\\left\\{h",
+    "latex": "\\underline{v} = r\\left\\{h(\\underline{y}), H[h(\\underline{y})]\\right\\}",
+    "explanation": "Because the incentive constraint binds at the minimum, the worst value equals the one-period payoff from best-responding to the private sector's expectation at the worst action y̲."
+  },
+  "53": {
+    "orig": "v_1 = \\frac{1-\\delta}{\\de",
+    "latex": "v_1 = \\frac{1-\\delta}{\\delta} \\Big( r\\left\\{h(\\underline{y}), H[h(\\underline{y})]\\right\\} - r[h(\\underline{y}), \\underline{y}] \\Big) + r\\left\\{h(\\underline{y}), H[h(\\underline{y})]\\right\\}",
+    "explanation": "Continuation value needed to support the worst outcome: the one-period temptation to deviate from y̲, scaled by (1−δ)/δ, plus the worst value itself."
+  },
+  "54": {
+    "orig": "\\underline{v} = r\\left\\{h",
+    "latex": "\\underline{v} = r\\left\\{h(\\underline{y}), H[h(\\underline{y})]\\right\\}",
+    "explanation": "First of four equations used when v₁ falls outside the candidate set: the worst value is the best-response payoff at the punishment action y̲.",
+    "page": "1088"
+  },
+  "55": {
+    "orig": "\\overline{v} = \\frac{1-\\d",
+    "latex": "\\overline{v} = \\frac{1-\\delta}{\\delta} \\Big( r\\left\\{h(\\underline{y}), H[h(\\underline{y})]\\right\\} - r[h(\\underline{y}), \\underline{y}] \\Big) + r\\left\\{h(\\underline{y}), H[h(\\underline{y})]\\right\\}",
+    "explanation": "Second of the four equations: the best value equals the continuation value required to reward adherence to the worst action, namely the scaled deviation temptation plus v̲."
+  },
+  "56": {
+    "orig": "U = U^* - \\theta(y - x)",
+    "explanation": "Expectations-augmented Phillips curve in the Kydland-Prescott exercise: unemployment falls below its natural rate U* when actual inflation y exceeds expected inflation x."
+  },
+  "57": {
+    "orig": "-.5(y - \\xi)^2",
+    "explanation": "Private agents' one-period loss from mistaken inflation forecasts: a quadratic penalty on the gap between actual inflation y and their forecast ξ."
+  },
+  "58": {
+    "orig": "r(x,y) = -.5(U^2 + y^2) =",
+    "explanation": "The government's one-period return in the Kydland-Prescott economy: minus a quadratic loss in unemployment and inflation, with unemployment substituted from the Phillips curve."
+  },
+  "59": {
+    "orig": "(1-\\delta) \\sum_{t=1}^{\\i",
+    "explanation": "The government's discounted payoff in the repeated Kydland-Prescott economy, normalized by 1−δ so it is comparable to one-period returns."
+  },
+  "add": [
+    {
+      "after": 55,
+      "tag": "24.13.7",
+      "page": "1088",
+      "section": "Section 24.13.1: When v 1 is outside the candidate set",
+      "latex": "\\overline{v} = r\\left[h(\\overline{y}), \\overline{y}\\right]",
+      "explanation": "Third of the four equations: the best value is the one-period return from repeating the best sustainable action ȳ forever with confirmed expectations h(ȳ)."
+    },
+    {
+      "after": 55,
+      "tag": "24.13.8",
+      "page": "1088",
+      "section": "Section 24.13.1: When v 1 is outside the candidate set",
+      "latex": "\\overline{v} = (1-\\delta)\\, r\\left\\{h(\\overline{y}), H[h(\\overline{y})]\\right\\} + \\delta \\underline{v}",
+      "explanation": "Fourth equation: at the best action ȳ the incentive constraint binds, so v̄ equals the payoff from the one-period best-response deviation followed by the worst continuation value v̲."
+    }
+  ]
+}

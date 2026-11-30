@@ -1,0 +1,499 @@
+{
+ "0": {
+  "orig": "E_{-1} \\sum_{t=0}^{\\infty",
+  "explanation": "Ex ante expected discounted utility of a household, taken before any endowment is realized. It is the objective every insurance arrangement in the chapter is ranked by."
+ },
+ "1": {
+  "orig": "v_{\\text{pool}} = \\sum_{t",
+  "latex": "v_{\\text{pool}} = \\sum_{t=0}^{\\infty} \\beta^t \\, u\\left(\\sum_{s=1}^{S} \\Pi_s \\overline{y}_s\\right) = \\frac{1}{1-\\beta} \\, u\\left(\\sum_{s=1}^{S} \\Pi_s \\overline{y}_s\\right)",
+  "explanation": "Lifetime utility under complete markets: with full pooling each household consumes mean endowment every period. This first-best benchmark is what incentive constraints will prevent the village from reaching."
+ },
+ "2": {
+  "orig": "P_{-1} = E_{-1} \\sum_{t=0",
+  "explanation": "Moneylender's expected discounted profits from a contract: endowments collected minus consumption paid out, discounted at β. The lender can borrow and lend outside the village at rate β⁻¹ − 1."
+ },
+ "3": {
+  "orig": "v_{\\text{aut}} = E_{-1} \\",
+  "explanation": "Value of autarky, consuming one's own endowment forever. Because a household can walk away at any time, this is the outside option that disciplines every self-enforcing contract."
+ },
+ "4": {
+  "orig": "u[f_t(h_t)] + \\beta E_t \\",
+  "explanation": "Participation constraint: at every date and history, staying in the contract must be worth at least defecting to autarky after seeing today's endowment. This lack of household commitment is the friction studied in section 21.3."
+ },
+ "8": {
+  "orig": "v_t(h_{t-1}) = u(f_t(h_t)",
+  "explanation": "Promise-keeping recursion: the value promised at the start of a period equals current utility plus the discounted expected continuation promise. It lets promised value v serve as the single state variable.",
+  "tag": ""
+ },
+ "9": {
+  "orig": "P(v) = \\max_{\\{c_s, w_s\\}",
+  "explanation": "Moneylender's Bellman equation with promised value v as the state: choose state-contingent consumption and continuation promises to maximize current expected surplus plus discounted future profits."
+ },
+ "10": {
+  "orig": "\\sum_{s=1}^{S} \\Pi_s [u(c",
+  "explanation": "Promise-keeping constraint: the contract must deliver at least the expected utility v that was promised to the household."
+ },
+ "11": {
+  "orig": "u(c_s) + \\beta w_s \\geq u",
+  "explanation": "Participation constraints in recursive form: in each endowment state the household must weakly prefer the contract's consumption and continuation value to autarky."
+ },
+ "12": {
+  "orig": "c_s \\in [c_{\\min}, c_{\\ma",
+  "explanation": "Feasible range for consumption in each state, a technical bound for the recursive problem."
+ },
+ "13": {
+  "orig": "w_s \\in [v_{\\min}, \\bar{v",
+  "explanation": "Feasible range for continuation promises: no lower than autarky-consistent values and no higher than the largest promise the lender would ever need to make."
+ },
+ "14": {
+  "orig": "L = \\sum_{s=1}^{S} \\Pi_s ",
+  "latex": "\\begin{aligned} L = {} & \\sum_{s=1}^{S} \\Pi_s \\left[(\\overline{y}_s - c_s) + \\beta P(w_s)\\right] \\\\ & + \\mu \\left\\{ \\sum_{s=1}^{S} \\Pi_s \\left[u(c_s) + \\beta w_s\\right] - v \\right\\} \\\\ & + \\sum_{s=1}^{S} \\lambda_s \\left\\{ u(c_s) + \\beta w_s - \\left[u(\\overline{y}_s) + \\beta v_{\\text{aut}}\\right] \\right\\} \\end{aligned}",
+  "explanation": "Lagrangian for the moneylender's problem, with μ on promise keeping and λ_s on each state's participation constraint. Its first-order conditions characterize the optimal contract."
+ },
+ "15": {
+  "orig": "(\\lambda_s + \\mu \\Pi_s) u",
+  "explanation": "First-order condition for consumption: the multiplier-weighted marginal utility of consumption in state s equals the state's probability, the marginal resource cost to the lender."
+ },
+ "16": {
+  "orig": "\\lambda_s + \\mu \\Pi_s = -",
+  "explanation": "First-order condition for the continuation promise: the shadow value of raising w_s equals the marginal profit loss −P′(w_s), weighted by the state probability."
+ },
+ "17": {
+  "orig": "u'(c_s) = -P'(w_s)^{-1}",
+  "explanation": "Combining the two first-order conditions: the household's marginal utility equals the inverse of the lender's marginal cost of promised utility. It traces an upward-sloping link between c_s and w_s."
+ },
+ "18": {
+  "orig": "P'(w_s) = P'(v) - \\lambda",
+  "explanation": "Rewritten continuation condition: when the participation constraint binds (λ_s > 0) the slope P′ falls, so the promise w_s rises above v; otherwise w_s = v."
+ },
+ "19": {
+  "orig": "u(c_s) + \\beta w_s = u(\\o",
+  "explanation": "Participation constraint holding with equality in a state where it binds: the household is made exactly indifferent between the contract and autarky."
+ },
+ "20": {
+  "orig": "u'(c_s) = -P'(w_s)^{-1}",
+  "explanation": "Efficiency condition linking consumption and continuation value, which together with the binding participation constraint pins down (c_s, w_s)."
+ },
+ "21": {
+  "orig": "c_s = g_1(\\overline{y}_s)",
+  "explanation": "When the participation constraint binds, consumption depends only on the endowment realization, not on the old promise v. The contract forgets history in these states."
+ },
+ "22": {
+  "orig": "w_s = \\ell_1(\\overline{y}",
+  "explanation": "Continuation value in a binding state likewise depends only on the current endowment, the second half of the history-erasing property."
+ },
+ "23": {
+  "orig": "c_s = g_0(v)",
+  "explanation": "When the participation constraint is slack, consumption depends only on the promised value v, delivering full smoothing relative to the old promise."
+ },
+ "24": {
+  "orig": "w_s = v",
+  "explanation": "In non-binding states the continuation promise is left unchanged at v, so the household's promised utility stays constant."
+ },
+ "25": {
+  "orig": "c = \\max\\{g_1(y), g_0(v)\\",
+  "explanation": "Consumption policy: the larger of the binding-state level g₁(y) and the slack-state level g₀(v). Consumption never falls over time."
+ },
+ "26": {
+  "orig": "w = \\max\\{\\ell_1(y), v\\}",
+  "explanation": "Continuation-value policy: promises are raised to ℓ₁(y) only when a high endowment threatens defection, otherwise kept at v, so promises never decrease."
+ },
+ "28": {
+  "orig": "u[\\hat{g}(v)] = u[g_0(v)]",
+  "latex": "u[\\bar{y}(v)] = u[g_0(v)] + \\beta(v - v_{\\text{aut}})",
+  "explanation": "Defines the cutoff endowment ȳ(v) above which the participation constraint binds, from the binding constraint evaluated at w = v. Because P is concave the cutoff rises with v."
+ },
+ "30": {
+  "orig": "u(\\overline{\\tau}_S) + \\b",
+  "latex": "u(\\overline{c}_S) + \\beta \\overline{w}_S = u(\\overline{y}_S) + \\beta v_{\\text{aut}}",
+  "explanation": "Terminal step of the backward recursion: after the highest endowment ever occurs, consumption c̄_S and promise w̄_S make the household indifferent to autarky in that state."
+ },
+ "31": {
+  "orig": "\\overline{w}_S = \\frac{u(",
+  "latex": "\\overline{w}_S = \\frac{u(\\overline{c}_S)}{1 - \\beta}",
+  "explanation": "Once the top endowment has been seen, the household receives c̄_S forever, so its continuation value is the perpetuity value of u(c̄_S)."
+ },
+ "32": {
+  "orig": "u(\\overline{\\tau}_j) + \\b",
+  "latex": "u(\\overline{c}_j) + \\beta \\overline{w}_j = u(\\overline{y}_j) + \\beta v_{\\text{aut}}",
+  "explanation": "Binding participation constraint for endowment level j, used when working backward from j = S−1 to 1."
+ },
+ "33": {
+  "orig": "\\overline{w}_j = [u(\\over",
+  "latex": "\\overline{w}_j = \\left[u(\\overline{c}_j) + \\beta \\overline{w}_j\\right] \\sum_{k=1}^{j} \\Pi_k + \\sum_{k=j+1}^{S} \\Pi_k \\left[u(\\overline{c}_k) + \\beta \\overline{w}_k\\right]",
+  "explanation": "Promise-keeping for w̄_j: if j is the highest endowment so far, the household keeps (c̄_j, w̄_j) after lower draws and moves to (c̄_k, w̄_k) after a higher draw k."
+ },
+ "34": {
+  "orig": "v_0 = \\sum_{k=1}^{S} \\Pi_",
+  "latex": "v_0 = \\sum_{k=1}^{S} \\Pi_k \\left[u(\\overline{c}_k) + \\beta \\overline{w}_k\\right] = \\sum_{k=1}^{S} \\Pi_k \\left[u(\\overline{y}_k) + \\beta v_{\\text{aut}}\\right] = v_{\\text{aut}}",
+  "explanation": "Ex ante value of the contract that starts from autarky: using the binding participation constraints, the contract delivers exactly v_aut before the first draw."
+ },
+ "35": {
+  "orig": "\\overline{w}_j = \\frac{u(",
+  "latex": "\\overline{w}_j = \\frac{u(\\overline{c}_j) \\sum_{k=1}^{j} \\Pi_k + \\sum_{k=j+1}^{S} \\Pi_k \\left[u(\\overline{y}_k) + \\beta v_{\\text{aut}}\\right]}{1 - \\beta \\sum_{k=1}^{j} \\Pi_k}",
+  "explanation": "Closed form for w̄_j, obtained by solving the promise-keeping recursion and replacing higher-state values by their autarky equivalents."
+ },
+ "36": {
+  "orig": "u(\\overline{\\tau}_j) = \\l",
+  "latex": "\\begin{aligned} u(\\overline{c}_j) &= \\left[1 - \\beta \\sum_{k=1}^{j} \\Pi_k\\right] \\left[u(\\overline{y}_j) + \\beta v_{\\text{aut}}\\right] - \\beta \\sum_{k=j+1}^{S} \\Pi_k \\left[u(\\overline{y}_k) + \\beta v_{\\text{aut}}\\right] \\\\ &= u(\\overline{y}_j) + \\beta v_{\\text{aut}} - \\beta u(\\overline{y}_j) \\sum_{k=1}^{j} \\Pi_k - \\beta^2 v_{\\text{aut}} - \\beta \\sum_{k=j+1}^{S} \\Pi_k u(\\overline{y}_k) \\\\ &= u(\\overline{y}_j) + \\beta v_{\\text{aut}} - \\beta u(\\overline{y}_j) \\sum_{k=1}^{j} \\Pi_k - \\beta^2 v_{\\text{aut}} - \\beta \\left[(1-\\beta) v_{\\text{aut}} - \\sum_{k=1}^{j} \\Pi_k u(\\overline{y}_k)\\right] \\\\ &= u(\\overline{y}_j) - \\beta \\sum_{k=1}^{j} \\Pi_k \\left[u(\\overline{y}_j) - u(\\overline{y}_k)\\right] \\end{aligned}",
+  "explanation": "Derivation of consumption utility for record endowment j: u(c̄_j) is below u(ȳ_j) for j ≥ 2, so a household reaching a new high surrenders part of it for future insurance."
+ },
+ "37": {
+  "orig": "v_0 = \\left(\\sum_{j=1}^{k",
+  "latex": "v_0 = \\left(\\sum_{j=1}^{k-1} \\Pi_j\\right) \\left[u(\\tilde{c}) + \\beta v_0\\right] + \\sum_{j=k}^{S} \\Pi_j \\left[u(\\overline{c}_j) + \\beta \\overline{w}_j\\right]",
+  "explanation": "Determines the constant consumption c̃ paid while the maximum endowment seen stays below ȳ_{k−1}, when the initial promise v₀ lies in [w̄_{k−1}, w̄_k)."
+ },
+ "40": {
+  "orig": "c_s = \\max\\{\\hat{c}, \\ove",
+  "latex": "c_t = \\max\\{\\tilde{c}, \\, \\overline{c}_{s(t)}\\}",
+  "explanation": "Summary of the optimal contract: consumption is the larger of c̃ and the level c̄ attached to the highest endowment experienced so far."
+ },
+ "41": {
+  "orig": "v_{s+1} = \\max\\{v_0, \\ove",
+  "latex": "v_{t+1} = \\max\\{v_0, \\, \\overline{w}_{s(t)}\\}",
+  "explanation": "Continuation promise is the larger of v₀ and w̄ for the highest endowment yet realized, so promises ratchet up and never fall."
+ },
+ "42": {
+  "orig": "P(\\overline{w}_S) = \\sum_",
+  "latex": "P(\\overline{w}_S) = \\sum_{j=1}^{S} \\Pi_j \\left(\\frac{\\overline{y}_j - \\overline{c}_S}{1 - \\beta}\\right)",
+  "explanation": "Profit from a household that has seen the top endowment: the lender pays c̄_S forever while receiving the mean endowment, discounted at β."
+ },
+ "43": {
+  "orig": "P(\\overline{w}_k) = \\sum_",
+  "latex": "\\begin{aligned} P(\\overline{w}_k) = {} & \\sum_{j=1}^{k} \\Pi_j (\\overline{y}_j - \\overline{c}_k) + \\sum_{j=k+1}^{S} \\Pi_j (\\overline{y}_j - \\overline{c}_j) \\\\ & + \\beta \\left[\\sum_{j=1}^{k} \\Pi_j P(\\overline{w}_k) + \\sum_{j=k+1}^{S} \\Pi_j P(\\overline{w}_j)\\right] \\end{aligned}",
+  "explanation": "Backward recursion for the lender's expected profit when the record endowment is k: current surplus plus discounted profits, which change only if a new record is drawn."
+ },
+ "44": {
+  "orig": "u(\\overline{\\tau}_j) = \\l",
+  "latex": "\\begin{aligned} u(\\overline{c}_j) &= \\left[1 - \\beta \\sum_{k=1}^{j} \\Pi_k\\right] u(\\overline{y}_j) + \\beta \\sum_{k=1}^{j} \\Pi_k u(\\overline{y}_k) \\\\ &\\leq u\\left(\\left[1 - \\beta \\sum_{k=1}^{j} \\Pi_k\\right] \\overline{y}_j + \\beta \\sum_{k=1}^{j} \\Pi_k \\overline{y}_k\\right) \\end{aligned}",
+  "explanation": "Using concavity of u, the utility level of c̄_j is bounded by the utility of a probability-weighted average of endowments. This sets up an upper bound on c̄_j.",
+  "tag": ""
+ },
+ "45": {
+  "orig": "\\overline{y}_j - \\overlin",
+  "latex": "\\begin{aligned} \\overline{y}_j - \\overline{c}_j &\\geq \\overline{y}_j - \\left(\\left[1 - \\beta \\sum_{k=1}^{j} \\Pi_k\\right] \\overline{y}_j + \\beta \\sum_{k=1}^{j} \\Pi_k \\overline{y}_k\\right) \\\\ &= \\beta \\sum_{k=1}^{j} \\Pi_k \\left[\\overline{y}_j - \\overline{y}_k\\right] \\end{aligned}",
+  "explanation": "First-period profit from a limited obligation started at ȳ_j is nonnegative, because the household hands over at least a β-weighted average of the endowment gap."
+ },
+ "46": {
+  "orig": "\\overline{\\tau}_j \\leq \\l",
+  "latex": "\\overline{c}_j \\leq \\left[1 - \\beta \\sum_{k=1}^{j} \\Pi_k\\right] \\overline{y}_j + \\beta \\sum_{k=1}^{j} \\Pi_k \\overline{y}_k",
+  "explanation": "Upper bound on c̄_j: consumption at record endowment j cannot exceed a weighted average of ȳ_j and lower endowments. It is used to sign profits."
+ },
+ "47": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "latex": "\\begin{aligned} \\sum_{t=1}^{\\infty} \\beta^t \\left[\\sum_{i=1}^{j} \\Pi_i\\right]^t \\left[\\frac{\\sum_{k=1}^{j} \\Pi_k \\overline{y}_k}{\\sum_{k=1}^{j} \\Pi_k} - \\overline{c}_j\\right] &= \\frac{\\left[\\beta \\sum_{i=1}^{j} \\Pi_i\\right]}{1 - \\beta \\sum_{i=1}^{j} \\Pi_i} \\left[\\frac{\\sum_{k=1}^{j} \\Pi_k \\overline{y}_k}{\\sum_{k=1}^{j} \\Pi_k} - \\overline{c}_j\\right] \\\\ &\\geq -\\beta \\sum_{k=1}^{j} \\Pi_k \\left[\\overline{y}_j - \\overline{y}_k\\right] \\end{aligned}",
+  "explanation": "Expected discounted profit from all future periods of a limited obligation is bounded below by minus the first-period gain, so the obligation at least breaks even."
+ },
+ "48": {
+  "orig": "0 = \\sum_{j=1}^{k} \\Pi_j ",
+  "latex": "0 = \\sum_{j=1}^{k-1} \\Pi_j (\\overline{y}_j - \\tilde{c}) + \\sum_{j=k}^{S} \\Pi_j \\left[\\overline{y}_j - \\overline{c}_j + \\beta P(\\overline{w}_j)\\right]"
+ },
+ "49": {
+  "orig": "u[\\hat{c}(v_0)] = \\frac{\\",
+  "latex": "u[\\tilde{c}(v_0)] = \\frac{\\left[1 - \\beta \\sum_{j=1}^{k-1} \\Pi_j\\right] v_0 - \\sum_{j=k}^{S} \\Pi_j \\left[u(\\overline{c}_j) + \\beta \\overline{w}_j\\right]}{\\sum_{j=1}^{k-1} \\Pi_j} \\equiv \\Phi_k(v_0)",
+  "explanation": "Solving (21.3.26) for the utility of c̃ as a function of v₀ on the interval [w̄_{k−1}, w̄_k), defining the function Φ_k."
+ },
+ "50": {
+  "orig": "\\hat{c}(v_0) = u^{-1}\\{\\P",
+  "latex": "\\tilde{c}(v_0) = u^{-1}\\left[\\Phi_k(v_0)\\right]",
+  "explanation": "Consumption awarded to low-record households is the inverse utility of Φ_k(v₀)."
+ },
+ "51": {
+  "orig": "\\hat{c}'(v_0) = \\frac{\\le",
+  "latex": "\\tilde{c}'(v_0) = \\frac{\\left[1 - \\beta \\sum_{j=1}^{k-1} \\Pi_j\\right]}{\\sum_{j=1}^{k-1} \\Pi_j} \\, {u^{-1}}'\\left[\\Phi_k(v_0)\\right] > 0",
+  "explanation": "c̃ rises with the promised value v₀: delivering more utility requires paying more consumption."
+ },
+ "52": {
+  "orig": "\\hat{c}''(v_0) = \\frac{\\l",
+  "latex": "\\tilde{c}''(v_0) = \\frac{\\left[1 - \\beta \\sum_{j=1}^{k-1} \\Pi_j\\right]^2}{\\left[\\sum_{j=1}^{k-1} \\Pi_j\\right]^2} \\, {u^{-1}}''\\left[\\Phi_k(v_0)\\right] > 0",
+  "explanation": "c̃ is strictly convex in v₀ because u is strictly concave, the key step toward showing P is strictly concave."
+ },
+ "53": {
+  "orig": "P(v_0) = \\sum_{j=1}^{k} \\",
+  "latex": "P(v_0) = \\sum_{j=1}^{k-1} \\Pi_j \\left[\\overline{y}_j - \\tilde{c}(v_0) + \\beta P(v_0)\\right] + \\sum_{j=k}^{S} \\Pi_j \\left[\\overline{y}_j - \\overline{c}_j + \\beta P(\\overline{w}_j)\\right]"
+ },
+ "54": {
+  "orig": "P(v_0) = \\frac{\\sum_{j=1}",
+  "latex": "P(v_0) = \\frac{\\sum_{j=1}^{k-1} \\Pi_j \\left[\\overline{y}_j - \\tilde{c}(v_0)\\right] + \\sum_{j=k}^{S} \\Pi_j \\left[\\overline{y}_j - \\overline{c}_j + \\beta P(\\overline{w}_j)\\right]}{1 - \\beta \\sum_{j=1}^{k-1} \\Pi_j}"
+ },
+ "55": {
+  "orig": "P'(v_0) = -\\frac{\\sum_{j=",
+  "latex": "P'(v_0) = -\\frac{\\sum_{j=1}^{k-1} \\Pi_j}{1 - \\beta \\sum_{j=1}^{k-1} \\Pi_j} \\, \\tilde{c}'(v_0) = -{u^{-1}}'\\left[\\Phi_k(v_0)\\right] < 0",
+  "explanation": "Slope of the lender's profit function: P′(v₀) is negative and equals minus the marginal consumption cost of utility, confirming P is decreasing."
+ },
+ "56": {
+  "orig": "P''(v_0) = \\frac{\\sum_{j=",
+  "latex": "\\begin{aligned} P''(v_0) &= -\\frac{\\sum_{j=1}^{k-1} \\Pi_j}{1 - \\beta \\sum_{j=1}^{k-1} \\Pi_j} \\, \\tilde{c}''(v_0) \\\\ &= -\\frac{\\left[1 - \\beta \\sum_{j=1}^{k-1} \\Pi_j\\right]}{\\sum_{j=1}^{k-1} \\Pi_j} \\, {u^{-1}}''\\left[\\Phi_k(v_0)\\right] < 0 \\end{aligned}",
+  "explanation": "Second derivative of P is negative, so the moneylender's profit function is strictly concave on each interval."
+ },
+ "57": {
+  "orig": "\\lim_{v_0 \\to \\overline{w",
+  "latex": "\\lim_{v_0 \\uparrow \\overline{w}_k} \\Phi_k(v_0) = \\Phi_k(\\overline{w}_k) = \\Phi_{k+1}(\\overline{w}_k)",
+  "explanation": "Φ_k and Φ_{k+1} agree at the boundary w̄_k, so c̃ and P are continuous and P is continuously differentiable across interval endpoints."
+ },
+ "58": {
+  "orig": "\\text{Prob}\\{c_0 = \\hat{c",
+  "latex": "\\text{Prob}\\{c_0 = \\tilde{c}\\} = \\left(\\sum_{s=1}^{k-1} \\Pi_s\\right)",
+  "explanation": "At time 0 a fraction equal to the probability of the first k−1 endowments consumes c̃."
+ },
+ "59": {
+  "orig": "\\text{Prob}\\{c_0 \\leq \\ov",
+  "latex": "\\text{Prob}\\{c_0 \\leq \\overline{c}_j\\} = \\left(\\sum_{s=1}^{j} \\Pi_s\\right), \\quad j \\geq k",
+  "explanation": "Cumulative distribution of time-0 consumption at the higher levels c̄_j."
+ },
+ "60": {
+  "orig": "\\text{Prob}\\{c_t = \\hat{c",
+  "latex": "\\text{Prob}\\{c_t = \\tilde{c}\\} = \\left(\\sum_{s=1}^{k-1} \\Pi_s\\right)^{t+1}",
+  "explanation": "After t periods, only households whose endowment never exceeded ȳ_{k−1} still consume c̃, so this mass shrinks geometrically."
+ },
+ "61": {
+  "orig": "\\text{Prob}\\{c_t \\leq \\ov",
+  "latex": "\\text{Prob}\\{c_t \\leq \\overline{c}_j\\} = \\left(\\sum_{s=1}^{j} \\Pi_s\\right)^{t+1}, \\quad j \\geq k",
+  "explanation": "Cumulative distribution of consumption after t periods; it shifts right over time as households hit new endowment records."
+ },
+ "62": {
+  "orig": "f_{j,t} = \\text{Prob}(c_t",
+  "latex": "f_{j,t} = \\text{Prob}(c_t = \\overline{c}_j)",
+  "explanation": "Density of consumption across households at date t, derived from the cumulative distributions above."
+ },
+ "63": {
+  "orig": "B_t = \\beta^{-1} B_{t-1} ",
+  "latex": "B_t = \\beta^{-1} B_{t-1} + \\left(\\sum_{j=1}^{S} \\Pi_j \\overline{y}_j - \\sum_{j=1}^{S} f_{j,t} \\overline{c}_j\\right)",
+  "explanation": "Law of motion for the moneylender's bank balance: last period's balance earns interest β⁻¹ and is augmented by mean endowment minus average consumption paid."
+ },
+ "64": {
+  "orig": "B_t = (1+r) B_{t-1} + E(y",
+  "latex": "B_t = (1+r) B_{t-1} + E(y) - \\overline{c}_S",
+  "explanation": "Once everyone consumes c̄_S, the bank balance grows at the interest rate plus the constant per-capita deficit E(y) − c̄_S."
+ },
+ "65": {
+  "orig": "P(v_0) = \\frac{B_t + \\bet",
+  "explanation": "Links expected profits P(v₀) to the long-run bank balance. Balances settle at a constant only if v₀ is chosen so that P(v₀) = 0."
+ },
+ "68": {
+  "orig": "u(c_t) + E_t \\sum_{j=1}^{",
+  "explanation": "Participation constraints in sequence form for the Lagrangian approach: continuing must beat autarky at every date."
+ },
+ "69": {
+  "orig": "E_{-1} \\sum_{t=0}^{\\infty",
+  "explanation": "Initial promise-keeping constraint: the contract must deliver at least v in expected discounted utility."
+ },
+ "70": {
+  "orig": "J = E_{-1} \\sum_{t=0}^{\\i",
+  "latex": "\\begin{aligned} J = {} & E_{-1} \\sum_{t=0}^{\\infty} \\beta^t \\left\\{ (y_t - c_t) + \\alpha_t \\left[ E_t \\sum_{j=0}^{\\infty} \\beta^j u(c_{t+j}) - \\left[u(y_t) + \\beta v_{\\text{aut}}\\right] \\right] \\right\\} \\\\ & + \\phi \\left[ E_{-1} \\sum_{t=0}^{\\infty} \\beta^t u(c_t) - v \\right] \\end{aligned}",
+  "explanation": "Moneylender's Lagrangian in sequence space, with multipliers α_t on each participation constraint and φ on the initial promise."
+ },
+ "71": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Abel partial-summation identity: discounted sums of future utilities weighted by α_t equal current utility weighted by the cumulated multiplier μ_t."
+ },
+ "72": {
+  "orig": "\\mu_t = \\mu_{t-1} + \\alph",
+  "explanation": "Cumulated multiplier μ_t adds up past participation multipliers. It is the extra state variable that turns the problem recursive (Marcet–Marimon)."
+ },
+ "73": {
+  "orig": "J = E_{-1} \\sum_{t=0}^{\\i",
+  "latex": "\\begin{aligned} J = E_{-1} \\sum_{t=0}^{\\infty} \\beta^t \\big\\{ & (y_t - c_t) + (\\mu_t + \\phi) u(c_t) \\\\ & - (\\mu_t - \\mu_{t-1}) \\left[u(y_t) + \\beta v_{\\text{aut}}\\right] \\big\\} - \\phi v \\end{aligned}",
+  "explanation": "Rewritten Lagrangian using cumulated multipliers: each period's utility is weighted by μ_t + φ, making the problem recursive in μ."
+ },
+ "74": {
+  "orig": "u'(c_t) = \\frac{1}{\\mu_t ",
+  "explanation": "First-order condition: marginal utility equals 1/(μ_t + φ), so consumption is constant while μ is unchanged and rises when a participation constraint binds."
+ },
+ "75": {
+  "orig": "u(c_t) + E_t \\sum_{j=1}^{",
+  "latex": "u(c_t) + E_t \\sum_{j=1}^{\\infty} \\beta^j u(c_{t+j}) - \\left[u(y_t) + \\beta v_{\\text{aut}}\\right] \\geq 0, \\quad = 0 \\text{ if } \\alpha_t > 0",
+  "explanation": "Complementary slackness: the participation constraint holds, and binds exactly when its multiplier α_t is positive."
+ },
+ "76": {
+  "orig": "E_{-1} \\sum_{t=0}^{\\infty",
+  "explanation": "Complementary slackness on the initial promise: the contract delivers exactly v in expected utility."
+ },
+ "77": {
+  "orig": "P(v) = \\max_{\\{b_s, w_s\\}",
+  "explanation": "Planner's Bellman equation under private information about income: maximize expected profit from transfers b_s plus discounted future profit."
+ },
+ "78": {
+  "orig": "\\sum_{s=1}^{S} \\Pi_s [u(\\",
+  "explanation": "Promise-keeping constraint with equality: truthful households receive expected utility exactly v."
+ },
+ "79": {
+  "orig": "C_{s,k} \\equiv u(\\overlin",
+  "latex": "C_{s,k} \\equiv u(\\overline{y}_s + b_s) + \\beta w_s - \\left[u(\\overline{y}_s + b_k) + \\beta w_k\\right] \\geq 0, \\quad s, k \\in \\mathbf{S} \\times \\mathbf{S}",
+  "explanation": "Truth-telling constraints: a household with income ȳ_s must prefer its own transfer and promise to those meant for any other report k."
+ },
+ "80": {
+  "orig": "b_s \\in [\\underline{b}, -",
+  "latex": "b_s \\in [a - \\overline{y}_s, \\infty], \\quad s \\in \\mathbf{S}",
+  "explanation": "Transfers must keep consumption above the lower bound a of the utility function's domain."
+ },
+ "81": {
+  "orig": "w_s \\in [-\\infty, v_{\\max",
+  "explanation": "Continuation values are bounded above by v_max = sup u(c)/(1−β)."
+ },
+ "82": {
+  "orig": "-\\bar{c}/(1-\\beta) \\leq P",
+  "explanation": "Bounds on P(v): a constant transfer gives a lower bound, full insurance without incentive constraints gives an upper bound.",
+  "latex": "-\\bar{b}(v)/(1-\\beta) \\leq P(v) \\leq \\sum_{s=1}^{S} \\Pi_s \\left[\\overline{y}_s - \\bar{c}(v)\\right]/(1-\\beta)"
+ },
+ "84": {
+  "orig": "u(\\overline{y}_s + b_s) +",
+  "explanation": "Global incentive-compatibility constraint: truth-telling beats reporting any other income k."
+ },
+ "85": {
+  "orig": "u(\\overline{y}_{s+1} + b_",
+  "explanation": "Single-crossing implication of local constraints: transfers must be weakly decreasing in reported income, since marginal utility is decreasing."
+ },
+ "87": {
+  "orig": "u(\\overline{y}_s + b_s) +",
+  "explanation": "A strict local downward constraint, used in the argument that one-step-down constraints bind at the optimum."
+ },
+ "88": {
+  "orig": "-b_s + \\beta P(w_s) \\geq ",
+  "explanation": "The planner's profit from a higher-income report is weakly greater, so efficient contracts make profits increase in income."
+ },
+ "89": {
+  "orig": "\\Pi_s \\left[1 - \\lambda u",
+  "latex": "\\Pi_s \\left[1 - \\lambda u'(\\overline{y}_s + b_s)\\right] = \\mu_s u'(\\overline{y}_s + b_s) - \\mu_{s+1} u'(\\overline{y}_{s+1} + b_s)",
+  "explanation": "First-order condition for transfers, with λ on promise keeping and μ_s on the local downward truth-telling constraints."
+ },
+ "90": {
+  "orig": "\\Pi_s \\left[P'(w_s) + \\la",
+  "explanation": "First-order condition for continuation values: the probability-weighted gap P′(w_s) + λ equals the difference of adjacent incentive multipliers."
+ },
+ "91": {
+  "orig": "P'(v) = -\\lambda",
+  "explanation": "Envelope condition: the marginal profit of promised utility equals minus the multiplier on promise keeping."
+ },
+ "92": {
+  "orig": "K_t = \\sum_{h_t} \\pi(h_t)",
+  "latex": "K_t + \\sum_{h_t} \\pi(h_t) b_t(h_t) \\leq RK_{t-1}",
+  "explanation": "Planner's resource constraint with storage: assets carried forward plus net transfers to households cannot exceed returns on last period's assets."
+ },
+ "93": {
+  "orig": "c_t(h_t) + k_t(h_t) \\leq ",
+  "explanation": "Household budget constraint: consumption plus private storage is financed by endowment, returns on storage and transfers."
+ },
+ "94": {
+  "orig": "\\Gamma(\\hat{g}, \\hat{k}; ",
+  "latex": "\\begin{aligned} \\Gamma(\\hat{y}, \\hat{k}; b) \\equiv {} & \\sum_{t=1}^{T} \\beta^{t-1} \\sum_{h_t} \\pi(h_t) \\\\ & \\cdot u\\Big(y_t(h_t) + R\\hat{k}_{t-1}(h_{t-1}) + b_t(\\hat{h}_t(h_t)) - \\hat{k}_t(h_t)\\Big) \\end{aligned}",
+  "explanation": "Expected utility of a reporting-and-storage strategy given the transfer scheme. Households can lie about income and store privately."
+ },
+ "95": {
+  "orig": "\\Gamma(g, s; b) = \\max_{(",
+  "latex": "\\Gamma(y, k; b) = \\max_{(\\hat{y}, \\hat{k}) \\in \\Omega^T} \\Gamma(\\hat{y}, \\hat{k}; b)",
+  "explanation": "Incentive compatibility: truthful reporting with the prescribed storage must maximize the household's expected utility over all strategies."
+ },
+ "96": {
+  "orig": "k_t^c(h_t) \\equiv b_t(h_t",
+  "latex": "b_t^o(h_t) \\equiv b_t(h_t) - k_t(h_t) + Rk_{t-1}(h_{t-1})",
+  "explanation": "Alternative transfers that fold the household's storage into the planner's payments; used to prove private storage can be eliminated."
+ },
+ "97": {
+  "orig": "K_t^c \\equiv \\sum_{h_t} \\",
+  "latex": "K_t^o \\equiv \\sum_{h_t} \\pi(h_t) k_t(h_t) + K_t",
+  "explanation": "Planner's assets under the alternative scheme: the planner takes over all storage the households would have done."
+ },
+ "98": {
+  "orig": "\\Gamma(\\hat{g}, \\hat{k}; ",
+  "latex": "\\Gamma(\\hat{y}, \\hat{k}; b^o) > \\Gamma(y, 0; b^o) = \\Gamma(y, k; b)",
+  "explanation": "Supposed profitable deviation under the no-storage scheme; showing it would also be profitable originally yields a contradiction."
+ },
+ "99": {
+  "orig": "\\Gamma(\\hat{g}, \\hat{k}; ",
+  "latex": "\\begin{aligned} \\Gamma(\\hat{y}, \\hat{k}; b^o) &= \\sum_{t=1}^{T} \\beta^{t-1} \\sum_{h_t} \\pi(h_t) \\, u\\Big(y_t(h_t) + R\\hat{k}_{t-1}(h_{t-1}) - \\hat{k}_t(h_t) \\\\ &\\qquad + \\left[b_t(\\hat{h}_t(h_t)) - k_t(\\hat{h}_t(h_t)) + Rk_{t-1}(\\hat{h}_{t-1}(h_{t-1}))\\right]\\Big) \\\\ &= \\Gamma(\\hat{y}, k^*; b) \\end{aligned}"
+ },
+ "107": {
+  "orig": "u'(c_t(h_t)) = \\beta R \\s",
+  "explanation": "Euler equation: efficient allocations with hidden storage must equate marginal utility today to βR times expected marginal utility tomorrow, as with self-insurance."
+ },
+ "108": {
+  "orig": "\\sum_{t=1}^{T} R^{t-1} [y",
+  "explanation": "Present-value budget along every history: discounted endowments equal discounted consumption, so no net transfer in present value."
+ },
+ "113": {
+  "orig": "\\text{(P3)} \\qquad \\sum_{",
+  "latex": "\\text{(P3)} \\qquad \\sum_{s=1}^{S} \\Pi_s \\left[ u(\\overline{y}_s + b_s) + \\beta \\sum_{j=1}^{S} \\Pi_j u(\\overline{y}_j + e_s) \\right]"
+ },
+ "115": {
+  "orig": "u'(\\overline{y}_s + b_s) ",
+  "explanation": "Perturbation argument: if the Euler equation fails, moving consumption across periods for one report raises ex ante welfare without breaking incentives."
+ },
+ "119": {
+  "orig": "\\Pi_s Z(\\overline{y}_s + ",
+  "latex": "\\Pi_s Z(\\overline{y}_s + \\tilde{\\Psi}) + \\Pi_{s-1} Z(\\overline{y}_{s-1} + \\tilde{\\Psi}) = \\Pi_s Z(\\overline{y}_s + \\Psi_s) + \\Pi_{s-1} Z(\\overline{y}_{s-1} + \\Psi_{s-1})"
+ },
+ "123": {
+  "orig": "\\sum_{s=1}^{S} \\pi(h_t) \\",
+  "explanation": "Condition that aggregate storage under the efficient allocation is nonnegative at every date: accumulated endowment minus consumption, summed over histories, never goes negative. Then the allocation needs no outside borrowing and can be decentralized.",
+  "latex": "\\sum_{h_t} \\pi(h_t) \\sum_{j=1}^{t} R^{t-j} \\left[y_j(h_t) - c_j^*(h_j(h_t))\\right] \\geq 0, \\quad \\forall t"
+ },
+ "124": {
+  "orig": "r_t \\equiv R - 1",
+  "explanation": "Equilibrium interest rate in the decentralized economy equals the storage return R minus one."
+ },
+ "125": {
+  "orig": "k_t^d(h_t) \\equiv K_t^*",
+  "explanation": "In the decentralization households hold aggregate storage K_t*, so the storage market clears."
+ },
+ "126": {
+  "orig": "a_t(h_t) \\equiv y_t(h_t) ",
+  "explanation": "Bond holdings implied by the household budget constraint in the incomplete-markets decentralization."
+ },
+ "128": {
+  "orig": "\\sum_{h_t} \\pi(h_t) a_t(h",
+  "latex": "\\begin{aligned} \\sum_{h_t} \\pi(h_t) a_t(h_t) = \\sum_{h_t} \\pi(h_t) \\Big[ & y_t(h_t) - c_t^*(h_t) - k_t^d(h_t) \\\\ & + Rk_{t-1}^d(h_{t-1}(h_t)) + Ra_{t-1}(h_{t-1}(h_t)) \\Big] \\end{aligned}"
+ },
+ "129": {
+  "orig": "\\sum_{h_t} \\pi(h_t) a_t(h",
+  "latex": "\\begin{aligned} \\sum_{h_t} \\pi(h_t) a_t(h_t) &= -K_t^* + RK_{t-1}^* - \\sum_{h_t} \\pi(h_t) \\Big[ b_t^*(h_t) - Ra_{t-1}(h_{t-1}(h_t)) \\Big] \\\\ &= R \\sum_{h_{t-1}} \\pi(h_{t-1}) a_{t-1}(h_{t-1}) = 0 \\end{aligned}"
+ },
+ "130": {
+  "orig": "w = \\int \\left[ b(e(w,q),",
+  "latex": "w = \\int \\left\\{ u[c(w,q), a(w)] + \\beta \\tilde{w}(w,q) \\right\\} dF[q \\mid a(w)]",
+  "explanation": "Promise-keeping in the principal-agent problem: the contract's consumption and continuation utility must deliver the promised w given the recommended action."
+ },
+ "131": {
+  "orig": "\\int \\left[ b(e(w,q), a(w",
+  "latex": "\\begin{aligned} & \\int \\left\\{ u[c(w,q), a(w)] + \\beta \\tilde{w}(w,q) \\right\\} dF[q \\mid a(w)] \\\\ & \\quad \\geq \\int \\left\\{ u[c(w,q), \\hat{a}] + \\beta \\tilde{w}(w,q) \\right\\} dF(q \\mid \\hat{a}), \\quad \\forall \\, \\hat{a} \\in A \\end{aligned}",
+  "explanation": "Incentive-compatibility constraint: the agent must prefer the recommended action a(w) to any deviation â, given how output depends on effort."
+ },
+ "132": {
+  "orig": "v(w) = \\max_{} \\left\\{ q ",
+  "latex": "v(w) = \\max_{a, c, \\tilde{w}} \\int \\left\\{ q - c(w,q) + \\beta \\, v[\\tilde{w}(w,q)] \\right\\} dF[q \\mid a(w)]",
+  "explanation": "Principal's Bellman equation: expected output minus consumption plus discounted value of the next promise, maximized over action, consumption and promise functions."
+ },
+ "133": {
+  "orig": "\\Pi(a, q, c, w') \\geq 0",
+  "explanation": "Lottery probabilities must be nonnegative."
+ },
+ "134": {
+  "orig": "\\sum_{A \\times Q \\times C",
+  "explanation": "Lottery probabilities over actions, outputs, consumption and promises sum to one."
+ },
+ "135": {
+  "orig": "v(w) = \\max_{\\{q, c, w'\\}",
+  "explanation": "Principal's Bellman equation in lottery form: a linear objective in the probabilities Π(a,q,c,w′), solved as a linear program at each grid point."
+ },
+ "136": {
+  "orig": "\\sum_{Q \\times C \\times W",
+  "latex": "\\begin{aligned} & \\sum_{Q \\times C \\times W} \\{u(c, a) + \\beta w'\\} \\, \\Pi(a, q, c, w') \\\\ & \\quad \\geq \\sum_{Q \\times C \\times W} \\{u(c, \\hat{a}) + \\beta w'\\} \\, \\frac{P(q \\mid \\hat{a})}{P(q \\mid a)} \\, \\Pi(a, q, c, w') \\end{aligned}",
+  "explanation": "Incentive constraint in lottery form: following the recommended action must beat any deviation, with likelihood ratios P(q|â)/P(q|a) reweighting outcomes."
+ },
+ "142": {
+  "orig": "P(v) = \\max_{\\Pi^0(b,w,g)",
+  "explanation": "Planner's problem with lotteries over transfers and promises given reported income g; the objective is linear in the probabilities."
+ },
+ "143": {
+  "orig": "v = \\sum_{\\substack{b \\in",
+  "explanation": "Promise-keeping in lottery form: expected utility from transfers and continuation values equals v."
+ },
+ "144": {
+  "orig": "\\forall (g, \\hat{g}) \\in ",
+  "explanation": "Truth-telling must hold for every pair of true and reported incomes."
+ },
+ "145": {
+  "orig": "\\sum_{b \\in W \\times Y} \\",
+  "explanation": "Probabilities over transfers and promises sum to one."
+ }
+}

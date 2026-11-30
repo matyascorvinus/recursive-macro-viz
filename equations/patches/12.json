@@ -1,0 +1,343 @@
+{
+ "0": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Expected lifetime utility of the representative household over history-contingent consumption and leisure."
+ },
+ "2": {
+  "orig": "1 = \\ell_t(s^t) + n_t(s^t",
+  "explanation": "Time constraint: each period's unit time endowment is split between leisure and work."
+ },
+ "3": {
+  "orig": "c_t(s^t) + x_t(s^t) \\leq ",
+  "explanation": "Resource constraint: consumption plus investment cannot exceed output from the stochastic technology A_t F(k, n), with capital chosen one period earlier."
+ },
+ "4": {
+  "orig": "k_{t+1}(s^t) = (1 - \\delt",
+  "explanation": "Capital accumulation: next period's capital equals undepreciated capital plus gross investment."
+ },
+ "8": {
+  "orig": "F(k, n) \\equiv n f(\\hat{k",
+  "explanation": "Linear homogeneity lets output be written as labor times output per worker, a function of the capital-labor ratio."
+ },
+ "9": {
+  "orig": "F_k(k, n) = \\frac{\\partia",
+  "explanation": "The marginal product of capital depends only on the capital-labor ratio."
+ },
+ "10": {
+  "orig": "F_n(k, n) = \\frac{\\partia",
+  "explanation": "The marginal product of labor also depends only on the capital-labor ratio: output per worker minus capital's contribution."
+ },
+ "11": {
+  "orig": "L = \\sum_{t=0}^{\\infty} \\",
+  "latex": "\\begin{aligned} L = \\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t) \\Big\\{ & u(c_t(s^t), 1 - n_t(s^t)) \\\\ & + \\mu_t(s^t) \\left[ A_t(s^t) F(k_t(s^{t-1}), n_t(s^t)) + (1 - \\delta) k_t(s^{t-1}) - c_t(s^t) - k_{t+1}(s^t) \\right] \\Big\\} \\end{aligned}"
+ },
+ "12": {
+  "orig": "u_n(s^t) = u_c(s^t) A_t(s",
+  "latex": "u_\\ell(s^t) = u_c(s^t) A_t(s^t) F_n(s^t)",
+  "explanation": "Planner's labor-leisure condition: the marginal utility of leisure equals the marginal utility of consumption times the marginal product of labor."
+ },
+ "13": {
+  "orig": "u_c(s^t) \\pi_t(s^t) = \\be",
+  "latex": "u_c(s^t) \\pi_t(s^t) = \\beta \\sum_{s^{t+1}|s^t} u_c(s^{t+1}) \\pi_{t+1}(s^{t+1}) \\left[ A_{t+1}(s^{t+1}) F_k(s^{t+1}) + (1 - \\delta) \\right]",
+  "explanation": "Planner's stochastic Euler equation: the marginal utility of consumption today equals the discounted expected marginal utility tomorrow times the gross return on capital."
+ },
+ "14": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Household's expected lifetime utility in the Arrow-Debreu economy."
+ },
+ "15": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Household's time-0 budget: the value of history-contingent consumption cannot exceed the value of labor supplied plus the value of the initial capital stock it sells."
+ },
+ "16": {
+  "orig": "\\beta^t u_c(s^t) \\pi_t(s^",
+  "explanation": "Household FOC for consumption: discounted, probability-weighted marginal utility equals the multiplier times the Arrow-Debreu price."
+ },
+ "17": {
+  "orig": "\\beta^t u_\\ell(s^t) \\pi_t",
+  "explanation": "Household FOC for leisure: discounted marginal utility of leisure equals the multiplier times the Arrow-Debreu wage."
+ },
+ "18": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} \\left\\{ q_t^0(s^t) \\left[ c_t(s^t) + x_t(s^t) \\right] - r_t^0(s^t) k_t^I(s^t) - w_t^0(s^t) n_t(s^t) \\right\\}",
+  "explanation": "Type I firm's objective: value of output sold minus capital rentals and wages, summed over all dates and histories."
+ },
+ "19": {
+  "orig": "c_t(s^t) + x_t(s^t) \\leq ",
+  "explanation": "Type I firm's technology constraint: output sold as consumption or investment is bounded by the production function."
+ },
+ "20": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} n_t(s^t) \\left\\{ q_t^0(s^t) A_t(s^t) f\\left(\\hat{k}_t^I(s^t)\\right) - r_t^0(s^t) \\hat{k}_t^I(s^t) - w_t^0(s^t) \\right\\}",
+  "explanation": "Using constant returns, the type I firm's profit is employment times profit per worker, which depends on the capital-labor ratio."
+ },
+ "21": {
+  "orig": "q_t^0(s^t) A_t(s^t) f'\\le",
+  "explanation": "Optimal capital-labor ratio: the value of the marginal product of capital equals the rental price."
+ },
+ "22": {
+  "orig": "q_t^0(s^t) A_t(s^t) F_k(s",
+  "explanation": "Equilibrium rental price equals the value of capital's marginal product."
+ },
+ "23": {
+  "orig": "q_t^0(s^t) A_t(s^t) F_n(s",
+  "explanation": "Equilibrium wage equals the value of labor's marginal product."
+ },
+ "24": {
+  "orig": "-p_{k0} k_t^{II} + \\sum_{",
+  "explanation": "Type II firm's objective: buy initial capital, rent capital to type I firms, and pay for investment goods."
+ },
+ "25": {
+  "orig": "k_{t+1}^{II}(s^t) = (1 - ",
+  "explanation": "Type II firm's capital accumulation technology."
+ },
+ "26": {
+  "orig": "k_{t+1}^{II} \\left\\{ -p_{",
+  "latex": "\\begin{aligned} & k_0^{II} \\left\\{ -p_{k0} + r_0^0(s_0) + q_0^0(s_0)(1 - \\delta) \\right\\} + \\sum_{t=0}^{\\infty} \\sum_{s^t} k_{t+1}^{II}(s^t) \\\\ & \\cdot \\left\\{ -q_t^0(s^t) + \\sum_{s^{t+1}|s^t} \\left[ r_{t+1}^0(s^{t+1}) + q_{t+1}^0(s^{t+1})(1 - \\delta) \\right] \\right\\} \\end{aligned}",
+  "explanation": "Type II firm's profit is linear in its capital holdings at every date, so finite positive capital requires each bracketed term to be zero."
+ },
+ "27": {
+  "orig": "p_{k0} = r_0^0(s_0) + q_0",
+  "explanation": "Zero-profit price of initial capital: its rental plus the value of undepreciated capital."
+ },
+ "28": {
+  "orig": "q_t^0(s^t) = \\sum_{s^{t+1",
+  "explanation": "No-arbitrage condition for investment: the price of one unit of output today equals next period's rental plus undepreciated capital value, summed over successor histories.",
+  "latex": "q_t^0(s^t) = \\sum_{s^{t+1}|s^t} \\left[ r_{t+1}^0(s^{t+1}) + q_{t+1}^0(s^{t+1})(1-\\delta) \\right]",
+  "section": "Section 12.4.3: Firm of type II"
+ },
+ "29": {
+  "orig": "\\beta^t u_\\ell(s^t) \\pi_t",
+  "explanation": "Combining the household's leisure condition with the wage equation yields the planner's labor-leisure condition in price form.",
+  "page": "517"
+ },
+ "30": {
+  "orig": "\\beta^t u_c(s^t) \\pi_t(s^",
+  "hide": true
+ },
+ "31": {
+  "orig": "= \\eta \\sum_{s^{t+1}} q_{",
+  "explanation": "Combining the household's consumption condition with capital no-arbitrage reproduces the planner's stochastic Euler equation, confirming that the equilibrium allocation is efficient.",
+  "latex": "\\begin{aligned} \\beta^t u_c(s^t) \\pi_t(s^t) &= \\eta \\sum_{s^{t+1}|s^t} \\left[ r_{t+1}^0(s^{t+1}) + q_{t+1}^0(s^{t+1})(1-\\delta) \\right] \\\\ &= \\eta \\sum_{s^{t+1}|s^t} q_{t+1}^0(s^{t+1}) \\left[ A_{t+1}(s^{t+1}) F_k(s^{t+1}) + (1-\\delta) \\right] \\end{aligned}",
+  "page": "518",
+  "section": "Section 12.4.4: Equilibrium prices and quantities"
+ },
+ "32": {
+  "orig": "q_t^*(s^t) = \\frac{q_t^0(",
+  "explanation": "Arrow-Debreu prices in units of the time-0 good: discounted marginal-utility ratio times the probability of the history."
+ },
+ "33": {
+  "orig": "w_t^*(s^t) = \\frac{w_t^0(",
+  "explanation": "Wages expressed in units of the time-0 consumption good."
+ },
+ "34": {
+  "orig": "L = \\sum_{t=0}^{\\infty} \\",
+  "latex": "\\begin{aligned} L = \\sum_{t=0}^{\\infty} \\sum_{s^t} \\Big\\{ & \\beta^t u(\\tilde{c}_t(s^t), 1 - \\tilde{n}_t(s^t))\\, \\pi_t(s^t) \\\\ & + \\eta_t(s^t) \\Big[ \\tilde{w}_t(s^t) \\tilde{n}_t(s^t) + \\tilde{a}_t(s^t) - \\tilde{c}_t(s^t) - \\sum_{s_{t+1}} \\tilde{a}_{t+1}(s_{t+1}, s^t) \\tilde{Q}_t(s_{t+1}|s^t) \\Big] \\\\ & + \\nu_t(s^t; s_{t+1})\\, \\tilde{a}_{t+1}(s^{t+1}) \\Big\\} \\end{aligned}"
+ },
+ "35": {
+  "orig": "-\\beta^t u_c(\\hat{c}_t(s^",
+  "explanation": "First-order condition for consumption under sequential trading: discounted marginal utility equals the period budget multiplier."
+ },
+ "36": {
+  "orig": "-\\beta^t u_\\ell(\\hat{c}_t",
+  "explanation": "First-order condition for labor under sequential trading: the marginal utility of leisure equals the multiplier times the wage."
+ },
+ "37": {
+  "orig": "\\frac{u_\\ell(\\hat{c}_t(s^",
+  "explanation": "Labor-leisure condition in the sequential equilibrium: the marginal rate of substitution of leisure for consumption equals the wage."
+ },
+ "38": {
+  "orig": "\\max \\left\\{ \\hat{c}_t(s^",
+  "explanation": "Type I firm's static profit maximization in the sequential-trading economy."
+ },
+ "39": {
+  "orig": "\\hat{c}_t(s^t) + \\hat{x}_",
+  "explanation": "Technology constraint for the type I firm under sequential trading."
+ },
+ "40": {
+  "orig": "\\hat{r}_t(s^t) = A_t(s^t)",
+  "explanation": "Zero-profit rental rate equals the marginal product of capital."
+ },
+ "41": {
+  "orig": "\\hat{w}_t(s^t) = A_t(s^t)",
+  "explanation": "Zero-profit wage equals the marginal product of labor."
+ },
+ "42": {
+  "orig": "\\hat{w}_t(s^t) = w_t^0(s^",
+  "explanation": "Sequential-trading wages coincide with Arrow-Debreu wages expressed in current goods, so both market structures support the same allocation."
+ },
+ "43": {
+  "orig": "\\hat{r}_t(s^t) = r_t^0(s^",
+  "explanation": "Sequential-trading rental rates likewise coincide with their Arrow-Debreu counterparts."
+ },
+ "46": {
+  "orig": "K' + C \\leq A s F(K, N) +",
+  "explanation": "Planner's resource constraint in recursive form, with the technology shock A s."
+ },
+ "47": {
+  "orig": "A' = As",
+  "explanation": "Law of motion for the technology level: next period's A equals current A times the shock s."
+ },
+ "48": {
+  "orig": "C = \\Omega^C(X)",
+  "explanation": "Planner's optimal consumption as a time-invariant function of the state vector X."
+ },
+ "49": {
+  "orig": "N = \\Omega^N(X)",
+  "explanation": "Planner's optimal labor as a function of the state."
+ },
+ "50": {
+  "orig": "K' = \\Omega^K(X)",
+  "explanation": "Planner's optimal capital choice as a function of the state."
+ },
+ "51": {
+  "orig": "U_c(X) \\equiv u_c(\\Omega^",
+  "explanation": "Marginal utility of consumption evaluated along the planner's optimal policies, as a function of the state."
+ },
+ "52": {
+  "orig": "U_\\ell(X) \\equiv u_\\ell(\\",
+  "explanation": "Marginal utility of leisure evaluated along the planner's policies."
+ },
+ "53": {
+  "orig": "F_k(X) \\equiv F_k(K, \\Ome",
+  "explanation": "Marginal product of capital evaluated at the planner's optimal labor."
+ },
+ "54": {
+  "orig": "F_n(X) \\equiv F_n(K, \\Ome",
+  "explanation": "Marginal product of labor evaluated at the planner's optimal labor."
+ },
+ "55": {
+  "orig": "U_\\ell(X) = U_c(X) A s F_",
+  "explanation": "Recursive planner's labor-leisure condition."
+ },
+ "57": {
+  "orig": "K' = G(X)",
+  "explanation": "Aggregate law of motion for capital that households take as given when forming expectations in the recursive competitive equilibrium."
+ },
+ "58": {
+  "orig": "c = \\sigma^c(a, X)",
+  "explanation": "Household's consumption policy as a function of individual wealth and the aggregate state."
+ },
+ "59": {
+  "orig": "n = \\sigma^n(a, X)",
+  "explanation": "Household's labor policy as a function of individual wealth and the aggregate state."
+ },
+ "60": {
+  "orig": "\\vec{a}'(X') = \\sigma^a(a",
+  "explanation": "Household's choice of Arrow-security holdings for each next-period aggregate state."
+ },
+ "61": {
+  "orig": "\\mathbb{U}_c(a, X) \\equiv",
+  "explanation": "Household's marginal utility of consumption along its optimal policies."
+ },
+ "62": {
+  "orig": "\\mathbb{U}_\\ell(a, X) \\eq",
+  "explanation": "Household's marginal utility of leisure along its optimal policies."
+ },
+ "63": {
+  "orig": "\\mathbb{U}_\\ell(a, X) = \\",
+  "explanation": "Household's labor-leisure condition in the recursive competitive equilibrium: the marginal rate of substitution equals the wage function w(X)."
+ },
+ "64": {
+  "orig": "\\max_{c, x, k} \\left[ c +",
+  "explanation": "Type I firm's static problem in the recursive equilibrium."
+ },
+ "65": {
+  "orig": "c + x \\leq A s F(k, n)",
+  "explanation": "Type I firm's technology constraint in recursive notation."
+ },
+ "66": {
+  "orig": "r(X) = A s F_k(k, n)",
+  "explanation": "Rental rate function equals the marginal product of capital."
+ },
+ "67": {
+  "orig": "w(X) = A s F_n(k, n)",
+  "explanation": "Wage function equals the marginal product of labor."
+ },
+ "68": {
+  "orig": "r(X) = AF_k(X)",
+  "explanation": "Using the planner's solution, equilibrium rental rates equal the marginal product of capital at the planner's allocation."
+ },
+ "69": {
+  "orig": "w(X) = AF_n(X)",
+  "explanation": "Equilibrium wages equal the marginal product of labor at the planner's allocation."
+ },
+ "70": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Permanent income model objective: expected discounted utility of consumption."
+ },
+ "71": {
+  "orig": "c_t + b_t = R^{-1} b_{t+1",
+  "explanation": "Budget constraint: consumption plus maturing debt equals new borrowing at price 1/R plus the endowment."
+ },
+ "72": {
+  "orig": "z_{t+1} = A_{22} z_t + C_",
+  "explanation": "Exogenous state z follows a linear vector autoregression with Gaussian shocks."
+ },
+ "73": {
+  "orig": "y_t = U_y z_t",
+  "explanation": "The endowment is a linear function of the exogenous state."
+ },
+ "74": {
+  "orig": "c_t = (1 - \\beta) \\left[ ",
+  "explanation": "Permanent income consumption rule: consume the annuity value of expected discounted future endowments net of debt."
+ },
+ "75": {
+  "orig": "b_{t+1} = k_t + R U_y (I ",
+  "explanation": "Implied law of motion for debt under the permanent income rule."
+ },
+ "76": {
+  "orig": "\\begin{bmatrix} k_{t+1} \\",
+  "latex": "\\begin{bmatrix} \\bar{k}_{t+1} \\\\ z_{t+1} \\end{bmatrix} = A \\begin{bmatrix} \\bar{k}_t \\\\ z_t \\end{bmatrix} + \\begin{bmatrix} 0 \\\\ C_2 \\end{bmatrix} w_{t+1}",
+  "explanation": "Stacked linear state-space system for capital (or wealth) and the exogenous state under the optimal policy."
+ },
+ "77": {
+  "orig": "\\hat{c}_t = S_c \\begin{bm",
+  "latex": "\\bar{c}_t = S_c \\begin{bmatrix} \\bar{k}_t \\\\ z_t \\end{bmatrix}",
+  "explanation": "Consumption as a linear function of the state."
+ },
+ "78": {
+  "orig": "p_0^t(z^t) = S_c \\begin{b",
+  "latex": "p_t^0(z^t) = S_p \\begin{bmatrix} \\bar{k}_t \\\\ z_t \\end{bmatrix}",
+  "explanation": "Marginal utility of consumption, the scaled Arrow-Debreu price, as a linear function of the state."
+ },
+ "79": {
+  "orig": "\\mu_t(z^t) = \\frac{q_0^t(",
+  "latex": "p_t^0(z^t) = \\frac{q_t^0(z^t)}{\\beta^t \\pi_t(z^t)}",
+  "explanation": "Scaled Arrow-Debreu price: the time-0 price divided by the discount factor and the history's probability."
+ },
+ "80": {
+  "orig": "-\\tfrac{1}{2} E_0 \\sum_{t",
+  "explanation": "Quadratic utility objective of the consumer, with bliss point γ."
+ },
+ "81": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "latex": "E_0 \\sum_{t=0}^{\\infty} \\beta^t p_t^0(z^t)\\, o_t(z^t) = E_0 \\sum_{t=0}^{\\infty} \\beta^t \\left( p_t^0(z^t)\\, y_t + r_t^0(z^t)\\, k_t(z^t) \\right)",
+  "explanation": "Consumer's budget constraint in scaled prices: the value of purchased output equals the value of the endowment plus capital rentals."
+ },
+ "82": {
+  "orig": "k_{t+1} = (1 - \\delta) k_",
+  "explanation": "Capital accumulation in the decentralized permanent income economy."
+ },
+ "83": {
+  "orig": "o_t(z^t) = o_t(z^t) + x_t",
+  "latex": "o_t(z^t) = c_t(z^t) + x_t(z^t)",
+  "explanation": "Output purchased by the consumer is split between consumption and investment."
+ },
+ "84": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Representative firm's objective: value of output sold minus payments for the endowment and capital rentals."
+ },
+ "85": {
+  "orig": "o_t(z^t) = \\alpha k_t + \\",
+  "explanation": "Firm's linear technology: output from capital at constant marginal product α plus the endowment input."
+ },
+ "86": {
+  "orig": "r_t^k(z^t) = \\alpha",
+  "explanation": "With a linear technology, the scaled rental rate equals the constant marginal product α."
+ },
+ "87": {
+  "orig": "\\alpha + (1 - \\delta) = R",
+  "explanation": "Parameter restriction linking α and depreciation to the gross risk-free rate R, making the capital economy equivalent to the bond-based permanent income model."
+ }
+}

@@ -512,12 +512,18 @@ onUnmounted(() => {
           tag="17.5.4"
           description="Euler inequality in consumption: equals u'(c_{t+1}) only when constraint is slack"
           :color="colors.magenta"
+          purpose="Rewrites the Euler inequality (17.5.1) in terms of marginal utility of consumption via the Benveniste-Scheinkman formula u'(c) = V'(a)."
+          intuition="With β(1+r) = 1 the inequality says u'(c_t) is a nonnegative supermartingale, so by the martingale convergence theorem it must converge. A positive limit would require consumption to settle at a finite level, which the i.i.d. income draws rule out — so u'(c) → 0 and consumption and assets drift to infinity. When the borrowing constraint binds, today's marginal utility strictly exceeds the expected discounted value: the agent is consuming less than he would like."
+          notation="u'(c_t) — marginal utility of current consumption; β — discount factor; r — net interest rate; S — number of income states; \Pi_s — probability of income state s; c_s' — next-period consumption if income state s occurs"
         />
         <EquationCard
           latex="E_t c_{t+1} = c_t"
           label="17.4.3 — Martingale (quadratic)"
           tag="17.4.3"
           description="With quadratic preferences and no borrowing constraint: consumption is a martingale (Hall 1978)"
+          purpose="States Hall's random-walk result: with quadratic utility, β(1+r) = 1 and only a weak no-Ponzi restriction, the best forecast of tomorrow's consumption is today's consumption."
+          intuition="Quadratic utility makes marginal utility linear, u'(c) = γ − c, so the Euler equation u'(c_t) = E_t u'(c_{t+1}) translates directly into a statement about expected consumption. Income risk has no effect on saving here (certainty equivalence) — there is no precautionary motive, because u''' = 0. Consumption moves only when news arrives about lifetime income, so it has a unit root; contrast this with the concave CRRA consumption function in the visualization."
+          notation="E_t — expectation conditional on time-t information; c_{t+1} — next-period consumption; c_t — current consumption"
         />
         <EquationCard
           latex="c_t = \frac{r}{1+r}\!\left[-b_t + E_t\sum_{j=0}^{\infty}\!\left(\frac{1}{1+r}\right)^{\!j} y_{t+j}\right]"
@@ -525,14 +531,20 @@ onUnmounted(() => {
           tag="17.4.4"
           description="Permanent income hypothesis: consume annuity value of expected lifetime income"
           :color="colors.cyan"
+          purpose="Combines the martingale property (17.4.3) with the present-value budget constraint to give the consumption rule in closed form."
+          intuition="The consumer eats the annuity value — the fraction r/(1+r) — of total wealth: nonhuman wealth −b_t plus human wealth, the expected present value of future income. A transitory income gain raises wealth by only one unit, so consumption rises by just r/(1+r) of it; a permanent gain raises consumption one-for-one. Since only expected PV matters, income volatility does not affect consumption — the certainty-equivalence benchmark that precautionary saving overturns."
+          notation="c_t — consumption; r — net interest rate; b_t — debt carried into t (−b_t is nonhuman wealth); E_t — conditional expectation; y_{t+j} — income j periods ahead; j — horizon index"
         />
         <EquationCard
           latex="\bar{c} \equiv \lim_{t\to\infty} c_t^* = \sup_t x_t \equiv \bar{x}"
           label="17.3.12 — Convergence theorem"
           tag="17.3.12"
-          description="Supermartingale convergence: optimal consumption converges to buffer-stock target ̄x"
+          description="Proposition 1 (nonstochastic endowment + borrowing constraint): optimal consumption is nondecreasing and converges to the supremum of the annuity values x_t"
           :color="colors.yellow"
           :highlight="true"
+          purpose="Proposition 1 (nonstochastic endowment): pins down the limit of the nondecreasing optimal consumption path for a borrowing-constrained consumer with β(1+r) = 1."
+          intuition="Without the borrowing constraint the consumer would consume a constant annuity of lifetime income from the start. With it, consumption can only stay flat or rise, and rises exactly at dates when the constraint binds — when future income is high and he wants to borrow against it. The constraint stops mattering once the annuity value of remaining income, x_t, reaches its maximum, so consumption converges to the supremum of these annuity values."
+          notation="\bar{c} — limit of optimal consumption; c_t^* — optimal consumption at t; x_t — annuity value of the income stream from t onward (17.3.11); \bar{x} — supremum of x_t over t"
         />
       </div>
 

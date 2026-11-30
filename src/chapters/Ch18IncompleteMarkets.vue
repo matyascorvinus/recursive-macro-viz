@@ -430,14 +430,20 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           latex="u'(c_t) \geq \beta(1+r)\,E_t u'(c_{t+1}), \quad = \text{ if } a_{t+1} > \underline{a}"
           label="18.4.2 — Euler with constraint"
           tag="18.4.2"
-          description="When borrowing constraint binds at limit ā, Euler holds with strict inequality"
+          description="Nonstochastic-income Euler inequality: holds with equality unless the borrowing limit a_{t+1} = −φ binds"
           :color="colors.magenta"
+          purpose="First-order condition for saving under a borrowing limit: an equality when the household holds assets above the limit, an inequality when it is pinned at the limit."
+          intuition="With β(1+r) < 1 the household is impatient relative to the market return, so absent risk consumption declines over time until it hits the borrowing limit and stays there. Income risk adds a precautionary motive that keeps assets off the limit most of the time. In the policy-function chart, the region where a' sits flat at the floor is where this condition holds with strict inequality — tightening \underline{a} enlarges that region and increases bunching at the constraint."
+          notation="u'(c_t) — marginal utility of consumption; β — discount factor; r — net interest rate; E_t — conditional expectation; c_{t+1} — next-period consumption; a_{t+1} — assets carried into t+1; \underline{a} — borrowing limit (−φ in the book)"
         />
         <EquationCard
           latex="w = \frac{\partial F(K,N)}{\partial N}, \quad r = \frac{\partial F(K,N)}{\partial K} - \delta"
           label="18.2.5 — Factor prices"
           tag="18.2.5"
           description="Aiyagari equilibrium: factor prices from aggregate production function F(K,N)"
+          purpose="Condition (a) of a stationary Aiyagari equilibrium: competitive firms pay labour and capital their marginal products, linking household prices to aggregate capital."
+          intuition="Households take w and r as given when solving their savings problem; the firm side closes the model by pricing factors off the aggregate stock K = ∫a dλ. More precautionary saving raises K, which lowers the marginal product of capital and hence r and raises w. Equilibrium is the r at which the capital households want to hold equals the capital firms demand at that r."
+          notation="w — wage rate; r — net interest (rental rate less depreciation); F(K,N) — aggregate production function; K — aggregate capital; N — aggregate effective labour; δ — depreciation rate"
         />
       </div>
 
@@ -598,6 +604,9 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           :latex="'G = 1 - 2\\int_0^1 L(p)\\,dp \\approx 1 - 2\\sum_i \\Delta p_i \\cdot \\frac{L_i + L_{i-1}}{2}'"
           label="Gini coefficient"
           description="0 = perfect equality, 1 = one agent owns everything"
+          purpose="Summarises the inequality of the stationary wealth distribution in one number, computed from the Lorenz curve by the trapezoid rule."
+          intuition="The Lorenz curve L(p) gives the wealth share of the poorest fraction p of households; under perfect equality L(p) = p and its integral is ½, so G = 0. The further the curve sags below the 45° line, the smaller the area under it and the larger G. In the Aiyagari model inequality comes purely from luck: larger income dispersion (y_hi) or more persistent shocks (pHH) spread out wealth and raise the Gini."
+          notation="G — Gini coefficient; L(p) — Lorenz curve: share of wealth held by the poorest fraction p; p — cumulative population share; \Delta p_i — population share of bin i; L_i — cumulative wealth share up to bin i"
         />
         <EquationCard
           :latex="'r^{\\text{CM}} - r^{\\text{Ai}} = \\underbrace{\\tfrac{1}{\\beta}-1}_{\\text{no risk}} - r > 0'"
@@ -605,6 +614,9 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           :color="colors.magenta"
           :highlight="true"
           description="Uninsured risk lowers equilibrium r below complete-markets benchmark"
+          purpose="Measures the gap between the complete-markets interest rate (the rate of time preference) and the incomplete-markets rate — the size of aggregate precautionary over-saving."
+          intuition="Without risk, steady-state asset demand is determinate only at r = ρ = 1/β − 1; with uninsurable income risk, asset demand explodes as r approaches ρ, so markets must clear at r < ρ. The wedge therefore grows with the amount of uninsurable risk and with risk aversion σ, and falls as borrowing limits loosen. In the panel, r is a slider, so the stat shown is simply 1/β − 1 − r for the chosen values."
+          notation="r^{\text{CM}} — complete-markets interest rate; r^{\text{Ai}} — Aiyagari (incomplete-markets) interest rate; β — discount factor; r — interest rate in the simulation"
         />
       </div>
 
@@ -615,13 +627,19 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           tag="18.5.2"
           description="Natural borrowing limit: cannot borrow more than PV of minimum future income"
           :color="colors.cyan"
+          purpose="Derives the loosest borrowing limit consistent with repaying debt for sure, by requiring the present-value budget to hold almost surely with c_t ≥ 0."
+          intuition="If the household must be able to repay along every income path, the worst path — the lowest employment state forever — sets the limit: the perpetuity value s̲w/r of minimum labour income. Because the bound is computed for the worst case rather than in expectation, debt is risk-free. A higher r shrinks the PV of future income and tightens the natural limit; if s̲ = 0 the household cannot borrow at all."
+          notation="a_t — assets held at t (negative = debt); \underline{s} — lowest labour endowment (employment) state; w — wage rate; r — net interest rate"
         />
         <EquationCard
           latex="v(z_t, s_t) = \max_{\hat{a}_{t+1}\geq 0}\left\{u(z_t - \hat{a}_{t+1}) + \beta\,E\,v(z_{t+1}, s_{t+1})\right\}"
           label="18.5.6 — Aiyagari Bellman"
           tag="18.5.6"
-          description="Single-state-variable formulation: z_t = ws_t + (1+r)(a_t+φ) captures all relevant info"
+          description="Single-state-variable formulation: z_t = ws_t + (1+r)a_t + φ (disposable resources incl. borrowing capacity) captures all relevant info when s is i.i.d."
           :color="colors.yellow"
+          purpose="Recasts the household problem in terms of disposable resources z_t and shifted assets â_{t+1} = a_{t+1} + φ ≥ 0, so the borrowing constraint becomes a simple nonnegativity constraint."
+          intuition="Cash-on-hand z_t bundles current labour income, gross asset income and borrowing capacity, so it is all the household needs to know about its budget. With i.i.d. shocks s_t has no predictive value and drops out — the value and policy functions depend on z_t alone. Shifting by φ means any debt limit, natural or ad hoc, is handled the same way, and the kink in the policy function occurs where â_{t+1} = 0."
+          notation="v(z_t,s_t) — value function; z_t — disposable resources (cash-on-hand); s_t — employment/endowment state; \hat{a}_{t+1} — assets plus borrowing capacity, a_{t+1} + φ; u — period utility; β — discount factor; E — expectation over s_{t+1}"
         />
         <EquationCard
           latex="\phi = \min\!\left\{b,\,\frac{\underline{s}\,w}{r}\right\}"
@@ -629,6 +647,9 @@ watch([beta, r, sigma, yHi, pHH, aBorrow], () => { /* recompute via computed */ 
           tag="18.5.4"
           description="Aiyagari: tighter of exogenous limit b and natural borrowing constraint"
           :color="colors.magenta"
+          purpose="Specifies the borrowing limit a_t ≥ −φ that Aiyagari imposes: the tighter of an arbitrary ad hoc limit b and the natural debt limit."
+          intuition="The natural limit only guarantees repayment; actual credit markets may lend much less, which b captures. A smaller φ forces households to hold more of their buffer as positive assets, which raises precautionary saving, raises aggregate K and lowers r. With b below s̲w/r the ad hoc limit binds and the natural limit is irrelevant — the case the borrow-limit slider explores."
+          notation="φ — maximum debt allowed (borrowing limit a_t ≥ −φ); b — ad hoc debt limit parameter; \underline{s} — lowest employment state; w — wage rate; r — net interest rate"
         />
       </div>
 

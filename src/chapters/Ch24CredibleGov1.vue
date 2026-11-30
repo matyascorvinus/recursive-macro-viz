@@ -27,19 +27,21 @@ const uN = computed(() => -(lam.value ** 2 + lam.value) * kk.value ** 2 / 2)
 const betaThresh = computed(() => 1 / (lam.value + 2))
 const credible   = computed(() => beta.value >= betaThresh.value)
 
-// Present-discounted values (normalised per-period)
-const vCoop = computed(() => uC.value / (1 - beta.value))
-const vNash = computed(() => uN.value / (1 - beta.value))
-const vDev  = computed(() => uD.value / (1 - beta.value))
+// ONE value convention throughout: the book's (1−δ)-normalised values (24.5.1),
+// V = (1−β) Σ β^t r_t, so an outcome repeated forever is worth its per-period
+// payoff. Hence repeated Ramsey = u_C, repeated Nash = u_N (= v^N), and u_D is
+// the largest one-period payoff, an upper bound on every value.
+const vCoop = computed(() => uC.value)   // value of repeated Ramsey
+const vNash = computed(() => uN.value)   // value of repeated Nash (Nash-reversion punishment v^N)
+const vDev  = computed(() => uD.value)   // one-period deviation payoff: initial upper bound v̄_0
 
-// Minimum continuation w that satisfies IC given worst punishment v_Nash
-// IC: (1-β)u_C + β·w ≥ (1-β)u_D + β·v_Nash  → w ≥ w_min
+// Minimum continuation w that satisfies IC under Nash-reversion punishment v^N
+// IC: (1-β)u_C + β·w ≥ (1-β)u_D + β·v^N  → w ≥ w_min
 const wMin = computed(() =>
   (1 - beta.value) * (uD.value - uC.value) / beta.value + vNash.value)
 
 // Welfare stats
 const perPeriodGain = computed(() => uC.value - uN.value)          // cooperation premium per period
-const infBias       = computed(() => -uN.value + uC.value)         // welfare cost of Nash vs Ramsey
 
 // ── Section 1: Credibility Landscape (λ-β plane) ─────────────────────────────
 const LAM_MAX = 6
@@ -94,22 +96,26 @@ const barBotY   = computed(() => barNashY.value)
 const barX = S1W + 40
 
 // ── Section 2: B(W) Operator Iteration ───────────────────────────────────────
-const APS_MAX = 60
+const APS_MAX = 200
 const apsIter   = ref(0)
 const apsRunning = ref(false)
 let apsTimer: ReturnType<typeof setInterval> | null = null
 
-// Iterate: v̄_{n+1} = (1-β)u_C + β·v̄_n if v̄_n ≥ w_min, else v̄_{n+1} = v_Nash
+// Upper bound of B(W) restricted to the two candidate actions (Ramsey or Nash),
+// punishment fixed at v^N:
+//   v̄_{n+1} = (1-β)u_C + β·v̄_n  if v̄_n ≥ w_min (Ramsey passes IC), else v^N.
+// On the cooperative branch v̄_n − u_C = β^n (u_D − u_C) → 0, so the fixed point is u_C.
 const apsPath = computed(() => {
   const b = beta.value, uc = uC.value, vN = vNash.value, wM = wMin.value
-  let vHi = vDev.value   // start from largest feasible (one-shot best)
+  const tol = 1e-6 * (vDev.value - vNash.value)   // scale-free stopping rule
+  let vHi = vDev.value   // v̄_0 = u_D bounds every attainable value
   const path = [vHi]
   for (let i = 0; i < APS_MAX; i++) {
     const next = vHi >= wM
       ? (1 - b) * uc + b * vHi
       : vN
     path.push(next)
-    if (Math.abs(next - path[path.length - 2]) < 1e-7) break
+    if (Math.abs(next - path[path.length - 2]) < tol) break
     vHi = next
   }
   return path
@@ -123,14 +129,16 @@ const apsState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
   : apsIter.value >= apsPath.value.length - 1 ? 'done'
   : 'paused')
 
-function apsStep() {
-  if (apsIter.value < apsPath.value.length - 1) apsIter.value++
+function apsStep(n = 1) {
+  const last = apsPath.value.length - 1
+  if (apsIter.value < last) apsIter.value = Math.min(last, apsIter.value + n)
   else stopAps()
 }
 function startAps() {
   if (apsRunning.value) return
   apsRunning.value = true
-  apsTimer = setInterval(apsStep, 160)
+  // Patient governments need many iterations (β^n decays slowly); keep playback ≲ 80 ticks.
+  apsTimer = setInterval(() => apsStep(Math.max(1, Math.ceil(apsPath.value.length / 80))), 160)
 }
 function stopAps() {
   apsRunning.value = false
@@ -167,25 +175,32 @@ const xTicks2 = computed(() =>
 const yTicks2 = computed(() =>
   d3.ticks(yExt2.value.lo, yExt2.value.hi, 5).map(v => ({ v: v.toFixed(2), x: mg2.left, y: yS2.value(v) })))
 
-// Convergence status
+// w_min reference line (only drawn when it falls inside the chart's y-range)
+const wMinY2 = computed(() =>
+  wMin.value >= yExt2.value.lo && wMin.value <= yExt2.value.hi ? yS2.value(wMin.value) : null)
+
+// Convergence status. Same units as the path: the cooperative branch never drops
+// below w_min (it decreases monotonically toward u_C ≥ w_min), while a collapse lands
+// on v^N < w_min. So "last ≥ w_min" identifies the branch even when β is close to 1
+// and the geometric approach to u_C is still under way at APS_MAX.
 const convergedTo = computed(() => {
   const last = apsPath.value[apsPath.value.length - 1]
-  return Math.abs(last - vCoop.value) < 0.01 ? 'V_coop' : 'V_Nash'
+  return last >= wMin.value ? 'V_coop' : 'V_Nash'
 })
 
-// Equations
-const eqBThresh = '\\beta_* = \\dfrac{1}{\\lambda + 2}'
+// Equations (all values (1−β)-normalised, as in the book's (24.5.1))
+const eqBThresh = '\\beta_* = \\dfrac{u_D - u_C}{u_D - u_N} = \\dfrac{1}{\\lambda + 2}'
 const eqBW      = 'B(W) = \\bigl\\{v : \\exists\\, a,\\, w\\in W\\text{ s.t. }v=(1-\\beta)u(a)+\\beta w,\\; \\mathrm{IC}\\bigr\\}'
-const eqSPE     = '\\bar{v} = \\frac{u_C}{1-\\beta},\\quad \\underline{v} = \\frac{u_N}{1-\\beta}'
-const eqIC      = 'w \\geq \\frac{(1-\\beta)(u_D - u_C)}{\\beta} + \\underline{v} \\equiv w_{\\min}'
+const eqSPE     = '\\bar{v}^{\\,NR} = u_C\\ \\ (\\text{if } \\beta \\ge \\beta_*),\\qquad v^N = u_N'
+const eqIC      = 'w \\geq v^N + \\frac{(1-\\beta)(u_D - u_C)}{\\beta} \\equiv w_{\\min}'
 // Additional Ch24 equations from catalog
 const eqRecurVal  = 'V_g(\\vec{x},\\vec{y}) = (1-\\delta)r(x_1,y_1)+\\delta V_g(\\{x_t\\}_{t=2}^{\\infty},\\{y_t\\}_{t=2}^{\\infty})'
 const eqAdmiss    = '(1-\\delta)r(x,y)+\\delta w_1 \\geq (1-\\delta)r(x,q)+\\delta w_2, \\quad \\forall\\,q\\in Y'
 const eqSPEIC     = '(1-\\delta)r(x_t,y_t)+\\delta V_g(\\sigma|_{(x_t,y_t,\\ldots)}) \\geq (1-\\delta)r(x_t,q)+\\delta V_g(\\sigma|_{(x_t,q,\\ldots)})'
 const eqTrigger   = '\\hat{v} = (1-\\delta)r(\\hat{x},\\hat{y})+\\delta\\hat{v} \\geq (1-\\delta)r(\\hat{x},q)+\\delta v^N, \\quad \\forall q\\in Y'
 const eqBGWelfare = 'r(x,y) = -\\tfrac{1}{2}(U^2+y^2) = -\\tfrac{1}{2}[(U^*-\\theta(y-x))^2+y^2]'
-const eqVWorst    = '\\underline{v} = \\min_{y\\in Y,v\\in V}\\{(1-\\delta)r[h(g),g]+\\delta v_1\\}'
-const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self-rewarding)}'
+const eqVWorst    = '\\begin{aligned}\\underline{v} &= \\min_{y\\in Y,\\,v_1\\in V}\\bigl\\{(1-\\delta)\\,r[h(y),y]+\\delta v_1\\bigr\\}\\\\ \\text{s.t. } (1-\\delta)\\,r[h(y),y]+\\delta v_1 &\\geq (1-\\delta)\\,r\\{h(y),H[h(y)]\\}+\\delta\\,\\underline{v}\\end{aligned}'
+const eqVBest     = '\\begin{aligned}\\bar{v} &= \\max_{y\\in Y}\\; r[h(y),y]\\\\ \\text{s.t. }\\; r[h(y),y] &\\geq (1-\\delta)\\,r\\{h(y),H[h(y)]\\}+\\delta\\,\\underline{v}\\end{aligned}'
 </script>
 
 <template>
@@ -201,9 +216,9 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
       overview="Chapter 24 studies how governments can make policy announcements credible when they face time-consistency problems. The key concept is a 'sustainable equilibrium' where the government keeps its promises not because of legal enforcement but because deviating would trigger a bad continuation equilibrium that the government prefers to avoid."
       :keyIdeas="[
         'The classic example: a government announces low inflation to anchor expectations, but once agents have set nominal wages, it is tempted to inflate (surprise inflation boosts output via the Phillips curve). Without commitment, the equilibrium is high inflation — the \'inflation bias\'.',
-        'Sustainable plans: a policy sequence is sustainable if the government never strictly prefers to deviate at any history, given that deviations trigger the worst possible continuation equilibrium (Nash reversion). The set of sustainable allocations may be much larger than the one-shot Nash outcome.',
+        'Sustainable plans: a policy sequence is sustainable if the government never strictly prefers to deviate at any history, given that deviations trigger a continuation equilibrium the government dislikes — Nash reversion, or the worst SPE, which can be harsher still. The set of sustainable allocations may be much larger than the one-shot Nash outcome.',
         'Reputation equilibria: if the game repeats indefinitely, the folk theorem applies — patient governments can sustain good outcomes as subgame-perfect equilibria. Credibility comes from the value of a reputation for keeping promises.',
-        'Markov perfect equilibrium as a lower bound: if reputation is not possible (finite horizon or limited memory), equilibrium degenerates to MPE — governments tax capital heavily, provide excessive inflation, or default on debt. MPE gives the worst-case policy outcome.'
+        'Markov perfect equilibrium as a lower bound: if reputation is not possible (finite horizon or limited memory), equilibrium degenerates to MPE — governments tax capital heavily, provide excessive inflation, or default on debt. Repeated one-period Nash is always an SPE, but §24.13 shows it need not be the worst one.'
       ]"
     />
 
@@ -212,9 +227,14 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
       <h2 class="section-title">The Credibility Landscape: When Can Governments Commit?</h2>
       <p class="section-desc">
         The APS (Abreu-Pearce-Stacchetti) apparatus characterises all self-enforcing equilibria.
-        Cooperation is credible exactly when β ≥ β̲(λ) = 1/(λ+2): sufficient patience AND
-        low temptation to inflate. The shaded region is the <em>credibility zone</em>.
-        The right bar shows the SPE value set [V̲, V̄] for the current parameter values.
+        Under Nash-reversion trigger strategies, repeated Ramsey (zero inflation) is credible exactly
+        when β ≥ β̲(λ) = 1/(λ+2). The threshold <em>falls</em> as λ rises: a larger output weight raises
+        the one-period temptation to inflate, but it raises the Nash inflation bias λk — the
+        punishment — even faster, so the temptation-to-punishment ratio shrinks. The output wedge k
+        cancels and does not move the threshold. The shaded region is the <em>credibility zone</em>.
+        The right bar shows the Nash-reversion value range [v<sup>N</sup>, v̄] in (1−β)-normalised units,
+        where repeating an outcome forever is worth its per-period payoff. The true worst SPE
+        value can lie below v<sup>N</sup> (§24.13).
       </p>
 
       <div class="s1-layout">
@@ -228,7 +248,7 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
           <div class="regime-card" :class="credible ? 'regime-ok' : 'regime-fail'">
             <div class="regime-icon">{{ credible ? '✓' : '✗' }}</div>
             <div>
-              <div class="regime-title">{{ credible ? 'Commitment credible' : 'Only Nash sustainable' }}</div>
+              <div class="regime-title">{{ credible ? 'Ramsey credible (Nash reversion)' : 'Nash reversion cannot sustain Ramsey' }}</div>
               <div class="regime-sub">β̲ = {{ betaThresh.toFixed(3) }}, current β = {{ beta.toFixed(2) }}</div>
             </div>
           </div>
@@ -292,7 +312,7 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
         <!-- SPE value bar (right panel) -->
         <div class="spe-bar-wrap">
           <svg viewBox="0 0 80 320" style="width:100%; height:auto">
-            <text x="40" y="14" text-anchor="middle" fill="#aaa" font-size="11" font-weight="600">SPE Set</text>
+            <text x="40" y="14" text-anchor="middle" fill="#aaa" font-size="11" font-weight="600">NR values</text>
             <!-- Background bar -->
             <rect x="28" :y="mg1.top + 4" width="24" :height="S1H - mg1.bottom - mg1.top - 4"
               fill="#1a1a1a" stroke="#333" stroke-width="1" rx="3" />
@@ -301,10 +321,10 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
               :fill="credible ? colors.green : colors.magenta" opacity="0.45" rx="2" />
             <!-- V_coop line -->
             <line x1="24" :y1="barCoopY" x2="56" :y2="barCoopY" :stroke="colors.cyan" stroke-width="1.5" />
-            <text x="60" :y="barCoopY + 4" fill="#aaa" font-size="9">V_C</text>
+            <text x="60" :y="barCoopY + 4" fill="#aaa" font-size="9">u_C</text>
             <!-- V_Nash line -->
             <line x1="24" :y1="barNashY" x2="56" :y2="barNashY" :stroke="colors.magenta" stroke-width="1.5" />
-            <text x="60" :y="barNashY + 4" fill="#aaa" font-size="9">V_N</text>
+            <text x="60" :y="barNashY + 4" fill="#aaa" font-size="9">vᴺ</text>
             <!-- Current sustainable top -->
             <line x1="20" :y1="barTopY" x2="60" :y2="barTopY"
               :stroke="credible ? colors.green : colors.magenta" stroke-width="2" />
@@ -315,9 +335,30 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
       </div>
 
       <div class="eq-row">
-        <EquationCard label="Credibility threshold" :latex="eqBThresh" />
-        <EquationCard label="IC constraint (w_min)" :latex="eqIC" />
-        <EquationCard label="SPE value bounds" :latex="eqSPE" />
+        <EquationCard
+          label="Credibility threshold"
+          :latex="eqBThresh"
+          description="Minimum discount factor at which Nash-reversion trigger strategies sustain zero inflation in the repeated Barro-Gordon game."
+          purpose="Gives the smallest β at which the Ramsey (zero-inflation) outcome is sustainable when any surprise inflation is punished by permanent reversion to the Nash inflation bias π = λk."
+          intuition="In (1−β)-normalised values the IC is u_C ≥ (1−β)u_D + βu_N, so credibility requires β ≥ (u_D − u_C)/(u_D − u_N): one-period temptation over temptation plus per-period punishment. With the quadratic loss ½π² + ½λ(π − πᵉ − k)², u_D − u_C = λ²k²/[2(1+λ)] and u_D − u_N = λ²(λ+2)k²/[2(1+λ)], so k² cancels and the output wedge does not move the threshold. A larger λ raises the temptation to inflate but raises the Nash inflation bias λk even faster, so β_* falls: in this model a government that cares more about output is easier, not harder, to discipline. Points above the curve in the λ–β chart are credible."
+          notation="\beta_* — critical discount factor (β̲ in the chart); u_C — per-period payoff from the Ramsey outcome (π = πᵉ = 0); u_D — per-period payoff from the best one-shot surprise (π = λk/(1+λ), πᵉ = 0); u_N — per-period payoff from the Nash outcome (π = πᵉ = λk); \lambda — weight on the output gap in the government loss function"
+        />
+        <EquationCard
+          label="IC constraint (w_min)"
+          :latex="eqIC"
+          description="Lowest continuation value that still deters a one-shot deviation from the Ramsey action."
+          purpose="Rearranges the incentive constraint (1−β)u_C + βw ≥ (1−β)u_D + βv^N to show how large the (1−β)-normalised reward for compliance must be when deviations are punished by Nash reversion."
+          intuition="The discounted reward βw for keeping the promise must cover the one-period temptation (1−β)(u_D − u_C) on top of the punishment v^N. A more patient government needs a smaller premium, since (1−β)/β shrinks as β rises. Replacing v^N with any harsher credible punishment — the worst SPE value v̲ ≤ v^N of §24.13 — lowers w_min one-for-one, which is why APS look for punishments worse than Nash. In the B(W) iteration below, the upper bound v̄_n supports the Ramsey action only while it stays above w_min (dashed line); once it drops below, cooperation unravels to Nash."
+          notation="w — continuation value promised after compliance; w_{\min} — smallest continuation value satisfying IC; v^N — Nash-reversion punishment value (= u_N, repeated Nash); \beta — discount factor; u_D — one-period payoff from the best deviation (surprise inflation); u_C — one-period payoff from the Ramsey action"
+        />
+        <EquationCard
+          label="Nash-reversion value bounds"
+          :latex="eqSPE"
+          description="Top and bottom of the values supported by Nash-reversion trigger strategies: repeated Ramsey and repeated Nash. Not the full SPE set."
+          purpose="Brackets the government values shown in the bar: perpetual Ramsey at the top (when credible), perpetual Nash (inflation bias) at the bottom. Values are (1−β)-normalised, so each equals a per-period payoff."
+          intuition="Each bound is a constant per-period payoff received forever, which in the book's normalisation (24.5.1) is just that payoff. When β ≥ β_*, Nash reversion supports Ramsey forever and the bar spans [v^N, u_C]; when β falls below β_*, Nash reversion is too weak and the bar collapses to v^N. These are bounds for Nash-reversion strategies only: §24.13 shows the worst SPE value v̲ can lie below v^N (e.g. Abreu's stick-and-carrot punishments), and that harsher threat can support Ramsey or near-Ramsey outcomes at lower β than this chart shows."
+          notation="\bar{v}^{\,NR} — best value sustainable under Nash reversion (repeated Ramsey); v^N — Nash-reversion punishment value (repeated Nash); u_C — per-period Ramsey payoff; u_N — per-period Nash payoff; \beta — discount factor; \beta_* — credibility threshold"
+        />
       </div>
 
       <div class="eq-grid">
@@ -328,7 +369,7 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
           description="Decompose infinite-horizon payoff into current period plus continuation value"
           purpose="Decomposes the infinite-horizon government payoff into current-period gain plus discounted continuation value."
           intuition="This recursive decomposition is the key to analyzing sustainable equilibria. By writing payoffs recursively, we can characterize sustainability period by period: a policy is sustainable if (current payoff + continuation value) ≥ deviation payoff + worst punishment."
-          notation="v — equilibrium payoff; r(·) — current-period return; w — continuation value; β — discount factor"
+          notation="V_g — government (1−δ)-normalised value of an outcome path; \vec{x},\vec{y} — private-sector and government action sequences; r(x_1,y_1) — first-period return; \delta — discount factor (β in this chapter's charts)"
         />
         <EquationCard
           label="Trigger strategy condition"
@@ -337,20 +378,29 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
           description="Cooperation is credible if one-period gain from deviation ≤ discounted loss from Nash reversion"
           color="yellow"
           purpose="The incentive constraint for cooperation: one-period gain from cheating must not exceed the discounted cost of being punished forever."
-          intuition="This is the folk theorem condition for repeated games. Cooperation is sustainable if β is high enough (patient players care about the future) and punishment is severe enough (Nash reversion is bad enough). The critical β_c = (v^cheat - v^coop)/(v^cheat - v^Nash) is the minimum discount factor for cooperation."
-          notation="β — discount factor; v^cheat — payoff from deviating; v^coop — cooperative payoff; v^Nash — Nash punishment payoff"
+          intuition="This is the folk theorem condition for repeated games. Repeating (x̂, ŷ) is sustainable if δ is high enough (patient players care about the future) and the punishment v^N is bad enough. In the Barro-Gordon chart above, the same inequality gives the critical discount factor β_* = (u_D − u_C)/(u_D − u_N)."
+          notation="\hat{v} — value of repeating the target outcome; (\hat{x},\hat{y}) — target competitive-equilibrium outcome; q — any alternative government action; r(x,y) — government one-period return; v^N — value of repeated one-period Nash (the punishment); \delta — discount factor; Y — set of government actions"
         />
         <EquationCard
-          label="Barro-Gordon payoff"
+          label="Kydland-Prescott return (Exercise 24.3)"
           :latex="eqBGWelfare"
-          tag="24.16"
-          description="Quadratic welfare loss in the Kydland-Prescott inflation-targeting game"
+          tag="Ex. 24.3 (3)"
+          description="Government one-period return in the Kydland-Prescott Phillips-curve example of Exercise 24.3."
           color="magenta"
-          purpose="The quadratic welfare loss in the Kydland-Prescott inflation game between the central bank and wage-setters."
-          intuition="The central bank wants to surprise-inflate to boost output, but rational workers anticipate this. In Nash equilibrium, inflation is positive but output is at potential — pure welfare loss. The welfare cost is the triangle under the loss function at the Nash equilibrium inflation rate."
-          notation="W — welfare; π — inflation; π^e — expected inflation; y — output; ȳ — output target; α,λ — parameters of loss function"
+          purpose="Gives the government a quadratic loss in unemployment and inflation, with unemployment determined by the expectations-augmented Phillips curve U = U* − θ(y − x)."
+          intuition="Only surprise inflation y − x lowers unemployment below the natural rate U*. Given the public's forecast x, the government is tempted to set y > x; rational private agents anticipate this and set x = y, so in the one-shot Nash outcome inflation is positive but unemployment stays at U* — inflation with no employment gain. Exercise 24.3 uses this return to compute the worst and best SPE values. The chart above uses the analogous Barro-Gordon loss ½π² + ½λ(π − πᵉ − k)² in output-gap form."
+          notation="r(x,y) — government one-period return; U — unemployment rate; U^* — natural rate of unemployment; \theta — slope of the Phillips curve; y — inflation rate set by the government; x — public's expected inflation (average forecast)"
         />
-        <EquationCard label="Worst SPE value" :latex="eqVWorst" tag="24.13.1" description="The worst equilibrium is self-enforcing — minimise subject to IC with v² = underline-v" color="cyan" />
+        <EquationCard
+          label="Worst SPE value"
+          :latex="eqVWorst"
+          tag="24.13.1–2"
+          description="The worst equilibrium is self-enforcing: minimise the government's value subject to an IC that uses the worst value v̲ itself as the punishment."
+          color="cyan"
+          purpose="Turns the search for the harshest credible punishment into a programming problem: pick the government action and continuation value that make the government worst off while it still prefers to comply."
+          intuition="The IC (24.13.2) uses v̲ itself as the punishment — the worst SPE is self-enforcing (Proposition 2): deviating just restarts it. The constraint binds at the optimum, so v̲ = min_y r{h(y), H[h(y)]}: the government is held to its best-response payoff under the worst expectations the public can hold. Because v̲ can lie below repeated Nash v^N, it is a stronger deterrent than Nash reversion and enlarges the set of sustainable outcomes; the book computes v̲ first and then uses it to find the best value v̄."
+          notation="\underline{v} — worst SPE value for the government; y — government action; h(y) — private-sector competitive-equilibrium response to y; H(x) — government best response to private action x; r(x,y) — government one-period return; \delta — discount factor; v_1 — continuation value promised after compliance; Y — set of government actions; V — set of SPE values"
+        />
       </div>
     </section>
 
@@ -358,10 +408,13 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
     <section class="viz-section">
       <h2 class="section-title">B(W) Operator: Iterating to the SPE Value Set</h2>
       <p class="section-desc">
-        Start from the largest feasible set W₀ = {V_Dev}. At each step B(W) prunes out values
-        that violate the incentive constraint (IC). The upper bound v̄_n converges to V_Coop
-        when β ≥ β̲, or collapses to V_Nash when the IC fails — the formal definition of the
-        <em>self-generating set</em> ⊆ [V̲, V̄].
+        Start from a candidate set W₀ = [v<sup>N</sup>, u_D] whose upper bound v̄₀ = u_D, the one-period
+        deviation payoff, exceeds every attainable (1−β)-normalised value. Each step keeps only values
+        (1−β)u_C + βv̄_n that satisfy the incentive constraint (IC) with Nash-reversion punishment
+        v<sup>N</sup>, i.e. while v̄_n ≥ w_min (dashed line). The upper bound then falls geometrically to u_C
+        (repeated Ramsey) when β ≥ β̲, or collapses to v<sup>N</sup> when the IC fails. This simplified
+        iteration only compares the Ramsey and Nash actions and fixes the punishment at v<sup>N</sup>; the full
+        APS iteration also updates the lower bound, which can fall below v<sup>N</sup> (§24.13).
       </p>
 
       <div class="s2-layout">
@@ -371,11 +424,11 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
           :max-iter="apsPath.length - 1"
           @play="startAps"
           @pause="stopAps"
-          @step="apsStep"
+          @step="apsStep()"
           @reset="resetAps"
         />
         <div class="converge-badge" :class="apsIter >= apsPath.length - 1 ? (convergedTo === 'V_coop' ? 'good' : 'bad') : 'pending'">
-          {{ apsIter < apsPath.length - 1 ? 'Iterating…' : convergedTo === 'V_coop' ? 'Converged → V_Coop (credible)' : 'Collapsed → V_Nash (Nash only)' }}
+          {{ apsIter < apsPath.length - 1 ? 'Iterating…' : convergedTo === 'V_coop' ? 'v̄_n → u_C: Ramsey credible' : 'Collapsed → vᴺ (Nash only)' }}
         </div>
       </div>
 
@@ -390,10 +443,15 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
         <!-- Reference lines -->
         <line :x1="mg2.left" :y1="vCoopY2" :x2="S2W-mg2.right" :y2="vCoopY2"
           :stroke="colors.cyan" stroke-width="1.5" stroke-dasharray="6,4" />
-        <text :x="S2W-mg2.right+4" :y="vCoopY2+4" :fill="colors.cyan" font-size="10">V_C</text>
+        <text :x="S2W-mg2.right+4" :y="vCoopY2+4" :fill="colors.cyan" font-size="10">u_C</text>
         <line :x1="mg2.left" :y1="vNashY2" :x2="S2W-mg2.right" :y2="vNashY2"
           :stroke="colors.magenta" stroke-width="1.5" stroke-dasharray="6,4" />
-        <text :x="S2W-mg2.right+4" :y="vNashY2+4" :fill="colors.magenta" font-size="10">V_N</text>
+        <text :x="S2W-mg2.right+4" :y="vNashY2+4" :fill="colors.magenta" font-size="10">vᴺ</text>
+        <template v-if="wMinY2 !== null">
+          <line :x1="mg2.left" :y1="wMinY2" :x2="S2W-mg2.right" :y2="wMinY2"
+            :stroke="colors.yellow" stroke-width="1" stroke-dasharray="2,3" />
+          <text :x="mg2.left+4" :y="wMinY2-4" :fill="colors.yellow" font-size="9">w_min</text>
+        </template>
         <!-- B(W) path -->
         <path :d="apsSvgPath" :stroke="colors.accent" stroke-width="2.5" fill="none" stroke-linejoin="round" />
         <!-- Current value dot -->
@@ -420,37 +478,67 @@ const eqVBest     = '\\bar{v} = \\max_y r[h(y),y] \\quad\\text{(best SPE is self
           :latex="eqBW"
           purpose="Defines the APS set-valued operator that maps a set of equilibrium payoffs into achievable payoffs given continuation values in that set."
           intuition="The fixed point W* = B(W*) is the set of all subgame-perfect equilibrium payoffs. Starting from a large initial set W_0 ⊃ W* and iterating B gives a nested sequence that converges to W*. This is the APS algorithm — the fixed-point analogue of value function iteration."
-          notation="B(W) — image of set W under APS operator; W — set of continuation payoffs; v — equilibrium payoff; IC — incentive constraint"
+          notation="B(W) — image of set W under APS operator; W — candidate set of continuation values; v — value generated today; a — current action profile (a competitive-equilibrium outcome); u(a) — government one-period payoff from a; w — continuation value drawn from W; \beta — discount factor; \mathrm{IC} — no profitable one-shot deviation, with the deviation punished by a value in W"
         />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Admissibility condition (24.8.2)" :latex="eqAdmiss" tag="24.8.2" description="4-tuple (x,y,w₁,w₂) is admissible w.r.t. W if (x,y)∈C, (w₁,w₂)∈W×W, IC holds" color="accent" />
-        <EquationCard label="SPE incentive constraint" :latex="eqSPEIC" tag="24.6.2" description="For each subgame: current payoff + continuation ≥ deviation payoff + worst continuation" color="cyan" />
-        <EquationCard label="Best SPE value" :latex="eqVBest" tag="24.13" description="Best equilibrium is self-rewarding: v̄ uses itself as continuation value" color="green" />
+        <EquationCard
+          label="Admissibility condition (24.8.2)"
+          :latex="eqAdmiss"
+          tag="24.8.2"
+          description="4-tuple (x,y,w₁,w₂) is admissible w.r.t. W if (x,y)∈C, (w₁,w₂)∈W×W, IC holds"
+          color="accent"
+          purpose="Defines when a first-period outcome plus a reward w₁ for compliance and a punishment w₂ for deviation, both drawn from a candidate set W, form a valid building block of an equilibrium."
+          intuition="This is the one-shot deviation test written with continuation values instead of strategies: for any alternative q, the gain r(x,q) − r(x,y) today must be outweighed by the discounted spread w₁ − w₂. Private agents have already chosen x, so x is the same on both sides — a deviation changes only the government action this period. The values (1−δ)r(x,y) + δw₁ of all admissible tuples make up B(W); the wider the spread between the best and worst values in W, the more outcomes pass."
+          notation="x — private sector action (a competitive-equilibrium response); y — prescribed government action; q — any alternative government action; w_1 — continuation value after compliance; w_2 — continuation value after a deviation; r(x,y) — government one-period return; \delta — discount factor; Y — set of government actions"
+        />
+        <EquationCard
+          label="SPE incentive constraint"
+          :latex="eqSPEIC"
+          tag="24.6.2"
+          description="For each subgame: current payoff + continuation ≥ deviation payoff + worst continuation"
+          color="cyan"
+          purpose="States subgame perfection for the government: after every history, following the strategy must be at least as good as any one-period deviation followed by whatever continuation the strategy prescribes after that deviation."
+          intuition="Both sides share the same x_t because private agents act on expectations formed before the government moves. The continuation strategy after a deviation can be harsher than after compliance; that history dependence is what lets reputation substitute for legal commitment. Because the condition must hold after every history, including off-path ones, punishments must themselves be equilibria — which is why §24.10–24.13 hunt for the worst SPE value."
+          notation="x_t — private sector action at t; y_t — prescribed government action at t; q — alternative government action; r(\cdot,\cdot) — government one-period return; V_g — government (1−δ)-normalised discounted value; \sigma|_{(\cdot)} — continuation strategy profile after the indicated history; \delta — discount factor"
+        />
+        <EquationCard
+          label="Best SPE value"
+          :latex="eqVBest"
+          tag="§24.13"
+          description="Best equilibrium is self-rewarding: v̄ uses itself as the continuation value after compliance and the worst value v̲ after a deviation."
+          color="green"
+          purpose="Computes the best SPE value once the worst value v̲ is known, using the fact that the best equilibrium can reward compliance with itself."
+          intuition="Because the best SPE is self-rewarding, its continuation after compliance is v̄, so v̄ = (1−δ)r[h(y),y] + δv̄ reduces to v̄ = r[h(y),y]: the best sustainable outcome repeated forever. The constraint is the IC with deviations punished by the worst value v̲: one period of the best response H[h(y)] followed by v̲ must not beat r[h(y),y]. If the Ramsey action passes, v̄ is the Ramsey value; if not, the best y (y^b in the book) trades off inflation bias against temptation, and a lower v̲ (harsher punishment) relaxes the constraint and pushes v̄ up toward Ramsey."
+          notation="\bar{v} — best SPE value; \underline{v} — worst SPE value (the punishment); y — government action; Y — set of government actions; h(y) — private-sector competitive-equilibrium response to y; H(x) — government best response to private action x; r(x,y) — government one-period return; \delta — discount factor"
+        />
       </div>
 
       <div class="insight-box">
-        <strong>Key insight:</strong> The SPE value set [V̲, V̄] is the <em>largest</em> self-generating set.
+        <strong>Key insight:</strong> The SPE value set [v̲, v̄] is the <em>largest</em> self-generating set.
         B(W) is monotone: W₀ ⊇ W₁ ⊇ … → W*. When β &lt; β̲, the iteration hits the IC constraint
-        (v̄_n &lt; w_min) and cooperation collapses. This is exactly Diocletian's problem:
-        military emergency (↑k) lowers β̲ requirements but fiscal pressure (↑λk) may have pushed
-        the Roman economy past the credibility threshold in the 3rd century.
+        (v̄_n &lt; w_min) and cooperation collapses. For the Roman application, note what this model
+        does and does not say: k cancels from β̲ = 1/(λ+2), so a larger output-target wedge (a
+        bigger fiscal or military motive to inflate) scales temptation and punishment together and
+        leaves the threshold unchanged. Within this model, a loss of credibility has to come from a
+        fall in the effective discount factor β (e.g. shorter, less secure reigns) or from a smaller λ,
+        not from a larger k.
       </div>
 
       <div class="crosslink-card">
         <div class="crosslink-icon">→</div>
         <div>
           <strong>Ch. 25 Chang:</strong> Replace the abstract stage game with Chang's monetary model:
-          action a = (m, π, h) (money, inflation, silver content), and the value set becomes
-          Ω ⊆ ℝ — the set of sustainable continuation welfares θ.
-          The D(Ω) operator is the monetary analogue of B(W).
+          the government's action is h = M<sub>t−1</sub>/M<sub>t</sub> (inverse money growth), and the APS
+          object becomes a set of pairs (w, θ) — promised household value w and promised marginal
+          utility of money θ. Chang's operator D̃(Z), Z ⊂ W × Ω, is the monetary analogue of B(W).
         </div>
         <div class="crosslink-sep"></div>
         <div>
           <strong>Ch. 19 Stackelberg:</strong> The Nash equilibrium here (inflation bias π* = λk)
-          is the lower bound of the APS set — the worst credible punishment plan.
-          Commitment shifts outcomes to the upper bound V̄.
+          is the lower bound of the Nash-reversion values, not necessarily of the SPE set: the worst
+          SPE value can be lower (§24.13). Commitment shifts outcomes to the Ramsey value u_C.
         </div>
       </div>
     </section>

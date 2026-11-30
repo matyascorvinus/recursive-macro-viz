@@ -1,0 +1,67 @@
+{
+ "0": {
+  "orig": "\\frac{1}{(1+r)a + w - a'}",
+  "hide": true
+ },
+ "1": {
+  "orig": "a' = \\frac{1}{\\beta}\\,a +",
+  "hide": true
+ },
+ "2": {
+  "orig": "W(a,1) = \\log\\!\\left(\\fra",
+  "latex": "\\widehat{E}\\left[ \\left( Y - \\widehat{E}[Y \\mid x] \\right) \\mid X' \\right] = 0"
+ },
+ "3": {
+  "orig": "= \\frac{1}{1-\\beta}\\!\\lef",
+  "hide": true
+ },
+ "4": {
+  "orig": "\\frac{1}{(1+r)a + w - a'}",
+  "hide": true
+ },
+ "5": {
+  "orig": "a' = \\frac{1}{\\beta}\\,a -",
+  "hide": true
+ },
+ "6": {
+  "orig": "W(a,0) = \\log\\!\\left(\\fra",
+  "latex": "P_{ij} = \\text{Prob}(x_{t+1} = e_j \\mid x_t = e_i)"
+ },
+ "7": {
+  "orig": "= \\frac{1}{1-\\beta}\\!\\lef",
+  "hide": true
+ },
+ "8": {
+  "orig": "W(a, 0) = \\log(c) + \\beta",
+  "hide": true
+ },
+ "9": {
+  "orig": "= \\log\\left(\\frac{w}{B}\\r",
+  "latex": "x_{t+1} = P' x_t + v_{t+1}"
+ },
+ "10": {
+  "orig": "= \\frac{1}{1-\\beta} \\left",
+  "hide": true
+ },
+ "11": {
+  "orig": "a_t = \\underline{a} + \\be",
+  "latex": "\\text{Prob}(y_t = f_j \\mid x_t = e_i) = Q_{ij}",
+  "hide": true
+ },
+ "13": {
+  "orig": "\\frac{K}{L} = \\frac{1}{\\b",
+  "hide": true
+ },
+ "20": {
+  "orig": "p(\\xi_t \\mid \\eta^t) = \\f",
+  "latex": "\\begin{aligned} p(\\xi_t \\mid \\eta^t) &= \\frac{p(\\xi_t, \\eta_t \\mid \\eta^{t-1})}{p(\\eta_t \\mid \\eta^{t-1})} \\\\ &= \\frac{\\sum_{\\xi_{t-1}} p(\\eta_t \\mid \\xi_t)\\, p(\\xi_t \\mid \\xi_{t-1})\\, p(\\xi_{t-1} \\mid \\eta^{t-1})}{\\sum_{\\xi_t} \\sum_{\\xi_{t-1}} p(\\eta_t \\mid \\xi_t)\\, p(\\xi_t \\mid \\xi_{t-1})\\, p(\\xi_{t-1} \\mid \\eta^{t-1})} \\end{aligned}"
+ },
+ "21": {
+  "orig": "= \\frac{\\sum_{\\xi_{t-1}} ",
+  "latex": "= \\frac{\\sum_{\\xi_{t-1}} p(\\eta_t \\mid \\xi_t)\\, p(\\xi_t \\mid \\xi_{t-1})\\, p(\\xi_{t-1} \\mid \\eta^{t-1})}{\\sum_{\\xi_t} \\sum_{\\xi_{t-1}} p(\\eta_t \\mid \\xi_t)\\, p(\\xi_t \\mid \\xi_{t-1})\\, p(\\xi_{t-1} \\mid \\eta^{t-1})}"
+ },
+ "27": {
+  "orig": "p(\\xi_t, \\eta_t \\mid \\xi_",
+  "latex": "p(\\xi_t, \\eta_t \\mid \\xi_{t-1}, \\eta^{t-1}) = p(\\xi_t \\mid \\xi_{t-1}, \\eta^{t-1})\\, p(\\eta_t \\mid \\xi_t, \\xi_{t-1}, \\eta^{t-1})"
+ }
+}

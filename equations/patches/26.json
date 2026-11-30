@@ -1,0 +1,891 @@
+{
+  "0": {
+    "orig": "(1 - \\delta) E_0 \\sum_{t=",
+    "latex": "(1 - \\delta) E_0 \\sum_{t=0}^{\\infty} \\delta^t u(c_t)",
+    "explanation": "The borrower's objective: expected discounted utility of consumption, scaled by (1 − δ) so values are in per-period units. All three environments (autarky, full insurance, Atkeson's contract) are ranked by this criterion."
+  },
+  "1": {
+    "orig": "g(Y, I) = \\lambda(I) g_0(",
+    "explanation": "The output distribution is a mixture of two fixed distributions, with weight λ(I) rising in investment. This makes the moral hazard tractable: investment only shifts mixture weights and can never be inferred exactly from output."
+  },
+  "2": {
+    "orig": "g(Y, I) = \\lambda'(I) [g_",
+    "latex": "g_I(Y, I) = \\lambda'(I) [g_0(Y) - g_1(Y)]",
+    "explanation": "Derivative of the output density with respect to investment: since only the mixture weight depends on I, the effect is λ'(I) times the difference between the two component densities."
+  },
+  "3": {
+    "orig": "\\sum_j Y_j [g_0(Y_j) - g_",
+    "latex": "\\sum_i Y_i [g_0(Y_i) - g_1(Y_i)] > 0",
+    "explanation": "Mean output is higher under g0 than g1, so raising investment (which shifts weight toward g0) raises expected returns."
+  },
+  "6": {
+    "orig": "U(Q) = \\max_{c, I} \\left\\",
+    "latex": "U(Q) = \\max_{Q \\geq I \\geq 0} \\left\\{ (1 - \\delta) \\, u(Q - I) + \\delta \\sum_{Q'} U(Q') g(Q', I) \\right\\}",
+    "explanation": "Bellman equation under autarky: the household splits Q between consumption and investment, and next period's resources are the random output Q'. Its value U(Q) is the borrower's outside option in Atkeson's contract."
+  },
+  "7": {
+    "orig": "-(1 - \\delta) u'(Q - I) +",
+    "explanation": "First-order condition for investment in autarky: the utility cost of giving up consumption must be at least the discounted marginal effect of investment on expected continuation value, with equality at an interior choice."
+  },
+  "8": {
+    "orig": "q(Y', I) = \\delta g(Y', I",
+    "explanation": "Risk-neutral lenders with discount factor δ price an Arrow security paying in state Y' at δ times its probability, which implies a risk-free gross interest rate of 1/δ."
+  },
+  "9": {
+    "orig": "\\max_I \\left\\{ -I + \\sum_",
+    "latex": "\\max_{I \\geq 0} \\left\\{ -I + \\sum_{Y'} Y' q(Y', I) \\right\\}",
+    "explanation": "With complete markets and observable investment, investment maximizes the project's net present value at Arrow prices, independently of the borrower's own wealth."
+  },
+  "11": {
+    "orig": "\\sum_{Y'} Y' g_I(Y', I) \\",
+    "explanation": "First-order condition for full-insurance investment: the marginal expected return on investment equals the risk-free gross rate 1/δ at an interior optimum, pinning down a constant I*."
+  },
+  "13": {
+    "orig": "c - \\sum_{Y'} q(Y', I^*) ",
+    "explanation": "Budget constraint with full insurance: consumption plus investment I* cannot exceed current resources plus the value of Arrow securities sold to lenders."
+  },
+  "14": {
+    "orig": "Q' = Y' - d(Y')",
+    "explanation": "Law of motion for resources: next period's goods equal realized output minus the state-contingent repayment d(Y')."
+  },
+  "15": {
+    "orig": "W(Q) = \\max_{c, d(Y'), I}",
+    "latex": "W(Q) = \\max_{c, d(Y')} \\left\\{ (1 - \\delta) u(c) + \\delta \\sum_{Y'} W[Y' - d(Y')] g(Y', I^*) + \\mu \\Big[ Q - c + \\sum_{Y'} q(Y', I^*) d(Y') - I^* \\Big] \\right\\}",
+    "explanation": "Bellman equation with full insurance and observable investment, with the budget constraint attached by multiplier μ. Its solution implies perfect consumption smoothing and constant Q.",
+    "hide": true
+  },
+  "16": {
+    "orig": "\\left. + \\mu (Q - c + \\su",
+    "latex": "W(Q) = \\max_{c, d(Y')} \\left\\{ (1 - \\delta) u(c) + \\delta \\sum_{Y'} W[Y' - d(Y')] g(Y', I^*) + \\mu \\Big[ Q - c + \\sum_{Y'} q(Y', I^*) d(Y') - I^* \\Big] \\right\\}",
+    "explanation": "Bellman equation with full insurance and observable investment, with the budget constraint attached by multiplier μ. Combined with the first-order conditions it delivers constant consumption and Q' = Q."
+  },
+  "17": {
+    "orig": "c: \\; (1 - \\delta) u'(c) ",
+    "explanation": "First-order condition for consumption: the multiplier on the budget constraint equals the (scaled) marginal utility of consumption."
+  },
+  "18": {
+    "orig": "c + I^* = Q_0 + \\sum_{Y'}",
+    "explanation": "Full-insurance allocation: every period the borrower consumes and invests I* using initial wealth Q0 plus a constant amount borrowed by selling Arrow securities."
+  },
+  "19": {
+    "orig": "d(Y') = Y' - Q_0",
+    "explanation": "Full-insurance repayment schedule: the borrower repays output in excess of Q0, so repayments are high in good states and low (or negative, i.e. inflows) in bad states."
+  },
+  "20": {
+    "orig": "d_{t+1} = d\\left(Y_{t+1},",
+    "explanation": "Atkeson's contract makes the repayment depend only on observables: next period's output and the current resource level Q_t."
+  },
+  "21": {
+    "orig": "Q_{t+1} = Y_{t+1} - d_{t+",
+    "explanation": "Resources carried into next period are output net of the contractual repayment; Q is the contract's only state variable."
+  },
+  "22": {
+    "orig": "h_t = b(Q_t)",
+    "latex": "b_t = b(Q_t)",
+    "explanation": "New lending is a function of the borrower's current resources only, completing the recursive form of the optimal contract."
+  },
+  "23": {
+    "orig": "V(Q) = \\max_{c, I, b, d(Y",
+    "latex": "V(Q) = \\max_{A} \\left\\{ (1 - \\delta)\\, u(c) + \\delta \\sum_{Y'} V\\left[Y' - d(Y', Q)\\right] g(Y', I) \\right\\}",
+    "explanation": "Bellman equation for Atkeson's optimal contract: the borrower's value with resources Q is the best (1 − δ)-weighted current utility plus discounted expected continuation value, chosen over consumption, investment, loans and repayments subject to (26.2.15b)–(26.2.15e)."
+  },
+  "24": {
+    "orig": "c + I - b \\leq Q, \\quad b",
+    "explanation": "Feasibility constraints: consumption plus investment cannot exceed resources plus the loan, and loans and repayments are bounded by the lender's endowment M."
+  },
+  "25": {
+    "orig": "b \\leq \\delta \\sum_{Y'} d",
+    "explanation": "Lender's participation (rationality) constraint: the loan b cannot exceed the discounted expected repayment, so lenders earn at least the risk-free return 1/δ."
+  },
+  "26": {
+    "orig": "V\\left[Y' - d(Y')\\right] ",
+    "explanation": "Borrower's participation constraint: in every output state the value of honoring the contract must be at least the autarky value, so the borrower never wants to default."
+  },
+  "27": {
+    "orig": "I = \\arg \\max_{\\hat{I}: Q",
+    "latex": "I = \\underset{\\tilde{I} \\in [0, Q+b]}{\\arg\\max} \\left\\{ (1-\\delta)\\, u(Q + b - \\tilde{I}) + \\delta \\sum_{Y'} V\\left[Y' - d(Y', Q)\\right] g(Y', \\tilde{I}) \\right\\}",
+    "explanation": "Incentive-compatibility constraint: because lenders cannot observe investment, the contract must specify the I that the borrower would choose himself given the loan and repayment schedule."
+  },
+  "28": {
+    "orig": "J(A, U_d, \\mu) = (1 - \\de",
+    "hide": true
+  },
+  "29": {
+    "orig": "+ \\mu_1 (Q + b - c - I) +",
+    "latex": "\\begin{aligned} J(A, U_d, \\mu) = {} & (1 - \\delta) u(c) + \\delta \\sum_i U_d(Y_i) g(Y_i, I) + \\mu_1 (Q + b - c - I) + \\mu_2 \\Big[ \\delta \\sum_i d_i g(Y_i, I) - b \\Big] \\\\ & + \\delta \\sum_i \\mu_3(Y_i) g(Y_i, I) \\big[ U_d(Y_i) - U(Y_i) \\big] + \\mu_4 \\Big[ -(1 - \\delta) u'(Q + b - I) + \\delta \\sum_i U_d(Y_i) g_I(Y_i, I) \\Big] \\\\ & + \\delta \\sum_i \\mu_5(Y_i) g(Y_i, I) \\big[ V(Y_i - d_i) - U_d(Y_i) \\big] \\end{aligned}",
+    "explanation": "Lagrangian for Atkeson's contract with continuation values U_d treated as choice variables; multipliers attach to feasibility, lender participation, borrower participation, the investment first-order condition and the upper bound on continuation values."
+  },
+  "30": {
+    "orig": "1 + \\mu \\frac{g_I(Y_i, I)",
+    "latex": "1 + \\mu_4 \\frac{g_I(Y_i, I)}{g(Y_i, I)} = \\mu_5(Y_i) - \\mu_3(Y_i)",
+    "explanation": "First-order condition for the chosen continuation value in state Y_i. In low-output states the likelihood ratio g_I/g is negative, forcing μ3 > 0, so the borrower's participation constraint binds there."
+  },
+  "31": {
+    "orig": "V(Q) = \\max_{I: Q + b - I",
+    "latex": "V(Q) = \\max_{I \\in [0, Q+b]} u(Q + b - I) + \\delta \\sum_{Y'} V(Y' - d(Y')) g(Y', I)",
+    "explanation": "Restates the Bellman equation using the borrower's optimal investment choice: the value equals current utility from consumption plus expected continuation value."
+  },
+  "32": {
+    "orig": "V(Q) \\geq \\max_{I: Q + b ",
+    "latex": "V(Q) \\geq \\max_{I \\in [0, Q+b]} \\left\\{ u(Q + b - I) + \\delta \\sum_{Y'} U(Y'_i) g(Y', I) \\right\\} \\equiv U(Q + b)",
+    "explanation": "Using the participation constraint, the contract value is at least the autarky value attainable with resources Q + b. This yields b ≤ d in low states: capital flows out precisely when output is low.",
+    "tag": "26.2.20",
+    "page": "1132",
+    "section": "Section 26.2.4: Optimal capital outflows under distress"
+  },
+  "33": {
+    "orig": "\\sum d'_i [g_0(Y_i) - g_1",
+    "latex": "\\sum_i d_i [g_0(Y_i) - g_1(Y_i)] \\geq 0",
+    "explanation": "Assumption that repayments rise with output enough that their expected value increases with investment, which justifies the first-order approach to the borrower's investment choice.",
+    "tag": "26.2.16",
+    "page": "1130",
+    "section": "Section 26.2.3: Limited commitment and unobserved investment"
+  },
+  "34": {
+    "orig": "-(1 - \\delta) u'(Q + b - ",
+    "tag": "",
+    "page": "1131",
+    "section": "Section 26.2.4: Optimal capital outflows under distress"
+  },
+  "35": {
+    "orig": "u(c, \\ell) = c + \\ell - 0",
+    "explanation": "Quasi-linear preferences over consumption and leisure; linearity in consumption makes utility transferable across countries, which later lets transfers act as trade concessions."
+  },
+  "36": {
+    "orig": "1 = \\ell + n_1 + n_2",
+    "explanation": "Time constraint: one unit of time is split between leisure and labor in the two intermediate-goods sectors."
+  },
+  "37": {
+    "orig": "x_1 = n_1",
+    "explanation": "Intermediate good 1 is produced one-for-one from labor."
+  },
+  "38": {
+    "orig": "x_2 = n_2 \\gamma, \\quad \\",
+    "latex": "x_2 = \\gamma n_2, \\quad \\gamma \\in [0, 1]",
+    "explanation": "Intermediate good 2 is produced with labor at productivity γ ≤ 1, the parameter that differs across countries and creates comparative advantage."
+  },
+  "39": {
+    "orig": "y = 2 \\min\\{x_1, x_2\\}",
+    "explanation": "Final output uses the two intermediates in fixed (Leontief) proportions, so a closed economy produces equal amounts of each."
+  },
+  "40": {
+    "orig": "c = y + \\bar{g}",
+    "latex": "c = y + \\bar{y}",
+    "explanation": "Consumption equals final-good production plus the endowment ȳ."
+  },
+  "41": {
+    "orig": "\\hat{\\xi}(\\gamma) + \\frac",
+    "latex": "\\tilde{\\chi}(\\gamma) + \\frac{\\tilde{\\chi}(\\gamma)}{\\gamma} = 1 \\quad \\Longrightarrow \\quad \\tilde{\\chi}(\\gamma) = \\frac{\\gamma}{1 + \\gamma}",
+    "explanation": "Labor needed per unit of each intermediate in a closed economy: χ̃ units go to good 1 and χ̃/γ to good 2, summing to one unit of labor, which gives χ̃ = γ/(1 + γ)."
+  },
+  "42": {
+    "orig": "\\ell = \\ell(\\gamma) = \\fr",
+    "latex": "\\ell = \\mathcal{L}(\\gamma) = \\frac{1 - \\gamma}{1 + \\gamma}",
+    "explanation": "Optimal leisure in the closed economy, from equating the marginal product of labor in final goods to the marginal utility of leisure. Higher productivity γ means less leisure.",
+    "tag": "26.3.5",
+    "page": "1135",
+    "section": "Section 26.3.1: Closed-economy model"
+  },
+  "43": {
+    "orig": "x_1 = x_2 = \\hat{x}(\\gamm",
+    "latex": "x_1 = x_2 = \\chi(\\gamma) \\equiv \\tilde{\\chi}(\\gamma)[1 - \\mathcal{L}(\\gamma)] = \\frac{2\\gamma^2}{(1 + \\gamma)^2}",
+    "explanation": "Per-capita output of each intermediate good in the closed economy, combining labor productivity and labor supply; it determines autarky consumption.",
+    "tag": "26.3.6",
+    "page": "1135",
+    "section": "Section 26.3.1: Closed-economy model"
+  },
+  "44": {
+    "orig": "u(c) = \\log(c), \\quad v(m",
+    "hide": true
+  },
+  "45": {
+    "orig": "\\Theta = \\{(\\vec{\\alpha},",
+    "hide": true
+  },
+  "46": {
+    "orig": "\\frac{du_S(t_L)}{dt_L} = ",
+    "latex": "\\frac{du_S(t_L)}{dt_L} = -\\frac{4(1-t_L)}{(2-t_L)^3} < 0",
+    "explanation": "The small country's welfare falls with the large country's tariff, since the tariff worsens its terms of trade."
+  },
+  "47": {
+    "orig": "\\frac{du_L(t_L)}{dt_L} = ",
+    "latex": "\\frac{d u_L(t_L)}{d t_L} = \\frac{2(2 - 3 t_L)}{(2 - t_L)^3} \\begin{cases} > 0 & \\text{for } t_L < 2/3 \\\\ \\leq 0 & \\text{for } t_L \\geq 2/3 \\end{cases}",
+    "explanation": "The large country's welfare rises with its tariff up to t_L = 2/3 and falls thereafter, so it has a unilateral incentive to impose a positive tariff."
+  },
+  "48": {
+    "orig": "\\frac{d^2 u_L(t_L)}{dt_L^",
+    "explanation": "The large country's welfare is concave in its tariff, so the first-order condition identifies its unique optimal (Nash) tariff."
+  },
+  "49": {
+    "orig": "t_L^N = \\min\\left\\{ \\arg\\",
+    "explanation": "One-period Nash tariff: the large country picks its revenue-maximizing tariff unless that would exceed 1 − γ_S and shut down trade; hence t_L^N = min{2/3, 1 − γ_S}."
+  },
+  "50": {
+    "orig": "w = \\sum_{t=0}^{\\infty} \\",
+    "hide": true
+  },
+  "51": {
+    "orig": "S = \\left\\{ (w, \\theta) :",
+    "hide": true
+  },
+  "52": {
+    "orig": "\\left. w = \\sum_{t=0}^{\\i",
+    "hide": true
+  },
+  "53": {
+    "orig": "W = [\\underline{w} \\; \\ba",
+    "hide": true
+  },
+  "54": {
+    "orig": "w = u(f(z(\\tilde{h}))) + ",
+    "hide": true
+  },
+  "55": {
+    "orig": "\\hat{h}_t = \\lambda(w_t, ",
+    "hide": true
+  },
+  "56": {
+    "orig": "m_t = m(\\hat{h}_t, w_t, \\",
+    "hide": true
+  },
+  "57": {
+    "orig": "x_t = x(\\hat{h}_t, w_t, \\",
+    "hide": true
+  },
+  "58": {
+    "orig": "w_{t+1} = \\chi(\\hat{h}_t,",
+    "hide": true
+  },
+  "59": {
+    "orig": "e_S \\leq \\beta(u_S(0) - u",
+    "explanation": "Participation constraint for the small country with a constant transfer: it pays at most the discounted gain from free trade relative to Nash, since deviating gives it one period of free trade before reversion."
+  },
+  "60": {
+    "orig": "e_{S\\max} = \\beta(u_S(0) ",
+    "explanation": "Largest time-invariant transfer the small country is willing to pay to obtain permanent free trade."
+  },
+  "61": {
+    "orig": "v_L^* = \\beta^{-1}(v_L^N ",
+    "explanation": "Lowest continuation value for the large country that a constant transfer can support; below it the large country would rather grab a period of Nash tariffs."
+  },
+  "62": {
+    "orig": "v_L^{**} = \\frac{u_L(0) +",
+    "explanation": "Highest continuation value for the large country sustainable by a constant transfer, obtained at the small country's maximum transfer."
+  },
+  "63": {
+    "orig": "\\beta_c = \\sqrt{\\frac{u_L",
+    "explanation": "Critical discount factor at which the lowest and highest sustainable values coincide; for β above it a time-invariant transfer can support free trade."
+  },
+  "64": {
+    "orig": "v_S = \\frac{u_W(0)}{1-\\be",
+    "explanation": "Unconstrained utility possibility frontier: with transferable utility and free trade, total discounted world welfare is fixed, so values trade off one-for-one."
+  },
+  "65": {
+    "orig": "v_L^* = \\beta^{-1}\\{[u_L(",
+    "explanation": "Restates the lowest stationary-transfer value v*_L and shows it exceeds the Nash value, leaving a region of promised values that constant transfers cannot sustain."
+  },
+  "66": {
+    "orig": "P(v_L) = \\sup_{t_L, e_S, ",
+    "explanation": "Bond–Park functional equation: P(v_L) is the best value for the small country given a promised value v_L to the large country, chosen over the current tariff, transfer and next period's promise y."
+  },
+  "67": {
+    "orig": "u_L(t_L) + e_S + \\beta y ",
+    "explanation": "Promise-keeping constraint: current payoff plus discounted continuation value must deliver at least the promised value v_L to the large country."
+  },
+  "68": {
+    "orig": "u_L(t_L) + e_S + \\beta y ",
+    "latex": "u_L(t_L) + e_S + \\beta y \\geq u_L(t_L^N) + e_S + \\beta v_L^N",
+    "explanation": "Participation constraint for the large country: honoring the contract beats deviating to the Nash tariff for one period (keeping the transfer) followed by perpetual Nash."
+  },
+  "69": {
+    "orig": "u_S(t_L) - e_S + \\beta P(",
+    "latex": "u_S(t_L) - e_S + \\beta P(y) \\geq u_S(t_L) + \\beta v_S^N",
+    "explanation": "Participation constraint for the small country: paying the transfer and receiving continuation value P(y) beats withholding the transfer today and reverting to Nash forever."
+  },
+  "70": {
+    "orig": "(1-\\delta) E_0 \\sum_{t=0}",
+    "hide": true
+  },
+  "71": {
+    "orig": "(1 - \\delta) E_0 \\sum_{t=",
+    "latex": "(1 - \\delta) E_0 \\sum_{t=0}^{\\infty} \\delta^t u(c_t)",
+    "explanation": "Duplicate decode of the borrower's preferences: expected discounted utility of consumption, scaled by (1 − δ) so that values are measured in per-period consumption units.",
+    "hide": true
+  },
+  "72": {
+    "orig": "e_S: \\quad -1 + \\theta - ",
+    "explanation": "First-order condition for the transfer: its marginal cost to the small country (one) is weighed against the shadow value θ of promise keeping and the small country's participation multiplier; a positive transfer requires equality.",
+    "tag": "26.3.28c",
+    "page": "1144",
+    "section": "Section 26.3.8: Gradualism: time-varying trade policies"
+  },
+  "73": {
+    "orig": "P'(y) = P'(v_L)",
+    "tag": "",
+    "page": "1144",
+    "section": "Section 26.3.9: Baseline policies"
+  },
+  "74": {
+    "orig": "v_L = y = \\frac{u_L(t_L) ",
+    "latex": "v_L = y = \\frac{u_L(t_L) + e_S}{1-\\beta} \\geq v_L^* > v_L^N \\equiv \\frac{u_L(t_L^N)}{1-\\beta}",
+    "explanation": "In region I neither participation constraint binds, the promise stays constant (y = v_L), and the large country's value exceeds its Nash value, which requires positive transfers.",
+    "tag": "26.3.29",
+    "page": "1144",
+    "section": "Section 26.3.9: Baseline policies"
+  },
+  "75": {
+    "orig": "g(Y;I) = \\lambda(I) g_0(Y",
+    "hide": true
+  },
+  "76": {
+    "orig": "g_I(Y;I) = X'(I) [g_0(Y) ",
+    "hide": true
+  },
+  "77": {
+    "orig": "\\sum_{Y} [g_0(Y_i) - g_1(",
+    "hide": true
+  },
+  "78": {
+    "orig": "g(Y, I) = \\lambda(I) g_0(",
+    "explanation": "Duplicate decode of the mixture assumption: the density of output is a convex combination of g0 and g1 with investment-dependent weight λ(I), so more investment tilts returns toward g0.",
+    "hide": true
+  },
+  "79": {
+    "orig": "U(Q) = \\max_{I \\geq 0} \\l",
+    "hide": true
+  },
+  "80": {
+    "orig": "-(1-\\delta) u'(Q-I) + \\de",
+    "hide": true
+  },
+  "81": {
+    "orig": "c + I_t \\leq Q_t",
+    "hide": true
+  },
+  "82": {
+    "orig": "Q_{t+1} = Y_{t+1}",
+    "hide": true
+  },
+  "83": {
+    "orig": "W(Q) = \\max_{c, d(Y')} \\l",
+    "hide": true
+  },
+  "84": {
+    "orig": "+ \\mu [Q - c + b - I] + \\",
+    "hide": true
+  },
+  "85": {
+    "orig": "U(Q) = \\max_{I \\geq 0} \\l",
+    "hide": true
+  },
+  "86": {
+    "orig": "-(1-\\delta) u'(Q-I) + \\de",
+    "hide": true
+  },
+  "87": {
+    "orig": "c + I_t \\leq Q_t",
+    "hide": true
+  },
+  "88": {
+    "orig": "\\max_{I \\geq 0} \\left\\{ -",
+    "hide": true
+  },
+  "89": {
+    "orig": "\\max_{I \\geq 0} \\left\\{ -",
+    "hide": true
+  },
+  "90": {
+    "orig": "\\sum_{Y'} Y' [g_I(Y') - g",
+    "hide": true
+  },
+  "91": {
+    "orig": "c: \\ (1-\\delta) u'(c) - \\",
+    "hide": true
+  },
+  "92": {
+    "orig": "d(Y'): \\ -\\delta W'(Y') +",
+    "hide": true
+  },
+  "93": {
+    "orig": "c + I^* = Q_0 = Q",
+    "hide": true
+  },
+  "94": {
+    "orig": "c: \\quad (1 - \\delta) u'(",
+    "explanation": "First-order condition for consumption in the full-insurance problem: the budget multiplier μ equals (1 − δ) times marginal utility of consumption.",
+    "hide": true
+  },
+  "95": {
+    "orig": "c + I - b \\leq Q, \\ b \\le",
+    "hide": true
+  },
+  "96": {
+    "orig": "b \\leq \\delta \\sum_{Y'} d",
+    "hide": true
+  },
+  "97": {
+    "orig": "V[Y' - d(Y')] \\geq U(Y')",
+    "hide": true
+  },
+  "98": {
+    "orig": "I = \\underset{I: b \\leq Q",
+    "latex": "I = \\underset{\\tilde{I} \\in [0, Q+b]}{\\arg\\max} \\left\\{ (1-\\delta)\\, u(Q + b - \\tilde{I}) + \\delta \\sum_{Y'} V\\left[Y' - d(Y', Q)\\right] g(Y', \\tilde{I}) \\right\\}",
+    "explanation": "Duplicate decode of the incentive constraint (26.2.15e): with unobserved investment, the contract can only prescribe the investment level the borrower would privately choose.",
+    "hide": true
+  },
+  "99": {
+    "orig": "\\sum_{d_s} d_s(Y_s) g_1(Y",
+    "hide": true
+  },
+  "100": {
+    "orig": "V(Q) \\geq \\max_{c,d} \\lef",
+    "hide": true
+  },
+  "101": {
+    "orig": "\\sum d_i [g_0(Y_i) - g_1(",
+    "explanation": "Duplicate decode of assumption (26.2.16): the expected value of repayments is increasing in investment, which lets the first-order condition characterize the investment choice.",
+    "hide": true
+  },
+  "102": {
+    "orig": "-(1 - \\delta) u'(Q + b - ",
+    "hide": true
+  },
+  "103": {
+    "orig": "e_S + \\beta y \\leq \\beta(",
+    "latex": "e_S + \\beta y \\leq \\beta(W - v_S^N)",
+    "explanation": "Small country's participation constraint in region I, rewritten: the combined transfer and discounted continuation value promised to the large country cannot exceed β(W − v_S^N).",
+    "tag": "26.3.38",
+    "page": "1151",
+    "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+  },
+  "104": {
+    "orig": "y \\geq \\beta^{-1}\\left\\{u",
+    "tag": "",
+    "page": "1151",
+    "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+  },
+  "105": {
+    "orig": "c + I - b \\leq Q, \\ b \\le",
+    "hide": true
+  },
+  "106": {
+    "orig": "b \\leq \\delta \\sum_{Y'} d",
+    "hide": true
+  },
+  "107": {
+    "orig": "V[Y' - d(Y')] \\geq U(Y')",
+    "hide": true
+  },
+  "108": {
+    "orig": "I = \\underset{I}{\\arg\\max",
+    "hide": true
+  },
+  "109": {
+    "orig": "c + I - b \\leq Q, \\ b \\le",
+    "hide": true
+  },
+  "110": {
+    "orig": "b \\leq \\delta \\sum_{Y'} d",
+    "hide": true
+  },
+  "111": {
+    "orig": "V(Q) = \\max_{c, d(Y'), I}",
+    "hide": true
+  },
+  "112": {
+    "orig": "V(Q) \\geq \\max_{c, d(Y'),",
+    "hide": true
+  },
+  "113": {
+    "orig": "\\ell = \\mathcal{L}(\\gamma",
+    "hide": true
+  },
+  "114": {
+    "orig": "x_1 = x_2 = \\bar{x}(\\gamm",
+    "hide": true
+  },
+  "115": {
+    "orig": "\\{\\ell_L, n_{1L}, c_{1L}\\",
+    "hide": true
+  },
+  "116": {
+    "orig": "Nn_{1L} + 1 = 0.5(N+1)",
+    "hide": true
+  },
+  "117": {
+    "orig": "n_{1L} = \\frac{N-1}{2N}",
+    "hide": true
+  },
+  "118": {
+    "orig": "\\{\\ell_L, n_{1L}, n_{2L},",
+    "hide": true
+  },
+  "119": {
+    "orig": "\\{\\ell_S, n_{1S}, n_{2S},",
+    "hide": true
+  },
+  "120": {
+    "orig": "\\{\\ell_S, n_{1S}, c_S\\} =",
+    "latex": "\\{\\ell_L, n_{1L}, n_{2L}, c_L\\} = \\left\\{ 0,\\ 0.5 - \\frac{(1 - 0.5 t_L)\\, \\chi(1 - t_L)}{(1 - t_L) N},\\ 0.5 + \\frac{(1 - 0.5 t_L)\\, \\chi(1 - t_L)}{(1 - t_L) N},\\ \\bar{y} + 1 + t_L \\frac{\\chi(1 - t_L)}{(1 - t_L) N} \\right\\}",
+    "hide": true
+  },
+  "121": {
+    "orig": "\\{\\ell_S, n_{1S}, n_{2S},",
+    "hide": true
+  },
+  "122": {
+    "orig": "\\{\\ell_S, m_{1S}, m_{2S},",
+    "latex": "\\{\\ell_S, n_{1S}, n_{2S}, c_S\\} = \\{\\mathcal{L}(1 - t_L),\\ 1 - \\mathcal{L}(1 - t_L),\\ 0,\\ \\bar{y} + 2\\chi(1 - t_L)\\}",
+    "explanation": "Small country's allocation under trade with tariff t_L: it acts as if its productivity for good 2 were 1 − t_L, specializing labor in good 1 and importing good 2.",
+    "hide": true
+  },
+  "123": {
+    "orig": "\\{\\ell_L, m_{1L}, m_{2L},",
+    "latex": "\\{\\ell_L, n_{1L}, n_{2L}, c_L\\} = \\left\\{ 0,\\ 0.5 - \\frac{(1 - 0.5 t_L)\\, \\chi(1 - t_L)}{(1 - t_L) N},\\ 0.5 + \\frac{(1 - 0.5 t_L)\\, \\chi(1 - t_L)}{(1 - t_L) N},\\ \\bar{y} + 1 + t_L \\frac{\\chi(1 - t_L)}{(1 - t_L) N} \\right\\}",
+    "explanation": "Large country's per-capita allocation under trade with a tariff: labor shifts toward good 2 for export, and consumption rises above the autarky level ȳ + 1 by its share of tariff revenue.",
+    "hide": true
+  },
+  "add": [
+    {
+      "after": 17,
+      "tag": "26.2.12b",
+      "latex": "d(Y')\\colon\\quad -\\delta W'\\left[Y' - d(Y')\\right]g(Y',I^{*}) + \\mu q(Y',I^{*}) = 0",
+      "explanation": "First-order condition for state-contingent payments with full insurance: the marginal utility cost of paying d(Y') equals its market value, so consumption is fully smoothed across output states.",
+      "page": "1127",
+      "section": "Section 26.2.2: Investment with full insurance"
+    },
+    {
+      "after": 43,
+      "tag": "",
+      "latex": "\\{\\ell_L, n_{1L}, n_{2L}, c_L\\} = \\{0,\\ 0.5,\\ 0.5,\\ \\bar y + 1\\}",
+      "explanation": "Autarky allocation of the large country L (gamma = 1).",
+      "page": "1135",
+      "section": "Section 26.3.1: Closed-economy model"
+    },
+    {
+      "after": 43,
+      "tag": "",
+      "latex": "\\{\\ell_S, n_{1S}, n_{2S}, c_S\\} = \\{\\mathcal{L}(\\gamma_S),\\ \\chi(\\gamma_S),\\ \\chi(\\gamma_S)/\\gamma_S,\\ \\bar y + 2\\chi(\\gamma_S)\\}",
+      "explanation": "Autarky allocation of the small country S, whose technology for intermediate good 2 is less productive (gamma_S < 1).",
+      "page": "1135",
+      "section": "Section 26.3.1: Closed-economy model"
+    },
+    {
+      "after": 43,
+      "tag": "",
+      "latex": "Nn_{1L} + 1 = 0.5(N+1)",
+      "page": "1136",
+      "section": "Section 26.3.2: A Ricardian model of two countries under free trade"
+    },
+    {
+      "after": 43,
+      "tag": "",
+      "latex": "n_{1L} = \\frac{N-1}{2N}",
+      "page": "1136",
+      "section": "Section 26.3.2: A Ricardian model of two countries under free trade"
+    },
+    {
+      "after": 43,
+      "tag": "",
+      "latex": "\\{\\ell_L, n_{1L}, n_{2L}, c_L\\} = \\{0, (N-1)/(2N), (N+1)/(2N), \\bar{y}+1\\}",
+      "page": "1136",
+      "section": "Section 26.3.2: A Ricardian model of two countries under free trade"
+    },
+    {
+      "after": 43,
+      "tag": "",
+      "latex": "\\{\\ell_S, n_{1S}, n_{2S}, c_S\\} = \\{0,\\ 1,\\ 0,\\ \\bar y + 1\\}",
+      "explanation": "Free-trade allocation of country S: it specializes in intermediate good 1 and gains from trade, while L's welfare is unchanged.",
+      "page": "1136",
+      "section": "Section 26.3.2: A Ricardian model of two countries under free trade"
+    },
+    {
+      "after": 43,
+      "tag": "26.3.7",
+      "latex": "\\{\\ell_S, n_{1S}, n_{2S}, c_S\\} = \\{\\mathcal{L}(1 - t_L),\\ 1 - \\mathcal{L}(1 - t_L),\\ 0,\\ \\bar{y} + 2\\chi(1 - t_L)\\}",
+      "explanation": "Small country's allocation under trade with tariff t_L: it acts as if its productivity for good 2 were 1 − t_L, specializing labor in good 1 and importing good 2.",
+      "page": "1137",
+      "section": "Section 26.3.3: Trade with a tariff"
+    },
+    {
+      "after": 43,
+      "tag": "26.3.8",
+      "latex": "\\{\\ell_L, n_{1L}, n_{2L}, c_L\\} = \\left\\{ 0,\\ 0.5 - \\frac{(1 - 0.5 t_L)\\, \\chi(1 - t_L)}{(1 - t_L) N},\\ 0.5 + \\frac{(1 - 0.5 t_L)\\, \\chi(1 - t_L)}{(1 - t_L) N},\\ \\bar{y} + 1 + t_L \\frac{\\chi(1 - t_L)}{(1 - t_L) N} \\right\\}",
+      "explanation": "Large country's per-capita allocation under trade with a tariff: labor shifts toward good 2 for export, and consumption rises above the autarky level ȳ + 1 by its share of tariff revenue.",
+      "page": "1137",
+      "section": "Section 26.3.3: Trade with a tariff"
+    },
+    {
+      "after": 43,
+      "tag": "26.3.9",
+      "latex": "u_S(t_L) = \\bar y + 2\\chi(1-t_L) + \\mathcal{L}(1-t_L) - 0.5\\,\\mathcal{L}(1-t_L)^2, \\qquad u_L(t_L) = N(\\bar y + 1) + \\frac{t_L\\,\\chi(1-t_L)}{1-t_L}",
+      "explanation": "Welfare of each country as a function of L's tariff: the tariff hurts S and transfers tariff revenue to L.",
+      "page": "1138",
+      "section": "Section 26.3.4: Welfare and Nash tariff"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.12a",
+      "latex": "\\frac{du_W(t_L)}{dt_L} = -\\frac{2t_L}{(2-t_L)^3} \\le 0",
+      "explanation": "World welfare u_W = u_S + u_L falls with the tariff, so free trade maximizes world welfare.",
+      "page": "1139",
+      "section": "Section 26.3.4: Welfare and Nash tariff"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.12b",
+      "latex": "\\frac{d^2u_W(t_L)}{dt_L^2} = -\\frac{4(1+t_L)}{(2-t_L)^4} < 0",
+      "explanation": "World welfare is strictly concave in the tariff.",
+      "page": "1139",
+      "section": "Section 26.3.4: Welfare and Nash tariff"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.13a",
+      "latex": "r_L(t_L,e_S) = u_L(t_L) + e_S",
+      "explanation": "L's payoff including a transfer e_S from S.",
+      "page": "1139",
+      "section": "Section 26.3.5: Trade concessions"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.13b",
+      "latex": "r_S(t_L,e_S) = u_S(t_L) - e_S",
+      "explanation": "S's payoff net of the transfer it pays to L for trade concessions.",
+      "page": "1139",
+      "section": "Section 26.3.5: Trade concessions"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.14",
+      "latex": "v_i(\\sigma) = \\sum_{t=0}^{\\infty}\\beta^t r_i(\\sigma_t)",
+      "explanation": "Present discounted value of country i's payoffs in the repeated tariff game.",
+      "page": "1140",
+      "section": "Section 26.3.6: A repeated tariff game"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.15",
+      "latex": "v_L \\equiv \\frac{u_L(0) + e_S}{1-\\beta} \\ge u_L(t_L^N) + e_S + \\beta v_L^N",
+      "explanation": "L's participation constraint: free trade with a constant transfer must beat deviating to the Nash tariff once and reverting to the Nash equilibrium forever.",
+      "page": "1141",
+      "section": "Section 26.3.7: Time-invariant transfers"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.16",
+      "latex": "v_S \\equiv \\frac{u_S(0) - e_S}{1-\\beta} \\ge u_S(0) + \\beta v_S^N",
+      "explanation": "S's participation constraint: paying the transfer forever must beat stopping payment and facing the Nash tariff afterward.",
+      "page": "1141",
+      "section": "Section 26.3.7: Time-invariant transfers"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.17",
+      "latex": "e_S \\ge \\frac{u_L(t_L^N) - u_L(0)}{\\beta}",
+      "explanation": "Rearranged participation constraint for L: the transfer must compensate L for giving up the Nash tariff.",
+      "page": "1141",
+      "section": "Section 26.3.7: Time-invariant transfers"
+    },
+    {
+      "after": 49,
+      "tag": "26.3.18",
+      "latex": "e_{S\\min} = \\frac{u_L(t_L^N) - u_L(0)}{\\beta}",
+      "explanation": "Minimum time-invariant transfer that induces L to accept free trade.",
+      "page": "1141",
+      "section": "Section 26.3.7: Time-invariant transfers"
+    },
+    {
+      "after": 69,
+      "tag": "26.3.28a",
+      "latex": "t_L\\colon\\quad u_S'(t_L) + (\\theta + \\mu_L)u_L'(t_L) \\le 0, \\quad = 0 \\text{ if } t_L > 0",
+      "explanation": "First-order condition for the tariff in the Pareto problem with participation constraints; theta is the Lagrange multiplier on promise keeping.",
+      "page": "1144",
+      "section": "Section 26.3.8: Gradualism: time-varying trade policies"
+    },
+    {
+      "after": 69,
+      "tag": "26.3.28b",
+      "latex": "y\\colon\\quad P'(y)(1+\\mu_S) + (\\theta + \\mu_L) = 0",
+      "explanation": "First-order condition for L's continuation value y.",
+      "page": "1144",
+      "section": "Section 26.3.8: Gradualism: time-varying trade policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.30",
+      "latex": "v_L = \\frac{u_L(0) + e_S}{1-\\beta}",
+      "explanation": "With theta = 1 the tariff is zero, and the constant transfer is backed out from L's promised value.",
+      "page": "1145",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.31",
+      "latex": "\\begin{aligned} P(v_L^{**}) &= \\frac{u_W(0)}{1-\\beta} - v_L^{**} = \\frac{u_L(0) + u_S(0)}{1-\\beta} - \\frac{u_L(0) + \\beta\\left(u_S(0) - u_S(t_L^N)\\right)}{1-\\beta} \\\\ &= u_S(0) + \\beta\\frac{u_S(t_L^N)}{1-\\beta} > u_S(t_L^N) + \\beta\\frac{u_S(t_L^N)}{1-\\beta} \\equiv v_S^N \\end{aligned}",
+      "explanation": "At the upper end of region I, S still gets more than its Nash value, so L's promised value can be raised beyond v_L** before S's participation constraint binds.",
+      "page": "1145",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.32",
+      "latex": "\\theta = 1 + \\mu_S > 1",
+      "explanation": "When S's participation constraint binds, the multiplier on promise keeping exceeds one.",
+      "page": "1145",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.33",
+      "latex": "u_W'(t_L) + (\\theta - 1)u_L'(t_L) \\le 0, \\quad = 0 \\text{ if } t_L > 0",
+      "explanation": "With theta > 1, a positive tariff can be optimal because it shifts payoffs to L when transfers are constrained.",
+      "page": "1146",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.34",
+      "latex": "y = \\frac{u_L(0) + e_S'}{1-\\beta}",
+      "explanation": "Transfer required from t = 1 onward once free trade is reached.",
+      "page": "1146",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.35a",
+      "latex": "u_S'(t_L) + \\theta u_L'(t_L) = 0",
+      "explanation": "Period-zero tariff condition in region II.",
+      "page": "1146",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.35b",
+      "latex": "v_L = u_L(t_L) + e_S + \\beta y",
+      "explanation": "Promise keeping for L.",
+      "page": "1146",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.35c",
+      "latex": "-e_S + \\beta P(y) = \\beta v_S^N",
+      "explanation": "S's participation constraint binds.",
+      "page": "1146",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.35d",
+      "latex": "P(v_L) = u_S(t_L) - e_S + \\beta P(y)",
+      "explanation": "S's value from the period-zero tariff, transfer and continuation.",
+      "page": "1146",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.35e",
+      "latex": "y + P(y) = \\frac{u_W(0)}{1-\\beta}",
+      "explanation": "Continuation values lie on the free-trade Pareto frontier from period one on.",
+      "page": "1146",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.36a",
+      "latex": "P(v_L) + v_L = \\frac{u_W(0)}{1-\\beta}",
+      "explanation": "In region I the promised values lie on the free-trade Pareto frontier.",
+      "page": "1148",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.36b",
+      "latex": "v_L = u_L(0) + e_S + \\beta y",
+      "explanation": "Promise keeping for L with zero tariff.",
+      "page": "1148",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.36c",
+      "latex": "u_L(0) + e_S + \\beta y = u_L(t_L^N) + e_S + \\beta v_L^N",
+      "explanation": "L's participation constraint binds.",
+      "page": "1148",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.36d",
+      "latex": "P(v_L) = u_S(0) - e_S + \\beta P(y)",
+      "explanation": "S's value.",
+      "page": "1148",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.36e",
+      "latex": "P(y) + y = \\frac{u_W(0)}{1-\\beta}",
+      "explanation": "The continuation pair also lies on the free-trade frontier.",
+      "page": "1148",
+      "section": "Section 26.3.9: Baseline policies"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.37a",
+      "latex": "u_L(0) + e_S + \\beta y = v_L",
+      "explanation": "Region I revisited: promise keeping for L with free trade.",
+      "page": "1151",
+      "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.37b",
+      "latex": "u_L(0) + e_S + \\beta y \\ge u_L(t_L^N) + e_S + \\beta v_L^N",
+      "explanation": "L's participation constraint.",
+      "page": "1151",
+      "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+    },
+    {
+      "after": 74,
+      "tag": "26.3.37c",
+      "latex": "u_S(0) - e_S + \\beta(W - y) \\ge u_S(0) + \\beta v_S^N",
+      "explanation": "S's participation constraint, with W the total continuation value.",
+      "page": "1151",
+      "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+    },
+    {
+      "after": 104,
+      "tag": "26.3.39",
+      "latex": "y \\in \\left[v_L^{*},\\ \\min\\left\\{\\beta^{-1}\\left(v_L - u_L(0)\\right),\\ v_L^{**}\\right\\}\\right]",
+      "explanation": "Range of admissible continuation values in region I; payoffs and continuation values are not unique.",
+      "page": "1152",
+      "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+    },
+    {
+      "after": 104,
+      "tag": "26.3.40a",
+      "latex": "u_L(t_L) + e_S + \\beta y = v_L",
+      "explanation": "Region II revisited: promise keeping for L.",
+      "page": "1152",
+      "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+    },
+    {
+      "after": 104,
+      "tag": "26.3.40b",
+      "latex": "u_L(t_L) + e_S + \\beta y \\ge u_L(t_L^N) + e_S + \\beta v_L^N",
+      "explanation": "L's participation constraint.",
+      "page": "1152",
+      "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+    },
+    {
+      "after": 104,
+      "tag": "26.3.40c",
+      "latex": "u_S(t_L) - e_S + \\beta(W - y) = u_S(t_L) + \\beta v_S^N",
+      "explanation": "S's participation constraint holds with equality in region II.",
+      "page": "1152",
+      "section": "Section 26.3.10: Multiplicity of payoffs and continuation values"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+ "0": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Discounted sum of one-period returns r(x_t, u_t), the objective of the deterministic sequential problem that dynamic programming recasts recursively."
+ },
+ "1": {
+  "orig": "\\begin{aligned} u_t &= h(",
+  "explanation": "The aim of dynamic programming: a time-invariant policy function h mapping the state into the control, combined with the transition law g for the state."
+ },
+ "2": {
+  "orig": "V(x_0) = \\max_{\\{u_t\\}_{t",
+  "explanation": "Defines the value function as the maximized discounted return attainable from initial state x_0. The Bellman equation characterizes it."
+ },
+ "13": {
+  "orig": "k_{t+1} + c_t = Ak_t^\\alp",
+  "explanation": "Feasibility constraint of the Brock-Mirman growth model with full depreciation: next period's capital plus consumption equals Cobb-Douglas output."
+ },
+ "14": {
+  "orig": "v(k) = E + F \\ln k",
+  "explanation": "Guess for the guess-and-verify method: with log utility the value function is affine in log capital, with constants E and F to be determined."
+ },
+ "15": {
+  "orig": "\\hat{k} = \\frac{\\beta F}{",
+  "explanation": "Policy function implied by the guess: a constant fraction βF/(1 + βF) of output is saved as next period's capital."
+ },
+ "16": {
+  "orig": "\\hat{k} = \\beta \\alpha A ",
+  "explanation": "Solved Brock-Mirman policy: the household saves the fraction βα of output each period, the classic closed form under log utility and full depreciation."
+ },
+ "21": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Objective of the stochastic control problem: the expected discounted sum of returns, with β strictly between zero and one."
+ },
+ "22": {
+  "orig": "x_{t+1} = g(x_t, u_t, \\ep",
+  "explanation": "Stochastic transition law: next period's state depends on today's state, the control, and a shock realized after the control is chosen."
+ },
+ "add": [
+  {
+   "after": 13,
+   "tag": "",
+   "page": "149",
+   "section": "Section 3.1.2: Cobb-Douglas transition, logarithmic preferences",
+   "latex": "c = (1 - \\beta\\alpha) A k^{\\alpha}, \\quad \\tilde{k} = \\beta\\alpha A k^{\\alpha}",
+   "explanation": "Limiting policy functions obtained by iterating on the Bellman equation from v₀ = 0: consume the fraction 1 − βα of output and save the fraction βα."
+  },
+  {
+   "after": 13,
+   "tag": "",
+   "page": "149",
+   "section": "Section 3.1.2: Cobb-Douglas transition, logarithmic preferences",
+   "latex": "v(k) = (1-\\beta)^{-1}\\left\\{\\ln\\left[A(1-\\beta\\alpha)\\right] + \\frac{\\beta\\alpha}{1-\\beta\\alpha}\\ln(A\\beta\\alpha)\\right\\} + \\frac{\\alpha}{1-\\beta\\alpha}\\ln k",
+   "explanation": "Limiting value function from value iteration: affine in ln k with slope α/(1 − βα), which motivates the guess v(k) = E + F ln k used next."
+  }
+ ]
+}

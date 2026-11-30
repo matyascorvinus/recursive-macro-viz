@@ -1,0 +1,188 @@
+{
+  "0": {
+    "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+    "explanation": "Consumer's objective: expected discounted utility of consumption, the starting point for the savings problem with uninsurable income risk."
+  },
+  "1": {
+    "orig": "a_{t+1} = (1+r)(a_t - c_t",
+    "explanation": "Law of motion for cash on hand: unconsumed assets earn gross return 1 + r and next period's random income is added."
+  },
+  "2": {
+    "orig": "V(a) = \\max_{c} \\left\\{ u",
+    "explanation": "Bellman equation for the income-fluctuation problem with i.i.d. income taking S values with probabilities Πₛ."
+  },
+  "3": {
+    "orig": "c_t + b_t \\leq \\beta b_{t",
+    "explanation": "Budget constraint in terms of one-period debt bₜ, with the interest rate set so that β(1 + r) = 1."
+  },
+  "4": {
+    "orig": "b_{t+1} \\leq 0",
+    "explanation": "Ad hoc no-borrowing constraint: the consumer may hold nonnegative assets but cannot issue debt."
+  },
+  "5": {
+    "orig": "b_t \\leq \\sum_{j=0}^{\\inf",
+    "explanation": "Natural debt limit: debt can never exceed the present value of all future income, the most a consumer could repay."
+  },
+  "6": {
+    "orig": "\\sum_{j=0}^{\\infty} \\beta",
+    "explanation": "Present-value budget constraint obtained by iterating the period budget forward under the natural debt limit.",
+    "latex": "\\sum_{t=0}^{\\infty} \\beta^t c_t \\leq \\sum_{t=0}^{\\infty} \\beta^t y_t"
+  },
+  "7": {
+    "orig": "u'(c_t) \\geq u'(c_{t+1}),",
+    "explanation": "Euler inequality under the natural debt limit: marginal utility is equalized over time unless the debt limit binds."
+  },
+  "8": {
+    "orig": "\\bar{c} = \\sum_{j=0}^{\\in",
+    "explanation": "Catalog form of the perfect-smoothing consumption level, tied to the present value of the known endowment stream.",
+    "hide": true
+  },
+  "9": {
+    "orig": "\\frac{\\bar{c}}{1 - \\beta}",
+    "explanation": "Perfectly smoothed consumption: the present value of constant consumption equals the present value of income."
+  },
+  "10": {
+    "orig": "\\sum_{j=0}^{\\infty} \\beta",
+    "explanation": "Iterated budget constraint at equality: the present value of future consumption plus current debt equals the present value of income."
+  },
+  "11": {
+    "orig": "b_t = \\beta^{-1} \\sum_{j=",
+    "latex": "\\begin{aligned} b_t &= \\beta^{-t} \\sum_{j=0}^{t-1} \\beta^j (\\bar{c} - y_j) = \\beta^{-t} \\left( \\frac{\\bar{c}}{1-\\beta} - \\frac{\\beta^t \\bar{c}}{1-\\beta} - \\sum_{j=0}^{t-1} \\beta^j y_j \\right) \\\\ &= \\sum_{j=0}^{\\infty} \\beta^j y_{t+j} - \\frac{\\bar{c}}{1-\\beta} \\end{aligned}"
+  },
+  "12": {
+    "orig": "u'(c_t^*) \\geq u'(c_{t+1}",
+    "explanation": "First-order condition with a no-borrowing constraint: marginal utility can fall over time only when the constraint binds and the consumer spends all assets."
+  },
+  "13": {
+    "orig": "\\sum_{j=1}^{\\infty} \\beta",
+    "explanation": "Present-value budget from period t on when assets aₜ include current income and borrowing is not allowed."
+  },
+  "14": {
+    "orig": "\\sum_{j=0}^{\\infty} \\beta",
+    "explanation": "Lifetime budget at equality from date t, the condition used to characterize the constrained optimal path."
+  },
+  "15": {
+    "orig": "x_t \\equiv \\frac{r}{1+r} ",
+    "explanation": "Annuity value of income from date t onward, the constant consumption level that current resources could support."
+  },
+  "16": {
+    "orig": "\\bar{c} \\equiv \\lim_{t \\t",
+    "explanation": "Under the no-borrowing constraint, long-run consumption converges to the highest annuity value reached, so consumption never falls."
+  },
+  "21": {
+    "orig": "E_0 \\left( \\lim_{T \\to \\i",
+    "explanation": "Transversality-type condition ruling out explosive debt in the stochastic linear-quadratic savings problem."
+  },
+  "22": {
+    "orig": "b_0 = \\sum_{j=0}^{N-1} \\b",
+    "explanation": "Initial debt must be repaid by the discounted surplus of income over consumption."
+  },
+  "23": {
+    "orig": "E_t c_{t+1} = c_t",
+    "explanation": "Hall's random-walk result: with quadratic utility and β(1 + r) = 1, consumption is a martingale."
+  },
+  "24": {
+    "orig": "c_t = \\frac{r}{1+r} \\left",
+    "explanation": "Permanent-income consumption rule: consume the annuity value of financial wealth plus expected discounted future income."
+  },
+  "25": {
+    "orig": "b_{t+1} = b_t + r E_t \\su",
+    "explanation": "Debt dynamics under the permanent income rule: debt adjusts to absorb transitory income fluctuations."
+  },
+  "26": {
+    "orig": "b_{t+1} = b_t + (1+r)[y_0",
+    "explanation": "With i.i.d. income, debt follows a random walk driven by deviations of income from its initial value."
+  },
+  "27": {
+    "orig": "u'(c) \\geq \\sum_{s=1}^{S}",
+    "explanation": "Euler inequality in the stochastic problem: marginal utility today is at least the discounted expected marginal value of next period's cash on hand."
+  },
+  "28": {
+    "orig": "V'(a) \\geq \\sum_{s=1}^{S}",
+    "explanation": "Envelope condition combined with the Euler inequality, showing marginal value of assets is a nonnegative supermartingale."
+  },
+  "29": {
+    "orig": "V'\\left[(1+r)(a-c) + \\bar",
+    "explanation": "Comparison of marginal values across states, used in establishing that assets diverge when β(1 + r) = 1."
+  },
+  "30": {
+    "orig": "u'(c_t) \\geq \\sum_{s=1}^{",
+    "explanation": "Euler inequality in marginal utilities of consumption; with β(1 + r) = 1 marginal utility is a supermartingale that must converge."
+  },
+  "31": {
+    "orig": "\\epsilon < \\sum_{s=1}^{S}",
+    "explanation": "Condition on expected next-period consumption used in the argument that consumption grows without bound."
+  },
+  "32": {
+    "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+    "explanation": "Preferences over consumption and leisure in the model with stochastic labor productivity."
+  },
+  "33": {
+    "orig": "c_t + h_t e_t w = RA_t + ",
+    "explanation": "Budget constraint with labor supply: consumption plus leisure valued at the effective wage, financed by asset income and the time endowment."
+  },
+  "34": {
+    "orig": "J(Y, e) = \\max_{c, h} u(c",
+    "explanation": "Static utility from allocating total resources Y between consumption and leisure given productivity e."
+  },
+  "35": {
+    "orig": "c + hew = Y, \\quad 0 \\leq",
+    "explanation": "Constraints of the static problem: spending on consumption and leisure equals resources, with leisure between zero and one."
+  },
+  "36": {
+    "orig": "\\frac{u_2(c, h)}{u_1(c, h",
+    "explanation": "Static first-order condition: the marginal rate of substitution between leisure and consumption equals the effective wage unless leisure is at its upper bound."
+  },
+  "37": {
+    "orig": "J_1(Y, e) = u_1(c(Y, e), ",
+    "explanation": "Envelope result for the static problem: marginal value of resources equals marginal utility of consumption."
+  },
+  "38": {
+    "orig": "V(A_0, e_0) = \\max_{\\{c_t",
+    "explanation": "Dynamic problem rewritten with the indirect utility J, reducing the labor-leisure model to a savings problem."
+  },
+  "39": {
+    "orig": "Y_t + A_{t+1} = RA_t + e_",
+    "explanation": "Resource transition linking spending, asset accumulation, and earnings in the reformulated problem."
+  },
+  "41": {
+    "orig": "V_1(A, e) = RJ_1(Y(A, e),",
+    "explanation": "Envelope condition for the dynamic problem: marginal value of assets equals R times the marginal indirect utility of resources."
+  },
+  "42": {
+    "orig": "V_1(A, h) = RJ_1(A, e) = ",
+    "explanation": "Marginal value of assets equals R times the marginal utility of consumption, used to extend the divergence results with endogenous labor."
+  },
+  "44": {
+    "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+    "explanation": "Exercise preferences for two consumers with expected discounted utility."
+  },
+  "45": {
+    "orig": "y_{1t+1} = y_{1t} + \\sigm",
+    "explanation": "Endowment of consumer 1 follows a random walk driven by a common shock."
+  },
+  "46": {
+    "orig": "y_{2t+1} = y_{2t} - \\sigm",
+    "explanation": "Consumer 2's endowment moves exactly opposite to consumer 1's, so aggregate income is constant."
+  },
+  "47": {
+    "orig": "c_{it} + R_t^{-1} b_{it+1",
+    "explanation": "Each consumer trades a single risk-free bond at price Rₜ⁻¹ to smooth consumption."
+  },
+  "48": {
+    "orig": "\\lim_{t \\to +\\infty} \\bet",
+    "explanation": "Transversality condition on bond holdings for each consumer in the exercise."
+  },
+  "49": {
+    "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+    "explanation": "CRRA preferences in an exercise on savings under growing income."
+  },
+  "50": {
+    "orig": "c_t + R^{-1} b_{t+1} = y_",
+    "explanation": "Budget constraint with a single risk-free bond at a constant gross rate R."
+  },
+  "51": {
+    "orig": "y_{t+1} = y_t \\exp(\\sigma",
+    "explanation": "Log-normal income growth process with drift μ and volatility σ_y used in the exercise."
+  }
+}

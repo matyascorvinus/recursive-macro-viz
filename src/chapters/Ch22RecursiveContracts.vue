@@ -241,7 +241,7 @@ const yTicks2 = computed(() =>
 // Equations
 const eqNoDefault = 'W^{\\text{contract}}(w, s) \\geq W^{\\text{aut}}(s) \\quad\\forall\\, t, s'
 const eqDebtLimit = '\\bar{a}(s) = \\inf\\bigl\\{ a : W^{\\text{contract}}(a, s) \\geq W^{\\text{aut}}(s) \\bigr\\}'
-const eqEuler     = 'u\'(c_t) = \\beta R_f \\, u\'(c_{t+1}) + \\mu_t \\quad (\\mu_t \\geq 0: \\text{ constraint slack})'
+const eqEuler     = 'u\'(c_t) = \\beta R_f \\, u\'(c_{t+1}) + \\mu_t \\quad (\\mu_t \\geq 0;\\ \\mu_t = 0 \\text{ when the constraint is slack})'
 const eqLiqPrem   = 'R_f^{\\text{LE}} < \\tfrac{1}{\\beta} = R_f^{\\text{CM}} \\quad\\Rightarrow\\quad \\text{liquidity premium} = \\tfrac{1}{\\beta} - R_f^{\\text{LE}}'
 // Additional Ch22 equations from catalog
 const eqSustain1  = 'u(c_t)-u(y_t)+\\beta E_t\\sum_{j=1}^{\\infty}\\beta^{j-1}[u(c_{t+j})-u(y_{t+j})]\\geq 0'
@@ -359,22 +359,30 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
         <EquationCard
           label="No-default constraint"
           :latex="eqNoDefault"
-          purpose="Ensures the borrower never prefers to default on their debt — the endogenous borrowing limit."
-          intuition="The borrower defaults if the benefit (keeping the debt) exceeds the cost (losing market access forever). The tightest self-enforcing debt limit sets the borrower exactly indifferent — the maximum sustainable debt. Beyond this limit, the lender will not lend."
-          notation="V^def — value of defaulting; V^cont — value of repaying and continuing; B — debt level"
+          description="In every date and state, honoring the contract must be worth at least as much as walking away to autarky."
+          purpose="Ensures the household never prefers to renege on the contract — the participation constraint that generates the endogenous borrowing limit."
+          intuition="Defaulting lets the household keep its current endowment but excludes it from risk sharing forever, leaving it with the autarky value. A contract is self-enforcing only if its continuation value weakly exceeds that autarky value at every date and state. The most promise (or debt) at which the household is exactly indifferent is the maximum sustainable obligation — the next card turns this into a debt limit."
+          notation="W^{\text{contract}}(w, s) — value of staying in the contract with promised value (or asset position) w in state s; W^{\text{aut}}(s) — value of defaulting to autarky in state s; w — promised value / asset position carried into the period; s — current endowment state; t — date"
         />
-        <EquationCard label="Endogenous debt limit" :latex="eqDebtLimit" />
+        <EquationCard
+          label="Endogenous debt limit"
+          :latex="eqDebtLimit"
+          description="The tightest asset position at which repaying is still weakly better than defaulting to autarky."
+          purpose="Turns the no-default (participation) constraint into an explicit state-contingent borrowing limit, in the spirit of Alvarez and Jermann's decentralization (section 22.15)."
+          intuition="The limit is the most negative asset position from which the household still prefers to honor its debts over reverting to autarky; lenders will not extend credit beyond it. Anything that makes autarky more painful — a higher β, more risk aversion σ, or a riskier endowment — lowers ā(s) and so loosens the constraint. Alvarez and Jermann choose these limits 'not too tight': just tight enough to stop default, so the constrained-efficient allocation can be supported by trade in Arrow securities."
+          notation="\bar{a}(s) — endogenous borrowing limit in state s; a — asset (Arrow-security) holding; W^{\text{contract}}(a, s) — value of honoring the contract with assets a in state s; W^{\text{aut}}(s) — value of defaulting to autarky in state s; s — current endowment state"
+        />
       </div>
 
       <div class="eq-grid">
         <EquationCard
-          label="Sustainability (both sides)"
+          label="Sustainability (type 1)"
           :latex="eqSustain1"
           tag="22.2.1a"
-          description="Agent's expected gain from contract must be non-negative at all histories"
-          purpose="Both parties' incentive constraints must hold simultaneously — each must prefer to honor the contract over the alternative."
-          intuition="In bilateral contracting without third-party enforcement, both sides must be willing to participate. The sustainable set is the intersection of both parties' participation constraints. With symmetric agents this creates a 'zone of cooperation' around equal sharing."
-          notation="V^1, V^2 — continuation values for parties 1 and 2; V̄^1, V̄^2 — outside option values; x — state variable (promised surplus)"
+          description="Type 1's expected gain from the contract over autarky must be non-negative after every history"
+          purpose="Type 1's half of the sustainability requirement; (22.2.1b) imposes the same condition on type 2, who consumes 1 − c_t out of the unit aggregate endowment."
+          intuition="In bilateral risk sharing without third-party enforcement, either household can walk away and consume its own endowment forever. An allocation is sustainable only if, after every history, each type's discounted utility gain over autarky is non-negative. With both constraints present, full risk sharing usually fails: the lucky household must be compensated to stay in."
+          notation="c_t — type 1 consumption at t; y_t — type 1 endowment at t; u(c_t) − u(y_t) — today's gain over autarky; \beta — discount factor; E_t — expectation conditional on the history h_t"
         />
         <EquationCard
           label="Thomas-Worrall Bellman"
@@ -384,10 +392,28 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
           color="cyan"
           purpose="The Bellman equation for the Pareto frontier: the planner maximizes type-2 surplus given a promised surplus x to type 1."
           intuition="The promised surplus x replaces the history as the state variable. By tracking only this number (instead of the entire history of reports and allocations), the problem becomes recursive. The Pareto frontier Q(x) is the key object — optimal contracts are points on this frontier."
-          notation="Q_s(x) — Pareto frontier in state s; x — promised surplus to type 1; c — consumption allocation; β — discount factor; E — expectations over next-period state"
+          notation="Q_s(x) — type 2 surplus over autarky on the Pareto frontier in state s; x — surplus promised to type 1; c — type 1 consumption (type 2 gets 1 − c); \bar{y}_s — type 1 endowment in state s; \chi_j — surplus promised to type 1 next period in state j; \Pi_j — probability of state j; β — discount factor"
         />
-        <EquationCard label="Participation constraint" :latex="eqTWPC" tag="22.3.1b" description="Type-1 surplus (discounted) must exceed promised value x" color="yellow" />
-        <EquationCard label="Optimal consumption slope" :latex="eqParetoCon" tag="22.3.5a" description="On the Pareto frontier: slope = MRS. Consumption increases with promised value" color="accent" />
+        <EquationCard
+          label="Participation constraint"
+          :latex="eqTWPC"
+          tag="22.3.1b"
+          description="Type-1 surplus (discounted) must exceed promised value x"
+          color="yellow"
+          purpose="Promise-keeping constraint for the type 1 agent in the Thomas-Worrall dynamic program: today's surplus over autarky plus discounted expected future surplus must deliver at least the promised x."
+          intuition="Values are measured as surpluses over autarky, so u(c) − u(ȳ_s) is today's gain from the contract and χ_j is the surplus promised for tomorrow in state j. The planner can deliver x through consumption now or through promises later; the companion constraints χ_j ≥ 0 and Q_j(χ_j) ≥ 0 (22.3.1c–d) keep both agents from defecting. Trading off these two delivery channels traces out the Pareto frontier Q_s(x)."
+          notation="u(c) — type 1 utility from consumption c; u(\bar{y}_s) — type 1 autarky utility in state s; \beta — discount factor; \Pi_j — probability of next-period state j; \chi_j — surplus promised to type 1 in state j; x — surplus currently promised to type 1; S — number of endowment states"
+        />
+        <EquationCard
+          label="Optimal consumption slope"
+          :latex="eqParetoCon"
+          tag="22.3.5a"
+          description="On the Pareto frontier: slope = MRS. Consumption increases with promised value"
+          color="accent"
+          purpose="First-order condition for consumption: links the slope of the Pareto frontier to the ratio of the two agents' marginal utilities."
+          intuition="Raising type 1's promised surplus x by one util costs type 2 exactly the rate at which consumption converts utility between them, u′(1−c)/u′(c). As x rises, c must rise (u′(c) falls, u′(1−c) rises), so the frontier gets steeper and c is an increasing function of x. Inverting this relation gives the consumption interval [c̲_s, c̄_s] that later governs the clipping rule in 22.4.3."
+          notation="Q'_s(x) — slope of the Pareto frontier in state s at promised surplus x; u'(c) — type 1 marginal utility; u'(1-c) — type 2 marginal utility (consumes 1 − c); c — type 1 consumption share of the unit endowment"
+        />
         <EquationCard
           label="Consumption dynamics"
           :latex="eqConDyn"
@@ -396,7 +422,7 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
           color="magenta"
           purpose="Describes how the optimal consumption allocation clips to state-specific bounds — the limited commitment analogue of the Euler equation."
           intuition="Without limited commitment, consumption would follow the complete-markets rule. With limited commitment, when a participation constraint binds (lucky agent wants to defect), consumption is 'clipped' at the constraint level. This creates history-dependence: past lucky states permanently raise consumption."
-          notation="c_{j,t} — consumption in state j at time t; c̲_j, c̄_j — state-contingent consumption bounds; state j — endowment realization"
+          notation="c_j — type 1 consumption next period if state j occurs; c — type 1 consumption this period; \underline{c}_j — lower bound, where type 1's participation constraint binds; \bar{c}_j — upper bound, where type 2's participation constraint binds; j — next-period endowment state"
         />
       </div>
 
@@ -492,12 +518,35 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
       </div>
 
       <div class="eq-row">
-        <EquationCard label="Euler equation with constraint" :latex="eqEuler" />
-        <EquationCard label="Liquidity premium" :latex="eqLiqPrem" />
+        <EquationCard
+          label="Euler equation with constraint"
+          :latex="eqEuler"
+          description="Intertemporal condition for a household facing an endogenous borrowing limit."
+          purpose="Shows how a binding no-default constraint drives a wedge between today's marginal utility and the discounted return on saving."
+          intuition="When the household would like to borrow more against future income but its debt limit binds, μ_t > 0 and current marginal utility exceeds βR_f times future marginal utility: it consumes less today than an unconstrained Euler equation prescribes. When the limit is slack, μ_t = 0 and the standard Euler equation holds. In equilibrium the unconstrained agents price assets (22.15.3), and their eagerness to save pushes R_f below 1/β."
+          notation="u'(c_t) — marginal utility of consumption at t; u'(c_{t+1}) — next-period marginal utility; \beta — discount factor; R_f — gross risk-free rate; \mu_t — multiplier on the borrowing (no-default) constraint, positive only when it binds"
+        />
+        <EquationCard
+          label="Liquidity premium"
+          :latex="eqLiqPrem"
+          description="Limited enforcement lowers the risk-free rate below its complete-markets value 1/β."
+          purpose="States Alvarez and Jermann's result that participation constraints depress the equilibrium risk-free rate relative to a complete-markets economy."
+          intuition="Agents who would like to sell claims on their high-income states are blocked by their borrowing limits, so the supply of those securities shrinks while unconstrained buyers compete for them, bidding prices up and yields down. In L&S's two-state example (β = 0.85) the risk-free rate is 1.0146 versus 1/β = 1.1765 under complete markets. The effect is stronger the tighter the constraints, i.e. lower β or riskier endowments — the same direction as in the Bewley models of Ch. 18."
+          notation="R_f^{\text{LE}} — gross risk-free rate under limited enforcement; R_f^{\text{CM}} — gross risk-free rate under complete markets with full enforcement; \beta — discount factor"
+        />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Pareto frontier slope (envelope)" :latex="eqParetoCon" tag="22.3.5a" description="Q'_s(x) = −u'(1−c)/u'(c): slope of the Pareto frontier equals MRS" color="green" />
+        <EquationCard
+          label="Pareto frontier slope (envelope)"
+          :latex="eqParetoCon"
+          tag="22.3.5a"
+          description="Q'_s(x) = −u'(1−c)/u'(c): slope of the Pareto frontier equals MRS"
+          color="green"
+          purpose="Connects the contract's Pareto frontier to marginal rates of substitution, the object that also prices assets in the decentralized economy."
+          intuition="Along the frontier, the cost to type 2 of giving type 1 one more util equals the ratio of their marginal utilities. Under full risk sharing this ratio would be constant across states and dates; with limited enforcement it jumps whenever a participation constraint binds. Those jumps add volatility to the stochastic discount factor, which is how Alvarez and Jermann generate lower risk-free rates and larger risk premia than complete markets."
+          notation="Q'_s(x) — slope of the Pareto frontier in state s; x — surplus promised to type 1; u'(c) — type 1 marginal utility; u'(1-c) — type 2 marginal utility; c — type 1 consumption"
+        />
       </div>
 
       <div class="insight-box">

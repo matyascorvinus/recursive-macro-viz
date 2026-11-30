@@ -1,0 +1,387 @@
+{
+ "0": {
+  "orig": "U_i(c^i) = \\sum_{t=0}^{\\i",
+  "explanation": "Consumer i's expected lifetime utility: discounted one-period utility of consumption summed over all dates and histories, weighted by the probability of each history. It is the objective that both the planner and markets evaluate."
+ },
+ "2": {
+  "orig": "\\sum_i c_t^i(s^t) \\leq \\s",
+  "explanation": "Feasibility: at every date and history, total consumption across consumers cannot exceed the aggregate endowment of the single nonstorable good."
+ },
+ "4": {
+  "orig": "W = \\sum_{i=1}^{I} \\lambd",
+  "explanation": "Social welfare as a Pareto-weighted sum of individual lifetime utilities. Maximizing it subject to feasibility, for some nonnegative weights λ_i, traces out the set of efficient allocations."
+ },
+ "5": {
+  "orig": "L = \\sum_{t=0}^{\\infty} \\",
+  "latex": "L = \\sum_{t=0}^{\\infty} \\sum_{s^t} \\left\\{ \\sum_{i=1}^{I} \\lambda_i \\beta^t u_i\\left(c_t^i(s^t)\\right) \\pi_t(s^t) + \\theta_t(s^t) \\sum_{i=1}^{I} \\left[ y_t^i(s^t) - c_t^i(s^t) \\right] \\right\\}"
+ },
+ "6": {
+  "orig": "\\beta^t u_i'\\left(c_t^i(s",
+  "explanation": "Planner's first-order condition for consumer i's consumption at history s^t: discounted, probability-weighted marginal utility equals the shadow price of resources θ_t(s^t) divided by the Pareto weight."
+ },
+ "7": {
+  "orig": "\\frac{u_i'\\left(c_t^i(s^t",
+  "explanation": "The ratio of two consumers' marginal utilities is constant across dates and histories and equals the inverse ratio of their Pareto weights. This is the hallmark of full, efficient risk sharing."
+ },
+ "8": {
+  "orig": "c_t^i(s^t) = u_i'^{-1}\\le",
+  "explanation": "Inverting the risk-sharing condition expresses consumer i's consumption as a function of consumer 1's consumption and the Pareto weights alone."
+ },
+ "9": {
+  "orig": "\\sum_i u_i'^{-1}\\left(\\la",
+  "explanation": "Substituting the risk-sharing rules into feasibility gives one equation in consumer 1's consumption whose right side is only the aggregate endowment, so every consumer's consumption depends on aggregate, not individual, endowment."
+ },
+ "10": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Arrow-Debreu budget constraint: at time 0 the consumer can buy any history-contingent consumption plan whose value at prices q_t^0(s^t) does not exceed the value of his endowment stream."
+ },
+ "11": {
+  "orig": "\\frac{\\partial U_i(c^i)}{",
+  "explanation": "Consumer's first-order condition: marginal utility of consumption at each date-history equals the budget multiplier μ_i times the Arrow-Debreu price of that claim."
+ },
+ "12": {
+  "orig": "\\frac{\\partial U_i(c^i)}{",
+  "explanation": "With expected discounted utility, the marginal utility of consumption at (t, s^t) is β^t times the one-period marginal utility times the probability of that history."
+ },
+ "13": {
+  "orig": "\\beta^t u_i'\\left[c_t^i(s",
+  "explanation": "Combining the two previous expressions gives the Arrow-Debreu pricing equation: the time-0 price of a claim is discounted, probability-weighted marginal utility divided by the consumer's budget multiplier."
+ },
+ "14": {
+  "orig": "\\frac{u_i'\\left[c_t^i(s^t",
+  "explanation": "Competitive-equilibrium analog of the planner's condition: the ratio of two consumers' marginal utilities is the constant μ_i/μ_j, so complete markets deliver full risk sharing."
+ },
+ "15": {
+  "orig": "c_t^i(s^t) = u_i'^{-1}\\le",
+  "explanation": "Solving the equilibrium risk-sharing condition for consumer i's consumption as a function of consumer j's consumption and the multiplier ratio."
+ },
+ "16": {
+  "orig": "\\sum_i u_i'^{-1}\\left\\{u_",
+  "explanation": "Market clearing after substituting the consumption rules: one equation pins down consumer 1's consumption as a function of the aggregate endowment only, given the multiplier ratios."
+ },
+ "19": {
+  "orig": "c_t^i(s^t) = c_t^j(s^t) \\",
+  "explanation": "With identical CRRA utility, consumers' consumptions are proportional to one another across all histories, so each consumer gets a constant share of aggregate consumption."
+ },
+ "20": {
+  "orig": "q_t^0(s^t) = \\mu_1^{-1} \\",
+  "explanation": "Equilibrium Arrow-Debreu price with CRRA utility: proportional to discounted probability times aggregate endowment raised to −γ, so prices depend only on aggregate consumption, not on its distribution."
+ },
+ "21": {
+  "orig": "\\alpha_i = \\frac{\\sum_{t=",
+  "latex": "\\alpha_i = \\frac{\\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, y_t^i(s^t)}{\\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, \\bar{y}_t(s^t)}"
+ },
+ "22": {
+  "orig": "q_t^0(s^t) = \\beta^t \\pi_",
+  "explanation": "With no aggregate uncertainty each consumer's consumption is constant, so Arrow-Debreu prices are just discounted probabilities scaled by constant marginal utility over the multiplier."
+ },
+ "24": {
+  "orig": "c^i = (1 - \\beta) \\sum_{t",
+  "explanation": "Each consumer consumes the annuity value of his endowment: constant consumption equals (1−β) times the expected present value of his endowment stream."
+ },
+ "26": {
+  "orig": "c^i = (1 - \\beta) \\sum_{t",
+  "explanation": "Periodic deterministic endowments: consumer 1, who receives the endowment in even periods starting at t = 0, consumes the constant 1/(1+β), the annuity value of the alternating path (1, 0, 1, …).",
+  "latex": "\\bar{c}^1 = (1 - \\beta) \\sum_{j=0}^{\\infty} \\beta^{2j} = \\frac{1}{1 + \\beta}"
+ },
+ "27": {
+  "orig": "c^j = (1 - \\beta) \\sum_{t",
+  "explanation": "Consumer 2's endowment path (0, 1, 0, …) starts one period later, so his constant consumption is β/(1+β); the two consumptions sum to the constant aggregate endowment of one.",
+  "latex": "\\bar{c}^2 = (1 - \\beta) \\beta \\sum_{j=0}^{\\infty} \\beta^{2j} = \\frac{\\beta}{1 + \\beta}"
+ },
+ "29": {
+  "orig": "p_0^0(s_0) = \\sum_{t=0}^{",
+  "explanation": "Time-0 price of a redundant asset: the value of its dividend stream computed with Arrow-Debreu state prices. Once complete-market prices are known, any asset can be priced this way."
+ },
+ "30": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Price of a riskless consol paying one unit of consumption at every date and history: simply the sum of all Arrow-Debreu prices."
+ },
+ "32": {
+  "orig": "q_\\tau^t(s^t) \\equiv \\fra",
+  "latex": "\\begin{aligned} q_t^\\tau(s^t) \\equiv \\frac{q_t^0(s^t)}{q_\\tau^0(s^\\tau)} &= \\frac{\\beta^t u_i'\\left[c_t^i(s^t)\\right] \\pi_t(s^t)}{\\beta^\\tau u_i'\\left[c_\\tau^i(s^\\tau)\\right] \\pi_\\tau(s^\\tau)} \\\\ &= \\beta^{t-\\tau} \\frac{u_i'\\left[c_t^i(s^t)\\right]}{u_i'\\left[c_\\tau^i(s^\\tau)\\right]} \\pi_t(s^t | s^\\tau) \\end{aligned}",
+  "explanation": "Arrow-Debreu prices re-expressed in units of the time-τ, history-s^τ good: β^(t−τ) times the marginal-utility ratio times the conditional probability of s^t given s^τ."
+ },
+ "33": {
+  "orig": "q_{\\tau+1}^t(s^{t+1}) = \\",
+  "latex": "q_{\\tau+1}^\\tau(s^{\\tau+1}) = \\beta \\frac{u_i'\\left[c_{\\tau+1}^i(s^{\\tau+1})\\right]}{u_i'\\left[c_\\tau^i(s^\\tau)\\right]} \\pi_{\\tau+1}(s^{\\tau+1} | s^\\tau)"
+ },
+ "35": {
+  "orig": "p_\\tau^\\tau(s^\\tau) = E_\\",
+  "latex": "p_\\tau^\\tau(s^\\tau) = E_\\tau\\left[\\beta \\frac{u'(c_{\\tau+1})}{u'(c_\\tau)} \\omega(s_{\\tau+1})\\right]",
+  "explanation": "One-period pricing formula: the price at τ of a claim to payoff ω(s_{τ+1}) equals the conditional expectation of the discounted marginal-utility ratio times that payoff."
+ },
+ "36": {
+  "orig": "1 = E_\\tau \\left[\\frac{\\b",
+  "latex": "1 = E_\\tau \\left[\\beta \\frac{u'(c_{\\tau+1})}{u'(c_\\tau)} R_{\\tau+1}\\right] \\equiv E_\\tau\\left[m_{\\tau+1} R_{\\tau+1}\\right]",
+  "explanation": "Euler equation for gross returns: the stochastic discount factor m = β u'(c_{τ+1})/u'(c_τ) prices every asset so that the conditional expectation of m times the return equals one."
+ },
+ "37": {
+  "orig": "1 = E\\left[\\frac{\\beta u'",
+  "explanation": "Unconditional version of the stochastic-discount-factor equation, obtained from the law of iterated expectations; it underlies empirical asset-pricing tests."
+ },
+ "39": {
+  "orig": "\\hat{c}_t^i(s^t) + \\sum_{",
+  "latex": "\\tilde{c}_t^i(s^t) + \\sum_{s_{t+1}} \\tilde{a}_{t+1}^i(s_{t+1}, s^t)\\, \\tilde{Q}_t(s_{t+1} | s^t) \\leq y_t^i(s^t) + \\tilde{a}_t^i(s^t)",
+  "explanation": "Sequential-trading budget constraint: consumption plus the cost of one-period Arrow securities for each next-period state cannot exceed the endowment plus claims brought into the period."
+ },
+ "40": {
+  "orig": "-\\hat{a}_{t+1}^i(s^{t+1})",
+  "explanation": "State-by-state borrowing constraint: debt due in any next-period state cannot exceed the natural debt limit, the most the consumer could repay from future endowments. It rules out Ponzi schemes."
+ },
+ "41": {
+  "orig": "L^i = \\sum_{t=0}^{\\infty}",
+  "latex": "\\begin{aligned} L^i = \\sum_{t=0}^{\\infty} \\sum_{s^t} \\Big\\{ & \\beta^t u_i(\\tilde{c}_t^i(s^t)) \\pi_t(s^t) \\\\ & + \\eta_t^i(s^t) \\Big[ y_t^i(s^t) + \\tilde{a}_t^i(s^t) - \\tilde{c}_t^i(s^t) - \\sum_{s_{t+1}} \\tilde{a}_{t+1}^i(s_{t+1}, s^t) \\tilde{Q}_t(s_{t+1}|s^t) \\Big] \\\\ & + \\sum_{s_{t+1}} \\nu_t^i(s^t; s_{t+1}) \\left[ A_{t+1}^i(s^{t+1}) + \\tilde{a}_{t+1}^i(s^{t+1}) \\right] \\Big\\} \\end{aligned}"
+ },
+ "42": {
+  "orig": "\\beta^t u_i'(\\hat{c}_t^i(",
+  "explanation": "First-order condition for consumption under sequential trading: discounted, probability-weighted marginal utility equals the multiplier on the period budget constraint."
+ },
+ "43": {
+  "orig": "-\\eta_t^i(s^t) \\hat{Q}_t(",
+  "latex": "-\\eta_t^i(s^t) \\tilde{Q}_t(s_{t+1}|s^t) + \\nu_t^i(s^t; s_{t+1}) + \\eta_{t+1}^i(s_{t+1}, s^t) = 0",
+  "explanation": "First-order condition for the Arrow security paying in state s_{t+1}: its cost in today's budget multiplier equals next period's multiplier in that state plus the borrowing-constraint multiplier."
+ },
+ "44": {
+  "orig": "= \\sum_{s_{t+1}} q_{t+1}^",
+  "explanation": "Value at history s^t of the proposed Arrow-security portfolio that holds Υ in each successor state: it equals the Arrow-Debreu value of all future consumption net of endowment, which shows the portfolio finances the Arrow-Debreu allocation.",
+  "latex": "\\begin{aligned} \\sum_{s_{t+1}} \\tilde{a}_{t+1}^i(s_{t+1}, s^t) \\tilde{Q}_t(s_{t+1}|s^t) &= \\sum_{s^{t+1}|s^t} \\Upsilon_{t+1}^i(s^{t+1}) q_{t+1}^t(s^{t+1}) \\\\ &= \\sum_{\\tau=t+1}^{\\infty} \\sum_{s^\\tau|s^t} q_\\tau^t(s^\\tau) \\left[c_\\tau^i(s^\\tau) - y_\\tau^i(s^\\tau)\\right] \\end{aligned}"
+ },
+ "45": {
+  "orig": "\\hat{c}_t^i(s_0) + \\sum_{",
+  "latex": "\\tilde{c}_0^i(s_0) + \\sum_{t=1}^{\\infty} \\sum_{s^t} q_t^0(s^t) \\left[c_t^i(s^t) - y_t^i(s^t)\\right] = y_t^i(s_0) + 0"
+ },
+ "48": {
+  "orig": "c_t^i(s^t) = c^i(s_t)",
+  "explanation": "With a Markov endowment process, equilibrium consumption depends only on the current state s_t and not on the history that led to it."
+ },
+ "49": {
+  "orig": "A_t^i(s^t) = A^i(s_t)",
+  "explanation": "Natural debt limits inherit the Markov property: the maximum a consumer can owe depends only on the current state."
+ },
+ "50": {
+  "orig": "\\Upsilon_t^i(s^t) = \\Upsi",
+  "explanation": "A consumer's financial wealth at the start of a period is also a time-invariant function of the current Markov state."
+ },
+ "51": {
+  "orig": "c \\geq 0",
+  "explanation": "Nonnegativity of consumption in the consumer's recursive optimization problem."
+ },
+ "52": {
+  "orig": "-\\hat{a}(s') \\leq \\bar{A}",
+  "explanation": "Recursive form of the borrowing constraint: claims carried into each next-period state s' cannot fall below minus the natural debt limit for that state."
+ },
+ "53": {
+  "orig": "c = h^i(a, s)",
+  "explanation": "Optimal consumption policy of the recursive problem: consumption is a time-invariant function of current financial wealth and the Markov state."
+ },
+ "54": {
+  "orig": "\\hat{a}(s') = g^i(a, s, s",
+  "explanation": "Optimal portfolio policy: holdings of the Arrow security for each next-period state s' depend on current wealth, the current state, and s'."
+ },
+ "56": {
+  "orig": "\\rho_\\tau(s_t) = \\frac{-\\",
+  "explanation": "Yield to maturity on a risk-free τ-period claim: minus the log of its price divided by the horizon. Plotting it against τ gives the term structure."
+ },
+ "59": {
+  "orig": "\\begin{bmatrix} v_{1,t} \\",
+  "latex": "\\begin{bmatrix} v_{1,t} \\\\ v_{2,t} \\\\ \\vdots \\\\ v_{I,t} \\end{bmatrix} = \\begin{bmatrix} d_{1,t+1} & d_{1,t+2} & \\cdots & d_{1,t+\\tau} \\\\ d_{2,t+1} & d_{2,t+2} & \\cdots & d_{2,t+\\tau} \\\\ \\vdots & \\vdots & \\vdots & \\vdots \\\\ d_{I,t+1} & d_{I,t+2} & \\cdots & d_{I,t+\\tau} \\end{bmatrix} \\begin{bmatrix} p_1(s_t) \\\\ p_2(s_t) \\\\ \\vdots \\\\ p_I(s_t) \\end{bmatrix}"
+ },
+ "62": {
+  "orig": "\\hat{P}_t = (D_t' D_t)^{-",
+  "explanation": "Least-squares estimate of zero-coupon bond prices when there are more observed bonds than maturities (I > T): regress the observed bond values on the payoff matrix."
+ },
+ "63": {
+  "orig": "\\hat{P}_t = D_t'(D_t D_t'",
+  "explanation": "Minimum-norm formula for zero-coupon prices when there are fewer bonds than maturities (T > I), using a generalized inverse of the payoff matrix."
+ },
+ "66": {
+  "orig": "P(v) = \\max_{\\{e_s, w_s\\}",
+  "explanation": "Bellman equation of the recursive Pareto problem: maximize type 2's expected utility of current consumption plus discounted continuation value, choosing state-contingent consumption e_s and promised values w_s for type 1."
+ },
+ "67": {
+  "orig": "\\sum_{s=1}^{S} [u_1(e_s) ",
+  "explanation": "Promise-keeping constraint: the allocation must deliver type 1 expected utility from current consumption plus continuation values of at least the promised v."
+ },
+ "69": {
+  "orig": "-u_2'(1 - e_s) + \\theta u",
+  "explanation": "First-order condition for type 1's consumption in each state: the planner equates the marginal utility cost to type 2 with θ times the marginal utility gain to type 1."
+ },
+ "70": {
+  "orig": "P'(w_s) + \\theta = 0",
+  "explanation": "First-order condition for the continuation promise: the slope of the Pareto frontier at w_s equals −θ in every state, so continuation values do not depend on the state."
+ },
+ "71": {
+  "orig": "\\frac{u_2'(1 - e_s)}{u_1'",
+  "explanation": "Envelope result: the marginal-utility ratio equals minus the slope of the Pareto frontier at v, constant across states and time, reproducing complete-markets risk sharing recursively."
+ },
+ "72": {
+  "orig": "\\left(\\frac{\\beta_i}{\\bet",
+  "explanation": "With heterogeneous discount factors, efficient risk sharing makes the marginal-utility ratio drift at rate (β_i/β_1)^t, so the most patient consumer eventually receives almost all consumption."
+ },
+ "75": {
+  "orig": "U_i(c^i) = \\sum_{t=0}^{\\i",
+  "explanation": "Expected utility under heterogeneous beliefs: each consumer weights histories by his own subjective probabilities rather than common ones."
+ },
+ "76": {
+  "orig": "\\frac{\\pi_i^t(s^t)}{\\pi_1",
+  "latex": "\\frac{\\pi_t^i(s^t)}{\\pi_t^1(s^t)} \\frac{u_i'(c_t^i(s^t))}{u_1'(c_t^1(s^t))} = \\frac{\\lambda_1}{\\lambda_i}",
+  "explanation": "Planner's first-order condition with disparate beliefs: likelihood ratios of subjective probabilities scale the marginal-utility ratio, so consumers get more consumption in histories they consider more likely."
+ },
+ "77": {
+  "orig": "W_t(s^t) = \\sum_i \\lambda",
+  "latex": "W_t(s^t) = \\sum_i \\lambda_i^t(s^t) \\sum_{\\tau=t}^{\\infty} \\sum_{s^\\tau | s^t} \\beta^t u_i(c_\\tau^i(s^\\tau))\\, \\pi_\\tau^i(s^\\tau | s^t)"
+ },
+ "80": {
+  "orig": "-\\operatorname{ent}(\\pi, ",
+  "latex": "-\\operatorname{ent}(\\pi, \\pi^i) = \\sum_s \\pi(s) \\log\\left(\\frac{\\pi^i(s)}{\\pi(s)}\\right) \\leq \\log\\left(\\sum_s \\pi(s) \\frac{\\pi^i(s)}{\\pi(s)}\\right) = \\log\\left(\\sum_s \\pi^i(s)\\right) = 0"
+ },
+ "81": {
+  "orig": "\\frac{u_i'(c_i^t(s^t))}{u",
+  "latex": "\\frac{u_i'(c_t^i(s^t))}{u_1'(c_t^1(s^t))} = \\frac{\\lambda_1}{\\lambda_i} \\frac{\\prod_{\\tau=0}^{t} \\pi^1(s_\\tau)}{\\prod_{\\tau=0}^{t} \\pi^i(s_\\tau)} = \\frac{\\lambda_1}{\\lambda_i} \\frac{\\prod_{\\tau=0}^{t} \\frac{\\pi(s_\\tau)}{\\pi^i(s_\\tau)}}{\\prod_{\\tau=0}^{t} \\frac{\\pi(s_\\tau)}{\\pi^1(s_\\tau)}}",
+  "explanation": "Under i.i.d. uncertainty the marginal-utility ratio becomes a product of per-period likelihood ratios relative to the true distribution, setting up a law-of-large-numbers argument."
+ },
+ "82": {
+  "orig": "\\frac{1}{t} \\log\\left[\\fr",
+  "latex": "\\frac{1}{t} \\log\\left[\\frac{u_i'(c_t^i(s^t))}{u_1'(c_t^1(s^t))}\\right] = \\frac{1}{t} \\log\\left(\\frac{\\lambda_1}{\\lambda_i}\\right) + \\frac{1}{t} \\sum_{\\tau=0}^{t} \\left[ \\log\\left(\\frac{\\pi(s_\\tau)}{\\pi^i(s_\\tau)}\\right) - \\log\\left(\\frac{\\pi(s_\\tau)}{\\pi^1(s_\\tau)}\\right) \\right]"
+ },
+ "83": {
+  "orig": "\\frac{1}{t} \\sum_{\\tau=1}",
+  "latex": "\\frac{1}{t} \\sum_{\\tau=0}^{t} \\log\\left(\\frac{\\pi(s_\\tau)}{\\pi^i(s_\\tau)}\\right) \\to \\sum_s \\pi(s) \\log\\left(\\frac{\\pi(s)}{\\pi^i(s)}\\right) = \\operatorname{ent}(\\pi, \\pi^i)"
+ },
+ "84": {
+  "orig": "\\frac{1}{t} \\log\\left[\\fr",
+  "latex": "\\frac{1}{t} \\log\\left[\\frac{u_i'(c_t^i(s^t))}{u_1'(c_t^1(s^t))}\\right] \\to \\operatorname{ent}(\\pi, \\pi^i) - \\operatorname{ent}(\\pi, \\pi^1) > 0",
+  "explanation": "Long-run growth rate of the log marginal-utility ratio equals a difference of relative entropies. It is positive when consumer 1's beliefs are closer to the truth, so other consumers' consumption vanishes."
+ },
+ "85": {
+  "orig": "U_i(c^i) = \\sum_{t=0}^{\\i",
+  "explanation": "Utility functional for the incomplete-markets appendix: each consumer evaluates consumption with his own discount factor and subjective probabilities."
+ },
+ "86": {
+  "orig": "c_t^i(s^t) + p(s^t) K_{t+",
+  "latex": "c_t^i(s^t) + p_t(s^t) b_{t+1}^i(s^t) \\leq a_t^i(s^t)",
+  "explanation": "One-period budget constraint with a single asset: consumption plus purchases of the asset at price p_t cannot exceed beginning-of-period wealth."
+ },
+ "87": {
+  "orig": "a_t^i(s^t) = \\mu_t(s^t) K",
+  "latex": "a_t^i(s^t) = \\mu_t(s^t) b_t^i(s^{t-1}) + y_t^i(s^t)",
+  "explanation": "Law of motion for wealth: beginning-of-period wealth equals the asset's payoff times holdings carried from last period plus the current endowment."
+ },
+ "88": {
+  "orig": "p(s^t) = \\beta_i \\frac{\\s",
+  "latex": "p_t(s^t) = \\beta_i \\frac{\\sum_{s^{t+1}|s^t} \\pi_{t+1}^i(s^{t+1}|s^t)\\, \\mu_{t+1}(s^{t+1}) \\left[c_{t+1}^i(s^{t+1})\\right]^{-\\gamma}}{\\left[c_t^i(s^t)\\right]^{-\\gamma}}",
+  "explanation": "Euler equation for the single asset: its price equals the discount factor times the subjectively expected payoff weighted by the CRRA marginal-utility ratio."
+ },
+ "89": {
+  "orig": "c_2^t(s^t) = (1 - \\beta_2",
+  "latex": "c_t^2(s^t) = (1 - \\beta_2) a_t^2(s^t)",
+  "explanation": "Log-utility consumer 2 consumes a constant fraction (1−β_2) of beginning-of-period wealth."
+ },
+ "90": {
+  "orig": "K_{t+1}^2(s^t) = \\beta_2 ",
+  "latex": "b_{t+1}^2(s^t) = \\beta_2 a_t^2(s^t) / p_t(s^t)",
+  "explanation": "Consumer 2 saves the rest of his wealth, buying asset holdings equal to β_2 times wealth divided by the asset price."
+ },
+ "91": {
+  "orig": "p(s^t) = \\beta_2 \\cdot \\f",
+  "latex": "\\begin{aligned} p_t(s^t) &= \\beta_2 \\frac{\\sum_{s^{t+1}|s^t} \\pi_{t+1}^2(s^{t+1}|s^t)\\, \\mu_{t+1}(s^{t+1}) \\left[(1-\\beta_2) \\mu_{t+1}(s^{t+1}) b_{t+1}^2(s^t)\\right]^{-1}}{\\left[c_t^2(s^t)\\right]^{-1}} \\\\ &= \\beta_2 \\frac{\\left[(1-\\beta_2) b_{t+1}^2(s^t)\\right]^{-1} \\sum_{s^{t+1}|s^t} \\pi_{t+1}^2(s^{t+1}|s^t)}{\\left[c_t^2(s^t)\\right]^{-1}} \\\\ &= \\beta_2 \\frac{\\mu_{t+1}(\\tilde{s}^{t+1}) \\left[c_{t+1}^2(\\tilde{s}^{t+1})\\right]^{-1}}{\\left[c_t^2(s^t)\\right]^{-1}} \\end{aligned}",
+  "explanation": "Consumer 2's Euler equation after inserting his decision rules: expectations drop out, and the price equals β_2 times the payoff-weighted marginal-utility ratio for any realized successor history."
+ },
+ "92": {
+  "orig": "c_t^1(s^t) = Y_t(s^t) - c",
+  "explanation": "Goods-market clearing: consumer 1 consumes the aggregate endowment minus consumer 2's consumption."
+ },
+ "93": {
+  "orig": "K_{t+1}^1(s^t) = -K_{t+1}",
+  "latex": "b_{t+1}^1(s^t) = -b_{t+1}^2(s^t)",
+  "explanation": "Asset-market clearing: the single asset is in zero net supply, so one consumer's holdings are the negative of the other's."
+ },
+ "94": {
+  "orig": "c_t^1(s^t) = Y_t(s^t) - (",
+  "latex": "c_t^1(s^t) = Y_t(s^t) - (1-\\beta_2) \\mu_t(s^t) b_t^2(s^{t-1})",
+  "tag": "8.C.8",
+  "explanation": "Goods-market clearing rewritten with consumer 2's decision rule and wealth law of motion: consumer 1's consumption depends on aggregate endowment, the asset payoff, and consumer 2's past holdings."
+ },
+ "95": {
+  "orig": "\\hat{\\zeta}_t^i(s^t) = \\f",
+  "latex": "\\xi_t^1(\\tilde{s}^t) = \\frac{\\mu_t(\\tilde{s}^t) \\left[Y_t(\\tilde{s}^t) - (1-\\beta_2) \\mu_t(\\tilde{s}^t) b_t^2(s^{t-1})\\right]^{-\\gamma}}{\\sum_{s^t|s^{t-1}} \\pi_t^1(s^t|s^{t-1})\\, \\mu_t(s^t) \\left[Y_t(s^t) - (1-\\beta_2) \\mu_t(s^t) b_t^2(s^{t-1})\\right]^{-\\gamma}}",
+  "explanation": "Normalized payoff-weighted marginal utility of consumer 1, built from market clearing; it has conditional mean one and governs how consumer 1's consumption share evolves."
+ },
+ "96": {
+  "orig": "\\hat{\\zeta}_t^1(s^t) = \\f",
+  "latex": "\\begin{aligned} \\xi_t^1(\\tilde{s}^t) &= \\frac{[Y_t(\\tilde{s}^t)]^{1-\\gamma} \\left[1 - (1-\\beta_2) b_t^2(s^{t-1})\\right]^{-\\gamma}}{\\sum_{s^t|s^{t-1}} \\pi_t^1(s^t|s^{t-1}) [Y_t(s^t)]^{1-\\gamma} \\left[1 - (1-\\beta_2) b_t^2(s^{t-1})\\right]^{-\\gamma}} \\\\ &= \\frac{[Y(\\tilde{s}_t)]^{1-\\gamma}}{\\sum_{s \\in S} \\pi^1(s) [Y(s)]^{1-\\gamma}} \\equiv \\xi^1(\\tilde{s}_t) \\end{aligned}",
+  "explanation": "When the asset pays the aggregate endowment, consumer 1's normalized term depends only on the current i.i.d. state, which allows a law-of-large-numbers analysis of survival."
+ },
+ "97": {
+  "orig": "\\frac{1}{t} \\log\\left[\\fr",
+  "latex": "\\begin{aligned} v_t(a_t^2(s^t), s^t) = {} & \\frac{\\ln[a_t^2(s^t)]}{1-\\beta_2} + \\ln(1-\\beta_2) + \\beta_2 \\sum_{s^{t+1}|s^t} \\pi_{t+1}^2(s^{t+1}|s^t) \\\\ & \\cdot \\left( \\frac{1}{1-\\beta_2} \\ln\\left[\\beta_2 \\frac{\\mu_{t+1}(s^{t+1})}{p_t(s^t)}\\right] + \\hat{v}_{t+1}(s^{t+1}) \\right) \\equiv \\frac{\\ln[a_t^2(s^t)]}{1-\\beta_2} + \\hat{v}_t(s^t) \\end{aligned}"
+ },
+ "98": {
+  "orig": "\\left(\\frac{1}{1 - \\beta_",
+  "latex": "\\beta_1 \\frac{\\sum_{s^{t+1}|s^t} \\pi_{t+1}^1(s^{t+1}|s^t)\\, Y_{t+1}(s^{t+1}) \\left[c_{t+1}^1(s^{t+1})\\right]^{-\\gamma}}{\\left[c_t^1(s^t)\\right]^{-\\gamma}} = \\beta_2 \\frac{Y_{t+1}(\\tilde{s}^{t+1}) \\left[c_{t+1}^2(\\tilde{s}^{t+1})\\right]^{-1}}{\\left[c_t^2(s^t)\\right]^{-1}}",
+  "tag": "8.C.12",
+  "explanation": "Both agents must price a claim to next period's aggregate endowment identically: agent 1's belief-weighted, discounted marginal-utility ratio (CRRA γ) equals agent 2's (log utility). This ties the two agents' consumption paths together in the appendix example."
+ },
+ "99": {
+  "orig": "q_t^0(s^t) = \\beta^t \\pi_",
+  "latex": "q_t^0(s^t) = \\beta^t \\pi_t(s^t) \\frac{[\\lambda_i Y_t(s^t)]^{-1}}{[\\lambda_i Y_0(s^0)]^{-1}} = \\beta^t \\pi_t(s^t) \\frac{Y_0(s^0)}{Y_t(s^t)}",
+  "explanation": "Complete-markets Arrow-Debreu prices with log utility and constant consumption shares: discounted probability times the ratio of initial to current aggregate endowment."
+ },
+ "100": {
+  "orig": "\\lambda_2 = \\frac{Y_0(s^0",
+  "latex": "\\lambda_2 = \\frac{Y_0(s^0)}{Y_0(s^0) + \\sum_{t=1}^{\\infty} \\sum_{s^t} q_t^0(s^t) Y_t(s^t)} = \\frac{Y_0(s^0)}{Y_0(s^0) + \\frac{\\beta Y_0(s^0)}{1-\\beta}} = 1 - \\beta",
+  "explanation": "Consumer 2's consumption share equals his share of aggregate wealth, his time-0 endowment over total wealth, which works out to 1−β."
+ },
+ "101": {
+  "orig": "p_t(s^t) = \\beta \\frac{\\p",
+  "latex": "p_t(s^t) = \\beta \\frac{Y_{t+1}(\\tilde{s}^{t+1}) \\left[\\lambda_2 Y_{t+1}(\\tilde{s}^{t+1})\\right]^{-1}}{\\left[\\lambda_2 Y_t(s^t)\\right]^{-1}} = \\beta Y_t(s^t)",
+  "explanation": "Using consumer 2's Euler equation with constant shares, the incomplete-markets asset price is β times current aggregate endowment, supporting the complete-markets allocation without any expectations."
+ },
+ "115": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Government's objective in the exercise: minimize the expected discounted deadweight loss from raising tax revenue R_t, which motivates tax smoothing."
+ },
+ "124": {
+  "orig": "\\alpha = \\mu(1 + \\beta^{-",
+  "explanation": "Parameter restriction defining α in terms of μ and β in the exercise's linear-quadratic setup."
+ },
+ "127": {
+  "orig": "a_0 = \\sum_{t \\geq 0} b_t",
+  "explanation": "Exercise asset price: the value a_0 of a dividend stream computed with discount factors b_t and risk-adjusted probabilities π̃_t, an alternative representation of Arrow-Debreu pricing."
+ },
+ "137": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Log-utility expected lifetime utility of consumer i with personal probabilities π_t^i, the preference specification for the heterogeneous-beliefs exercise."
+ },
+ "144": {
+  "orig": "\\operatorname{ent}(f, \\ha",
+  "latex": "\\operatorname{ent}(f, \\tilde{f}) = \\int \\log\\left(\\frac{\\tilde{f}(s)}{f(s)}\\right) \\tilde{f}(s)\\, ds = \\int \\log\\left(\\frac{\\tilde{f}(s)}{f(s)}\\right) \\left(\\frac{\\tilde{f}(s)}{f(s)}\\right) f(s)\\, ds"
+ },
+ "add": [
+  {
+   "after": 98,
+   "tag": "8.C.13",
+   "page": "339",
+   "section": "Section 8.13: Concluding remarks",
+   "latex": "\\begin{aligned} \\frac{[c_{t+1}^1(\\tilde{s}^{t+1})]^{\\gamma}}{c_{t+1}^2(\\tilde{s}^{t+1})} &= \\frac{\\beta_1}{\\beta_2} \\frac{1}{\\xi_{t+1}^1(\\tilde{s}^{t+1})} \\frac{[c_t^1(\\tilde{s}^t)]^{\\gamma}}{c_t^2(\\tilde{s}^t)} \\\\ &= \\left[\\frac{\\beta_1}{\\beta_2}\\right]^{t+1} \\frac{1}{\\prod_{j=1}^{t+1} \\xi^1(\\tilde{s}_j)} \\frac{[c_0^1(\\tilde{s}^0)]^{\\gamma}}{c_0^2(\\tilde{s}^0)} \\end{aligned}",
+   "explanation": "Iterating the two consumers' Euler equations gives the ratio of their marginal-utility terms along the realized history: it scales with (β₁/β₂)^{t+1} and inversely with the cumulative product of consumer 1's normalized payoff terms ξ¹."
+  },
+  {
+   "after": 98,
+   "tag": "8.C.14",
+   "page": "339",
+   "section": "Section 8.13: Concluding remarks",
+   "latex": "\\left[\\lim_{T \\to \\infty} \\frac{1}{T} \\sum_{j=1}^{T} \\log\\left([Y(\\tilde{s}_j)]^{1-\\gamma}\\right)\\right] - \\log\\left(\\sum_{s \\in S} \\pi^1(s) [Y(s)]^{1-\\gamma}\\right) < 0",
+   "explanation": "Sufficient condition for the product of ξ¹ terms to vanish: the average log of Y^{1−γ} falls short of the log of its subjective mean. By Jensen's inequality it holds when consumer 1's beliefs are close to the truth and γ ≠ 1."
+  },
+  {
+   "after": 45,
+   "tag": "8.8.10",
+   "page": "312",
+   "section": "Section 8.8.6: Equivalence of allocations",
+   "latex": "\\sum_{s_{t+1}} \\tilde{a}_{t+1}^i(s_{t+1}, s^t) \\tilde{Q}_t(s_{t+1}|s^t) = \\Upsilon_t^i(s^t) - \\left[c_t^i(s^t) - y_t^i(s^t)\\right]",
+   "explanation": "The portfolio's value equals wealth needed at s^t minus current net consumption, so substituting it into the sequential budget constraint gives the Arrow-Debreu consumption in every period and history."
+  }
+ ]
+}

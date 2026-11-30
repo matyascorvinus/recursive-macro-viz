@@ -1,0 +1,256 @@
+{
+ "0": {
+  "orig": "E \\sum_{t=0}^{\\infty} \\be",
+  "explanation": "The unemployed worker's objective: expected discounted utility of consumption minus the disutility of search effort a_t. It sets up the Shavell-Weiss/Hopenhayn-Nicolini benchmark for insurance design."
+ },
+ "1": {
+  "orig": "V^e = \\frac{u(w)}{(1-\\bet",
+  "explanation": "Value of an employed worker who earns wage w forever: the discounted perpetuity u(w)/(1−β). Employment is an absorbing state, so this value anchors the unemployed worker's problem."
+ },
+ "2": {
+  "orig": "V^u = \\max_{a \\geq 0} \\le",
+  "explanation": "Bellman equation for an unemployed worker in autarky: choose search effort a to trade its utility cost against a higher probability p(a) of moving into the employed value."
+ },
+ "3": {
+  "orig": "\\beta p'(a) [V^e - V^u] \\",
+  "explanation": "First-order condition for autarkic search effort: the discounted marginal gain from search, βp'(a) times the employed-unemployed value gap, cannot exceed the unit marginal cost of effort."
+ },
+ "4": {
+  "orig": "C(V) = \\min_{c,a} \\left\\{",
+  "explanation": "Planner's cost recursion: deliver promised value at least cost, paying consumption today plus the discounted expected cost of the continuation value if the worker stays unemployed."
+ },
+ "5": {
+  "orig": "V \\leq u(c) - a + \\beta \\",
+  "explanation": "Promise-keeping constraint: current utility from consumption, net of effort, plus discounted expected continuation values must deliver at least the promised value V."
+ },
+ "6": {
+  "orig": "\\theta = \\frac{1}{u'(c)}",
+  "explanation": "With observable effort, the multiplier θ on promise keeping equals the inverse marginal utility of consumption, the usual cost of delivering an extra util."
+ },
+ "7": {
+  "orig": "C(V^u) = \\theta \\left[ \\f",
+  "explanation": "First-order condition for search effort when the planner observes it: the continuation cost is tied to the marginal return on effort, βp'(a), and the value gap V^e − V^u."
+ },
+ "8": {
+  "orig": "C'(V^u) = \\theta",
+  "explanation": "Envelope-type condition: the marginal cost of the continuation value equals θ, so the planner keeps consumption and promised value constant over the spell when effort is observable."
+ },
+ "9": {
+  "orig": "\\theta = \\frac{1}{u'(c)}",
+  "explanation": "Under hidden effort, the multiplier θ on promise keeping is again the reciprocal of marginal utility of consumption, the first of the three Hopenhayn-Nicolini first-order conditions."
+ },
+ "10": {
+  "orig": "C(V^u) = \\theta \\left[ \\f",
+  "latex": "C(V^u) = \\theta \\left[ \\frac{1}{\\beta p'(a)} - (V^e - V^u) \\right] - \\eta \\frac{p''(a)}{p'(a)} (V^e - V^u)",
+  "explanation": "First-order condition for effort with hidden action: the continuation cost now carries an extra term weighted by η, the multiplier on the worker's incentive constraint."
+ },
+ "11": {
+  "orig": "= -\\eta \\frac{p''(a)}{p'(",
+  "explanation": "Using the binding incentive constraint, the effort condition collapses to a term proportional to η and the curvature ratio p''/p', implying η > 0 whenever insurance is costly."
+ },
+ "12": {
+  "orig": "C'(V^u) = \\theta - \\frac{",
+  "latex": "C'(V^u) = \\theta - \\eta \\frac{p'(a)}{1 - p(a)}",
+  "explanation": "First-order condition for the continuation value: marginal cost of V^u falls short of θ by an incentive term, so promised utility and benefits must decline as unemployment lasts."
+ },
+ "13": {
+  "orig": "V_{j+1}^u = f(V_j^u)",
+  "latex": "V_{t+1}^u = f(V_t^u)"
+ },
+ "14": {
+  "orig": "c_j = g(V_j^u)",
+  "latex": "c_t = g(V_t^u)"
+ },
+ "15": {
+  "orig": "C(V) = \\min_{c} \\left[ c ",
+  "explanation": "Another statement of the cost-minimizing Bellman equation for the insurance agency: current consumption plus the discounted cost of continuation if no job is found.",
+  "hide": true
+ },
+ "18": {
+  "orig": "c = u^{-1} \\left( V + a -",
+  "explanation": "Promise keeping solved for consumption: c is the inverse utility of the promised value plus effort cost, minus discounted expected continuation utilities."
+ },
+ "19": {
+  "orig": "a = \\max \\left\\{ 0, \\frac",
+  "latex": "a = \\max \\left\\{ 0, \\frac{\\log[r\\beta(V^e - V^u)]}{r} \\right\\}",
+  "explanation": "Search effort implied by the binding incentive constraint for the exponential job-finding technology; effort is zero when the value gap is too small to justify search."
+ },
+ "20": {
+  "orig": "C(V) = \\min_{V^u} \\left[ ",
+  "latex": "C(V) = \\min_{V^u} \\left\\{ c + \\beta [1 - p(a)] C(V^u) \\right\\}",
+  "explanation": "Computational Bellman equation: after substituting out c and a, the agency chooses only the continuation value V^u to minimize current plus expected discounted cost."
+ },
+ "22": {
+  "orig": "E \\sum_{t=0}^{\\infty} \\be",
+  "explanation": "Zhao's multiple-spell model: workers maximize expected discounted utility of consumption and effort over an infinite lifetime spanning many employment and unemployment spells."
+ },
+ "24": {
+  "orig": "\\pi_z(u; 0, u, a) = 1 - \\",
+  "latex": "\\pi_s(u; 0, u, a) = 1 - \\pi_{ue}(a)"
+ },
+ "25": {
+  "orig": "\\pi_z(e; 0, u, a) = \\pi_{",
+  "latex": "\\pi_s(e; 0, u, a) = \\pi_{ue}(a)"
+ },
+ "26": {
+  "orig": "\\pi_s(u; y, e, a) = \\pi_{",
+  "latex": "\\pi_s(u; y, e, a) = \\pi_{eu}(y, a)"
+ },
+ "27": {
+  "orig": "\\pi_s(e; y, e, a) = 1 - \\",
+  "latex": "\\pi_s(e; y, e, a) = 1 - \\pi_{eu}(y, a)",
+  "explanation": "Transition probabilities for the employment state: an employed worker with output y keeps the job with probability one minus the separation rate π_eu(y,a)."
+ },
+ "28": {
+  "orig": "\\sum_{z'} \\pi_z(z; s, a) ",
+  "latex": "\\sum_z \\pi_z(z; s, a) \\left( u(c(z)) + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) w(z, s') \\right) - \\phi(a) = v",
+  "explanation": "Promise-keeping constraint in Zhao's lifetime contract: expected current utility plus discounted continuation values, net of effort cost, must equal the promised value v."
+ },
+ "29": {
+  "orig": "\\sum_{z'} \\pi_z(z; s, a) ",
+  "latex": "\\sum_z \\pi_z(z; s, a) \\left( u(c(z)) + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) w(z, s') \\right) - \\phi(a) \\geq"
+ },
+ "30": {
+  "orig": "\\sum_{z'} \\pi_z(z; s, \\ha",
+  "latex": "\\begin{aligned} & \\sum_z \\pi_z(z; s, a) \\left( u(c(z)) + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) w(z, s') \\right) - \\phi(a) \\geq \\\\ & \\sum_z \\pi_z(z; s, \\tilde{a}) \\left( u(c(z)) + \\beta \\sum_{s'} \\pi_s(s'; z, s, \\tilde{a}) w(z, s') \\right) - \\phi(\\tilde{a}) \\quad \\forall \\tilde{a} \\end{aligned}",
+  "explanation": "Effort-inducing incentive constraint: the recommended effort a must yield the worker at least as much expected utility as any deviation ã, given the contract's consumption and continuation values."
+ },
+ "31": {
+  "orig": "\\Psi(v, s, a) = \\min_{c(z",
+  "latex": "\\begin{aligned} \\Psi(v, s, a) = \\min_{c(z), w(z,s')} \\Bigg\\{ & \\sum_z \\pi_z(z; s, a) \\Big( -z + c(z) \\\\ & + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) C(w(z, s'), s') \\Big) \\Bigg\\} \\end{aligned}"
+ },
+ "32": {
+  "orig": "\\left. \\left. + \\beta \\su",
+  "latex": "+ \\beta \\sum_{s'} \\pi_s(s'; z, s, a) C(w(z, s'), s') \\Big) \\Bigg\\}",
+  "explanation": "Second line of the planner's cost function Ψ: the discounted expected cost of continuation values, weighted by next-state probabilities, completing the minimization over c(z) and w(z,s')."
+ },
+ "33": {
+  "orig": "C(v, s) = \\min_{a \\in [a_",
+  "latex": "C(v, s) = \\min_{a \\in [a_L, a_H]} \\Psi(v, s, a)",
+  "explanation": "The planner picks effort from the interval [a_L, a_H] to minimize Ψ, so C(v,s) is the lower envelope of costs across recommended effort levels."
+ },
+ "34": {
+  "orig": "L = \\sum_{z'} \\pi_z(z; s,",
+  "latex": "L = \\sum_z \\pi_z(z; s, a) \\Bigg\\{ -z + c(z) + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) C(w(z, s'), s')"
+ },
+ "35": {
+  "orig": "- \\lambda(v, s, a) \\left\\",
+  "latex": "- \\lambda(v, s, a) \\left[ u(c(z)) + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) w(z, s') - \\phi(a) - v \\right]"
+ },
+ "36": {
+  "orig": "- \\nu(v, s, a) \\left\\{ u(",
+  "latex": "- \\nu(v, s, a) \\Bigg[ u(c(z)) + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) w(z, s') - \\phi(a)"
+ },
+ "37": {
+  "orig": "- \\frac{\\pi_z(z; s, \\hat{",
+  "latex": "- \\frac{\\pi_z(z; s, \\tilde{a})}{\\pi_z(z; s, a)} \\left( u(c(z)) + \\beta \\sum_{s'} \\pi_s(s'; z, s, \\tilde{a}) w(z, s') - \\phi(\\tilde{a}) \\right) \\Bigg] \\Bigg\\}"
+ },
+ "38": {
+  "orig": "\\frac{1}{u'(c(z))} = \\lam",
+  "latex": "\\frac{1}{u'(c(z))} = \\lambda(v, s, a) + \\nu(v, s, a) \\left( 1 - \\frac{\\pi_z(z; s, \\tilde{a})}{\\pi_z(z; s, a)} \\right)",
+  "explanation": "First-order condition for consumption: inverse marginal utility equals the promise-keeping multiplier plus an incentive term weighted by the likelihood ratio of outcome z under deviation versus recommended effort."
+ },
+ "40": {
+  "orig": "+ \\nu(v, s, a) \\left[ 1 -",
+  "latex": "+ \\nu(v, s, a) \\left[ 1 - \\frac{\\pi_z(z; s, \\tilde{a})}{\\pi_z(z; s, a)} \\, \\frac{\\pi_s(s'; s, z, \\tilde{a})}{\\pi_s(s'; z, s, a)} \\right]",
+  "explanation": "Completes the first-order condition for continuation values: the incentive term multiplies the joint likelihood ratio of output and next employment state, so rewards load on informative outcomes."
+ },
+ "41": {
+  "orig": "\\Psi_v(v, s, a) = \\lambda",
+  "explanation": "Envelope condition: the marginal cost of promised value in the problem with fixed effort equals the promise-keeping multiplier λ."
+ },
+ "42": {
+  "orig": "C_v(v, s) = \\Psi_v(v, s, ",
+  "explanation": "Envelope condition for the overall problem: the marginal cost of promised value equals that of the inner problem at the planner's optimal effort a*."
+ },
+ "43": {
+  "orig": "\\frac{1}{u'(c)} = \\lambda",
+  "latex": "\\frac{1}{u'(c)} = \\lambda(v, u, a)",
+  "explanation": "When unemployed, inverse marginal utility of current consumption equals the promise-keeping multiplier, since unemployed output carries no information about effort."
+ },
+ "44": {
+  "orig": "C_v(w(0, u), u) = \\lambda",
+  "latex": "C_v(w(0,u),u) = \\lambda(v,u,a) + \\nu(v,u,a)\\left[1 - \\frac{1-\\pi_{ue}(\\tilde a)}{1-\\pi_{ue}(a)}\\right]",
+  "explanation": "Unemployed first-order condition for the continuation value if the worker stays unemployed: the incentive term uses the ratio of probabilities of not finding a job under deviation and recommended effort."
+ },
+ "45": {
+  "orig": "C_v(w(0, e), e) = \\lambda",
+  "latex": "C_v(w(0,e),e) = \\lambda(v,u,a) + \\nu(v,u,a)\\left[1 - \\frac{\\pi_{ue}(\\tilde a)}{\\pi_{ue}(a)}\\right]",
+  "explanation": "Unemployed first-order condition for the continuation value if a job is found, scaled by the likelihood ratio of job-finding probabilities under deviation versus recommended effort."
+ },
+ "46": {
+  "orig": "\\beta (\\pi_{eu}(a) - \\pi_",
+  "latex": "\\beta(\\pi_{ue}(a)-\\pi_{ue}(\\tilde a))(w(0,e)-w(0,u)) \\geq \\phi(a)-\\phi(\\tilde a)"
+ },
+ "47": {
+  "orig": "C_v(w(0, e), e) > \\Psi_v(",
+  "latex": "C_v(w(0,e),e) > \\Psi_v(v,u,a_H) > C_v(w(0,u),u)",
+  "explanation": "With high search effort, marginal cost of promised value is highest after finding a job and lowest after remaining unemployed, sandwiching today's marginal cost."
+ },
+ "48": {
+  "orig": "C_v(w(y, u), u) - C_v(w(y",
+  "latex": "C_v(w(y,u),u) - C_v(w(\\tilde y,u),u) \\propto \\nu(v,e,a)\\,d > 0",
+  "explanation": "Holding employment status fixed, continuation values after unemployment rise with output: higher y yields a larger marginal cost of promised value, proportional to ν d > 0.",
+  "tag": "23.3.14b"
+ },
+ "49": {
+  "orig": "C_v(w(y, e), e) - C_v(w(\\",
+  "latex": "C_v(w(y,e),e) - C_v(w(\\tilde y,e),e) \\propto \\nu(v,e,a)\\,d > 0",
+  "explanation": "Continuation values for workers who stay employed also rise with output, since the marginal cost difference is proportional to the positive term ν d."
+ },
+ "50": {
+  "orig": "\\frac{1}{u'(c(y))} = C_v(",
+  "explanation": "When separation depends only on output, consumption and both continuation values share the same marginal cost, so a laid-off worker gets full replacement."
+ },
+ "51": {
+  "orig": "\\frac{1}{u'(c_e(t))} = C_",
+  "latex": "\\frac{1}{u'(c_e(t))} = C_v(v_{u,t+1}, u) = \\frac{1}{c_u(t+1)}"
+ },
+ "52": {
+  "orig": "\\frac{1}{u'(c(y))} = C_v(",
+  "latex": "C_v(w(y,u),u) = \\lambda(v,e,a) + \\nu(v,e,a)\\left(1 - \\frac{p(y;\\tilde a)}{p(y;a)}\\frac{\\pi_{eu}(y,\\tilde a)}{\\pi_{eu}(y,a)}\\right)",
+  "explanation": "First-order condition for the continuation value of an employed worker who becomes unemployed; the incentive weight combines output and separation likelihood ratios.",
+  "tag": "23.3.13b"
+ },
+ "53": {
+  "orig": "\\frac{1}{u'(c(y))} > C_v(",
+  "latex": "\\frac{1}{u'(c_e(t))} > C_v(v_u(t+1),u) = \\frac{1}{u'(c_u(t+1))}"
+ },
+ "54": {
+  "orig": "\\frac{1}{u'(c_e(t))} = \\P",
+  "latex": "\\frac{1}{u'(c(y))} - \\frac{1}{u'(c(\\tilde y))} = \\nu(v,e,a)\\,d > 0",
+  "tag": "23.3.14a",
+  "explanation": "For outputs y > ỹ, the gap in inverse marginal utilities equals the effort-constraint multiplier ν times d > 0, so consumption is higher after higher output: the employed worker's pay rises with performance to keep effort incentive-compatible."
+ },
+ "55": {
+  "orig": "\\frac{1}{u'(c_e(t))} = C_",
+  "latex": "\\frac{1}{u'(c_u(t))} = \\Psi_v(v_u(t),u,a_H) > C_v(v_u(t+1),u) = \\frac{1}{u'(c_u(t+1))}",
+  "explanation": "Consumption of an unemployed worker falls over the spell: the inverse marginal utility today exceeds that implied by next period's continuation value when search effort is high."
+ },
+ "56": {
+  "orig": "u'(c_e(t)) = \\Psi_v(v_e(t",
+  "latex": "\\frac{1}{u'(c_u(t))} = \\Psi_v(v_u(t),u,a_H) > C_v(v_u(t+1),u) = \\frac{1}{u'(c_u(t+1))}"
+ },
+ "57": {
+  "orig": "C_v(w(0, u), u) - C_v(w(0",
+  "latex": "C_v(w(0,u),u) - C_v(v,u) = \\nu(v,u,a_H)\\left(1 - \\frac{1-\\pi_{ue}(a_L)}{1-\\pi_{ue}(a_H)}\\right)",
+  "explanation": "The gap between marginal costs of continuing unemployed and current promised value is negative under high effort, so promised values decline with unemployment duration."
+ },
+ "58": {
+  "orig": "\\frac{1}{u'(c_e(t))} = C_",
+  "latex": "\\frac{1}{u'(c_e(t))} = C_v(v_{u,t+1}, u) = \\frac{1}{c_u(t+1)}"
+ },
+ "59": {
+  "orig": "\\frac{1}{u'(c(y))} = C_v(",
+  "latex": "\\frac{1}{u'(c(y))} - C_v(w(y,u),u) = \\nu(v,e,a)\\frac{p(y;a_L)}{p(y;a_H)}\\left(\\frac{\\pi_{eu}(a_L)}{\\pi_{eu}(a_H)} - 1\\right)",
+  "explanation": "When separation depends on work effort, the employed worker's inverse marginal utility exceeds the marginal cost of the post-separation value, so the replacement rate is below 100%."
+ },
+ "61": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Exercise 23.5 preferences: an unemployed worker maximizes discounted utility of consumption minus search effort, choosing effort from the two values 0 and a."
+ },
+ "62": {
+  "orig": "\\pi(a_t) = \\begin{cases} ",
+  "explanation": "Job-finding probability in Exercise 23.5: searching at intensity a gives probability π(a), while zero effort gives a strictly lower probability π(0)."
+ }
+}

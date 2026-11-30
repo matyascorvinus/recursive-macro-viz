@@ -1,0 +1,82 @@
+{
+ "0": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Each household's lifetime utility: the discounted sum of utility from consumption over an infinite horizon."
+ },
+ "1": {
+  "orig": "c_t + R^{-1} b_{t+1} \\leq",
+  "explanation": "Household budget constraint: consumption plus the cost of one-period bonds bought at price 1/R cannot exceed the endowment plus maturing bonds."
+ },
+ "2": {
+  "orig": "\\bar{b}_t = -\\sum_{j=0}^{",
+  "explanation": "Natural debt limit: the most a household can owe at t is the present value of its entire future endowment, the debt it could repay by consuming nothing."
+ },
+ "3": {
+  "orig": "\\lim_{T \\to \\infty} R^{-T",
+  "explanation": "Transversality condition ruling out Ponzi schemes: the present value of debt held far in the future must vanish."
+ },
+ "4": {
+  "orig": "b_t \\geq \\bar{b}_t",
+  "explanation": "Alternative borrowing restriction: asset holdings may not fall below the natural debt limit, which is looser than a zero-borrowing constraint."
+ },
+ "5": {
+  "orig": "u'(c_t) \\geq \\beta R u'(c",
+  "explanation": "Euler inequality under the no-borrowing constraint: today's marginal utility is at least the discounted, interest-adjusted marginal utility tomorrow."
+ },
+ "6": {
+  "orig": "u'(c_t) > \\beta R u'(c_{t",
+  "explanation": "Complementary slackness: whenever the Euler equation holds with strict inequality the household is borrowing constrained and holds zero assets."
+ },
+ "8": {
+  "orig": "\\frac{\\bar{c}}{1 - \\beta}",
+  "latex": "\\frac{\\bar{c}}{1 - \\beta} = \\frac{y_h + \\beta y_l}{1 - \\beta^2}, \\qquad \\text{or} \\qquad \\bar{c} = \\frac{y_h + \\beta y_l}{1 + \\beta}"
+ },
+ "10": {
+  "orig": "\\frac{\\bar{c}}{1 - \\beta}",
+  "latex": "\\frac{\\hat{c}}{1 - \\beta} = \\frac{1}{1 - \\lambda \\beta}, \\qquad \\text{or} \\qquad \\hat{c} = \\frac{1 - \\beta}{1 - \\lambda \\beta}"
+ },
+ "11": {
+  "orig": "b_t = \\frac{1 - \\lambda^t",
+  "explanation": "With a growing endowment and only the natural debt limit, the household borrows ever more against its rising income; its debt stays within the natural limit and consumption is constant."
+ },
+ "12": {
+  "orig": "B_t + g_t = \\tau_t + R^{-",
+  "explanation": "Government budget constraint: maturing debt plus purchases are financed by taxes plus sales of new one-period debt at price 1/R."
+ },
+ "13": {
+  "orig": "B_t = \\sum_{j=0}^{\\infty}",
+  "explanation": "Solving the government budget forward: today's debt equals the present value of future primary surpluses, taxes minus purchases."
+ },
+ "15": {
+  "orig": "c_t + R^{-1} b_{t+1} \\leq",
+  "explanation": "Household budget with lump-sum taxes deducted from the endowment."
+ },
+ "16": {
+  "orig": "b_t = \\sum_{j=0}^{\\infty}",
+  "explanation": "Forward solution of the household budget: assets today equal the present value of future consumption plus taxes minus endowments."
+ },
+ "17": {
+  "orig": "b_t \\geq \\bar{b}_t \\equiv",
+  "explanation": "Natural debt limit with taxes: the most the household can owe is the present value of its after-tax endowment, so it depends on the tax path."
+ },
+ "18": {
+  "orig": "\\sum_{t=0}^{\\infty} R^{-t",
+  "explanation": "Ricardian equivalence condition: an alternative tax path with the same present value as the original leaves the household's present-value budget unchanged."
+ },
+ "19": {
+  "orig": "\\hat{b}_t = \\sum_{j=0}^{\\",
+  "explanation": "Under the alternative tax path, household asset holdings adjust one-for-one to absorb the change in the timing of taxes, leaving consumption unchanged."
+ },
+ "20": {
+  "orig": "\\hat{B}_t = \\sum_{j=0}^{\\",
+  "explanation": "Government debt under the alternative tax path is the present value of the new primary surpluses; households simply hold the extra debt, so the equilibrium allocation is unaffected."
+ },
+ "28": {
+  "orig": "V(b_t) = \\max_{c_t, b_{t+",
+  "explanation": "Bellman equation for a dynasty in the linked-generations interpretation: each generation values its own consumption plus discounted value of its heir's bequest-financed welfare."
+ },
+ "29": {
+  "orig": "c_t + R^{-1} b_{t+1} \\leq",
+  "explanation": "Budget constraint of each generation: consumption plus bequests to the heir, discounted, cannot exceed after-tax endowment plus bequests received. With operative bequests Ricardian equivalence holds."
+ }
+}

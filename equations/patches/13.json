@@ -1,0 +1,367 @@
+{
+  "0": {
+    "orig": "E_t \\sum_{j=0}^{\\infty} \\",
+    "explanation": "Expected discounted lifetime utility of the single agent, the objective that the Euler equations of the chapter are derived from. Concave, increasing u and β below one make the agent want to smooth consumption over time and states."
+  },
+  "1": {
+    "orig": "c_t + R_t^{-1} L_t + p_t ",
+    "explanation": "Period-t budget constraint: consumption plus the cost of bonds (priced at the inverse gross risk-free rate) and of equity shares cannot exceed current wealth."
+  },
+  "2": {
+    "orig": "A_{t+1} = L_t + (p_{t+1} ",
+    "explanation": "Law of motion for wealth: next period's wealth equals the bond payout plus the cum-dividend value of the shares carried over."
+  },
+  "3": {
+    "orig": "u'(c_t) R_t^{-1} = E_t \\b",
+    "explanation": "Euler equation for the risk-free bond: the utility cost of buying one unit of bond today equals the discounted expected marginal utility of its sure payoff tomorrow."
+  },
+  "4": {
+    "orig": "u'(c_t) p_t = E_t \\beta (",
+    "explanation": "Euler equation for equity: the marginal utility cost of a share equals the discounted expected marginal utility of next period's price plus dividend. It is the basic consumption-based asset-pricing restriction."
+  },
+  "5": {
+    "orig": "\\lim_{T \\to \\infty} E_t \\",
+    "explanation": "Transversality condition for bond holdings: the discounted marginal-utility value of bonds held far in the future must vanish, ruling out Ponzi-style accumulation or decumulation of debt."
+  },
+  "6": {
+    "orig": "\\lim_{T \\to \\infty} E_t \\",
+    "explanation": "Transversality condition for equity: the discounted marginal-utility value of shares held in the distant future must go to zero, which later rules out bubbles in the stock price."
+  },
+  "7": {
+    "orig": "E_t u'(c_{t+1}) = (\\beta ",
+    "explanation": "With a constant risk-free rate R, the bond Euler equation says marginal utility follows a (scaled) martingale. When βR = 1 it is Hall's random-walk result: expected future marginal utility equals today's."
+  },
+  "10": {
+    "orig": "\\beta E_t (p_{t+1} + y_{t",
+    "latex": "\\beta E_t (y_{t+1} + p_{t+1}) E_t \\frac{u'(c_{t+1})}{u'(c_t)} + \\beta \\operatorname{cov}_t \\left[ (y_{t+1} + p_{t+1}),\\ \\frac{u'(c_{t+1})}{u'(c_t)} \\right] = p_t",
+    "explanation": "Splits the equity Euler equation into an expected discounted payoff term and a covariance between the payoff and the marginal-rate-of-substitution. The covariance is the risk adjustment that breaks a pure martingale theory of stock prices."
+  },
+  "11": {
+    "orig": "\\operatorname{cov}_t \\lef",
+    "explanation": "The zero-covariance condition between the stock payoff and the marginal rate of substitution that, together with a constant expected MRS, is needed for stock prices to be a martingale."
+  },
+  "12": {
+    "orig": "E_t \\beta (p_{t+1} + p_{t",
+    "latex": "E_t \\beta (y_{t+1} + p_{t+1}) = p_t",
+    "explanation": "Under risk neutrality the share price equals the discounted expected value of next period's price plus dividend. Adjusted for dividends and discounting, the price is a martingale and no other variable helps forecast it."
+  },
+  "13": {
+    "orig": "p_t = E_t \\sum_{j=1}^{\\in",
+    "explanation": "General solution of the risk-neutral pricing equation: the discounted value of expected dividends plus a bubble term ξₜ β^{-t}, where ξₜ is any martingale. Equilibrium will force the bubble to zero."
+  },
+  "14": {
+    "orig": "a(s_t) = d(s_t) + R_t^{-1",
+    "latex": "a(s_t) = d(s_t) + R_t^{-1} \\tilde{E}_t a(s_{t+1})",
+    "explanation": "Cum-dividend asset price under the twisted (risk-neutral) measure: today's dividend plus next period's price, expected under the equivalent martingale measure and discounted at the risk-free rate."
+  },
+  "15": {
+    "orig": "a_T(s_T) = d(s_T)",
+    "explanation": "Terminal condition for an asset paying a single dividend at date T: at maturity its cum-dividend value is just that dividend."
+  },
+  "16": {
+    "orig": "a_{T-j}(s_{T-j}) = R_T^{-",
+    "latex": "a_{T-1}(s_{T-1}) = R_{T-1}^{-1} \\tilde{E}_{T-1} a_T(s_T)",
+    "explanation": "One backward step of the recursion: one period before maturity, the asset is worth the twisted expectation of its terminal value discounted at the one-period risk-free rate."
+  },
+  "17": {
+    "orig": "a_t(s_t) = R_t^{-1} L_t R",
+    "latex": "a_t(s_t) = R_t^{-1} \\tilde{E}_t R_{t+1}^{-1} R_{t+2}^{-1} \\cdots R_{T-1}^{-1} a_T(s_T)",
+    "explanation": "Iterating backward gives today's price as the twisted expectation of the terminal payoff discounted by the product of successive one-period risk-free rates."
+  },
+  "18": {
+    "orig": "\\tilde{a}_{t,t+j} = \\frac",
+    "latex": "\\tilde{a}_{t,t+j} = \\frac{a_{t+j}}{R_t R_{t+1} \\cdots R_{t+j-1}}",
+    "explanation": "Defines the deflated or interest-adjusted asset price: the future price divided by the cumulated risk-free returns between t and t+j."
+  },
+  "19": {
+    "orig": "\\hat{E}_t \\tilde{a}_{t,t+",
+    "latex": "\\tilde{E}_t \\tilde{a}_{t,t+j} = a_t(s_t) \\equiv \\tilde{a}_{t,t}",
+    "explanation": "Under the twisted measure the expected interest-adjusted price at any future date equals today's price, so the deflated price process is a martingale. Hence the name equivalent martingale measure."
+  },
+  "20": {
+    "orig": "Y_t = \\hat{E}_t \\left[ \\f",
+    "latex": "Y_t = \\tilde{E}_t \\left[ \\frac{(a_T - K)^+}{R_t R_{t+1} \\cdots R_{t+T-1}} \\right]",
+    "explanation": "Price of a European call option: the twisted expectation of the terminal payoff (a_T − K)+ discounted at risk-free rates. With a continuous-time specification this yields the Black-Scholes formula."
+  },
+  "21": {
+    "orig": "\\tilde{a}_{t,t+j} = \\frac",
+    "latex": "\\tilde{a}_{t,t+j} = \\frac{a_{t+j}}{R_t R_{t+1} \\cdots R_{t+j-1}}",
+    "explanation": "Repeats the definition of the interest-adjusted price, the future price discounted by cumulated one-period risk-free returns, used to state the martingale property under the twisted measure.",
+    "hide": true
+  },
+  "22": {
+    "orig": "u'(y_t) R_t^{-1} = E_t \\b",
+    "explanation": "Equilibrium risk-free rate in the Lucas tree economy: with consumption equal to the dividend, the bond Euler equation prices the riskless bond off the marginal utility of the endowment."
+  },
+  "23": {
+    "orig": "u'(y_t) p_t = E_t \\beta (",
+    "explanation": "Equilibrium stock-price Euler equation in the Lucas economy, with consumption replaced by the exogenous dividend yₜ. It is a stochastic difference equation that pins down the price function."
+  },
+  "24": {
+    "orig": "u'(y_t) p_t = E_t \\sum_{j",
+    "explanation": "Iterating the stock Euler equation forward: the marginal-utility value of the share equals the discounted marginal-utility value of all future dividends plus a limiting term in the far-future price."
+  },
+  "25": {
+    "orig": "p_t = E_t \\sum_{j=1}^{\\in",
+    "explanation": "Bubble-free equilibrium stock price: the expected sum of future dividends weighted by the stochastic discount factor β^j u′(yₜ₊ⱼ)/u′(yₜ). Transversality kills the limiting term."
+  },
+  "26": {
+    "orig": "p_t = p(s_t)",
+    "explanation": "Because the endowment is Markov, the equilibrium stock price is a time-invariant function of the current state alone."
+  },
+  "27": {
+    "orig": "p_t = \\frac{\\beta}{1 - \\b",
+    "explanation": "With logarithmic utility the price of a Lucas tree is proportional to the current dividend, with price-dividend ratio β/(1−β): income and substitution effects of future dividends exactly cancel."
+  },
+  "28": {
+    "orig": "p_t u'(y_t) = \\beta E_t (",
+    "explanation": "The Lucas stock-price Euler equation rewritten for the finite-state Markov example, the starting point for computing prices state by state."
+  },
+  "29": {
+    "orig": "p(\\sigma_k) u'(\\sigma_k) ",
+    "latex": "p(\\sigma_k) u'(\\sigma_k) = \\beta \\sum_{l=1}^{n} p(\\sigma_l) u'(\\sigma_l) P_{kl} + \\beta \\sum_{l=1}^{n} \\sigma_l u'(\\sigma_l) P_{kl}",
+    "explanation": "The Euler equation evaluated state by state in the n-state Markov chain: the marginal-utility-weighted price in state k equals the discounted expected marginal-utility value of next period's price plus dividend."
+  },
+  "31": {
+    "orig": "v = (I - \\beta P)^{-1} \\a",
+    "explanation": "Closed-form solution of the finite-state pricing system: the vector of marginal-utility-scaled prices is (I − βP)^{-1} times the vector α of expected discounted dividend values, which exists because βP has spectral radius β < 1."
+  },
+  "35": {
+    "orig": "w_j = \\beta \\sum_{i=1}^{n",
+    "latex": "w_i = \\beta \\sum_{j} P_{ij} \\lambda_j^{1-\\gamma} (w_j + 1)",
+    "explanation": "Price-dividend ratio recursion for a Lucas tree whose dividend grows at a Markov rate λ under CRRA utility: today's ratio in state i is a discounted, growth-adjusted average of next period's ratio plus one. Mehra and Prescott used it."
+  },
+  "36": {
+    "orig": "c_t + R_{t,1}^{-1} L_{1t}",
+    "latex": "c_t + R_{1t}^{-1} L_{1t} + R_{2t}^{-1} L_{2t} + p_t N_t \\le A_t",
+    "explanation": "Budget constraint augmented with one- and two-period zero-coupon bonds, each bought at the inverse of its gross risk-free return."
+  },
+  "37": {
+    "orig": "A_{t+1} = L_{1t} + R_{t+1",
+    "latex": "A_{t+1} = L_{1t} + R_{1t+1}^{-1} L_{2t} + (p_{t+1} + y_{t+1}) N_t",
+    "explanation": "Wealth next period now includes two-period bonds, which have become one-period bonds and are valued at next period's one-period bond price."
+  },
+  "38": {
+    "orig": "v(A_t, s_t) = \\max_{L_{1t",
+    "latex": "\\begin{aligned} v(A_t, s_t) = \\max_{L_{1t}, L_{2t}, N_t} \\Big\\{ & u\\left[ A_t - R_{1t}^{-1} L_{1t} - R_{2t}^{-1} L_{2t} - p(s_t) N_t \\right] \\\\ & + \\beta E_t v\\left( L_{1t} + R_{1t+1}^{-1} L_{2t} + [p(s_{t+1}) + s_{t+1}] N_t,\\ s_{t+1} \\right) \\Big\\} \\end{aligned}",
+    "explanation": "Bellman equation for the agent holding one- and two-period bonds and shares: current utility of consumption implied by the budget constraint plus the discounted expected value of next period's wealth and state."
+  },
+  "39": {
+    "orig": "u'(c_t) R_{1t}^{-1} = \\be",
+    "latex": "u'(c_t) R_{1t}^{-1} = \\beta E_t v_1(A_{t+1}, s_{t+1})",
+    "explanation": "First-order condition for one-period bonds: marginal utility cost of the bond equals the discounted expected marginal value of wealth next period."
+  },
+  "40": {
+    "orig": "u'(c_t) R_{2t}^{-1} = \\be",
+    "latex": "u'(c_t) R_{2t}^{-1} = \\beta E_t \\left[ v_1(A_{t+1}, s_{t+1})\\, R_{1t+1}^{-1} \\right]",
+    "explanation": "First-order condition for two-period bonds: their marginal utility cost equals the discounted expected marginal value of wealth times the price at which they can be resold next period."
+  },
+  "41": {
+    "orig": "R_{1t}^{-1} = \\beta E_t \\",
+    "explanation": "Equilibrium one-period bond price: the expected marginal rate of substitution between today and tomorrow. Because the state is Markov it is a function R₁(sₜ) of the current state."
+  },
+  "42": {
+    "orig": "R_{2t}^{-1} = \\beta E_t \\",
+    "latex": "R_{2t}^{-1} = \\beta E_t \\left[ \\frac{u'(s_{t+1})}{u'(s_t)} R_{1t+1}^{-1} \\right] = \\beta^2 E_t \\left[ \\frac{u'(s_{t+2})}{u'(s_t)} \\right] \\equiv R_2(s_t)^{-1}",
+    "explanation": "Equilibrium two-period bond price: by iterated expectations it equals the expected two-period marginal rate of substitution β² u′(sₜ₊₂)/u′(sₜ)."
+  },
+  "43": {
+    "orig": "R_{jt}^{-1} = \\beta^j E_t",
+    "explanation": "General zero-coupon bond price for maturity j: the expected j-period marginal rate of substitution between t and t+j."
+  },
+  "44": {
+    "orig": "R_{jt} = R_{jt}^{1/j} = \\",
+    "latex": "\\tilde{R}_{jt} \\equiv R_{jt}^{1/j} = \\beta^{-1} \\left\\{ u'(s_t) \\left[ E_t u'(s_{t+j}) \\right]^{-1} \\right\\}^{1/j}",
+    "explanation": "Yield to maturity on a j-period zero-coupon bond, the j-th root of the gross return. The collection over j is the term structure; it slopes up when current marginal utility is low relative to expected future marginal utility."
+  },
+  "46": {
+    "orig": "R_{2t}^{-1} = \\beta E_t \\",
+    "latex": "\\begin{aligned} R_{2t}^{-1} &= \\beta E_t \\left[ \\frac{u'(s_{t+1})}{u'(s_t)} \\right] E_t R_{1t+1}^{-1} + \\operatorname{cov}_t \\left[ \\beta \\frac{u'(s_{t+1})}{u'(s_t)},\\ R_{1t+1}^{-1} \\right] \\\\ &= R_{1t}^{-1} E_t R_{1t+1}^{-1} + \\operatorname{cov}_t \\left[ \\beta \\frac{u'(s_{t+1})}{u'(s_t)},\\ R_{1t+1}^{-1} \\right] \\end{aligned}",
+    "explanation": "Two-period bond price as the product of the current one-period price and the expected future one-period price, plus a covariance risk premium. The pure expectations theory holds only when that covariance is zero."
+  },
+  "47": {
+    "orig": "f^j(s_j, s) = \\int f(s_j,",
+    "explanation": "Chapman-Kolmogorov recursion for the j-step-ahead transition density of the Markov state, used to price claims many periods ahead."
+  },
+  "48": {
+    "orig": "q_\\alpha(s) = \\beta \\int ",
+    "explanation": "Price of a sure claim to one unit of consumption next period, an integral of the marginal rate of substitution against the transition density. It equals the inverse one-period risk-free return."
+  },
+  "49": {
+    "orig": "H_t(s) = \\begin{cases} 0 ",
+    "explanation": "Payoff of an insurance contract that pays 1/q_α(sₜ) units if the state next period falls at or below α and nothing otherwise, used to analyze the insurance premium."
+  },
+  "50": {
+    "orig": "q_L(s) = \\beta \\int \\int ",
+    "latex": "q_L(s) = \\beta \\int \\int \\frac{u'(s')}{u'(s)} \\omega h(\\omega, s', s) f(s', s)\\, d\\omega\\, ds'",
+    "explanation": "Price of a lottery ticket paying a random prize ω: the double integral of the marginal rate of substitution times the prize over the joint density of the prize and next period's state."
+  },
+  "51": {
+    "orig": "q_L(s) = \\beta \\int \\frac",
+    "latex": "q_L(s) = \\beta \\int \\frac{u'(s')}{u'(s)} f(s', s)\\, ds' \\cdot \\int \\omega h(\\omega, s)\\, d\\omega = R_1(s)^{-1} E\\{\\omega \\mid s\\}",
+    "explanation": "When the prize is independent of the aggregate state, the lottery price factors into the risk-free bond price times the expected prize. Man-made risk carries no risk premium because it can be diversified away."
+  },
+  "52": {
+    "orig": "E m_{t+1} R_{j,t+1} = 1",
+    "explanation": "Unified Euler equation: the stochastic discount factor mₜ₊₁ times any asset's gross return has expectation one. With log utility mₜ₊₁ = β cₜ / cₜ₊₁."
+  },
+  "53": {
+    "orig": "p_t^B = \\sum_{j=1}^{\\inft",
+    "latex": "p_t^B = \\sum_{j=1}^{\\infty} E_t \\left[ r \\beta^j \\frac{u'(s_{t+j})}{u'(s_t)} \\right] = \\frac{\\beta}{1 - \\beta} r E(y^{-1}) y_t",
+    "explanation": "Equilibrium price of the firm's bond (coupon r per period) under log utility and i.i.d. dividends, obtained by discounting coupons with the stochastic discount factor."
+  },
+  "54": {
+    "orig": "p_t^S = \\sum_{j=1}^{\\inft",
+    "latex": "p_t^N = \\sum_{j=1}^{\\infty} E_t \\left[ \\frac{y_{t+j} - rB}{N} \\beta^j \\frac{u'(s_{t+j})}{u'(s_t)} \\right] = \\frac{\\beta}{1 - \\beta} \\left[ 1 - rB E(y^{-1}) \\right] \\frac{y_t}{N}",
+    "explanation": "Equilibrium price of an equity share entitled to the residual (y − rB)/N, under log utility and i.i.d. dividends. It falls with the number of bonds, the coupon and the number of shares."
+  },
+  "55": {
+    "orig": "E_t \\left[ \\frac{p_{t+1}^",
+    "latex": "E_t \\left[ \\frac{p_{t+1}^B}{p_t^B} \\right] = E_t \\left[ \\frac{p_{t+1}^N}{p_t^N} \\right] = E_t \\left[ \\frac{p_{t+1}}{p_t} \\right] = E_t \\left[ \\frac{y_{t+1}}{y_t} \\right]",
+    "explanation": "Expected capital gains on the firm's bonds, its shares and the underlying tree are all equal, so differences in expected returns must come from dividend and coupon yields."
+  },
+  "56": {
+    "orig": "E_t \\left\\{ \\left[ 1 - E_",
+    "latex": "\\begin{aligned} \\frac{r}{p_t^B} &= \\left\\{ \\left[ 1 - E_t(y_{t+1}) E_t(y_{t+1}^{-1}) \\right] + E_t(y_{t+1}) E_t(y_{t+1}^{-1}) \\right\\} \\frac{r}{p_t^B} \\\\ &= \\frac{1 - E(y) E(y^{-1})}{E(y^{-1}) p_t} + \\frac{E_t(y_{t+1})}{p_t} < E_t \\left[ \\frac{y_{t+1}}{p_t} \\right] \\end{aligned}",
+    "explanation": "Expected yield on the firm's bond, shown by Jensen's inequality to be below the expected dividend yield on the underlying tree: safe debt earns a lower expected return."
+  },
+  "57": {
+    "orig": "E_t \\left[ \\frac{(y_{t+1}",
+    "latex": "\\begin{aligned} E_t \\left[ \\frac{(y_{t+1} - rB)/N}{p_t^N} \\right] &= \\left\\{ \\left[ 1 - rB E(y^{-1}) \\right] + rB E(y^{-1}) \\right\\} E_t \\left[ \\frac{(y_{t+1} - rB)/N}{p_t^N} \\right] \\\\ &= \\frac{E_t(y_{t+1} - rB)}{p_t} + \\frac{rB E(y^{-1}) E_t(y_{t+1} - rB)}{\\left[ 1 - rB E(y^{-1}) \\right] p_t} \\\\ &= \\frac{E_t(y_{t+1})}{p_t} + \\frac{rB \\left[ E(y^{-1}) E(y) - 1 \\right]}{\\left[ 1 - rB E(y^{-1}) \\right] p_t} > E_t \\left[ \\frac{y_{t+1}}{p_t} \\right] \\end{aligned}",
+    "explanation": "Expected yield on levered equity, shown by Jensen's inequality to exceed the tree's expected dividend yield. Together with the bond result, leverage shifts risk and return while total firm value is unchanged (Modigliani-Miller)."
+  },
+  "58": {
+    "orig": "p(s_t) = E_t \\sum_{j=1}^{",
+    "latex": "p(s_t) = E_t \\sum_{j=1}^{\\infty} \\beta^j \\frac{u'(y(s_{t+j}) - g(s_{t+j}))}{u'(y(s_t) - g(s_t))} y(s_{t+j})",
+    "explanation": "Equilibrium price of the Lucas tree when the government consumes g(s): future dividends discounted by the marginal rate of substitution evaluated at private consumption y − g."
+  },
+  "59": {
+    "orig": "R_j(s_t) = \\beta^j E_t \\f",
+    "latex": "R_j(s_t)^{-1} = \\beta^j E_t \\frac{u'(y(s_{t+j}) - g(s_{t+j}))}{u'(y(s_t) - g(s_t))}",
+    "explanation": "Equilibrium j-period risk-free bond price with government purchases, the expected j-period marginal rate of substitution at consumption y − g. It does not depend on taxes or debt."
+  },
+  "60": {
+    "orig": "= \\beta^j \\frac{u'(y(s_{t",
+    "latex": "\\begin{aligned} q_{t+j}^t(s^{t+j}) &= \\beta^j \\frac{u'(y(s_{t+j}) - g(s_{t+j}))}{u'(y(s_t) - g(s_t))} f(s_{t+j}, s_{t+j-1}) \\\\ &\\quad \\cdot f(s_{t+j-1}, s_{t+j-2}) \\cdots f(s_{t+1}, s_t) \\end{aligned}",
+    "explanation": "History-contingent price of consumption at t+j in terms of date-t consumption: the discounted marginal-rate-of-substitution times the probability of the path. Independent of tax and debt policy, a first step toward Ricardian equivalence."
+  },
+  "61": {
+    "orig": "c_t(s^t) + \\tau_t(s^t) + ",
+    "latex": "\\begin{aligned} & c_t(s^t) + \\tau_t(s^t) + \\sum_{j=1}^{\\infty} \\int \\left[ c_{t+j}(s^{t+j}) + \\tau_{t+j}(s^{t+j}) \\right] q_{t+j}^t(s^{t+j})\\, d(s^{t+j} \\mid s^t) \\\\ & \\quad \\le \\left[ p(s_t) + y(s_t) \\right] N_{t-1}(s^{t-1}) + b_{t-1}^d(s_t \\mid s^{t-1}) \\end{aligned}",
+    "explanation": "Consolidated present-value budget constraint of the representative agent: the value of current and future consumption plus taxes cannot exceed initial holdings of trees and government bonds."
+  },
+  "62": {
+    "orig": "u'\\left( c_{t+j}(s^{t+j})",
+    "latex": "\\begin{aligned} u'\\left( c_t(s^t) \\right) q_{t+j}^t(s^{t+j}) &= \\beta^j u'\\left( c_{t+j}(s^{t+j}) \\right) f(s_{t+j}, s_{t+j-1}) \\\\ &\\quad \\cdot f(s_{t+j-1}, s_{t+j-2}) \\cdots f(s_{t+1}, s_t) \\end{aligned}",
+    "explanation": "Footnote first-order condition for history-contingent consumption. Dividing two such conditions shows consumption depends only on the current state, not on the history leading to it."
+  },
+  "63": {
+    "orig": "E_t(\\tau_{t+j} - g_{t+j})",
+    "latex": "E_t (\\tau_{t+j} - g_{t+j}) = E_t \\left( b_{t+j-1} - b_{t+j}/R_{1,t+j} \\right) = E_t \\left[ (R_1 - \\tilde{y}_{t+j})\\, b y_{t+j-1} \\right]",
+    "explanation": "Expected primary surplus at horizon j under Bohn's constant debt-to-income policy, written via the one-period budget constraint. Duplicate of the first line of equation 13.10.20.",
+    "hide": true
+  },
+  "64": {
+    "orig": "= \\tau_t - g_t + \\sum_{j=",
+    "latex": "\\begin{aligned} b_{t-1}(s_t) &= \\tau_t - g_t + \\sum_{j=1}^{\\infty} E_t \\left[ \\beta^j \\frac{u'(y_{t+j} - g_{t+j})}{u'(y_t - g_t)} (\\tau_{t+j} - g_{t+j}) \\right] \\\\ &= \\tau_t - g_t + \\sum_{j=1}^{\\infty} \\left\\{ R_{jt}^{-1} E_t[\\tau_{t+j} - g_{t+j}] + \\operatorname{cov}_t \\left[ \\beta^j \\frac{u'(y_{t+j} - g_{t+j})}{u'(y_t - g_t)},\\ \\tau_{t+j} - g_{t+j} \\right] \\right\\} \\end{aligned}",
+    "explanation": "Government debt equals the present value of surpluses discounted with state-contingent prices, rewritten as risk-free discounting of expected surpluses plus covariance terms. Discounting at the safe rate alone can mislead."
+  },
+  "65": {
+    "orig": "\\lim_{T \\to \\infty} E_t \\",
+    "latex": "\\lim_{j \\to \\infty} E_t \\beta^j u'(c_{t+j})\\, c_{t+j} = 0",
+    "explanation": "Boundedness of expected utility for any fixed fraction of the dividend stream implies the discounted marginal value of consumption vanishes in the limit. It underpins the government's transversality condition."
+  },
+  "66": {
+    "orig": "q_{t+j}^0\\left(s^{t+j}\\ri",
+    "latex": "\\tilde{q}_{t+j}^t\\left(s^{t+j}\\right) = \\beta^j \\frac{u'\\left[ c \\cdot y_{t+j}\\left(s^{t+j}\\right) \\right]}{u'\\left[ c \\cdot y_t\\left(s^t\\right) \\right]} \\pi_{t+j}\\left(s^{t+j} \\mid s^t\\right)",
+    "explanation": "Equilibrium history-contingent claim prices in Bohn's nonstationary tree economy with consumption a fixed fraction c of the dividend."
+  },
+  "67": {
+    "orig": "R_j^{-1} = E_t \\left[ \\be",
+    "latex": "R_{jt}^{-1} = E_t \\left[ \\beta^j \\left( \\prod_{i=1}^{j} \\tilde{y}_{t+i} \\right)^{-\\gamma} \\right] = \\prod_{i=1}^{j} E\\left( \\beta \\tilde{y}^{-\\gamma} \\right) = R_1^{-j}",
+    "explanation": "With CRRA utility and i.i.d. dividend growth, j-period risk-free bond prices are the j-th power of a constant one-period price, so the term structure obeys the pure expectations theory."
+  },
+  "68": {
+    "orig": "\\lim_{T \\to \\infty} E_t \\",
+    "latex": "\\begin{aligned} \\lim_{j \\to \\infty} E_t \\left( \\frac{b_{t+j}}{R_{j+1,t}} \\right) &= \\lim_{j \\to \\infty} E_t \\left( \\frac{R_{1,t+j}\\, b y_{t+j}}{R_{j+1,t}} \\right) = \\lim_{j \\to \\infty} E_t \\left( \\frac{R_1\\, b y_t \\prod_{i=1}^{j} \\tilde{y}_{t+i}}{R_1^{j+1}} \\right) \\\\ &= b y_t \\lim_{j \\to \\infty} \\left[ \\frac{E(\\tilde{y})}{R_1} \\right]^j = \\begin{cases} 0, & \\text{if } R_1 > E(\\tilde{y}); \\\\ b y_t, & \\text{if } R_1 = E(\\tilde{y}); \\\\ \\infty, & \\text{if } R_1 < E(\\tilde{y}). \\end{cases} \\end{aligned}",
+    "explanation": "Expected future debt discounted at the safe rate vanishes only if the safe rate exceeds expected dividend growth; otherwise it stays positive or explodes. A test based on the safe rate could wrongly reject a sustainable policy."
+  },
+  "69": {
+    "orig": "E_t(\\tau_{t+j} - g_{t+j})",
+    "latex": "\\begin{aligned} E_t (\\tau_{t+j} - g_{t+j}) &= E_t \\left( b_{t+j-1} - b_{t+j}/R_{1,t+j} \\right) = E_t \\left[ (R_1 - \\tilde{y}_{t+j})\\, b y_{t+j-1} \\right] \\\\ &= \\left[ R_1 - E(\\tilde{y}) \\right] b \\left[ E(\\tilde{y}) \\right]^{j-1} y_t \\begin{cases} > 0, & \\text{if } R_1 > E(\\tilde{y}); \\\\ = 0, & \\text{if } R_1 = E(\\tilde{y}); \\\\ < 0, & \\text{if } R_1 < E(\\tilde{y}). \\end{cases} \\end{aligned}",
+    "explanation": "When the safe rate is at or below expected growth, expected primary surpluses are zero or negative at every horizon, yet debt remains sustainable because covariance terms in 13.10.15 are positive."
+  },
+  "74": {
+    "orig": "\\begin{bmatrix} p_s(1) \\\\",
+    "latex": "\\begin{bmatrix} p_h(1) \\\\ p_h(2) \\end{bmatrix} = \\beta \\left[ I - \\beta P_h \\right]^{-1} P_h \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}",
+    "explanation": "Equilibrium price vector when all investors share beliefs Pₕ: the solution of the linear pricing equations, β(I − βPₕ)^{-1} Pₕ times the dividend vector (0, 1)′."
+  },
+  "75": {
+    "orig": "\\bar{p}(s) = \\beta \\max \\",
+    "latex": "\\begin{aligned} \\bar{p}(s) = \\beta \\max \\Big\\{ & P_a(s,1) \\bar{p}(1) + P_a(s,2) (1 + \\bar{p}(2)), \\\\ & P_b(s,1) \\bar{p}(1) + P_b(s,2) (1 + \\bar{p}(2)) \\Big\\} \\end{aligned}",
+    "explanation": "Harrison-Kreps equilibrium price: the max over beliefs means the temporarily more optimistic type is the marginal investor. Prices exceed every type's fundamental valuation because buyers value the option to resell.",
+    "tag": "13.A.2"
+  },
+  "76": {
+    "orig": "\\left. \\bar{P}_b(s,1) \\ba",
+    "latex": "\\begin{aligned} \\bar{p}(s) = \\beta \\max \\Big\\{ & P_a(s,1) \\bar{p}(1) + P_a(s,2) (1 + \\bar{p}(2)), \\\\ & P_b(s,1) \\bar{p}(1) + P_b(s,2) (1 + \\bar{p}(2)) \\Big\\} \\end{aligned}",
+    "explanation": "Harrison-Kreps equilibrium price: the max over beliefs means the temporarily more optimistic type is the marginal investor. Prices exceed every type's fundamental valuation because buyers value the option to resell.",
+    "hide": true
+  },
+  "77": {
+    "orig": "\\bar{p}^{\\,j+1}(s) = \\bet",
+    "latex": "\\begin{aligned} \\bar{p}^{\\,j+1}(s) = \\beta \\max \\Big\\{ & P_a(s,1) \\bar{p}^{\\,j}(1) + P_a(s,2) \\left(1 + \\bar{p}^{\\,j}(2)\\right), \\\\ & P_b(s,1) \\bar{p}^{\\,j}(1) + P_b(s,2) \\left(1 + \\bar{p}^{\\,j}(2)\\right) \\Big\\} \\end{aligned}",
+    "explanation": "Iteration on the Harrison-Kreps operator: a guess for the price vector is mapped into a new guess by the right side of 13.A.2, and iterating converges to the equilibrium prices, much like value iteration on a Bellman equation."
+  },
+  "78": {
+    "orig": "p_b(s) = \\begin{cases} \\b",
+    "latex": "\\hat{p}_b(s) = \\begin{cases} \\beta \\left( P_b(1,1) \\bar{p}(1) + P_b(1,2) (1 + \\bar{p}(2)) \\right), & \\text{if } s_t = 1; \\\\ \\bar{p}(2), & \\text{if } s_t = 2. \\end{cases}",
+    "explanation": "What type-b investors are willing to pay in each state, given equilibrium prices: their own expectation in state 1 and the market price in state 2, where they are the marginal buyers."
+  },
+  "79": {
+    "orig": "\\hat{p}(s) = \\beta \\min \\",
+    "latex": "\\begin{aligned} \\check{p}(s) = \\beta \\min \\Big\\{ & P_a(s,1) \\check{p}(1) + P_a(s,2) (1 + \\check{p}(2)), \\\\ & P_b(s,1) \\check{p}(1) + P_b(s,2) (1 + \\check{p}(2)) \\Big\\} \\end{aligned}",
+    "explanation": "Equilibrium price when optimists lack the wealth or leverage to hold the whole asset: the pessimistic type is marginal, so the min replaces the max and prices fall below both homogeneous-belief prices."
+  },
+  "80": {
+    "orig": "s_{t+1} = A s_t + C w_{t+",
+    "explanation": "Linear state-space law of motion for the state vector, driven by i.i.d. Gaussian shocks, used for pricing in the linear-quadratic appendix."
+  },
+  "81": {
+    "orig": "q_t^0(s') = \\frac{\\mu'_t ",
+    "latex": "q_t^0(s^t) = \\frac{\\beta^t u'\\left[ c_t^i(s_t) \\right] \\pi(s^t)}{u'\\left[ c_0^i(s_0) \\right]}",
+    "explanation": "Date-0 price of a history-contingent claim: discounted ratio of the agent's marginal utilities times the probability of the history."
+  },
+  "84": {
+    "orig": "p_0 \\equiv \\sum_{t=0}^{\\i",
+    "latex": "p_0 = E \\sum_{t=0}^{\\infty} \\beta^t \\frac{u'\\left[ c_t(s_t) \\right]}{u'\\left[ c_0(s_0) \\right]} d_t(s_t)",
+    "explanation": "Time-0 asset price as the expected discounted sum of dividends weighted by marginal-utility ratios, an inner product of a discounted marginal utility process and a dividend process."
+  },
+  "85": {
+    "orig": "u(c_t) = -.5(c_t - b)^2",
+    "explanation": "Quadratic utility with bliss point b, which makes marginal utility linear in consumption and hence in the state."
+  },
+  "86": {
+    "orig": "d_t = S_d s_t",
+    "explanation": "Dividends are a linear function of the state vector."
+  },
+  "87": {
+    "orig": "c_t^i = S_{c,i} s_t",
+    "latex": "c_t^i = S_{ci} s_t",
+    "explanation": "The equilibrium consumption allocation of agent i is a linear function of the state vector."
+  },
+  "88": {
+    "orig": "p_0 = \\frac{E_0 \\sum_{t=0",
+    "latex": "p_0 = \\frac{E_0 \\sum_{t=0}^{\\infty} \\beta^t s_t' S_f' S_d s_t}{S_f s_0}",
+    "explanation": "With quadratic utility, linear dividends and linear consumption, the time-0 asset price is the expected discounted sum of a quadratic form in the state divided by current marginal utility."
+  },
+  "90": {
+    "orig": "\\alpha_0 = s_0' \\mu s_0 +",
+    "explanation": "The expected discounted sum of a quadratic form in a linear Gaussian state is itself a quadratic form in the initial state plus a constant."
+  },
+  "91": {
+    "orig": "\\mu = S_d' S_c + \\beta A'",
+    "latex": "\\begin{aligned} \\mu &= S_f' S_d + \\beta A' \\mu A \\\\ \\sigma &= \\beta \\sigma + \\beta \\operatorname{trace}(\\mu C C') \\end{aligned}",
+    "explanation": "The matrix μ solves a discrete Lyapunov equation and the constant σ collects the contribution of shock variance. Solving them gives the asset price in closed form."
+  }
+}

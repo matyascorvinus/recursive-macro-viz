@@ -1,0 +1,162 @@
+{
+ "2": {
+  "orig": "F = (Q + B'PB)^{-1} B'PA",
+  "explanation": "Optimal feedback matrix of the undiscounted linear regulator, derived from the first-order condition for the control given the value matrix P."
+ },
+ "3": {
+  "orig": "P = R + A'PA - A'PB(Q + B",
+  "explanation": "Algebraic matrix Riccati equation: the value matrix P is a fixed point of the Bellman operator for the quadratic problem."
+ },
+ "5": {
+  "orig": "F_{j+1} = (Q + B'P_jB)^{-",
+  "explanation": "Feedback rule at iteration j of value-function iteration on the Riccati equation, starting from P_0 = 0."
+ },
+ "6": {
+  "orig": "-\\sum_{t=0}^{\\infty} \\bet",
+  "explanation": "Objective of the discounted optimal linear regulator: minimize the discounted sum of quadratic losses in states and controls."
+ },
+ "7": {
+  "orig": "P_{j+1} = R + \\beta A'P_j",
+  "explanation": "Riccati difference equation for the discounted problem; iterating it to convergence gives the optimal value matrix P."
+ },
+ "15": {
+  "orig": "d = \\beta(1-\\beta)^{-1} \\",
+  "explanation": "Constant in the value function of the stochastic regulator. Shocks lower the value by a constant only; they do not change the decision rule (certainty equivalence)."
+ },
+ "16": {
+  "orig": "F = \\beta(Q + \\beta B'PB)",
+  "explanation": "Optimal feedback rule of the discounted regulator. The shock loading C does not appear, which is the certainty equivalence principle."
+ },
+ "17": {
+  "orig": "v(x) = \\max_u \\left\\{ -x'",
+  "latex": "v(x) = \\max_u \\left\\{ -x'Rx - u'Qu - \\beta E\\left[(Ax + Bu + C\\epsilon)' P(Ax + Bu + C\\epsilon)\\right] - \\beta d \\right\\}"
+ },
+ "28": {
+  "orig": "P_j = R + F_j' Q F_j + \\b",
+  "explanation": "Lyapunov equation evaluating a fixed rule F_j, the evaluation step of policy iteration for the linear regulator."
+ },
+ "34": {
+  "orig": "v(x) = \\max_{u} \\left\\{ -",
+  "latex": "v(x) = \\max_u \\left\\{ -x'Rx - u'Qu - \\beta E\\left[(Ax + Bu + C\\epsilon)' P(Ax + Bu + C\\epsilon)\\right] - \\beta d \\right\\}"
+ },
+ "37": {
+  "orig": "v(x) = \\max_u \\left\\{ -x'",
+  "latex": "\\begin{aligned} v(x) = \\max_u \\Big\\{ &-x'Rx - u'Qu - \\beta E\\big\\{ x'A'PAx + x'A'PBu \\\\ &+ x'A'PC\\epsilon + u'B'PAx + u'B'PBu + u'B'PC\\epsilon \\\\ &+ \\epsilon'C'PAx + \\epsilon'C'PBu + \\epsilon'C'PC\\epsilon \\big\\} - \\beta d \\Big\\} \\end{aligned}"
+ },
+ "43": {
+  "orig": "-x_t' P x_t = V(x_t) = \\m",
+  "latex": "\\begin{aligned} -x_t' P x_t = V(x_t) = \\min_{\\mu_{t+1}} \\max_{u_t, x_{t+1}} -\\Big\\{ &x_t' R x_t + u_t' Q u_t + x_{t+1}' P x_{t+1} \\\\ &+ 2\\mu_{t+1}' \\left[ Ax_t + Bu_t - x_{t+1} \\right] \\Big\\} \\end{aligned}"
+ },
+ "45": {
+  "orig": "2Px_{t+1} - 2\\mu_{t+1} = ",
+  "explanation": "First-order condition from the Lagrangian formulation, showing the multiplier μ equals P times the state, so Lagrange multipliers are shadow prices given by the value matrix."
+ },
+ "58": {
+  "orig": "P = R + \\beta A'PA - (\\be",
+  "explanation": "Riccati equation for a regulator with cross-product terms H between states and controls, as appears in the exercises."
+ },
+ "64": {
+  "orig": "E \\sum_{t=0}^{\\infty} \\be",
+  "explanation": "Exercise 5.5 asks for the expected discounted sum of future labor income, conditional on the histories of income and shocks up to t. It is the human-wealth term that permanent income models need.",
+  "latex": "E \\sum_{j=0}^{\\infty} \\beta^j \\left[ y_{t+j} \\mid y^t, w^t \\right]"
+ },
+ "66": {
+  "orig": "v_0 = E_0 \\sum_{t=0}^{\\in",
+  "explanation": "Value at date zero of an endowment stream d_t, priced with the stochastic discount factor s_t = β^t(b_0 − b_1 d_t). Computing it recursively requires choosing a state that includes lagged endowment.",
+  "latex": "v_0 = E_0 \\sum_{t=0}^{\\infty} s_t d_t"
+ },
+ "67": {
+  "orig": "M_t / p_t = \\gamma_1 - \\g",
+  "explanation": "Cagan money demand: real balances fall with expected gross inflation, the ratio of next period's to this period's price."
+ },
+ "68": {
+  "orig": "(M_t - M_{t-1}) / p_t = g",
+  "explanation": "Government finances a constant real deficit g by printing money; with Cagan demand this determines the inflation rate."
+ },
+ "69": {
+  "orig": "g_t = g_{Tt} + g_{Pt}",
+  "explanation": "Government spending is split into a transitory and a permanent component."
+ },
+ "70": {
+  "orig": "\\begin{aligned} g_{Tt+1} ",
+  "latex": "\\begin{aligned} g_{Pt+1} &= g_{Pt} + c_1 \\epsilon_{1,t+1} \\\\ g_{Tt+1} &= (1 - \\rho) \\mu_T + \\rho \\, g_{Tt} + c_2 \\epsilon_{2t+1} \\end{aligned}",
+  "explanation": "Stochastic processes for the two spending components, one a random walk and the other a mean-reverting AR(1), each with its own shock."
+ },
+ "71": {
+  "orig": "E \\sum_{t=0}^{\\infty} \\be",
+  "explanation": "Government objective: minimize the expected discounted cost of taxes W(T_t), the tax-smoothing criterion."
+ },
+ "72": {
+  "orig": "g_t + q \\, b_{t+1} = T_t ",
+  "explanation": "Government budget constraint with one-period risk-free debt bought or sold at price q."
+ },
+ "77": {
+  "orig": "\\begin{aligned} b_{t+1} &",
+  "latex": "\\begin{aligned} b_{t+1} &= \\mu_b (1 - \\rho_b) + \\rho_b \\, b_t + \\sigma_b \\, \\epsilon_{b,t+1} \\\\ d_{t+1} &= \\mu_d (1 - \\rho_d) + \\rho_d \\, d_t + \\sigma_d \\, \\epsilon_{d,t+1} \\end{aligned}"
+ },
+ "79": {
+  "orig": "\\begin{aligned} k_{t+1} &",
+  "latex": "\\begin{aligned} k_{t+1} &= R(k_t + y_t - c_t) \\\\ y_{t+1} &= \\mu_y (1 - \\rho_1 - \\rho_2) + \\rho_1 y_t + \\rho_2 y_{t-1} + \\sigma_y \\epsilon_{t+1} \\\\ c_t &= \\alpha y_t + (R - 1) k_t, \\quad \\alpha \\in (0,1) \\end{aligned}",
+  "page": "191"
+ },
+ "80": {
+  "orig": "-\\hat{E}_0 \\sum_{t=0}^{\\i",
+  "explanation": "Objective with an approximating expectation: minimize the expected discounted squared deviation of consumption from a bliss level b.",
+  "latex": "-.5 E_0 \\sum_{t=0}^{\\infty} \\beta^t (c_t - b)^2"
+ },
+ "81": {
+  "orig": "\\begin{aligned} k_{t+1} &",
+  "latex": "\\begin{aligned} k_{t+1} &= R(k_t + y_t - c_t) \\\\ y_{t+1} &= \\mu_y (1 - \\rho_1 - \\rho_2) + \\rho_1 y_t + \\rho_2 y_{t-1} + \\sigma_y \\epsilon_{t+1} \\\\ c_t &= \\alpha y_t + (R - 1) k_t, \\quad \\alpha \\in (0,1) \\end{aligned}",
+  "hide": true
+ },
+ "82": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Firm's objective in the competitive industry with adjustment costs: the discounted sum of revenues net of costs."
+ },
+ "83": {
+  "orig": "R_t = p_t y_t - \\hat{d}(y",
+  "explanation": "One-period return: revenue minus a quadratic cost of changing output, with adjustment cost parameter d.",
+  "latex": "R_t = p_t y_t - .5 d (y_{t+1} - y_t)^2"
+ },
+ "84": {
+  "orig": "p_t = A_0 - A_1 Y_t",
+  "explanation": "Inverse demand curve: the price falls linearly with market-wide output Y."
+ },
+ "85": {
+  "orig": "Y_{t+1} = H_0 + H_1 Y_t",
+  "explanation": "Perceived law of motion for aggregate output that the firm takes as given, the basis of a rational expectations equilibrium."
+ },
+ "86": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Expected discounted returns of the firm in the stochastic version of the adjustment-cost problem."
+ },
+ "87": {
+  "orig": "R_t = p_t y_t - \\hat{d}(y",
+  "explanation": "Per-period return with quadratic output adjustment costs, restated for the stochastic version.",
+  "latex": "R_t = p_t y_t - .5 d (y_{t+1} - y_t)^2"
+ },
+ "88": {
+  "orig": "p_t = A_0 - A_1 Y_t + u_t",
+  "explanation": "Inverse demand with a demand shock u_t."
+ },
+ "89": {
+  "orig": "u_{t+1} = \\rho u_t + \\sig",
+  "explanation": "The demand shock follows a first-order autoregression with persistence ρ."
+ },
+ "90": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "latex": "E_0 \\sum_{t=0}^{\\infty} \\beta^t \\left\\{ -.5(c_t - b)^2 - .5 \\epsilon a_t^2 \\right\\}, \\quad \\beta \\in (0,1)"
+ },
+ "91": {
+  "orig": "\\begin{aligned} a_{t+1} +",
+  "latex": "\\begin{aligned} a_{t+1} + c_t &= R a_t + y_t \\\\ y_{t+1} &= (1 - \\rho_1 - \\rho_2) + \\rho_1 y_t + \\rho_2 y_{t-1} + \\sigma_y \\epsilon_{t+1} \\end{aligned}"
+ },
+ "92": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "latex": "E_0 \\sum_{t=0}^{\\infty} \\beta^t \\left\\{ -.5(c_t - b)^2 - .5 \\epsilon a_t^2 \\right\\}, \\quad \\beta \\in (0,1)"
+ },
+ "93": {
+  "orig": "\\begin{aligned} a_{t+1} +",
+  "latex": "\\begin{aligned} a_{t+1} + c_t &= R a_t + y_t \\\\ y_{t+1} &= (1 - \\rho_1 - \\rho_2) + \\rho_1 y_t + \\rho_2 y_{t-3} + \\sigma_y \\epsilon_{t+1} \\end{aligned}"
+ }
+}

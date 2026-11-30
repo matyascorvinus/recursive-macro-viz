@@ -267,7 +267,7 @@ const eqSB  = '\\Delta w \\equiv w_H - w_L = u^{-1}\\!\\left(\\bar{u}+g+\\tfrac{
 const eqVPool    = 'v_{\\text{pool}} = \\dfrac{1}{1-\\beta}\\,u\\!\\left(\\sum_{s=1}^S \\Pi_s \\bar{y}_s\\right)'
 const eqVAut     = 'v_{\\text{aut}} = \\dfrac{1}{1-\\beta}\\sum_{s=1}^S \\Pi_s u(\\bar{y}_s)'
 const eqSEConst  = 'u[f_t(h_t)] + \\beta E_t\\sum_{j=1}^{\\infty}\\beta^{j-1}u[f_{t+j}(h_{t+j})] \\geq u(y_t) + \\beta v_{\\text{aut}}'
-const eqPVBell   = 'P(v) = \\max_{\\{c_s,w_s\\}}\\sum_{s=1}^S \\Pi_s(\\bar{y}_s - c_s) + \\beta P(w_s)'
+const eqPVBell   = 'P(v) = \\max_{\\{c_s,w_s\\}}\\sum_{s=1}^S \\Pi_s\\left[(\\bar{y}_s - c_s) + \\beta P(w_s)\\right]'
 const eqPKConst  = '\\sum_{s=1}^S \\Pi_s[u(c_s)+\\beta w_s] \\geq v'
 const eqSEBind   = 'u(c_s)+\\beta w_s \\geq u(\\bar{y}_s)+\\beta v_{\\text{aut}}, \\quad s=1,\\ldots,S'
 const eqFOCcw    = 'u^\\prime(c_s) = -P^\\prime(w_s)^{-1}'
@@ -402,18 +402,27 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
         <EquationCard
           label="Incentive Compatibility (IC)"
           :latex="eqIC"
-          purpose="Requires that each agent type prefers their own contract to any other type's contract — self-selection."
-          intuition="IC ensures agents truthfully reveal their type. A high-productivity type could pretend to be low-type and get less work and less pay — but the contract is designed so this is not profitable. IC is the binding constraint that limits information rents."
-          notation="u(c,y;θ) — utility of type θ consuming c and producing y; IC — incentive compatibility constraint; θ_H, θ_L — high and low type"
+          description="Moral hazard: the wage schedule must make high effort at least as attractive to the agent as shirking."
+          purpose="Ensures the agent, whose effort the principal cannot observe, prefers to supply high effort e_H rather than costless low effort, given wages that depend only on observed output."
+          intuition="Effort shows up only through the probability of a good outcome: working raises that probability from p_L to p_H at utility cost g(e_H). Rearranging, IC requires (p_H − p_L)[u(w_H) − u(w_L)] ≥ g(e_H), so the agent must be rewarded with a wage spread for the high outcome. Under full insurance (w_H = w_L) the left side is zero and nobody works hard, which is why IC binds at the second best."
+          notation="p_H, p_L — probability of the high output when effort is high or low; w_H, w_L — wage paid after high or low output; u(\cdot) — agent's concave utility of the wage; g(e_H) — disutility of high effort (low effort costs nothing)"
         />
         <EquationCard
           label="Participation Constraint (PC)"
           :latex="eqPC"
-          purpose="Ensures each agent is willing to participate: the contract must offer at least the outside option utility."
-          intuition="The PC pins down the minimum utility each type must receive. Typically the PC binds for the low type (they are just indifferent between participating and not), while high types earn information rents above their outside option."
-          notation="ū(θ) — outside option utility of type θ; u — achieved utility under contract"
+          description="The agent's expected utility from working hard under the contract must match the outside option."
+          purpose="Ensures the agent accepts the contract: expected utility of the wage lottery, net of the effort cost, must be at least the reservation utility ū."
+          intuition="The principal wants to pay as little as possible, so PC binds at the optimum: the agent is held exactly to ū. Because the IC forces a risky wage spread, the principal must pay a risk premium on top of the full-insurance wage to keep a risk-averse agent willing to participate — this is the agency cost of unobservable effort."
+          notation="p_H — probability of high output under high effort; w_H, w_L — wages after high and low output; u(\cdot) — agent's utility of the wage; g(e_H) — disutility of high effort; \bar{u} — agent's reservation (outside-option) utility"
         />
-        <EquationCard label="Second-best wage gap" :latex="eqSB" />
+        <EquationCard
+          label="Second-best wage gap"
+          :latex="eqSB"
+          description="Solving binding IC and PC together gives the spread between the success and failure wage."
+          purpose="Quantifies how much output risk the principal must load onto the agent to induce high effort when effort is unobservable."
+          intuition="Binding IC forces a utility gap u(w_H) − u(w_L) = g/Δp, and binding PC pins the average utility at ū + g; inverting u gives the two wages. The gap widens when effort is costlier (larger g), when output is a noisier signal of effort (smaller Δp), and when the agent is more risk averse (larger σ makes u⁻¹ more convex). In the contract-space chart this is the vertical distance of the second-best point above the 45° full-insurance line."
+          notation="\Delta w — wage spread w_H − w_L; w_H, w_L — wages after high and low output; u^{-1} — inverse utility function; \bar{u} — agent's reservation utility; g — disutility of high effort g(e_H); p_H — probability of high output under high effort; \Delta p — p_H − p_L, informativeness of output about effort"
+        />
       </div>
 
       <div class="eq-grid">
@@ -424,7 +433,7 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
           description="Complete risk sharing: consume average endowment every period"
           purpose="Defines the welfare value of perfect consumption insurance — equal consumption every period regardless of endowment realization."
           intuition="This is the first-best outcome: no consumption volatility, maximum welfare. The equilibrium under a self-enforcing contract must deliver at least the autarky value to be credible, and at most the full-pooling value (which requires full commitment)."
-          notation="V^P — pooling (full-insurance) value; ȳ — average endowment; β — discount factor; u(·) — period utility"
+          notation="v_{\text{pool}} — value of full pooling (complete insurance); \Pi_s — probability of endowment state s; \bar{y}_s — endowment in state s; S — number of endowment states; β — discount factor; u(\cdot) — period utility"
         />
         <EquationCard
           label="Autarky value"
@@ -434,7 +443,7 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
           color="yellow"
           purpose="Defines the outside option value: consuming your own endowment forever without any insurance."
           intuition="Autarky is the threat point in limited-commitment contracting. If a party's utility ever falls below their autarky value, they will defect. The efficient contract must therefore satisfy participation constraints in every state, limiting how much risk can be shared."
-          notation="V^aut(s) — autarky value in state s; y_s — endowment in state s; β — discount factor; F — transition matrix for endowments"
+          notation="v_{\text{aut}} — ex ante value of autarky; \Pi_s — i.i.d. probability of endowment state s; \bar{y}_s — endowment in state s; β — discount factor; u(\cdot) — period utility"
         />
         <EquationCard
           label="Self-enforcement constraint"
@@ -442,11 +451,20 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
           tag="21.3.3"
           description="Participation must hold state-by-state at every date-event"
           color="magenta"
-          purpose="Requires that neither party wants to walk away from the contract in any state at any date."
-          intuition="Unlike standard IC in mechanism design, self-enforcement must hold event by event, not just in expectation. This means full risk sharing is generally not achievable: in good states the lucky party wants to keep their income, limiting insurance for the unlucky party."
-          notation="W_i(c,s) — continuation value of party i; V_i^aut(s) — autarky value of party i; c — contracted consumption; s — current state"
+          purpose="Requires that, after seeing today's endowment, the household never wants to walk away from the moneylender's contract — at any date and after any history (the moneylender is assumed to commit)."
+          intuition="Unlike standard IC in mechanism design, self-enforcement must hold history by history, not just in expectation. Defecting means consuming today's endowment y_t and living in autarky thereafter, so the constraint is tightest after a high y_t. Full risk sharing is generally not achievable: a lucky household must be given more consumption or a higher future promise to keep it in the contract."
+          notation="f_t(h_t) — consumption the contract assigns after history h_t; h_t — history of endowments up to t; u(y_t) — utility of consuming today's endowment on defection; v_{\text{aut}} — autarky value from t+1 on; β — discount factor; E_t — expectation conditional on h_t"
         />
-        <EquationCard label="FOC: inverse Euler" :latex="eqFOCcw" tag="21.3.12" description="At the optimum: ratio of marginal utilities equals slope of profit function" color="cyan" />
+        <EquationCard
+          label="FOC: inverse Euler"
+          :latex="eqFOCcw"
+          tag="21.3.12"
+          description="At the optimum: ratio of marginal utilities equals slope of profit function"
+          color="cyan"
+          purpose="Combines the first-order conditions for c_s and w_s (21.3.10–11) into one optimality link between current consumption and the continuation promise."
+          intuition="The moneylender can deliver utility either now (through c_s) or later (through w_s); at the optimum the marginal cost of one util is equal across the two channels: 1/u′(c_s) = −P′(w_s). Because P is concave and u′ decreasing, a higher promised continuation value w_s must be paired with higher consumption c_s. This is what ties consumption to the promised-value state and drives the amnesia policy below."
+          notation="u'(c_s) — villager's marginal utility of consumption in state s; P'(w_s) — slope of the moneylender's profit function at continuation value w_s; c_s — consumption in endowment state s; w_s — promised continuation value in state s"
+        />
       </div>
 
       <div class="insight-box">
@@ -533,14 +551,57 @@ const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1
       </svg>
 
       <div class="eq-row">
-        <EquationCard label="Promise updating (Thomas-Worrall)" :latex="eqTW" />
+        <EquationCard
+          label="Promise updating (Thomas-Worrall)"
+          :latex="eqTW"
+          description="Stylized law of motion for the promised value: keep the old promise unless today's income forces a raise."
+          purpose="Summarizes the one-sided limited-commitment contract in one line: the promise is a ratchet that only moves up when a participation constraint binds."
+          intuition="If the villager's current income is low enough that walking away is unattractive, the moneylender keeps the promise unchanged and fully insures. When a high income realization makes autarky tempting, the promise must jump to the level that just keeps the villager in the contract, and it then stays there. Promises therefore never fall, and after the highest endowment has been seen the villager receives a constant value forever — the step pattern in the w_t chart."
+          notation="w_{t+1} — promised continuation value carried into t+1; w^{\text{out}} — value of the outside option (autarky) floor; \text{promised}(y_t) — minimum promise that makes the villager with income y_t willing to stay; y_t — current endowment"
+        />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Planner's Bellman (promised value v as state)" :latex="eqPVBell" tag="21.3.4" description="P(v) = maximum expected profit subject to delivering v to agent" color="accent" />
-        <EquationCard label="Promise-keeping constraint" :latex="eqPKConst" tag="21.3.5" description="Average utility across states must deliver at least promised value v" color="green" />
-        <EquationCard label="Self-enforcement (binding)" :latex="eqSEBind" tag="21.3.6" description="Each state-specific promise must exceed autarky — the credibility constraint" color="cyan" />
-        <EquationCard label="Optimal policy (amnesia form)" :latex="eqMemoAmn" tag="21.3.18–19" description="Consumption and promise are max of their constrained and unconstrained values" color="yellow" />
+        <EquationCard
+          label="Planner's Bellman (promised value v as state)"
+          :latex="eqPVBell"
+          tag="21.3.4"
+          description="P(v) = maximum expected profit subject to delivering v to agent"
+          color="accent"
+          purpose="Makes the moneylender's contract design problem recursive by using the villager's promised expected discounted utility v as the only state variable."
+          intuition="Instead of tracking the whole income history, the moneylender only needs to know how much utility he still owes. Each period he collects ȳ_s − c_s and passes a new promise w_s to tomorrow's version of himself, valued at P(w_s). P is decreasing and concave in v: promising more utility costs more resources, at an increasing rate because u is concave."
+          notation="P(v) — moneylender's expected discounted profit from promising v; v — promised value to the villager; \Pi_s — probability of endowment state s; \bar{y}_s — endowment in state s; c_s — consumption granted in state s; w_s — continuation promise in state s; \beta — discount factor; S — number of endowment states"
+        />
+        <EquationCard
+          label="Promise-keeping constraint"
+          :latex="eqPKConst"
+          tag="21.3.5"
+          description="Average utility across states must deliver at least promised value v"
+          color="green"
+          purpose="Requires the contract to deliver, in expectation over today's endowment, at least the utility v that was promised yesterday."
+          intuition="This is the moneylender's commitment: he is bound to honor past promises. The constraint binds at the optimum, since giving more than v only lowers profits. Its multiplier μ equals −P′(v), the marginal resource cost of a promised util, which reappears in the optimality condition 21.3.12."
+          notation="\Pi_s — probability of state s; u(c_s) — utility of consumption in state s; \beta — discount factor; w_s — continuation promise in state s; v — promised value being delivered"
+        />
+        <EquationCard
+          label="Self-enforcement (binding)"
+          :latex="eqSEBind"
+          tag="21.3.6"
+          description="Each state-specific promise must exceed autarky — the credibility constraint"
+          color="cyan"
+          purpose="Imposes the villager's participation constraint state by state: after seeing ȳ_s, staying in the contract must be at least as good as consuming ȳ_s today and living in autarky thereafter."
+          intuition="The constraint is tightest in high-endowment states, where walking away with ȳ_s is most tempting. When it binds, the moneylender must raise c_s and/or w_s, and the solution (21.3.16) depends only on ȳ_s, not on v — the source of amnesia. Low-endowment states leave it slack, so there the villager is fully insured at the promise-consistent consumption level."
+          notation="u(c_s) — utility from contracted consumption in state s; w_s — continuation promise; u(\bar{y}_s) — utility of consuming own endowment; v_{\text{aut}} — autarky value; \beta — discount factor; S — number of endowment states"
+        />
+        <EquationCard
+          label="Optimal policy (amnesia form)"
+          :latex="eqMemoAmn"
+          tag="21.3.18–19"
+          description="Consumption and promise are max of their constrained and unconstrained values"
+          color="yellow"
+          purpose="Combines the binding (21.3.16) and slack (21.3.17) branches of the policy functions into a single closed-form rule for the optimal contract."
+          intuition="If the participation constraint is slack, the promise stays at w = v and the villager consumes g_0(v); if it binds, both jump to g_1(y) and ℓ_1(y), which depend only on current income. Taking the max picks whichever branch is relevant, so consumption and promises are non-decreasing over time. Once a binding state is hit, all prior history is forgotten — Kocherlakota's 'amnesia' — and after the highest endowment occurs consumption is constant forever."
+          notation="c — consumption awarded; w — continuation promise; y — current endowment; v — promised value entering the period; g_1(y) — consumption when the participation constraint binds; g_0(v) — consumption when it is slack; \ell_1(y) — promise when the constraint binds"
+        />
       </div>
 
       <div class="insight-box">

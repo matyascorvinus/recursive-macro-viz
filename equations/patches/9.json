@@ -1,0 +1,294 @@
+{
+ "0": {
+  "orig": "U^i(c^i) = u(c_i^i) + u(c",
+  "explanation": "Preferences of a consumer born at date i ≥ 1: utility from consumption when young (date i) plus utility when old (date i+1), with no discounting."
+ },
+ "1": {
+  "orig": "U^0(c^0) = u(c_1^0)",
+  "explanation": "The initial old person, alive only at date 1, cares only about date-1 consumption."
+ },
+ "2": {
+  "orig": "\\sum_{t=1}^{\\infty} q_t^0",
+  "explanation": "Time-0 Arrow-Debreu budget constraint: the value of consumer i's lifetime consumption at date-0 prices cannot exceed the value of his endowments."
+ },
+ "3": {
+  "orig": "\\mu^i q_t^0 = u'(c_t^i)",
+  "explanation": "First-order condition for consumption when young: marginal utility equals the budget multiplier times the date-0 price of the good at date i."
+ },
+ "4": {
+  "orig": "\\mu^i q_{t+1}^0 = u'(c_{t",
+  "explanation": "First-order condition for consumption when old: marginal utility at date i+1 equals the same multiplier times that date's price."
+ },
+ "5": {
+  "orig": "c_t^i = 0 \\text{ if } t \\",
+  "explanation": "A consumer born at i consumes only in the two periods of his life."
+ },
+ "6": {
+  "orig": "c_i^i + c_i^{i-1} \\leq y_",
+  "explanation": "Feasibility at each date: consumption of the current young and old cannot exceed their combined endowments."
+ },
+ "7": {
+  "orig": "y_i^i = 1 - \\epsilon, \\qu",
+  "latex": "\\begin{aligned} y_i^i &= 1 - \\epsilon, \\quad \\forall i \\geq 1, \\\\ y_{i+1}^i &= \\epsilon, \\quad \\forall i \\geq 0, \\\\ y_t^i &= 0 \\text{ otherwise.} \\end{aligned}",
+  "explanation": "Example endowment pattern: each generation receives 1−ε when young and ε when old, so the young are rich and the old poor, giving a motive to save."
+ },
+ "10": {
+  "orig": "c_i^i + \\alpha_i c_{i+1}^",
+  "explanation": "Budget line of a young consumer facing the gross relative price α_i of old-age consumption, used to trace out the offer curve."
+ },
+ "11": {
+  "orig": "\\frac{u'(c_{i+1}^i)}{u'(c",
+  "explanation": "Tangency condition: the marginal rate of substitution between old and young consumption equals the relative price α_i."
+ },
+ "12": {
+  "orig": "e(c_i^i, c_{i+1}^i) = 0",
+  "explanation": "Offer curve in implicit form: the locus of optimal (young, old) consumption pairs as the relative price varies."
+ },
+ "13": {
+  "orig": "c_i^i + c_i^{i-1} = y_i^i",
+  "explanation": "Feasibility at equality, a straight line in the consumption plane; combined with the offer curve it generates Gale's graphical construction of equilibrium sequences."
+ },
+ "19": {
+  "orig": "\\alpha_i = \\epsilon^{-1} ",
+  "explanation": "Difference equation for relative prices α_i implied by the offer curve and feasibility; its multiple solutions show the continuum of nonstationary equilibria converging to autarky."
+ },
+ "20": {
+  "orig": "\\frac{1}{2\\alpha_{i-1}} (",
+  "explanation": "Equilibrium condition for the log-utility example: the young consumer's demand, written in terms of successive relative prices, must clear the goods market each period."
+ },
+ "21": {
+  "orig": "\\alpha_i = \\epsilon^{-1} ",
+  "explanation": "Rearranging the log-utility condition yields a first-order difference equation for α_i, whose fixed points are the stationary equilibria and other paths are nonstationary."
+ },
+ "22": {
+  "orig": "c_i^i + \\frac{m_i^i}{p_i}",
+  "explanation": "Young agent's budget: consumption plus real money purchases at price 1/p_i cannot exceed the endowment when young."
+ },
+ "23": {
+  "orig": "c_{i+1}^i \\leq \\frac{m_i^",
+  "explanation": "Old agent's budget: consumption cannot exceed the real value of money carried forward plus the endowment when old."
+ },
+ "24": {
+  "orig": "m_i^i \\geq 0",
+  "explanation": "Currency holdings must be nonnegative; agents cannot issue fiat money."
+ },
+ "25": {
+  "orig": "c_i^i + c_{i+1}^i \\left(\\",
+  "explanation": "Combining the two budget constraints into a single lifetime budget in which the inflation factor p_{i+1}/p_i plays the role of the relative price of old-age consumption."
+ },
+ "27": {
+  "orig": "y_i^i - c_i^i = s(\\alpha_",
+  "explanation": "Saving function: the young's saving equals their optimal excess of endowment over consumption, given the gross return α on saving."
+ },
+ "28": {
+  "orig": "\\frac{M}{p_t} = s(\\alpha_",
+  "explanation": "Money market clearing: real balances held by the young equal their desired saving at the equilibrium return."
+ },
+ "29": {
+  "orig": "\\alpha_t = \\frac{p_{t+1}}",
+  "explanation": "In a monetary equilibrium the relative price α_t equals the ratio of successive price levels, i.e., the inverse gross return on currency."
+ },
+ "30": {
+  "orig": "p_t = 2M/w_1 + \\left(\\fra",
+  "explanation": "With log utility and endowments (w_1, w_2), equilibrium yields a first-order linear difference equation linking today's price level to tomorrow's."
+ },
+ "31": {
+  "orig": "p_t = \\frac{2M}{w_1(1 - \\",
+  "explanation": "General solution of the price-level difference equation: a stationary component plus a term in (w_2/w_1)^t. Any c ≥ 0 is an equilibrium, so a continuum of inflationary paths exists."
+ },
+ "32": {
+  "orig": "M_t - M_{t-1} = p_t(g - \\",
+  "explanation": "Government budget constraint: money creation finances government purchases net of lump-sum taxes on the young and old."
+ },
+ "33": {
+  "orig": "g = \\tau_1 + \\tau_2",
+  "explanation": "Balanced-budget case: per capita government purchases equal total lump-sum taxes, so no money creation is needed."
+ },
+ "34": {
+  "orig": "s_t = f(R_t; \\tau_1, \\tau",
+  "explanation": "Saving function under taxes: the young choose saving to maximize lifetime utility given after-tax endowments and the gross return R_t."
+ },
+ "37": {
+  "orig": "f(R_t) = f(R_{t-1})R_{t-1",
+  "explanation": "Equilibrium law of motion for real balances: today's real saving equals last period's real balances times their return plus the real deficit d financed by money creation."
+ },
+ "38": {
+  "orig": "f(R_1) = \\frac{M_0}{p_0} ",
+  "explanation": "Initial-period version: first-period real saving equals the initial real money stock plus the deficit."
+ },
+ "39": {
+  "orig": "f(R)(1 - R) = d",
+  "explanation": "Stationary equilibrium condition: seigniorage, real balances times the inflation tax 1−R, must equal the real deficit d. Its multiple solutions trace out a Laffer curve."
+ },
+ "40": {
+  "orig": "f(R) = \\frac{M_0}{p_0} + ",
+  "explanation": "Initial condition pinning down the stationary equilibrium: real balances equal initial real money plus the deficit, which determines the initial price level."
+ },
+ "41": {
+  "orig": "M_t = \\arg\\max_{M \\geq 0}",
+  "explanation": "Money-financed deficits: each young agent chooses nominal money holdings to maximize lifetime utility given the price path."
+ },
+ "42": {
+  "orig": "M_t - M_{t-1} = p_t g",
+  "explanation": "Government budget with money finance: new money issued, valued at today's prices, pays for government purchases g."
+ },
+ "43": {
+  "orig": "B_{t+1} = \\arg\\max_B [u(y",
+  "explanation": "Bond-financed deficits: young agents choose purchases of indexed government bonds given the gross real return R_t."
+ },
+ "44": {
+  "orig": "B_{t+1}/R_t = B_t + g_t",
+  "explanation": "Government budget with bond finance: new bond sales pay for purchases plus maturing debt; the bond economy is isomorphic to the money economy with R_t = p_t/p_{t+1}."
+ },
+ "45": {
+  "orig": "s_q = \\arg\\max \\left\\{ u(",
+  "latex": "s_t = \\arg\\max_{\\tilde{s}} \\left\\{ u(y_t^t - \\tilde{s}) + u\\left[ y_{t+1}^t + \\left(\\frac{q_t^0}{q_{t+1}^0}\\right) \\tilde{s} \\right] \\right\\}"
+ },
+ "46": {
+  "orig": "q_t^1 B_t^1 + \\sum_{t=1}^",
+  "explanation": "Present-value government budget constraint with time-0 trading: initial debt plus the present value of purchases must sum to zero."
+ },
+ "47": {
+  "orig": "q_{t-1}^1 B_{t-1}^1 = q_t",
+  "explanation": "Recursive form of the government budget: the value of debt at t−1 equals the value of debt at t plus purchases at t, all at Arrow-Debreu prices."
+ },
+ "49": {
+  "orig": "\\frac{M_t}{n+1} \\frac{p_{",
+  "explanation": "With population growth n, the money-finance equilibrium condition is rewritten in per capita real balances; growth lets the government earn seigniorage without inflation."
+ },
+ "53": {
+  "orig": "c_t^t + \\frac{m_t^t}{p_t}",
+  "explanation": "Young agent's budget with fiat money: consumption plus real money purchases cannot exceed the endowment y_1."
+ },
+ "54": {
+  "orig": "c_{t+1}^t \\leq y_2 + \\fra",
+  "explanation": "Old agent's budget: consumption equals endowment y_2 plus real money balances, plus a per capita lump-sum share of newly created money transferred by the government."
+ },
+ "55": {
+  "orig": "m_t^t \\geq 0",
+  "explanation": "Nonnegative money holdings."
+ },
+ "57": {
+  "orig": "\\theta(y_1 - \\bar{m}_t, y",
+  "explanation": "In a monetary equilibrium the marginal rate of substitution equals the gross return on money and exceeds the autarky MRS, because the young save via money."
+ },
+ "58": {
+  "orig": "\\frac{p_t}{p_{t+1}} = \\fr",
+  "latex": "\\frac{p_t}{p_{t+1}} = \\frac{M_{t+1}}{z M_t} \\frac{p_t}{p_{t+1}} = \\frac{N_{t+1} \\hat{m}_{t+1}}{z N_t \\hat{m}_t} = \\frac{n}{z} \\frac{\\hat{m}_{t+1}}{\\hat{m}_t}",
+  "explanation": "Rate of return on money expressed in terms of population growth n, money growth z, and growth of per capita real balances."
+ },
+ "59": {
+  "orig": "\\frac{\\bar{m}_{t+1}}{\\bar",
+  "explanation": "If θ_aut z/n ≥ 1, per capita real balances would have to grow without bound, violating feasibility; this proves θ_aut z < n is necessary for a monetary equilibrium."
+ },
+ "62": {
+  "orig": "\\bar{m}_t^t + \\bar{c}_t^{",
+  "explanation": "Feasibility for an allocation in the growing-population economy: consumption of the young plus the old (per young person) cannot exceed total endowments."
+ },
+ "63": {
+  "orig": "\\epsilon_{t+1} \\equiv y_1",
+  "explanation": "Definition of ε_{t+1}, the amount by which a Pareto-superior allocation reduces the young's consumption below their endowment."
+ },
+ "65": {
+  "orig": "h(s) = h(y_1) + (y_2 - c_",
+  "explanation": "Second-order expansion of the indifference curve through the autarky point; the strictly increasing f captures curvature, used to bound how much old consumption must rise to compensate.",
+  "latex": "h(c_1) = h(y_1) + (y_1 - c_1)\\left[-h'(y_1) + f(y_1 - c_1)\\right]"
+ },
+ "66": {
+  "orig": "\\overline{c}_{t+1}^{t+1} ",
+  "explanation": "Old-age consumption on the autarky indifference curve needed to compensate a young agent who gives up ε_{t+1}.",
+  "tag": "",
+  "latex": "\\overline{c}_{t+2}^{t+1} = y_2 + \\epsilon_{t+1}\\left[\\theta_{\\text{aut}} + f(\\epsilon_{t+1})\\right]"
+ },
+ "67": {
+  "orig": "\\hat{c}_{t+1}^{t+1} - y_2",
+  "explanation": "A Pareto-superior allocation must give the old at least this much extra consumption relative to their endowment.",
+  "latex": "\\tilde{c}_{t+2}^{t+1} - y_2 \\geq \\epsilon_{t+1}\\left[\\theta_{\\text{aut}} + f(\\epsilon_{t+1})\\right]"
+ },
+ "68": {
+  "orig": "\\epsilon_{t+2} \\equiv y_1",
+  "explanation": "Feasibility at equality: the next young generation must give up the extra old-age consumption divided by population growth n.",
+  "latex": "\\epsilon_{t+2} \\equiv y_1 - \\tilde{c}_{t+2}^{t+2} = \\frac{\\tilde{c}_{t+2}^{t+1} - y_2}{n}"
+ },
+ "69": {
+  "orig": "\\epsilon_{t+2} \\geq \\epsi",
+  "explanation": "Combining the previous steps: the transfers ε grow at a rate exceeding one when θ_aut ≥ n, so they eventually exceed the endowment, proving autarky is optimal in that case."
+ },
+ "70": {
+  "orig": "\\epsilon_{t+k} \\geq \\epsi",
+  "latex": "\\epsilon_{t+k} \\geq \\epsilon_{t+1} \\prod_{j=1}^{k-1} \\frac{\\theta_{\\text{aut}} + f(\\epsilon_{t+j})}{n} > \\epsilon_{t+1} \\left[\\frac{\\theta_{\\text{aut}} + f(\\epsilon_{t+1})}{n}\\right]^{k-1}, \\quad \\text{for } k > 2"
+ },
+ "71": {
+  "orig": "\\theta_{\\text{aut}} + f(\\",
+  "explanation": "Condition used to build a Pareto-improving stationary allocation when θ_aut < n: choose ε small enough that the required compensation is feasible given growth."
+ },
+ "72": {
+  "orig": "\\hat{c}_{t+1}^t = y_2 + \\",
+  "explanation": "Proposed old-age consumption in the Pareto-improving stationary allocation, sufficient to leave every generation at least as well off as in autarky."
+ },
+ "74": {
+  "orig": "c_1 + \\frac{c_2}{n} \\leq ",
+  "explanation": "Feasibility for stationary allocations: lifetime consumption at the population-growth rate of return cannot exceed lifetime endowment so valued."
+ },
+ "75": {
+  "orig": "c_1 + \\frac{c_2}{n} \\leq ",
+  "explanation": "Stationary monetary equilibrium budget including the lump-sum transfer of new money to the old."
+ },
+ "76": {
+  "orig": "c_1 + \\frac{n\\bar{m}}{n} ",
+  "explanation": "Using the stationary return on money, the equilibrium budget collapses to the feasibility line only when money growth is zero, showing when the monetary equilibrium is optimal."
+ },
+ "79": {
+  "orig": "\\sum_{t=0}^{\\infty} \\prod",
+  "explanation": "Balasko-Shell criterion: an allocation is Pareto optimal if and only if the sum over time of cumulated gross interest factors diverges, meaning interest rates are not too high."
+ },
+ "81": {
+  "orig": "\\sum_{j=1}^{J} N_j f(1, j",
+  "explanation": "Stationary monetary equilibrium with J types of agents: aggregate real demand for currency at gross return one equals the real value of the fixed fiat money stock H/p."
+ },
+ "84": {
+  "orig": "L_t = R_{t-1} L_{t-1} + \\",
+  "explanation": "Real bills: real private loans held by the monetary authority grow with interest plus newly issued currency, as the authority lends rather than buys goods."
+ },
+ "85": {
+  "orig": "\\sum_{j=1}^{J} N_j f(R_t,",
+  "explanation": "Money market clearing under the real bills regime: private demand for currency plus loans to the authority equals the real value of the old and new currency."
+ },
+ "86": {
+  "orig": "\\sum_{j=1}^{J} N_j f(R_t,",
+  "explanation": "Simplified money-market clearing: private demand plus real loans equals total real currency outstanding."
+ },
+ "88": {
+  "orig": "L_t = H_t - H_0 / p_t",
+  "explanation": "Iterating back to time 0 with no initial loans: real loans equal the real value of currency issued since time 0."
+ },
+ "89": {
+  "orig": "\\sum_{j=1}^{J} N_j f(R_t,",
+  "explanation": "Substituting loans back shows real currency demand depends only on the initial stock H_0, so real bills issuance leaves the price level and interest rate unchanged."
+ },
+ "90": {
+  "orig": "u(y_t^t - a_t) + u(y_{t+1",
+  "explanation": "Utility of a young agent in the gift-giving economy: consumption when young net of the gift given, plus consumption when old including the gift received."
+ },
+ "91": {
+  "orig": "a_t = \\begin{cases} .5 - ",
+  "explanation": "Gift strategy: give .5−ε if the state variable says the previous generation conformed, otherwise give nothing."
+ },
+ "92": {
+  "orig": "v_{t+1} = \\begin{cases} \\",
+  "latex": "v_{i+1} = \\begin{cases} \\overline{v} & \\text{if } v_i = \\overline{v} \\text{ and } s_i = .5 - \\epsilon; \\\\ \\underline{v} & \\text{otherwise.} \\end{cases}",
+  "explanation": "Transition law for the promised utility: it stays high only if the current young gives the expected gift; any deviation triggers permanent autarky, which sustains the gift-giving equilibrium."
+ },
+ "99": {
+  "orig": "g(R)(1 - R) = h(R) > 0 \\q",
+  "explanation": "Exercise assumption: the seigniorage-type function g(R)(1−R) equals a positive h(R) over a range of returns below one, so a deficit can be financed by inflation."
+ },
+ "100": {
+  "orig": "D = p(t)[M(t) - M(t-1)] +",
+  "explanation": "Exercise government budget: the deficit D is financed by new money valued at current prices plus net new bond issues after paying gross interest on existing bonds."
+ },
+ "101": {
+  "orig": "M(t)p(t) = g[R_t(t)]",
+  "explanation": "Exercise equilibrium condition: real money demand depends on the gross real return R_t."
+ }
+}

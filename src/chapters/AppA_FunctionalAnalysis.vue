@@ -428,6 +428,9 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
         tag="A.1"
         color="cyan"
         description="Starting from any x0, the iterates x_{n+1} = cos(x_n) converge geometrically to the fixed point."
+        purpose="Illustrates the contraction mapping theorem on the simplest possible operator: repeated application of f = cos from any starting point reaches the unique fixed point x* = cos(x*)."
+        intuition="Because |cos'(x)| = |sin x| ≤ sin 1 ≈ 0.84 on [−1, 1], and cos maps every real number into [−1, 1], cos is a contraction after one step, so successive gaps shrink at least by that factor. Near x* the local rate is |sin x*| ≈ 0.67, and because cos' < 0 the iterates alternate sides of x*, which is why the cobweb spirals inward instead of staircasing. Moving the slider for x_0 changes only the first few steps, never the limit: that is uniqueness of the fixed point."
+        notation="x_n — n-th iterate; x_{n+1} — next iterate; \cos — the mapping f applied each step; x^* — fixed point satisfying x^* = \cos x^*"
       />
 
       <!-- Parameters -->
@@ -570,6 +573,9 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
         tag="Blackwell"
         color="magenta"
         description="The sup-norm gap between Tv and Tw shrinks by at least factor beta each iteration."
+        purpose="States the conclusion of Blackwell's sufficient conditions (Theorem A.1.2): a monotone operator that discounts is a contraction of modulus β in the sup norm."
+        intuition="Write c = ‖v − w‖, so v ≤ w + c pointwise. Monotonicity gives Tv ≤ T(w + c), and discounting gives T(w + c) = Tw + βc; swapping v and w yields the bound. Iterating, two arbitrary starting guesses end up within βⁿ‖v − w‖ of each other, so they converge to the same fixed point. Raising β toward 1 slows convergence sharply: the gap halves roughly every ln 2 / (1 − β) iterations, about 7 at β = 0.9 but about 69 at β = 0.99."
+        notation="T — Bellman operator; v — first value function guess; w — second value function guess; \|\cdot\|_{\sup} — sup norm, the largest absolute gap over the state space; \beta — discount factor, the contraction modulus"
       />
 
       <!-- Parameters -->

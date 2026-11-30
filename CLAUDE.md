@@ -1,6 +1,6 @@
 # Recursive Macroeconomic Theory Visualizer
 
-Interactive textbook companion for Ljungqvist & Sargent (2018) *Recursive Macroeconomic Theory* (4th Ed.). 31 chapters + 2 appendices with 3,226 equations decoded from the textbook.
+Interactive textbook companion for Ljungqvist & Sargent (2018) *Recursive Macroeconomic Theory* (4th Ed.). 31 chapters + 2 appendices; the drawer catalog has 3,136 equations (2,055 numbered, each with an explanation), verified against the PDF page images.
 
 ## Tech Stack
 
@@ -19,12 +19,16 @@ src/
 ├── chapters/              # 33 Vue components (Ch01Overview.vue – AppB_LinearProjections.vue)
 ├── components/            # EquationCard, EquationDrawer, SliderControl, StepAnimator, ConvergenceMonitor
 ├── composables/           # useAnimation, useMath, useSeededRNG
-├── data/equations.json    # 3,226 equations (lazy-loaded, paginated, filterable)
+├── data/equations/<ch>.json  # GENERATED per-chapter catalogs (lazy chunk per chapter) — do not hand-edit
 ├── theme/anthropic.ts     # Color palette, chapter metadata
 ├── router/index.ts
 ├── App.vue                # Shell: collapsible sidebar + RouterView
 └── style.css              # Global tokens, KaTeX overrides
-equations/                 # 31 chapter markdown files with decoded equations
+equations/                 # 31 chapter markdown tables (original decode) + equation pipeline:
+  equations_base.json      #   frozen catalog, 3,226 equations (page = real PDF page)
+  patches/<ch>.json        #   corrected LaTeX + per-equation explanations (edit these)
+  build_equations.mjs      #   base + patches → src/data/equations/, KaTeX-validates
+  tools/align_pages.py     #   rebuilds tools/pagemap.json (docling page → real PDF page)
 docs/plans/                # Design and implementation documents
 package.json
 ```
@@ -42,8 +46,23 @@ package.json
 ```bash
 npm install
 npm run dev      # Vite dev server
-npm run build    # Production build
+npm run build    # Builds equation catalogs, type-checks, production build
+npm run equations                              # rebuild src/data/equations/ only
+node equations/build_equations.mjs --check     # validate patches, print per-chapter status
 ```
+
+## Equation catalog
+
+- Fix a drawer equation or add its explanation in `equations/patches/<ch>.json`, keyed by the
+  0-based index into that chapter's array in `equations_base.json`; include `orig` (first ~25
+  chars of the base LaTeX) so index drift is caught. Never edit `src/data/equations/` directly.
+  A patch can also set `tag`, `section`, `page`, or `hide: true` (junk/misfiled/duplicate rows);
+  `"add": [{after, tag, latex, page, section, explanation}]` inserts equations missing from the base.
+- `page` = real PDF page (matches page_NNN.png); `docling_page` = the renumbered page used in
+  equations/ch*.md tables and the book .md `<!-- page N -->` markers (docling dropped 27 pages).
+  Page images live in
+  `../../../research_docs/page_images/Recursive_Macroeconomic_Theory_Ljungqvist_Sargent_2018/`.
+- Each row gets `status` ok/partial/broken at build time; the drawer shows non-ok rows as flagged source.
 
 ## Textbook Structure
 

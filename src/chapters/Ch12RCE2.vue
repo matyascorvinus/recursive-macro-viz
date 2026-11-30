@@ -312,11 +312,17 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
           :latex="'B = \\dfrac{\\alpha}{1-\\alpha\\beta} = ' + B.toFixed(3)"
           label="Value fn. slope"
           :color="colors.cyan"
+          purpose="The coefficient on log k in the closed-form value function v(k, z) = A + B log k + D log z of the stochastic log/Cobb-Douglas growth model."
+          intuition="B solves B = α + αβB: a 1% rise in k raises output by α% today, and because the agent saves the fixed fraction αβ, it raises next period's capital by α% as well. Summing the geometric chain gives B = α Σ(αβ)^t = α/(1 − αβ). B rises with both α and β, because more productive capital and more patient households make extra capital worth more over the lifetime. The value shown updates with the sliders."
+          notation="B — slope of the value function in log k (∂v/∂log k); \alpha — capital share; \beta — discount factor"
         />
         <EquationCard
           :latex="'r(K,z) = \\alpha z K^{\\alpha-1},\\quad w(K,z)=(1-\\alpha)zK^\\alpha'"
           label="Market-clearing prices"
           :color="colors.yellow"
+          purpose="Competitive factor prices written as functions of the aggregate state (K, z), which households take as given in the recursive competitive equilibrium."
+          intuition="A single household cannot move K, so it forecasts prices through the aggregate law of motion K' = G(K, z). Equilibrium requires that law to match the individual policy evaluated at k = K, which here is K' = αβzK^α. With constant returns and labour fixed at 1, rK + w = zK^α, so factor payments exhaust output. A good shock raises both prices, while more aggregate capital lowers r and raises w."
+          notation="r(K,z) — rental rate of capital; w(K,z) — wage; K — aggregate capital per worker; z — TFP shock; \alpha — capital share"
         />
       </div>
 
@@ -435,6 +441,9 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
           label="12.2.4–12.2.5 — CRS production"
           tag="12.2.4"
           description="Constant returns to scale: factor prices depend only on capital-labour ratio k̂ = k/n"
+          purpose="Uses linear homogeneity of F to express output per worker and both marginal products as functions of the capital-labour ratio alone."
+          intuition="Doubling k and n doubles output, so the first derivatives of F are homogeneous of degree zero: they depend only on k̂ = k/n, not on the scale of the firm. Then F_k k + F_n n = F (Euler's theorem): paying factors their marginal products exhausts output, profits are zero, and firm ownership does not matter. In this panel n = 1 and f(k̂) = zk̂^α, which gives the r and w formulas."
+          notation="F(k,n) — constant-returns production function; n — labour input; f(\hat{k}) — output per unit of labour; \hat{k} — capital-labour ratio k/n; F_k — marginal product of capital; F_n — marginal product of labour"
           :color="colors.muted"
         />
       </div>
@@ -444,11 +453,17 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
           :latex="'c_t = (1-\\alpha\\beta)\\,z_t\\,k_t^\\alpha'"
           label="Consumption policy"
           :color="colors.cyan"
+          purpose="With log utility and full depreciation, consumption is the constant fraction 1 − αβ of output, the complement of the saving rule k' = αβzk^α."
+          intuition="Since the consumption share never changes, log consumption moves one-for-one with log output. When z jumps at t = 10, consumption jumps on impact through z_t, because capital is predetermined. It keeps rising while the higher capital stock builds up, then settles as k_t converges. The gap between the shocked and baseline paths is therefore the output response scaled by (1 − αβ)."
+          notation="c_t — consumption; \alpha — capital share; \beta — discount factor; z_t — TFP shock; k_t — capital"
         />
         <EquationCard
           :latex="'r_t = \\alpha\\,z_t\\,k_t^{\\alpha-1}'"
           label="Interest rate"
           :color="colors.yellow"
+          purpose="The rental rate of capital (its marginal product), which with full depreciation is also the gross one-period return on capital."
+          intuition="Because k_t is fixed when the shock hits, r_t jumps with z_t on impact. Capital then accumulates, diminishing returns (α − 1 < 0) push r_t back down, and the impact effect is partly undone. So the interest-rate response overshoots and decays, unlike the slow, steady build-up of capital."
+          notation="r_t — rental rate (marginal product) of capital; \alpha — capital share; z_t — TFP shock; k_t — capital"
         />
       </div>
 

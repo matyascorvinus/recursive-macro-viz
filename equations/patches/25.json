@@ -1,0 +1,247 @@
+{
+  "0": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "explanation": "Lifetime utility of the representative household: discounted sum of utility from consumption and from real money balances q_t M_t. Both the household and the benevolent government evaluate outcomes with this objective."
+  },
+  "1": {
+    "orig": "q_t M_t \\leq p_t + q_t M_",
+    "latex": "q_t M_t \\leq y_t + q_t M_{t-1} - c_t - x_t",
+    "explanation": "Household budget constraint in real terms: real balances carried out of period t cannot exceed income plus real balances brought in, minus consumption and taxes."
+  },
+  "2": {
+    "orig": "q_t M_t \\leq \\bar{m}",
+    "explanation": "Exogenous upper bound m̄ on real balances; it keeps the household's money demand bounded (satiation level) and makes the set of feasible real balances compact."
+  },
+  "3": {
+    "orig": "-x_t = m_t(1 - h_t)",
+    "explanation": "Government budget constraint written with real balances m_t and inverse money growth h_t: tax collections x_t (negative means subsidies) are financed or retired through money creation, m_t(1 − h_t)."
+  },
+  "4": {
+    "orig": "y_t = f(x_t)",
+    "explanation": "Output depends on tax collections through f, which is symmetric and concave, so any nonzero taxes or subsidies distort production. This is the cost side of the government's deflation incentive."
+  },
+  "5": {
+    "orig": "\\theta_{t+1} \\equiv u'(f(",
+    "explanation": "Defines θ_{t+1}, the marginal utility of real balances promised for next period. It summarizes everything about the future that matters for today's money demand, so it becomes the key state variable."
+  },
+  "6": {
+    "orig": "\\theta_t = u'(f(x_t))(m_t",
+    "explanation": "Rewrites θ_t using the government budget constraint (m_t h_t = m_t + x_t): the marginal utility of real balances depends only on current taxes and real balances."
+  },
+  "7": {
+    "orig": "\\theta_t \\leq u'(f(x_t)) ",
+    "explanation": "The household's money Euler inequality expressed in terms of θ: today's θ_t is bounded by current returns plus the discounted promised θ_{t+1}, with equality unless real balances hit the bound m̄. It links consecutive promises recursively."
+  },
+  "9": {
+    "orig": "\\mathcal{L} = \\max_{\\{c_t",
+    "latex": "\\mathcal{L} = \\max_{\\vec{c}, \\vec{M}} \\min_{\\vec{\\lambda}, \\vec{\\mu}} \\sum_{t=0}^{\\infty} \\beta^t \\Big\\{ u(c_t) + v(M_t q_t) + \\lambda_t \\left[ y_t - c_t - x_t + q_t M_{t-1} - q_t M_t \\right] + \\mu_t \\left[ \\bar{m} - q_t M_t \\right] \\Big\\}"
+  },
+  "10": {
+    "orig": "J(\\theta) = \\max_{m, x, h",
+    "explanation": "Bellman equation of a continuation Ramsey planner who inherits a promised marginal utility θ and must deliver it; it picks current (x, m, h) and the promise θ' to pass on. J(θ) is the continuation value."
+  },
+  "11": {
+    "orig": "\\theta \\leq u'(f(x)) x + ",
+    "explanation": "Euler-inequality constraint of the continuation problem: the chosen (x, m) and next promise θ' must be consistent with the household's money demand given the inherited θ."
+  },
+  "12": {
+    "orig": "\\theta = u'(f(x))(m + x)",
+    "explanation": "Promise-keeping constraint: current taxes and real balances must deliver exactly the inherited marginal utility of money θ."
+  },
+  "13": {
+    "orig": "-x = m(1-h)",
+    "explanation": "Government budget constraint inside the continuation Ramsey problem, linking taxes to real balances and money growth."
+  },
+  "14": {
+    "orig": "(m, h, x) \\in E",
+    "explanation": "Feasibility: real balances, money growth and taxes must lie in the admissible set E = [0, m̄] × Π × X."
+  },
+  "15": {
+    "orig": "\\theta' \\in \\Omega",
+    "explanation": "The promise handed to the next continuation planner must be a marginal utility of money attainable in some competitive equilibrium, i.e. it must lie in Ω."
+  },
+  "16": {
+    "orig": "x = x(\\theta) \\\\ m = m(\\t",
+    "explanation": "Policy functions that attain the continuation Bellman equation: taxes, real balances, money growth and the next promised θ are all functions of the inherited θ. Iterating g traces out the continuation Ramsey plan."
+  },
+  "17": {
+    "orig": "H = \\max_{h, m, x, \\theta",
+    "explanation": "Value of the time-0 Ramsey problem: unlike continuation planners, the Ramsey planner inherits no promise and freely chooses initial policies and the θ handed to the first continuation planner."
+  },
+  "18": {
+    "orig": "\\theta = u'(f(x))(m + x)",
+    "explanation": "In the equivalent form of the time-0 problem, the Ramsey planner chooses the initial θ_0 directly, subject to its being delivered by initial taxes and real balances."
+  },
+  "19": {
+    "orig": "h_t = h(\\theta_t) \\\\ m_t ",
+    "explanation": "Recursive representation of a competitive equilibrium: money growth, real balances, taxes and next period's θ are time-invariant functions of the current θ, starting from an initial θ_0 in Ω."
+  },
+  "20": {
+    "orig": "\\hat{h}_t = \\hat{h}(w_t, ",
+    "latex": "\\begin{aligned} \\hat{h}_t &= h(w_t, \\theta_t) \\\\ m_t &= m(h_t, w_t, \\theta_t) \\\\ x_t &= x(h_t, w_t, \\theta_t) \\\\ w_{t+1} &= \\chi(h_t, w_t, \\theta_t) \\\\ \\theta_{t+1} &= \\Psi(h_t, w_t, \\theta_t) \\end{aligned}",
+    "explanation": "Recursive representation of a credible government policy with two state variables, promised value w_t and promised marginal utility θ_t. The functions specify the prescribed action ĥ_t and how outcomes and both promises respond to any action h_t actually taken."
+  },
+  "21": {
+    "orig": "u(f(x(h_t, w_t, \\theta_t)",
+    "latex": "\\begin{aligned} & u(f(x(\\hat{h}_t, w_t, \\theta_t))) + v(m(\\hat{h}_t, w_t, \\theta_t)) + \\beta \\chi(\\hat{h}_t, w_t, \\theta_t) \\\\ & \\quad \\geq u(f(x(h_t, w_t, \\theta_t))) + v(m(h_t, w_t, \\theta_t)) + \\beta \\chi(h_t, w_t, \\theta_t) \\end{aligned}"
+  },
+  "22": {
+    "orig": "u(f(x(h_t, w_t, \\theta_t)",
+    "latex": "\\begin{aligned} & u(f(x(\\hat{h}_t, w_t, \\theta_t))) + v(m(\\hat{h}_t, w_t, \\theta_t)) + \\beta \\chi(\\hat{h}_t, w_t, \\theta_t) \\\\ & \\quad \\geq u(f(x(h_t, w_t, \\theta_t))) + v(m(h_t, w_t, \\theta_t)) + \\beta \\chi(h_t, w_t, \\theta_t) \\end{aligned}"
+  },
+  "24": {
+    "orig": "\\Omega = \\left\\{ \\theta \\",
+    "latex": "\\Omega = \\left\\{ \\theta \\in \\mathbb{R} \\text{ such that } \\theta = u'(f(x_0))(m_0 + x_0) \\text{ for some } (\\vec{m}, \\vec{x}, \\vec{h}) \\in CE \\right\\}"
+  },
+  "25": {
+    "orig": "v(\\theta) = \\max_{\\hat{\\t",
+    "latex": "w(\\theta) = \\max_{(\\vec{m}, \\vec{x}, \\vec{h}) \\in \\Gamma(\\theta)} \\sum_{t=0}^{\\infty} \\beta^t \\left[ u(f(x_t)) + v(m_t) \\right]"
+  },
+  "26": {
+    "orig": "w(\\theta) = \\max_{m, x, h",
+    "latex": "w(\\theta) = \\max_{x, m, h, \\theta'} \\left\\{ u(f(x)) + v(m) + \\beta w(\\theta') \\right\\}",
+    "explanation": "Chang's proposition: the indirect value w(θ) of competitive equilibria delivering θ satisfies this Bellman equation, so the Ramsey value is found by maximizing w(θ) over θ ∈ Ω."
+  },
+  "27": {
+    "orig": "(m, x, h) \\in E \\text{ an",
+    "explanation": "Constraints on the Bellman equation for w(θ): current choices must be feasible and the continuation promise θ' must be attainable in a competitive equilibrium."
+  },
+  "28": {
+    "orig": "\\theta = u'(f(x))(m + x)",
+    "explanation": "Promise-keeping condition: current taxes and real balances deliver the marginal utility of money θ indexed by the state."
+  },
+  "29": {
+    "orig": "-x = m(1 - h)",
+    "explanation": "Government budget constraint relating taxes, real balances and inverse money growth, imposed within the recursive problem for w(θ)."
+  },
+  "31": {
+    "orig": "D(Z) = \\left\\{ (w, \\theta",
+    "latex": "\\begin{aligned} D(Z) = \\Big\\{ (w, \\theta) :\\ & \\text{there is } h \\in CE_\\pi^0 \\text{ and a four-tuple } (m(h), x(h), w'(h), \\theta'(h)) \\in [0, \\bar{m}] \\times X \\times Z \\text{ such that} \\\\ & w = u(f(x(h))) + v(m(h)) + \\beta w'(h) \\\\ & \\theta = u'(f(x(h)))(m(h) + x(h)) \\\\ & x(h) = m(h)(h - 1) \\\\ & m(h)\\big(u'(f(x(h))) - v'(m(h))\\big) \\leq \\beta \\theta'(h) \\text{ with equality if } m(h) < \\bar{m} \\Big\\} \\end{aligned}"
+  },
+  "32": {
+    "orig": "w = u(f(x(h))) + v(m(h)) ",
+    "explanation": "Within the operator D(Z), the value w is current utility from the chosen action h plus the discounted continuation value w'(h) drawn from the candidate set Z."
+  },
+  "33": {
+    "orig": "\\theta = u'(f(x(h)))(m(h)",
+    "explanation": "The pair's θ must equal the marginal utility of money implied by the within-period outcomes induced by action h."
+  },
+  "34": {
+    "orig": "x(h) = m(h)(h - 1)",
+    "explanation": "Government budget constraint in terms of action h (inverse money growth): taxes equal real balances times (h − 1)."
+  },
+  "35": {
+    "orig": "S = \\left\\{ (w, \\theta) :",
+    "latex": "\\begin{aligned} S = \\Big\\{ (w, \\theta) :\\ & \\text{there is a sustainable outcome } (\\vec{m}, \\vec{x}, \\vec{h}) \\in \\Theta \\text{ with value} \\\\ & w = \\sum_{t=0}^{\\infty} \\beta^t [u(f(x_t)) + v(m_t)] \\text{ and such that } u'(f(x_0))(m_0 + x_0) = \\theta \\Big\\} \\end{aligned}"
+  },
+  "36": {
+    "orig": "\\left. w = \\sum_{t=0}^{\\i",
+    "latex": "w = \\sum_{t=0}^{\\infty} \\beta^t [u(f(x_t)) + v(m_t)] \\text{ and such that } u'(f(x_0))(m_0 + x_0) = \\theta"
+  },
+  "37": {
+    "orig": "\\hat{D}(Z) = \\left\\{ (w, ",
+    "latex": "\\begin{aligned} \\tilde{D}(Z) = \\Big\\{ (w, \\theta) :\\ & \\text{there is } \\hat{h} \\in CE_\\pi^0 \\text{ and for each } h \\in CE_\\pi^0 \\text{ a four-tuple } (m(h), x(h), w'(h), \\theta'(h)) \\in [0, \\bar{m}] \\times X \\times Z \\text{ such that} \\\\ & w = u(f(x(\\hat{h}))) + v(m(\\hat{h})) + \\beta w'(\\hat{h}) \\\\ & \\theta = u'(f(x(\\hat{h})))(m(\\hat{h}) + x(\\hat{h})) \\\\ & \\text{and for all } h \\in CE_\\pi^0: \\ w \\geq u(f(x(h))) + v(m(h)) + \\beta w'(h), \\quad x(h) = m(h)(h - 1), \\\\ & \\text{and } m(h)\\big(u'(f(x(h))) - v'(m(h))\\big) \\leq \\beta \\theta'(h) \\text{ with equality if } m(h) < \\bar{m} \\Big\\} \\end{aligned}"
+  },
+  "38": {
+    "orig": "w = u(f(x(\\hat{h}))) + v(",
+    "explanation": "Promise-keeping for a sustainable plan: if the government takes the prescribed action ĥ, the household's value w equals current utility plus the discounted continuation value w'(ĥ)."
+  },
+  "39": {
+    "orig": "\\theta = u'(f(x(\\hat{h}))",
+    "explanation": "The marginal utility of money θ delivered by the prescribed action ĥ must match the θ coordinate of the pair (w, θ)."
+  },
+  "40": {
+    "orig": "w \\geq u(f(x(h))) + v(m(h",
+    "explanation": "Incentive constraint: no alternative action h gives the government a higher value than the prescribed plan, given the continuation values w'(h) drawn from Z. This is what makes the plan sustainable (credible)."
+  },
+  "41": {
+    "orig": "x(h) = m(h)(h - 1)",
+    "explanation": "Government budget constraint that must hold for every possible action h, including deviations, in the sustainable-plan operator."
+  },
+  "42": {
+    "orig": "m_t = m(h_t, w_t, \\theta_",
+    "latex": "\\begin{aligned} \\hat{h}_t &= h(w_t, \\theta_t) \\\\ m_t &= m(h_t, w_t, \\theta_t) \\\\ x_t &= x(h_t, w_t, \\theta_t) \\\\ w_{t+1} &= \\chi(h_t, w_t, \\theta_t) \\\\ \\theta_{t+1} &= \\Psi(h_t, w_t, \\theta_t) \\end{aligned}"
+  },
+  "add": [
+    {
+      "after": 4,
+      "tag": "25.2.6",
+      "latex": "m_t\\left[u'(f(x_t)) - v'(m_t)\\right] \\le \\beta u'(f(x_{t+1}))m_{t+1}h_{t+1}, \\quad = \\text{ if } m_t < \\bar m",
+      "explanation": "Household Euler inequality for real balances after imposing equilibrium: the net marginal cost of holding money today is at least its discounted return next period, with equality unless the satiation bound binds.",
+      "page": "1101",
+      "section": "Section 25.2.3: Analysis of household’s problem"
+    },
+    {
+      "after": 5,
+      "tag": "25.2.8",
+      "latex": "m_t\\left[u'(f(x_t)) - v'(m_t)\\right] \\le \\beta\\theta_{t+1}, \\quad = \\text{ if } m_t < \\bar m",
+      "explanation": "The Euler inequality written with Chang's marginal utility of real balances theta_{t+1}, which becomes the state variable that summarizes the government's promises.",
+      "page": "1102",
+      "section": "Section 25.2.3: Analysis of household’s problem"
+    },
+    {
+      "after": 17,
+      "tag": "25.3.7a",
+      "latex": "m\\left[u'(f(x)) - v'(m)\\right] \\le \\beta\\theta, \\quad = \\text{ if } m < \\bar m",
+      "explanation": "Ramsey problem constraint: the time-0 money demand condition given the promised theta handed to the continuation planner.",
+      "page": "1104",
+      "section": "Section 25.3.2: Subproblem 2: Ramsey problem"
+    },
+    {
+      "after": 17,
+      "tag": "25.3.7b",
+      "latex": "-x = m(1-h)",
+      "explanation": "Government budget constraint: spending is financed by money creation.",
+      "page": "1104",
+      "section": "Section 25.3.2: Subproblem 2: Ramsey problem"
+    },
+    {
+      "after": 17,
+      "tag": "25.3.7c",
+      "latex": "(m,h,x) \\in E",
+      "explanation": "The time-0 choices must be feasible.",
+      "page": "1104",
+      "section": "Section 25.3.2: Subproblem 2: Ramsey problem"
+    },
+    {
+      "after": 17,
+      "tag": "25.3.7d",
+      "latex": "\\theta \\in \\Omega",
+      "explanation": "The promised theta must be one that some competitive equilibrium can deliver.",
+      "page": "1104",
+      "section": "Section 25.3.2: Subproblem 2: Ramsey problem"
+    },
+    {
+      "after": 17,
+      "tag": "25.3.8",
+      "latex": "H = \\max_{\\theta,m,x,h} J(\\theta)",
+      "explanation": "Equivalent form of the Ramsey problem: choose the initial theta to maximize the continuation value function J.",
+      "page": "1104",
+      "section": "Section 25.3.2: Subproblem 2: Ramsey problem"
+    },
+    {
+      "after": 29,
+      "tag": "25.6.5",
+      "latex": "m\\left[u'(f(x)) - v'(m)\\right] \\le \\beta\\theta', \\quad = \\text{ if } m < \\bar m",
+      "explanation": "Money demand condition linking today's real balances to the promised marginal utility of real balances theta'.",
+      "page": "1112",
+      "section": "Section 25.6: Analysis"
+    },
+    {
+      "after": 34,
+      "tag": "25.6.9",
+      "latex": "m(h)\\left(u'(f(x(h))) - v'(m(h))\\right) \\le \\beta\\theta'(h), \\quad = \\text{ if } m(h) < \\bar m",
+      "explanation": "Euler inequality inside the operator D(Z): each government action h must induce money holdings consistent with the promised continuation theta'(h).",
+      "page": "1115",
+      "section": "Section 25.6.2: An operator"
+    },
+    {
+      "after": 41,
+      "tag": "25.7.5",
+      "latex": "m(h)\\left(u'(f(x(h))) - v'(m(h))\\right) \\le \\beta\\theta'(h), \\quad = \\text{ if } m(h) < \\bar m",
+      "explanation": "The same money-demand condition imposed for every possible action h in the operator for sustainable plans.",
+      "page": "1119",
+      "section": "Section 25.7: Sustainable plans"
+    }
+  ]
+}

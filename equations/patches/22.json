@@ -1,0 +1,436 @@
+{
+  "0": {
+    "orig": "u(c_t) - u(y_t) + \\beta E",
+    "explanation": "Participation constraint of a type 1 household: from any date and history on, the contract's consumption stream must be worth at least its own endowment stream. Neither side can commit, so this must hold for both types."
+  },
+  "1": {
+    "orig": "u(1 - c_t) - u(1 - y_t) +",
+    "explanation": "Mirror-image participation constraint for the type 2 household, who consumes 1 − c_t out of a unit aggregate endowment and receives 1 − y_t in autarky."
+  },
+  "2": {
+    "orig": "Q(\\Delta) = \\max_{\\{c_t\\}",
+    "explanation": "Ex ante Pareto frontier: the largest expected utility gain over autarky for type 2, given that type 1 is promised a gain of at least Δ."
+  },
+  "3": {
+    "orig": "\\{c_t\\} \\in \\Gamma",
+    "explanation": "The allocation must be sustainable, i.e. lie in the set Γ of consumption processes satisfying both households' participation constraints."
+  },
+  "4": {
+    "orig": "E_{-1} \\sum_{t=0}^{\\infty",
+    "explanation": "Promise to type 1: expected discounted utility gain over autarky of at least Δ."
+  },
+  "5": {
+    "orig": "Q_s(x) = \\max_{c, \\{\\chi_",
+    "latex": "Q_s(x) = \\max_{c, \\{\\chi_j\\}_{j=1}^S} \\left\\{ u(1 - c) - u(1 - \\overline{y}_s) + \\beta \\sum_{j=1}^{S} \\Pi_j Q_j(\\chi_j) \\right\\}",
+    "explanation": "Thomas–Worrall Bellman equation: Q_s(x) is type 2's best gain over autarky when the current endowment is ȳ_s and type 1 is promised gain x. The planner picks consumption and next period's state-contingent promises χ_j."
+  },
+  "6": {
+    "orig": "u(c) - u(\\overline{y}_s) ",
+    "explanation": "Promise-keeping for type 1: current utility gain plus the discounted expected future gains χ_j must deliver at least the promised x."
+  },
+  "7": {
+    "orig": "\\chi_j \\geq 0, \\qquad j =",
+    "explanation": "Type 1's participation constraint next period: every continuation gain must be nonnegative."
+  },
+  "8": {
+    "orig": "Q_j(\\chi_j) \\geq 0, \\qqua",
+    "explanation": "Type 2's participation constraint next period: its continuation gain Q_j(χ_j) must also be nonnegative."
+  },
+  "9": {
+    "orig": "c \\in [0, 1]",
+    "explanation": "Consumption of type 1 must be feasible given the unit aggregate endowment."
+  },
+  "10": {
+    "orig": "\\chi_j \\in [0, \\overline{",
+    "latex": "\\chi_j \\in [0, \\overline{x}_j] \\ \\text{ for } j = 1, 2, \\ldots, S",
+    "explanation": "Feasible promises to type 1 run from zero up to x̄_j, the gain that leaves type 2 exactly at autarky."
+  },
+  "11": {
+    "orig": "Q_s(\\overline{\\tau}_s) = ",
+    "latex": "Q_s(\\overline{x}_s) = 0",
+    "explanation": "Defines x̄_s: at that promise to type 1, type 2 receives no gain over autarky."
+  },
+  "12": {
+    "orig": "c: \\quad -u'(1 - c) + \\mu",
+    "explanation": "First-order condition for consumption: the ratio of the two households' marginal utilities equals the multiplier μ on promise keeping, a temporary relative Pareto weight."
+  },
+  "13": {
+    "orig": "\\chi_j: \\quad \\beta \\Pi_j",
+    "explanation": "First-order condition for the continuation promise χ_j, with λ_j and θ_j the multipliers on the two participation constraints next period."
+  },
+  "14": {
+    "orig": "Q'_s(x) = -\\mu",
+    "explanation": "Envelope condition: the slope of the conditional Pareto frontier equals minus the promise-keeping multiplier."
+  },
+  "15": {
+    "orig": "Q'_s(x) = -\\frac{u'(1-c)}",
+    "explanation": "Combining conditions: the slope of Q_s equals minus the ratio of marginal utilities of the two households, standard efficient risk sharing."
+  },
+  "16": {
+    "orig": "Q'_s(x) = (1 + \\theta_j) ",
+    "explanation": "Law of motion for the frontier slope: it is constant unless a participation constraint binds next period, in which case λ_j or θ_j shifts it."
+  },
+  "17": {
+    "orig": "Q'_s(0) = -\\frac{u'(1 - c",
+    "latex": "Q'_s(0) = -\\frac{u'(1 - \\underline{c}_s)}{u'(\\underline{c}_s)} \\qquad \\text{and} \\qquad Q'_s(\\overline{x}_s) = -\\frac{u'(1 - \\overline{c}_s)}{u'(\\overline{c}_s)}"
+  },
+  "18": {
+    "orig": "c = g(Q'_s(x))",
+    "explanation": "Type 1 consumption is a decreasing function g of the frontier slope, so tracking the slope is equivalent to tracking consumption."
+  },
+  "19": {
+    "orig": "g^{-1}(c) = (1 + \\theta_j",
+    "explanation": "Consumption dynamics: with no binding constraint next period's consumption equals today's; a binding constraint for either type moves it."
+  },
+  "21": {
+    "orig": "g^{-1}(c) = g^{-1}(c_j) +",
+    "latex": "g^{-1}(c) = g^{-1}(c_j) + \\lambda_j \\quad \\Longrightarrow \\quad g^{-1}(c) > g^{-1}(c_j) \\quad \\Longrightarrow \\quad c < c_j"
+  },
+  "22": {
+    "orig": "g^{-1}(c) = (1 + \\theta_j",
+    "latex": "g^{-1}(c) = (1 + \\theta_j) \\, g^{-1}(c_j) \\quad \\Longrightarrow \\quad g^{-1}(c) < g^{-1}(c_j) \\quad \\Longrightarrow \\quad c > c_j"
+  },
+  "23": {
+    "orig": "c_j = \\begin{cases} \\unde",
+    "latex": "c_j = \\begin{cases} \\underline{c}_j & \\text{if } c < \\underline{c}_j \\quad (\\text{p.c. of type 1 binds}), \\\\ c & \\text{if } c \\in [\\underline{c}_j, \\overline{c}_j] \\quad (\\text{p.c. of neither type binds}), \\\\ \\overline{c}_j & \\text{if } c > \\overline{c}_j \\quad (\\text{p.c. of type 2 binds}). \\end{cases}",
+    "explanation": "Optimal consumption updating: next period's consumption stays at c unless it lies outside [c_j, c̄_j], in which case it moves to the nearest endpoint. Binding constraints wipe out the past (amnesia)."
+  },
+  "24": {
+    "orig": "\\overline{y}_k > \\overlin",
+    "latex": "\\overline{y}_k > \\overline{y}_q \\quad \\Longrightarrow \\quad \\overline{c}_k > \\overline{c}_q \\ \\text{ and } \\ \\underline{c}_k > \\underline{c}_q",
+    "explanation": "Consumption intervals shift up with the endowment, so no interval can contain another; they may overlap or be disjoint."
+  },
+  "25": {
+    "orig": "Q_k(x + u(\\overline{y}_k)",
+    "latex": "Q_k\\big(x + u(\\overline{y}_q) - u(\\overline{y}_k)\\big) = Q_q(x) + u(1 - \\overline{y}_q) - u(1 - \\overline{y}_k)",
+    "explanation": "Shifting the promise by the difference in autarky utilities maps one conditional frontier onto another, the key lemma for ordering consumption intervals."
+  },
+  "26": {
+    "orig": "Q_k(x + u(\\overline{y}_k)",
+    "latex": "Q_k\\big(x + u(\\overline{y}_q) - u(\\overline{y}_k)\\big) = \\max_{c, \\{\\chi_j\\}_{j=1}^S} \\left\\{ u(1 - c) - u(1 - \\overline{y}_k) + \\beta \\sum_{j=1}^{S} \\Pi_j Q_j(\\chi_j) \\right\\}"
+  },
+  "28": {
+    "orig": "= \\max_{c, \\{\\chi_j\\}_{j=",
+    "latex": "\\begin{aligned} & Q_q(x) + u(1 - \\overline{y}_q) - u(1 - \\overline{y}_k) \\\\ & = \\max_{c, \\{\\chi_j\\}_{j=1}^S} \\left\\{ u(1 - c) - u(1 - \\overline{y}_q) + \\beta \\sum_{j=1}^{S} \\Pi_j Q_j(\\chi_j) \\right\\} + u(1 - \\overline{y}_q) - u(1 - \\overline{y}_k) \\end{aligned}"
+  },
+  "30": {
+    "orig": "Q'_k(x + u(\\overline{y}_k",
+    "latex": "Q'_k\\big(x + u(\\overline{y}_q) - u(\\overline{y}_k)\\big) = Q'_q(x)",
+    "explanation": "Differentiating the lemma: the slopes of the shifted frontiers coincide."
+  },
+  "31": {
+    "orig": "Q_k(\\overline{\\tau}_k + u",
+    "latex": "Q_k\\big(\\overline{x}_q + u(\\overline{y}_q) - u(\\overline{y}_k)\\big) = u(1 - \\overline{y}_q) - u(1 - \\overline{y}_k) > 0",
+    "explanation": "Evaluated at x̄_q, the lemma shows type 2's gain is positive in the higher endowment state k."
+  },
+  "32": {
+    "orig": "Q'_k(\\overline{\\tau}_k) <",
+    "latex": "Q'_k(\\overline{x}_k) < Q'_k\\big(\\overline{x}_q + u(\\overline{y}_q) - u(\\overline{y}_k)\\big) = Q'_q(\\overline{x}_q)",
+    "explanation": "Concavity of Q_k turns the previous result into an ordering of slopes, which implies c̄_k > c̄_q."
+  },
+  "34": {
+    "orig": "\\overline{y}_s \\in [\\unde",
+    "latex": "\\overline{y}_s \\in [\\underline{c}_s, \\overline{c}_s], \\ \\ \\forall s; \\qquad \\text{and} \\qquad \\overline{y}_1 = \\underline{c}_1 \\ \\text{ and } \\ \\overline{y}_S = \\overline{c}_S",
+    "explanation": "Each endowment lies inside its own consumption interval, with the lowest endowment at the bottom of the first interval and the highest at the top of the last."
+  },
+  "35": {
+    "orig": "u(1 - \\overline{\\tau}_s) ",
+    "latex": "u(1 - \\overline{c}_s) - u(1 - \\overline{y}_s) + \\beta \\sum_{j=1}^{S} \\Pi_j Q_j(\\chi_j) = 0",
+    "explanation": "At promise x̄_s, consumption equals c̄_s and type 2 gets zero total gain, used to show ȳ_s ≤ c̄_s."
+  },
+  "37": {
+    "orig": "Q'_s(\\overline{\\tau}_S) =",
+    "latex": "Q'_S(\\overline{x}_S) = (1 + \\theta_j) Q'_j(\\chi_j) \\quad \\text{with} \\quad \\theta_j > 0, \\ \\text{for } j < S; \\quad \\text{and} \\quad \\theta_S = 0"
+  },
+  "38": {
+    "orig": "\\beta \\sum_{j=1}^{S} \\Pi_",
+    "latex": "\\beta \\sum_{j=1}^{S} \\Pi_j Q_j(\\overline{x}_j) = 0 \\quad \\Longrightarrow \\quad u(1 - \\overline{c}_S) - u(1 - \\overline{y}_S) = 0 \\quad \\Longrightarrow \\quad \\overline{y}_S = \\overline{c}_S"
+  },
+  "41": {
+    "orig": "\\overline{\\tau}_{\\min} = ",
+    "latex": "\\overline{c}_{\\min} \\equiv \\min\\{\\overline{c}_j\\}_{j=1}^S = \\overline{c}_1",
+    "explanation": "Smallest upper bound across consumption intervals, attained in the lowest endowment state."
+  },
+  "42": {
+    "orig": "\\underline{c}_{\\max} = \\m",
+    "latex": "\\underline{c}_{\\max} \\equiv \\max\\{\\underline{c}_j\\}_{j=1}^S = \\underline{c}_S",
+    "explanation": "Largest lower bound across consumption intervals, attained in the highest endowment state. A first-best sustainable allocation exists if and only if c̄_min ≥ c_max."
+  },
+  "43": {
+    "orig": "\\text{if } c \\leq \\underl",
+    "latex": "\\text{if } c \\leq \\underline{c}_{\\max} \\quad \\text{then} \\quad c' \\in \\left[\\min\\{c, \\overline{c}_{\\min}\\}, \\ \\underline{c}_{\\max}\\right]",
+    "explanation": "If current consumption is below c_max, next period's consumption stays within a band bounded above by c_max."
+  },
+  "44": {
+    "orig": "\\text{if } c \\geq \\overli",
+    "latex": "\\text{if } c \\geq \\overline{c}_{\\min} \\quad \\text{then} \\quad c' \\in \\left[\\overline{c}_{\\min}, \\ \\max\\{c, \\underline{c}_{\\max}\\}\\right]",
+    "explanation": "If current consumption is above c̄_min, next period's consumption stays within a band bounded below by c̄_min."
+  },
+  "46": {
+    "orig": "\\text{if } c \\leq \\underl",
+    "latex": "\\text{if } c \\leq \\underline{c}_{\\max} \\quad \\text{then} \\quad c' \\in [c, \\ \\underline{c}_{\\max}] \\quad \\text{and} \\quad \\lim_{t \\to \\infty} c_t = \\underline{c}_{\\max} = \\underline{c}_S",
+    "explanation": "With first-best sustainable allocations, low initial consumption rises monotonically and settles at c_max once the highest endowment is drawn: imperfect risk sharing is only temporary."
+  },
+  "47": {
+    "orig": "\\text{if } c \\geq \\bar{c}",
+    "latex": "\\text{if } c \\geq \\overline{c}_{\\min} \\quad \\text{then} \\quad c' \\in [\\overline{c}_{\\min}, \\ c] \\quad \\text{and} \\quad \\lim_{t \\to \\infty} c_t = \\overline{c}_{\\min} = \\overline{c}_1",
+    "explanation": "Symmetric case: high initial consumption falls monotonically and settles at c̄_min once the lowest endowment occurs."
+  },
+  "48": {
+    "orig": "\\left\\{\\bar{c}_{\\min},\\, ",
+    "explanation": "Ergodic consumption set when no first-best sustainable allocation exists: consumption keeps fluctuating, so imperfect risk sharing is permanent."
+  },
+  "49": {
+    "orig": "P(v) = \\max_{\\{c_s,\\, w_s",
+    "explanation": "Kocherlakota's alternative recursive formulation: the planner maximizes type 2's expected value given a single promised value v to type 1."
+  },
+  "50": {
+    "orig": "\\sum_{s=1}^S \\Pi_s [u(c_s",
+    "explanation": "Promise-keeping: type 1 receives at least expected value v."
+  },
+  "51": {
+    "orig": "u(c_s) + \\beta w_s \\geq u",
+    "latex": "u(c_s) + \\beta w_s \\geq u(\\overline{y}_s) + \\beta v_{\\text{aut}}, \\qquad s = 1, \\ldots, S",
+    "explanation": "Type 1's participation constraint in each endowment state."
+  },
+  "52": {
+    "orig": "u(1 - c_s) + \\beta P(w_s)",
+    "latex": "u(1 - c_s) + \\beta P(w_s) \\geq u(1 - \\overline{y}_s) + \\beta v_{\\text{aut}}, \\qquad s = 1, \\ldots, S",
+    "explanation": "Type 2's participation constraint in each endowment state."
+  },
+  "53": {
+    "orig": "w_s = \\sum_{j=1}^S \\Pi_j ",
+    "latex": "w_s = \\sum_{j=1}^S \\Pi_j \\left[ \\chi_j + u(\\overline{y}_j) + \\beta v_{\\text{aut}} \\right] = v_{\\text{aut}} + \\sum_{j=1}^S \\Pi_j \\chi_j"
+  },
+  "54": {
+    "orig": "c_s \\in [0,\\, 1]",
+    "explanation": "Feasible consumption for type 1."
+  },
+  "55": {
+    "orig": "w_s \\in [v_{\\text{aut}},\\",
+    "explanation": "Continuation values lie between autarky and the highest sustainable promise v_max."
+  },
+  "56": {
+    "orig": "w_s = \\sum_{j=1}^S \\Pi_j ",
+    "latex": "w_s = \\sum_{j=1}^S \\Pi_j \\left[ \\chi_j + u(\\overline{y}_j) + \\beta v_{\\text{aut}} \\right] = v_{\\text{aut}} + \\sum_{j=1}^S \\Pi_j \\chi_j"
+  },
+  "57": {
+    "orig": "v_{\\max} = v_{\\text{aut}}",
+    "latex": "v_{\\max} = v_{\\text{aut}} + \\sum_{j=1}^S \\Pi_j \\overline{x}_j = v_{\\text{aut}} + \\triangle_{\\max}"
+  },
+  "58": {
+    "orig": "c_s = c_o + \\max\\{0,\\, \\u",
+    "latex": "c_s = c_{\\triangle} + \\max\\{0, \\, \\underline{c}_s - c_{\\triangle}\\} - \\max\\{0, \\, c_{\\triangle} - \\overline{c}_s\\}",
+    "explanation": "Maps implicit consumption c△ into state-contingent consumption: keep c△ if it lies in the state's interval, otherwise move to the nearer endpoint."
+  },
+  "59": {
+    "orig": "w_s = v(c_s)",
+    "explanation": "The continuation value is the value associated with the new implicit consumption level."
+  },
+  "60": {
+    "orig": "\\mathbf{S}^0(c_o) = \\left",
+    "latex": "\\mathbf{S}^o(c_{\\triangle}) \\equiv \\left\\{ j \\in \\mathbf{S} : \\ c_{\\triangle} \\in (\\underline{c}_j, \\overline{c}_j) \\right\\}",
+    "explanation": "States in which c△ lies strictly inside the consumption interval, so consumption stays at c△."
+  },
+  "61": {
+    "orig": "\\mathbf{S}^-(c_o) = \\left",
+    "latex": "\\mathbf{S}^-(c_{\\triangle}) \\equiv \\left\\{ j \\in \\mathbf{S} : c_{\\triangle} \\geq \\overline{c}_j \\right\\}",
+    "explanation": "States in which c△ is at or above the interval's upper bound, so consumption falls to c̄_s."
+  },
+  "62": {
+    "orig": "\\mathbf{S}^+(c_o) = \\left",
+    "latex": "\\mathbf{S}^+(c_{\\triangle}) \\equiv \\left\\{ j \\in \\mathbf{S} : c_{\\triangle} \\leq \\underline{c}_j \\right\\}",
+    "explanation": "States in which c△ is at or below the interval's lower bound, so consumption rises to c_s."
+  },
+  "63": {
+    "orig": "v(c_o) = \\sum_{s \\in \\mat",
+    "latex": "\\begin{aligned} v(c_{\\triangle}) = {} & \\sum_{s \\in \\mathbf{S}^o(c_{\\triangle})} \\Pi_s \\left[ u(c_{\\triangle}) + \\beta v(c_{\\triangle}) \\right] + \\sum_{s \\in \\mathbf{S}^-(c_{\\triangle})} \\Pi_s \\left[ u(\\overline{c}_s) + \\beta v(\\overline{c}_s) \\right] \\\\ & + \\sum_{s \\in \\mathbf{S}^+(c_{\\triangle})} \\Pi_s \\left[ u(\\underline{c}_s) + \\beta v(\\underline{c}_s) \\right] \\end{aligned}",
+    "explanation": "Value to type 1 of implicit consumption c△, splitting states into the three sets according to whether consumption stays, falls or rises."
+  },
+  "64": {
+    "orig": "v(c_o) = \\left( 1 - \\beta",
+    "latex": "\\begin{aligned} v(c_{\\triangle}) = {} & \\left( 1 - \\beta \\sum_{s \\in \\mathbf{S}^o(c_{\\triangle})} \\Pi_s \\right)^{-1} \\Bigg\\{ u(c_{\\triangle}) \\sum_{s \\in \\mathbf{S}^o(c_{\\triangle})} \\Pi_s + \\sum_{s \\in \\mathbf{S}^-(c_{\\triangle})} \\Pi_s \\left[ u(\\overline{c}_s) + \\beta v(\\overline{c}_s) \\right] \\\\ & + \\sum_{s \\in \\mathbf{S}^+(c_{\\triangle})} \\Pi_s \\left[ u(\\underline{c}_s) + \\beta v(\\underline{c}_s) \\right] \\Bigg\\} \\end{aligned}",
+    "explanation": "Solved form of (22.8.3), isolating v(c△) by moving the states where consumption stays put to the left side."
+  },
+  "65": {
+    "orig": "P(v(c_o)) = \\left( 1 - \\b",
+    "latex": "\\begin{aligned} P(v(c_{\\triangle})) = {} & \\left( 1 - \\beta \\sum_{s \\in \\mathbf{S}^o(c_{\\triangle})} \\Pi_s \\right)^{-1} \\Bigg\\{ u(1 - c_{\\triangle}) \\sum_{s \\in \\mathbf{S}^o(c_{\\triangle})} \\Pi_s \\\\ & + \\sum_{s \\in \\mathbf{S}^-(c_{\\triangle})} \\Pi_s \\left[ u(1 - \\overline{c}_s) + \\beta P(v(\\overline{c}_s)) \\right] + \\sum_{s \\in \\mathbf{S}^+(c_{\\triangle})} \\Pi_s \\left[ u(1 - \\underline{c}_s) + \\beta P(v(\\underline{c}_s)) \\right] \\Bigg\\} \\end{aligned}",
+    "explanation": "Corresponding value for type 2, P(v(c△)), parametrizing the Pareto frontier by implicit consumption."
+  },
+  "66": {
+    "orig": "\\left\\{\\underline{c}_s,\\,",
+    "latex": "\\{\\underline{c}_s, \\, \\overline{c}_s\\}_{s=1}^S \\bigcap \\, [\\overline{c}_k - \\epsilon, \\, \\overline{c}_k + \\epsilon] = \\overline{c}_k"
+  },
+  "67": {
+    "orig": "\\lim_{c_o \\uparrow \\bar{c",
+    "latex": "\\begin{aligned} \\lim_{c_{\\triangle} \\uparrow \\overline{c}_k} v(c_{\\triangle}) = {} & \\sum_{s \\in \\mathbf{S}^o(\\overline{c}_k - \\epsilon)} \\Pi_s \\left[ u(\\overline{c}_k) + \\beta v(\\overline{c}_k) \\right] + \\sum_{s=1}^{k-1} \\Pi_s \\left[ u(\\overline{c}_s) + \\beta v(\\overline{c}_s) \\right] \\\\ & + \\sum_{s \\in \\mathbf{S}^+(\\overline{c}_k - \\epsilon)} \\Pi_s \\left[ u(\\underline{c}_s) + \\beta v(\\underline{c}_s) \\right] \\end{aligned}"
+  },
+  "68": {
+    "orig": "= \\sum_{s \\in \\mathbf{S}^",
+    "latex": "\\begin{aligned} = {} & \\sum_{s \\in \\mathbf{S}^o(\\overline{c}_k + \\epsilon)} \\Pi_s \\left[ u(\\overline{c}_k) + \\beta v(\\overline{c}_k) \\right] + \\sum_{s=1}^{k} \\Pi_s \\left[ u(\\overline{c}_s) + \\beta v(\\overline{c}_s) \\right] \\\\ & + \\sum_{s \\in \\mathbf{S}^+(\\overline{c}_k + \\epsilon)} \\Pi_s \\left[ u(\\underline{c}_s) + \\beta v(\\underline{c}_s) \\right] = \\lim_{c_{\\triangle} \\downarrow \\overline{c}_k} v(c_{\\triangle}) \\end{aligned}",
+    "explanation": "Limits of v from below and above an interval's upper bound coincide, so v(c△) is continuous even where the partition of states changes."
+  },
+  "69": {
+    "orig": "\\lim_{c_o \\uparrow \\bar{c",
+    "latex": "\\begin{aligned} \\lim_{c_{\\triangle} \\uparrow \\overline{c}_k} v(c_{\\triangle}) = {} & \\sum_{s=k}^{k+j-1} \\Pi_s \\left[ u(\\overline{c}_k) + \\beta v(\\overline{c}_k) \\right] + \\sum_{s=1}^{k-1} \\Pi_s \\left[ u(\\overline{c}_s) + \\beta v(\\overline{c}_s) \\right] \\\\ & + \\sum_{s=k+j}^{S} \\Pi_s \\left[ u(\\underline{c}_s) + \\beta v(\\underline{c}_s) \\right] \\end{aligned}"
+  },
+  "71": {
+    "orig": "\\lim_{c_o \\downarrow \\bar",
+    "latex": "\\begin{aligned} \\lim_{c_{\\triangle} \\downarrow \\overline{c}_k} v(c_{\\triangle}) = {} & \\sum_{s=k+1}^{k+j} \\Pi_s \\left[ u(\\overline{c}_k) + \\beta v(\\overline{c}_k) \\right] + \\sum_{s=1}^{k} \\Pi_s \\left[ u(\\overline{c}_s) + \\beta v(\\overline{c}_s) \\right] \\\\ & + \\sum_{s=k+j+1}^{S} \\Pi_s \\left[ u(\\underline{c}_s) + \\beta v(\\underline{c}_s) \\right] \\end{aligned}"
+  },
+  "73": {
+    "orig": "\\bar{c}_k \\geq 1 - \\bar{c",
+    "latex": "\\overline{c}_i \\geq 1 - \\overline{c}_{S+1-i} = \\underline{c}_i \\ \\text{ which is true since } \\overline{c}_i > \\underline{c}_i \\ \\text{ for all } i \\in \\mathbf{S}"
+  },
+  "74": {
+    "orig": "\\bar{c}_k = 1 - \\underlin",
+    "latex": "\\overline{c}_i = 1 - \\underline{c}_{S+1-i} \\geq 1 - \\underline{c}_S \\ \\text{ which is true since } \\underline{c}_{S+1-i} < \\underline{c}_S \\ \\text{ for all } i \\neq 1"
+  },
+  "75": {
+    "orig": "\\underline{c}_S \\geq 1 - ",
+    "latex": "\\underline{c}_S \\geq 1 - \\overline{c}_{S+1-i} = \\underline{c}_i \\ \\text{ which is true since } \\underline{c}_S > \\underline{c}_i \\ \\text{ for all } i \\neq S"
+  },
+  "78": {
+    "orig": "= \\sum_{s=k+1}^{k+j} \\Pi_",
+    "latex": "= \\sum_{s=k+1}^{k+j} \\Pi_s \\left[ u(\\overline{c}_k) + \\beta v(\\overline{c}_k) \\right] + \\sum_{s=1}^{k} \\Pi_s \\left[ u(\\overline{c}_s) + \\beta v(\\overline{c}_s) \\right]"
+  },
+  "79": {
+    "orig": "+ \\sum_{s \\in \\{k+j, s \\n",
+    "latex": "+ \\sum_{s=k+j+1}^{S} \\Pi_s \\left[ u(\\underline{c}_s) + \\beta v(\\underline{c}_s) \\right] = \\lim_{c_{\\triangle} \\downarrow \\overline{c}_k} v(c_{\\triangle})",
+    "explanation": "Second half of the continuity argument when an upper bound coincides with another interval's lower bound: left and right limits agree."
+  },
+  "80": {
+    "orig": "P'(v(c_o)) = \\frac{dP(v(c",
+    "latex": "P'(v(c_{\\triangle})) = \\frac{dP(v(c_{\\triangle}))/dc_{\\triangle}}{dv(c_{\\triangle})/dc_{\\triangle}} = -\\frac{u'(1 - c_{\\triangle})}{u'(c_{\\triangle})}",
+    "explanation": "Slope of the Pareto frontier equals minus the ratio of the two households' marginal utilities at the implicit consumption level."
+  },
+  "81": {
+    "orig": "\\hat{v} = \\sum_{s=1}^S \\P",
+    "latex": "\\hat{v} = \\sum_{s \\in \\mathbf{S}^-(c_{\\triangle})} \\Pi_s \\left[ u(\\overline{c}_s) + \\beta v(\\overline{c}_s) \\right] + \\sum_{s \\in \\mathbf{S}^+(c_{\\triangle})} \\Pi_s \\left[ u(\\underline{c}_s) + \\beta v(\\underline{c}_s) \\right]",
+    "explanation": "When c△ lies in a gap between disjoint intervals, the value is constant at v̂, giving a kink in the frontier."
+  },
+  "82": {
+    "orig": "\\lim_{c_o \\downarrow \\hat",
+    "latex": "\\lim_{v \\uparrow \\hat{v}} P'(v) = \\lim_{c \\uparrow \\overline{c}_k} \\frac{dP(v(c))/dc}{dv(c)/dc} = -\\frac{u'(1 - \\overline{c}_k)}{u'(\\overline{c}_k)}"
+  },
+  "83": {
+    "orig": "\\lim_{c_o \\uparrow \\hat{c",
+    "latex": "\\lim_{v \\downarrow \\hat{v}} P'(v) = \\lim_{c \\downarrow \\underline{c}_{k+1}} \\frac{dP(v(c))/dc}{dv(c)/dc} = -\\frac{u'(1 - \\underline{c}_{k+1})}{u'(\\underline{c}_{k+1})}"
+  },
+  "88": {
+    "orig": "\\overline{v} = \\frac{1}{1",
+    "explanation": "Stationary continuation value in the two-state example: promise keeping makes the values of high- and low-endowment agents identical, so a single value v̄ applies regardless of today's endowment.",
+    "latex": "\\overline{v} = \\frac{.5}{1 - \\beta} \\left[ u(\\bar{c}) + u(1 - \\bar{c}) \\right]"
+  },
+  "89": {
+    "orig": "\\max_{\\bar{c}} \\; u(1 - \\",
+    "explanation": "Planner's problem in the two-state example: choose c̄ to maximize the other household's value."
+  },
+  "90": {
+    "orig": "\\text{subject to} \\quad u",
+    "explanation": "Participation constraint of the high-endowment household in the two-state example."
+  },
+  "91": {
+    "orig": "\\hat{v} = .5[u(c^*) + \\be",
+    "explanation": "Value of promising v̂ above v̄ to a type 1 agent who has not yet drawn a low endowment: c* while the endowment stays high, then the stationary allocation (1 − c̄, v̄) once it turns low."
+  },
+  "92": {
+    "orig": "P(\\hat{v}) = .5[u(1 - c^*",
+    "explanation": "Matching value for type 2 under the same promise, which together with (22.10.3a) traces part of the Pareto frontier."
+  },
+  "93": {
+    "orig": "u(c^*) + \\beta \\hat{v} \\g",
+    "explanation": "Participation constraint for type 1 when consuming c*."
+  },
+  "94": {
+    "orig": "u(1 - c^*) + \\beta P(\\hat",
+    "explanation": "Participation constraint for type 2 when consuming 1 − c*."
+  },
+  "95": {
+    "orig": "u(1 - c^*) + \\beta P(\\hat",
+    "explanation": "Type 2's participation constraint binds, pinning down c*."
+  },
+  "96": {
+    "orig": "P(v_{\\max}) = .5[u(1 - \\o",
+    "explanation": "Type 2's value at the maximal promise v_max, obtained by substituting its binding participation constraint into (22.10.3b). It reduces to P(v_max) = v_aut."
+  },
+  "98": {
+    "orig": "v_{\\max} = \\frac{1}{2} \\f",
+    "explanation": "Largest sustainable promise to type 1: it consumes its endowment while high, and the stationary value v̄ takes over after the first low draw."
+  },
+  "102": {
+    "orig": "\\left\\{\\bar{c}_1,\\, \\unde",
+    "latex": "\\left\\{ [\\overline{c}_1, \\, \\underline{c}_3] \\bigcap \\{\\overline{c}_1, \\, \\underline{c}_2, \\, \\overline{c}_2, \\, \\underline{c}_3\\} \\right\\}",
+    "explanation": "Ergodic consumption set in the three-state example: at least two points (c̄₁, c₃) and possibly two more."
+  },
+  "103": {
+    "orig": "u(\\bar{c}) + \\beta \\hat{v",
+    "latex": "u(\\overline{c}) + \\beta \\bar{w}^+ = u(\\overline{y}) + \\beta v_{\\text{aut}}",
+    "explanation": "Participation constraint binds for the agent with the high endowment ȳ, determining consumption c̄ and continuation value w̄⁺."
+  },
+  "104": {
+    "orig": "u(1 - \\hat{c}) + \\beta \\h",
+    "latex": "u(1 - \\hat{c}) + \\beta \\hat{w}^- \\geq u(0.5) + \\beta v_{\\text{aut}}",
+    "explanation": "Participation constraint of the agent consuming 1 − ĉ in the middle state, which may or may not bind."
+  },
+  "105": {
+    "orig": "\\hat{v}^+ = \\hat{v}^- = (",
+    "latex": "\\begin{aligned} \\bar{w}^+ = \\hat{w}^+ = {} & (\\Pi/2) \\left[ u(\\overline{c}) + \\beta \\bar{w}^+ \\right] + (1 - \\Pi) \\left[ u(\\hat{c}) + \\beta \\hat{w}^+ \\right] \\\\ & + (\\Pi/2) \\left[ u(1 - \\overline{c}) + \\beta \\bar{w}^- \\right] \\end{aligned}",
+    "explanation": "Continuation value of the agent who last received the high endowment; both continuation values coincide, defining w⁺."
+  },
+  "106": {
+    "orig": "\\hat{v}^- = \\hat{v}^- = (",
+    "latex": "\\begin{aligned} \\bar{w}^- = \\hat{w}^- = {} & (\\Pi/2) \\left[ u(\\overline{c}) + \\beta \\bar{w}^+ \\right] + (1 - \\Pi) \\left[ u(1 - \\hat{c}) + \\beta \\hat{w}^- \\right] \\\\ & + (\\Pi/2) \\left[ u(1 - \\overline{c}) + \\beta \\bar{w}^- \\right] \\end{aligned}",
+    "explanation": "Continuation value of the other agent, likewise collapsing to a single value w⁻."
+  },
+  "107": {
+    "orig": "w^+ = \\left\\{ (\\Pi/2) [1 ",
+    "latex": "\\begin{aligned} w^+ = {} & \\Big\\{ (\\Pi/2) \\left[1 + \\beta \\kappa \\Pi/2\\right] \\left[u(\\overline{c}) + u(1 - \\overline{c})\\right] + (1 - \\Pi) \\left[u(\\hat{c}) + \\beta \\kappa \\Pi u(1 - \\hat{c})/2\\right] \\Big\\} \\\\ & \\cdot \\Big\\{ \\left[1 - \\beta(1 - \\Pi)\\right] (1 - \\beta) \\kappa \\Big\\}^{-1} \\end{aligned}",
+    "explanation": "Closed form for w⁺ in terms of (c̄, ĉ), with κ = [1 − (1 − Π/2)β]⁻¹."
+  },
+  "108": {
+    "orig": "w^- = w^+ - \\frac{1}{1 - ",
+    "latex": "w^- = w^+ - \\frac{1 - \\Pi}{1 - \\beta(1 - \\Pi)} \\left[ u(\\hat{c}) - u(1 - \\hat{c}) \\right]",
+    "explanation": "w⁻ falls short of w⁺ by the discounted value of the consumption gap in the middle state."
+  },
+  "109": {
+    "orig": "\\max_{\\bar{c},\\,\\hat{c}} ",
+    "explanation": "Choose c̄ and ĉ to maximize the value of the agent with the low endowment in state 3."
+  },
+  "110": {
+    "orig": "\\text{subject to} \\quad u",
+    "explanation": "Participation constraint of the high-endowment agent."
+  },
+  "111": {
+    "orig": "u(1 - \\hat{c}) + \\beta w^",
+    "explanation": "Participation constraint of the other agent in the middle state."
+  },
+  "112": {
+    "orig": "v = \\frac{\\Pi}{2} \\left[ ",
+    "latex": "\\begin{aligned} v &= \\frac{\\Pi}{2} \\left\\{ u(1 - \\overline{c}) + \\beta w^- \\right\\} + (1 - \\Pi) \\left\\{ u(c_{\\triangle}) + \\beta v \\right\\} + \\frac{\\Pi}{2} \\left\\{ u(\\overline{c}) + \\beta w^+ \\right\\}, \\\\ P(v) &= \\frac{\\Pi}{2} \\left\\{ u(\\overline{c}) + \\beta w^+ \\right\\} + (1 - \\Pi) \\left\\{ u(1 - c_{\\triangle}) + \\beta P(v) \\right\\} + \\frac{\\Pi}{2} \\left\\{ u(1 - \\overline{c}) + \\beta w^- \\right\\} \\end{aligned}"
+  },
+  "113": {
+    "orig": "v = \\frac{\\Pi}{2} \\left\\{",
+    "latex": "v = \\frac{\\Pi}{2} \\left\\{ u(1 - \\overline{c}) + \\beta w^- \\right\\} + (1 - \\Pi) \\left\\{ u(\\hat{c}) + \\beta w^+ \\right\\} + \\frac{\\Pi}{2} \\left\\{ u(c_{\\triangle}) + \\beta v \\right\\}"
+  },
+  "114": {
+    "orig": "P(v) = \\frac{\\Pi}{2} \\lef",
+    "latex": "\\begin{aligned} P(v) = {} & \\frac{\\Pi}{2} \\left\\{ u(\\overline{c}) + \\beta w^+ \\right\\} + (1 - \\Pi) \\left\\{ u(1 - \\bar{c}) + \\beta w^- \\right\\} \\\\ & + \\frac{\\Pi}{2} \\left\\{ u(1 - c_{\\triangle}) + \\beta P(v) \\right\\} \\end{aligned}"
+  },
+  "115": {
+    "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+    "explanation": "Budget constraint in the decentralized economy: present value of consumption equals present value of endowment at Arrow–Debreu prices."
+  },
+  "116": {
+    "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+    "explanation": "Same present-value budget constraint for the type 2 household."
+  },
+  "117": {
+    "orig": "a(X') \\geq B^i(X')",
+    "explanation": "Endogenous borrowing constraint: asset holdings must not fall below the level at which default to autarky would become attractive (Alvarez–Jermann)."
+  },
+  "118": {
+    "orig": "E \\sum_{t=0}^{\\infty} \\be",
+    "latex": "E \\sum_{t=0}^{\\infty} \\beta^t u(c_t) = E \\sum_{t=0}^{\\infty} \\beta^t \\left( 4c_t - \\frac{c_t^2}{2} \\right), \\qquad \\text{with } \\beta = 0.8"
+  }
+}

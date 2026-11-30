@@ -297,6 +297,9 @@ const gap50 = computed(() => {
           label="15.2.10 — Modified golden rule"
           tag="15.2.10"
           description="Optimal capital intensity balances time preference against net marginal product"
+          purpose="Pins down the steady-state capital-labor ratio when the labor input is constant, by setting consumption growth to zero in the Euler equation (15.2.9)."
+          intuition="With X_t = L fixed, diminishing returns push f'(K̂) down as capital accumulates, and the Inada condition means the return eventually falls to β^{-1} − 1 + δ, where saving stops. Capital accumulation alone therefore cannot sustain growth. More patience (higher β) or more durable capital (lower δ) raises K̂*, a level effect only — the same logic as the Solow fixed point k* in the phase diagram, where sf(k) meets δk."
+          notation="f'(\hat{K}^*) — marginal product of capital at the steady-state capital-labor ratio; \hat{K}^* — steady-state K/X; \beta — discount factor; \delta — depreciation rate"
         />
         <EquationCard
           latex="F(K_t, X_t) = X_t f\!\left(\hat{K}_t\right), \quad \hat{K}_t \equiv \frac{K_t}{X_t}"
@@ -304,6 +307,9 @@ const gap50 = computed(() => {
           tag="15.2.2"
           description="Constant returns production function written in intensive form with technology X_t"
           :color="colors.magenta"
+          purpose="Sets up the chapter's common production structure: constant returns to scale in capital K and the labor input X, written in per-unit-of-X form."
+          intuition="Constant returns let output be scaled by X_t, so everything depends on the single ratio K̂ = K/X. Growth models then differ only in what X_t is and how it grows — fixed labor, exogenous labor-augmenting technology, human capital, or externalities. By Euler's theorem, paying each factor its marginal product exactly exhausts output."
+          notation="F(K_t, X_t) — aggregate output; K_t — physical capital; X_t — effective labor input (its meaning varies by model); f(\cdot) — intensive-form production function; \hat{K}_t — capital per unit of X, K_t/X_t"
         />
       </div>
 
@@ -461,12 +467,18 @@ const gap50 = computed(() => {
           label="AK perpetual growth"
           :highlight="true"
           description="No steady state — capital and output grow without bound"
+          purpose="Shows that with a linear technology y = Ak and a constant saving rate, capital grows at a constant rate forever, so long-run growth is endogenous."
+          intuition="Because the marginal product A never falls, each extra unit of capital adds the same output, and the gross growth factor 1 + sA − δ is constant. Policies that raise s or A change the growth rate itself, not just the level, so small differences compound exponentially — compare the diverging magenta path with the cyan Solow path in the chart. If sA < δ the economy shrinks steadily."
+          notation="k_t — capital per worker; s — saving rate; A — constant marginal (and average) product of capital; \delta — depreciation rate; \gamma — net growth rate of k (and output)"
         />
         <EquationCard
           :latex="'\\text{Solow: }\\; k_{t+1} - k_t = s k_t^\\alpha - \\delta k_t \\to 0 \\text{ as } k\\to k^*'"
           label="Solow convergence"
           :color="colors.cyan"
           description="Convergence to fixed k* — long-run growth requires exogenous TFP"
+          purpose="States the Solow law of motion for capital with Cobb-Douglas output, whose fixed point k* = (s/δ)^{1/(1−α)} is the benchmark the AK model breaks."
+          intuition="Saving sk^α has diminishing returns while depreciation δk is linear, so the gap closes as capital accumulates and growth dies out. Starting below k*, the economy grows fast at first and slows down; starting above, it shrinks. A higher saving rate raises k* (a level effect) but leaves long-run growth at zero; as α → 1 the curve approaches the AK line and convergence becomes ever slower."
+          notation="k_t — capital per worker; s — saving rate; \alpha — capital share; \delta — depreciation rate; k^* — steady-state capital"
         />
       </div>
 
@@ -477,6 +489,9 @@ const gap50 = computed(() => {
           tag="15.3.1"
           description="Exogenous growth: steady-state consumption growth 1+μ satisfies modified Euler condition"
           :color="colors.cyan"
+          purpose="Determines the balanced-growth capital-to-effective-labor ratio K̂* when labor-augmenting technology grows exogenously at rate 1+μ."
+          intuition="With X_t = A_t L growing at 1+μ, capital and consumption grow at the same rate, so K̂ and the return on capital stay constant. The return must be just high enough to make households choose consumption growth 1+μ. Higher β, lower σ, or lower δ raise K̂* and output levels, but the growth rate stays pinned at the exogenous μ."
+          notation="1+\mu — gross growth rate of labor-augmenting technology (and of consumption); \sigma — inverse intertemporal elasticity of substitution; \beta — discount factor; f'(\hat{K}^*) — marginal product of capital on the balanced growth path; \delta — depreciation rate"
         />
         <EquationCard
           latex="1 + \mu = \left[\beta(1+A)\right]^{1/\sigma}"
@@ -484,6 +499,9 @@ const gap50 = computed(() => {
           tag="15.5.9"
           description="Lucas-Uzawa two-sector model: balanced growth rate from human capital accumulation"
           :color="colors.yellow"
+          purpose="Gives the endogenous balanced growth rate of the Uzawa-Lucas model, where human capital is produced with the linear technology X_{t+1} − X_t = A(1−φ_t)X_t."
+          intuition="Equating returns on human and physical capital makes the gross return 1+A, the productivity of the human-capital sector, so the Euler equation gives (1+μ)^σ = β(1+A). Because human capital is accumulated without diminishing returns, it plays the role of the AK model's A: growth rises with patience β and sector productivity A, and falls with σ. Growth is positive when β(1+A) ≥ 1 and feasible only if it stays below 1+A."
+          notation="1+\mu — gross balanced growth rate of consumption, physical and human capital; \beta — discount factor; A — productivity of the human-capital accumulation technology (not the AK slider); \sigma — inverse intertemporal elasticity of substitution"
         />
         <EquationCard
           latex="R_{ss}\,\kappa = \Omega_{ss}(R_{ss})"
@@ -491,12 +509,18 @@ const gap50 = computed(() => {
           tag="15.6.10"
           description="Research arbitrage: invention cost κ equals discounted monopoly profit stream"
           :color="colors.magenta"
+          purpose="Determines the balanced-growth interest rate in Romer's model of research and monopolistic competition through a free-entry condition on inventing new intermediate inputs."
+          intuition="An inventor pays κ once and earns the monopoly profit Ω(R) every period forever, worth Ω(R)/R; free entry drives this value down to κ. Ω(R) is decreasing and convex in R while Rκ rises linearly, so they cross once. A larger labor force L raises profits and hence R — a scale effect — and a higher R raises growth through the Euler equation (15.6.11)."
+          notation="R_{ss} — steady-state net interest rate; \kappa — cost of inventing a new intermediate input; \Omega_{ss}(R_{ss}) — per-period monopoly profit of an input producer"
         />
         <EquationCard
           latex="\left(\frac{c_{t+1}}{c_t}\right)^{\sigma} = \beta\,(1+R_{ss})"
           label="15.6.11 — Euler (monopolistic competition)"
           tag="15.6.11"
           description="Consumption Euler equation for Romer-style R&D / monopolistic competition economy"
+          purpose="Turns the interest rate pinned down by free entry (15.6.10) into the economy's balanced growth rate of consumption and of the range of inputs."
+          intuition="Growth is positive only when 1+R_{ss} > β^{-1}; otherwise invention does not pay, the range of inputs stays fixed and the interest rate equals β^{-1}. Because inventors capture only monopoly profits, not the full social value of a new input, the laissez-faire R_{ss} — and so growth — is below the planner's, which is the room for R&D policy. As in the AK model, anything that raises the return (larger L, lower κ) raises the growth rate, not just the level."
+          notation="c_{t+1}/c_t — gross consumption growth; \sigma — inverse intertemporal elasticity of substitution; \beta — discount factor; R_{ss} — steady-state net interest rate from the free-entry condition"
         />
       </div>
 

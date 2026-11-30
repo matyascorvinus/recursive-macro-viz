@@ -31,13 +31,10 @@ const g     = ref(0.10)
 // SECTION 1: SHOOTING ALGORITHM — PHASE DIAGRAM
 // ═══════════════════════════════════════════════════════════════
 
-// Euler: c_{t+1} = c_t * [β((1-τ_k)α k_t^{α-1} + 1 - δ)]^{1/σ}
-// Resource: k_{t+1} = (1-δ)k_t + k_t^α - τ_k·α·k_t^α - c_t - g
-//   (govt collects τ_k on capital income = τ_k·r·k = τ_k·α·k^{α-1}·k = τ_k·α·k^α ... wait:
-//    r = α k^{α-1}, capital tax revenue = τ_k·r·k = τ_k·α·k^α,
-//    resource: k' = (1-δ)k + f(k) - c - g,  where f(k)=k^α and τ_k is a wedge in Euler only)
-// Standard: τ_k distorts intertemporal margin, resource constraint unchanged
-// k' = (1-δ)k + k^α - c - g
+// Book (11.2.5): capital is taxed on rentals net of a depreciation allowance,
+// so the household's gross after-tax return is 1 + (1-τ_k)(f'(k) - δ).
+// Euler: c_{t+1} = c_t * [β((1-τ_k)(α k_t^{α-1} - δ) + 1)]^{1/σ}
+// Resource: k' = (1-δ)k + k^α - c - g  (τ_k is a wedge in the Euler only)
 
 function fProd(k: number, a: number): number {
   return Math.pow(Math.max(k, 1e-9), a)
@@ -47,18 +44,20 @@ function fPrime(k: number, a: number): number {
 }
 
 // Steady state: solve simultaneously
-//   β[(1-τ_k)α k^{α-1} + 1-δ] = 1  →  (1-τ_k)α k^{α-1} = 1/β - 1 + δ
+//   (11.6.7): δ + ρ/(1-τ_k) = f'(k) = α k^{α-1},  ρ = 1/β - 1
+//   →  k* = [α(1-τ_k) / (ρ + δ(1-τ_k))]^{1/(1-α)}
 //   k^α - δk - g = c  (resource balance at steady state)
 const kSS = computed(() => {
-  const rhs = (1 / beta.value - 1 + delta.value) / ((1 - tauK.value) * alpha.value)
-  return Math.pow(rhs, 1 / (alpha.value - 1))
+  const rho = 1 / beta.value - 1
+  const omt = 1 - tauK.value
+  return Math.pow((alpha.value * omt) / (rho + delta.value * omt), 1 / (1 - alpha.value))
 })
 const cSS = computed(() => Math.max(fProd(kSS.value, alpha.value) - delta.value * kSS.value - g.value, 0.001))
 
 // System dynamics
 function stepSystem(k: number, c: number, a: number, b: number, d: number, s: number, tk: number, gv: number): [number, number] {
   const rk = fPrime(k, a)
-  const euler = Math.pow(b * ((1 - tk) * rk + 1 - d), 1 / s)
+  const euler = Math.pow(b * ((1 - tk) * (rk - d) + 1), 1 / s)
   const kp = (1 - d) * k + fProd(k, a) - c - gv
   const cp = c * euler
   return [Math.max(kp, 1e-9), Math.max(cp, 1e-9)]
@@ -285,25 +284,28 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
           description="Capital tax τ_k drives a wedge between pre-tax return and required return; shifts steady-state k*"
           :color="colors.cyan"
           purpose="Defines the required pre-tax return on capital, which includes the capital income tax τ_k and depreciation."
-          intuition="A capital tax drives a wedge between the before-tax return r and the after-tax return (1-τ_k)r. For the capital market to clear, the pre-tax return must be high enough to compensate for both tax and depreciation — reducing the equilibrium capital stock."
-          notation="η_{t+1} — user cost of capital; δ — depreciation rate; r_{t+1} — gross return on capital; τ_{k,t+1} — capital income tax rate"
+          intuition="Because the tax falls on rentals net of the depreciation allowance, the after-tax net return on capital is (1−τ_k)(η−δ), and no-arbitrage with bonds sets it equal to r. Solving gives η = δ + r/(1−τ_k): depreciation is passed through untaxed, while the net return must be grossed up by 1/(1−τ_k). A higher τ_k raises the required rental rate and so lowers the equilibrium capital stock."
+          notation="η_{t+1} — user cost of capital (gross rental rate); δ — depreciation rate; r_{t+1} — net one-period real interest rate r_{t,t+1}; τ_{k,t+1} — capital income tax rate, levied on rentals net of the depreciation allowance δk"
         />
         <EquationCard
           latex="r_{0,t} = t^{-1}(r_{0,1} + r_{1,2} + \cdots + r_{t-1,t})"
           label="11.3.2 — Term structure"
           tag="11.3.2"
           description="Long rate = average of expected short rates — the Expectations Hypothesis embedded in equilibrium prices"
+          purpose="Defines the t-period yield to maturity on a zero-coupon bond and shows that it is the average of the one-period rates along the equilibrium path."
+          intuition="Since q_t = q_0 exp(−r_{0,1}) ⋯ exp(−r_{t−1,t}), and the t-period yield is defined by q_t/q_0 = exp(−t r_{0,t}), the long rate is just the mean of the short rates over the life of the loan. In this perfect-foresight economy the expectations theory holds exactly, with no term premia. A fiscal change announced for the future, such as a later rise in g or τ_k, shifts future short rates and so tilts today's yield curve before anything real happens."
+          notation="r_{0,t} — net t-period yield at time 0 on a zero-coupon bond maturing at t; r_{s,s+1} — net one-period interest rate between s and s+1; t — maturity"
           :color="colors.yellow"
         />
       </div>
 
       <div class="eq-row">
         <EquationCard
-          :latex="'\\dfrac{c_{t+1}}{c_t} = \\Bigl[\\beta\\bigl((1-\\tau_k)\\alpha k_t^{\\alpha-1} + 1 - \\delta\\bigr)\\Bigr]^{1/\\sigma}'"
+          :latex="'\\dfrac{c_{t+1}}{c_t} = \\Bigl[\\beta\\bigl(1 + (1-\\tau_k)(\\alpha k_{t+1}^{\\alpha-1} - \\delta)\\bigr)\\Bigr]^{1/\\sigma}'"
           label="Euler with capital tax"
-          purpose="The consumption growth equation when capital income is taxed: only the after-tax return drives intertemporal substitution."
-          intuition="A capital tax at rate τ_k reduces the effective gross return from r to (1-τ_k)r + 1 - δ. Agents save less (or consume more today) when the after-tax return is lower — the tax drives a wedge in the Euler equation, distorting the saving decision."
-          notation="c_{t+1}/c_t — consumption growth; β — discount factor; τ_k — capital income tax; α — capital share; k_t — capital; δ — depreciation; σ — IES parameter"
+          purpose="The consumption growth equation when capital income is taxed as in (11.2.5): only the after-tax return net of depreciation drives intertemporal substitution."
+          intuition="The government taxes rentals net of a depreciation allowance δk, so the gross after-tax return on a unit saved is 1 + (1−τ_k)(f′(k) − δ). A lower after-tax return makes households save less and consume more today — the tax drives a wedge in the Euler equation. (The simulation evaluates the return at the current k_t, a one-period-timing simplification of the shooting system.)"
+          notation="c_{t+1}/c_t — consumption growth; β — discount factor; τ_k — capital income tax on rentals net of depreciation; α — capital share; k_{t+1} — capital; δ — depreciation; σ — CRRA coefficient (1/σ is the IES)"
         />
         <EquationCard
           :latex="'k_{t+1} = (1-\\delta)k_t + k_t^\\alpha - c_t - g'"
@@ -314,11 +316,15 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
           notation="k_{t+1} — next-period capital; δ — depreciation; k_t — current capital; α — capital share; c_t — private consumption; g — government spending"
         />
         <EquationCard
-          :latex="'k^* = \\Bigl[\\tfrac{(1-\\tau_k)\\alpha}{1/\\beta - 1 + \\delta}\\Bigr]^{1/(1-\\alpha)}'"
-          label="Steady-state capital"
+          :latex="'\\delta + \\dfrac{\\rho}{1-\\tau_k} = \\alpha k^{*\\,\\alpha-1} \\;\\Rightarrow\\; k^* = \\Bigl[\\tfrac{\\alpha(1-\\tau_k)}{\\rho + \\delta(1-\\tau_k)}\\Bigr]^{1/(1-\\alpha)}'"
+          label="11.6.7 — Steady-state capital"
+          tag="11.6.7"
           :highlight="true"
           :color="colors.yellow"
           description="Higher τ_k → lower k*"
+          purpose="Book steady state (11.6.7) with Cobb-Douglas f(k) = k^α: setting c_{t+1} = c_t forces the after-tax net return (1 − τ_k)(f′(k) − δ) to equal the rate of time preference ρ."
+          intuition="Households hold capital in a steady state only if the after-tax return net of depreciation equals ρ = 1/β − 1. Because depreciation is deductible, the tax grosses up only ρ, not δ: f′(k) = δ + ρ/(1 − τ_k). A higher τ_k raises the required marginal product and so lowers k*, but by less than if gross rentals were taxed. Neither σ nor g enters: with inelastic labour, government spending crowds out consumption in the steady state, not capital."
+          notation="k^* — steady-state capital; \rho — rate of time preference, 1/β − 1; \tau_k — capital income tax on rentals net of depreciation; \alpha — capital share; \beta — discount factor; \delta — depreciation rate"
         />
       </div>
 
@@ -342,9 +348,9 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
             <div class="stat-val" :style="{ color: colors.cyan }">{{ cSS.toFixed(4) }}</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Net return (1-τ_k)·αk^{α-1}</div>
+            <div class="stat-label">After-tax net return (1-τ_k)(αk^{α-1}-δ) = ρ</div>
             <div class="stat-val" :style="{ color: colors.yellow }">
-              {{ ((1 - tauK) * alpha * Math.pow(Math.max(kSS, 0.001), alpha - 1)).toFixed(4) }}
+              {{ ((1 - tauK) * (alpha * Math.pow(Math.max(kSS, 0.001), alpha - 1) - delta)).toFixed(4) }}
             </div>
           </div>
           <div class="stat-card">
@@ -436,19 +442,25 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
       <p class="section-desc">
         Zero-coupon bond yields y<sub>n</sub> = −log(q<sub>n</sub>)/n depend on expected consumption
         growth paths. Under Markov fiscal shocks (high-g recession vs low-g boom),
-        the yield curve tilts differently: higher government spending today → lower consumption → higher marginal utility → higher bond prices (lower yields).
+        the yield curve tilts differently: higher government spending today → lower consumption today → consumption expected to recover → the ratio (c<sub>t</sub>/c<sub>t+1</sub>)<sup>σ</sup> falls → lower bond prices (higher short yields).
       </p>
 
       <div class="eq-row">
         <EquationCard
           :latex="'q_n(s) = \\beta \\sum_{s\'} P(s\'|s)\\left(\\frac{c(s)}{c(s\')}\\right)^\\sigma q_{n-1}(s\')'"
           label="Recursive bond pricing"
+          purpose="Prices an n-period zero-coupon bond by backward induction: today it is a claim to an (n−1)-period bond next period, valued with the stochastic discount factor."
+          intuition="With CRRA utility the one-period discount factor is β(c(s')/c(s))^{−σ}, starting from q_0 = 1. In the high-g state consumption is temporarily low and is expected to recover, so (c(s)/c(s'))^σ < 1, bond prices are low, and short yields are high. As the Markov state is expected to revert, the high-g curve slopes down and the low-g curve slopes up. A larger σ makes households less willing to substitute over time, which magnifies the gap between the two curves."
+          notation="q_n(s) — price in state s of one unit of consumption delivered n periods ahead; \beta — discount factor; P(s'|s) — transition probability of the fiscal state; c(s) — consumption in state s; \sigma — CRRA coefficient; q_{n-1}(s') — next-period price of the remaining (n−1)-period bond"
         />
         <EquationCard
           :latex="'y_n = -\\dfrac{\\log q_n}{n}'"
           label="Zero-coupon yield"
           :highlight="true"
           :color="colors.accent"
+          purpose="Converts the n-period bond price into a per-period continuously compounded yield, the quantity plotted on the yield curve."
+          intuition="Since q_n = exp(−n y_n), the yield is the average per-period discount rate, the stochastic counterpart of the averaging formula (11.3.2). Short maturities reflect the current fiscal state. At long maturities the Markov chain forgets where it started, so both curves converge to the same long rate, which here is −log β because consumption has no trend."
+          notation="y_n — n-period zero-coupon yield; q_n — price of an n-period zero-coupon bond; n — maturity in periods"
         />
       </div>
 

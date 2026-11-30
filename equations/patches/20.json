@@ -1,0 +1,414 @@
+{
+ "0": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Preferences of the representative household in the Lucas-Stokey economy: expected discounted utility of consumption and leisure, summed over all histories of the Markov government-spending state.",
+  "page": "896"
+ },
+ "1": {
+  "orig": "c_t(s^t) + g_t(s_t) = n_t",
+  "explanation": "Feasibility with linear technology: one unit of labor produces one unit of output, which is split between private consumption and exogenous government purchases.",
+  "page": "896"
+ },
+ "2": {
+  "orig": "y_t = \\begin{bmatrix} z_t",
+  "hide": true
+ },
+ "3": {
+  "orig": "\\begin{bmatrix} I & 0 \\\\ ",
+  "hide": true
+ },
+ "4": {
+  "orig": "\\begin{bmatrix} z_{t+1} \\",
+  "hide": true
+ },
+ "5": {
+  "orig": "x_t = \\phi_0 z_t + \\phi_1",
+  "hide": true
+ },
+ "6": {
+  "orig": "x_t = -\\phi_{22}^{-1} \\ph",
+  "hide": true
+ },
+ "7": {
+  "orig": "\\vec{a}_t = [a_t, a_{t+1}",
+  "hide": true
+ },
+ "8": {
+  "orig": "\\Omega(y_0) = \\{(\\tilde{y",
+  "hide": true
+ },
+ "9": {
+  "orig": "v(y_0) = \\max_{(\\tilde{y}",
+  "hide": true
+ },
+ "10": {
+  "orig": "w(z_0) = \\max_{z_0} v(y_0",
+  "hide": true
+ },
+ "11": {
+  "orig": "\\Omega(y_0) = \\{ (\\vec{y}",
+  "hide": true
+ },
+ "12": {
+  "orig": "v(y) = \\max_{u,\\, y^*} \\{",
+  "hide": true
+ },
+ "13": {
+  "orig": "y^* = Ay + Bu",
+  "hide": true
+ },
+ "14": {
+  "orig": "-y^\\prime P y = \\max_{u,\\",
+  "hide": true
+ },
+ "15": {
+  "orig": "P = R + \\beta A^\\prime P ",
+  "hide": true
+ },
+ "16": {
+  "orig": "u_0 = -F y_0",
+  "hide": true
+ },
+ "17": {
+  "orig": "u_0 = -F y_0",
+  "hide": true
+ },
+ "18": {
+  "orig": "F = \\beta(Q + \\beta B^\\pr",
+  "hide": true
+ },
+ "19": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "hide": true
+ },
+ "20": {
+  "orig": "i_t = E_t \\beta_{t+1} - c",
+  "hide": true
+ },
+ "21": {
+  "orig": "\\tilde{I}_t = \\bar{q}_{t+",
+  "hide": true
+ },
+ "22": {
+  "orig": "q_{t+1} = \\lambda q_t + k",
+  "hide": true
+ },
+ "23": {
+  "orig": "\\phi_{t+1} = \\lambda q_t ",
+  "hide": true
+ },
+ "24": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "hide": true
+ },
+ "25": {
+  "orig": "\\begin{bmatrix} 1 & 0 & 0",
+  "hide": true
+ },
+ "26": {
+  "orig": "y_{t+1} = A y_t + B u_t",
+  "hide": true
+ },
+ "27": {
+  "orig": "\\max_{\\{u_t\\}} -\\sum_{t=0",
+  "hide": true
+ },
+ "28": {
+  "orig": "\\max_{\\{u_t\\}} \\sum_{t=0}",
+  "hide": true
+ },
+ "29": {
+  "orig": "Q = \\frac{c}{2}",
+  "hide": true
+ },
+ "30": {
+  "orig": "y_0' = \\begin{bmatrix} 1 ",
+  "hide": true
+ },
+ "31": {
+  "orig": "\\max_{\\{i_t, p_{t+1}, Q_t",
+  "hide": true
+ },
+ "32": {
+  "orig": "(1 + \\rho(s))(1 - u_l(s))",
+  "explanation": "With quasi-linear utility and nonnegative transfers, the labor first-order condition. As μ(s) = −βV_x converges to zero, u_ℓ → 1 = u_c, so the labor tax rate converges to zero."
+ },
+ "add": [
+  {
+   "after": 1,
+   "tag": "20.2.3",
+   "page": "897",
+   "section": "Section 20.2: The Lucas-Stokey economy",
+   "latex": "g_t(s_t) = \\tau_t^n(s^t) n_t(s^t) + \\sum_{s_{t+1}} p_{t+1}(s_{t+1}|s^t) b_{t+1}(s_{t+1}|s^t) - b_t(s_t|s^{t-1})",
+   "explanation": "Government budget constraint with complete markets: purchases are financed by labor-tax revenue plus sales of new Arrow securities, net of the state-contingent debt b_t falling due today."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.4",
+   "page": "897",
+   "section": "Section 20.2: The Lucas-Stokey economy",
+   "latex": "c_t(s^t) + \\sum_{s_{t+1}} p_{t+1}(s_{t+1}|s^t) b_{t+1}(s_{t+1}|s^t) = \\left[1 - \\tau_t^n(s^t)\\right] n_t(s^t) + b_t(s_t|s^{t-1})",
+   "explanation": "Household budget constraint: consumption plus purchases of one-period Arrow securities equal after-tax labor income (wage pinned to one) plus the payoff of government debt held from last period."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.5",
+   "page": "897",
+   "section": "Section 20.2: The Lucas-Stokey economy",
+   "latex": "1 - \\tau_t^n(s^t) = \\frac{u_\\ell(s^t)}{u_c(s^t)}",
+   "explanation": "Household labor-leisure condition: the after-tax wage equals the marginal rate of substitution of leisure for consumption, so the tax rate is read off the allocation."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.6",
+   "page": "897",
+   "section": "Section 20.2: The Lucas-Stokey economy",
+   "latex": "p_{t+1}(s_{t+1}|s^t) = \\beta \\Pi(s_{t+1}|s_t) \\frac{u_c(s^{t+1})}{u_c(s^t)}",
+   "explanation": "Arrow security pricing: the price of a claim paying in state s_{t+1} is the discounted transition probability times the ratio of marginal utilities of consumption tomorrow to today."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.7",
+   "page": "897",
+   "section": "Section 20.2: The Lucas-Stokey economy",
+   "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t) \\left[ u_c(s^t) c_t(s^t) - u_\\ell(s^t) n_t(s^t) \\right] - u_c(s^0) b_0 = 0",
+   "explanation": "The single implementability condition (16.12.2): substituting household optimality into the budget constraints leaves one present-value restriction that any Ramsey allocation must satisfy given initial debt b₀."
+  },
+  {
+   "after": 1,
+   "tag": "",
+   "page": "898",
+   "section": "Section 20.2.1: Finding the state is an art",
+   "latex": "x_t(s^t) \\equiv u_c(s^t) b_t(s_t|s^{t-1})"
+  },
+  {
+   "after": 1,
+   "tag": "20.2.8",
+   "page": "898",
+   "section": "Section 20.2.1: Finding the state is an art",
+   "latex": "x_t(s^t) = u_c(s^t)\\left[n_t(s^t) - g_t(s_t)\\right] - u_\\ell(s^t) n_t(s^t) + \\beta \\sum_{s_{t+1} \\in \\mathcal{S}} \\Pi(s_{t+1}|s_t) x_{t+1}(s^{t+1})",
+   "explanation": "Recursion for marginal-utility-scaled debt x_t = u_c b_t. Like an asset price it looks forward-looking, but continuation Ramsey planners treat it as an inherited state they are obliged to deliver."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.9",
+   "page": "899",
+   "section": "Section 20.2.4: Subproblem 1: Continuation Ramsey problem",
+   "latex": "V(x, s) = \\max_{n, \\{x'(s')\\}} \\left\\{ u(n - g(s), 1 - n) + \\beta \\sum_{s' \\in \\mathcal{S}} \\Pi(s'|s) V(x'(s'), s') \\right\\}",
+   "explanation": "Bellman equation of a time t ≥ 1 continuation Ramsey planner with state (x, s): choose labor today and a promised scaled debt x′(s′) for every state tomorrow."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.10",
+   "page": "899",
+   "section": "Section 20.2.4: Subproblem 1: Continuation Ramsey problem",
+   "latex": "x = u_c\\left[n - g(s)\\right] - u_\\ell n + \\beta \\sum_{s' \\in \\mathcal{S}} \\Pi(s'|s) x'(s')",
+   "explanation": "Implementability constraint for the continuation planner: the inherited scaled debt x must be delivered by today's primary surplus in utility units plus the expected value of promised continuation debts."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.11",
+   "page": "900",
+   "section": "Section 20.2.4: Subproblem 1: Continuation Ramsey problem",
+   "latex": "\\begin{aligned} n_t &= f(x_t, s_t), \\quad t \\geq 1 \\\\ x_{t+1}(s_{t+1}) &= h(s_{t+1}; x_t, s_t), \\quad s_{t+1} \\in \\mathcal{S},\\ t \\geq 1 \\end{aligned}",
+   "explanation": "The S+1 time-invariant policy functions solving (20.2.9): labor and next period's state-contingent scaled debt depend only on the current state (x_t, s_t)."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.12",
+   "page": "900",
+   "section": "Section 20.2.5: Subproblem 2: Ramsey problem",
+   "latex": "W(b_0, s_0) = \\max_{n_0, \\{x'(s_1)\\}} u(n_0 - g_0, 1 - n_0) + \\beta \\sum_{s_1 \\in \\mathcal{S}} \\Pi(s_1|s_0) V(x'(s_1), s_1)",
+   "explanation": "Bellman equation of the time 0 Ramsey planner, whose state is initial debt b₀ rather than scaled debt x₀; continuation values come from the continuation planner's V."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.13",
+   "page": "900",
+   "section": "Section 20.2.5: Subproblem 2: Ramsey problem",
+   "latex": "u_c b_0 = u_c\\left[n_0 - g_0\\right] - u_\\ell n_0 + \\beta \\sum_{s_1 \\in \\mathcal{S}} \\Pi(s_1|s_0) x'(s_1)",
+   "explanation": "Time 0 implementability constraint. Because u_c multiplies the given b₀, the time 0 planner can change the real value of initial debt through its allocation choice."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.14",
+   "page": "900",
+   "section": "Section 20.2.5: Subproblem 2: Ramsey problem",
+   "latex": "\\begin{aligned} n_0 &= f_0(b_0, s_0) \\\\ x_1(s_1) &= h_0(s_1; b_0, s_0) \\end{aligned}",
+   "explanation": "Time 0 policy functions, which depend on (b₀, s₀) rather than (x, s). These distinct state variables let a time-inconsistent Ramsey plan be represented and computed recursively."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.15",
+   "page": "901",
+   "section": "Section 20.2.6: First-order conditions",
+   "latex": "\\beta \\Pi(s'|s) V_x(x'(s'), s') - \\beta \\Pi(s'|s) \\Phi_1 = 0",
+   "explanation": "First-order condition of the continuation planner for each promised x′(s′), with Φ₁ the multiplier on implementability constraint (20.2.10)."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.16",
+   "page": "901",
+   "section": "Section 20.2.6: First-order conditions",
+   "latex": "(1 + \\Phi_1)(u_c - u_\\ell) + \\Phi_1\\left[n(u_{\\ell\\ell} - u_{\\ell c}) + (n - g(s))(u_{cc} - u_{c\\ell})\\right] = 0",
+   "explanation": "First-order condition for labor at t ≥ 1. Given Φ₁ it is one equation determining n as a function of s, or of g(s) alone."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.17",
+   "page": "901",
+   "section": "Section 20.2.6: First-order conditions",
+   "latex": "V_x(x'(s'), s') = V_x(x, s) = \\Phi_1",
+   "explanation": "Combining (20.2.15) with the envelope condition: the marginal value of scaled debt is equalized across today and every state tomorrow."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.18",
+   "page": "901",
+   "section": "Section 20.2.6: First-order conditions",
+   "latex": "V_x(x'(s_1), s_1) = \\Phi_0",
+   "explanation": "Time 0 first-order condition for each promised x′(s₁), with Φ₀ the multiplier on the time 0 implementability constraint (20.2.13)."
+  },
+  {
+   "after": 1,
+   "tag": "20.2.19",
+   "page": "901",
+   "section": "Section 20.2.6: First-order conditions",
+   "latex": "(1 + \\Phi_0)(u_c - u_\\ell) + \\Phi_0\\left[n_0(u_{\\ell\\ell} - u_{\\ell c}) + (n_0 - g(s_0))(u_{cc} - u_{c\\ell})\\right] - \\Phi_0(u_{cc} - u_{c\\ell}) b_0 = 0",
+   "explanation": "Time 0 labor condition. The extra term in b₀ captures the incentive to manipulate Arrow-Debreu prices to change u_c(s₀)b₀; it vanishes if b₀ = 0, utility is quasi-linear, or Φ₀ = 0."
+  },
+  {
+   "after": 1,
+   "tag": "",
+   "page": "902",
+   "section": "Section 20.2.7: State variable degeneracy",
+   "latex": "\\Phi_0 = \\Phi_1"
+  },
+  {
+   "after": 1,
+   "tag": "20.2.20",
+   "page": "902",
+   "section": "Section 20.2.7: State variable degeneracy",
+   "latex": "V_x(x_t, s_t) = \\Phi_0",
+   "explanation": "The marginal value of scaled debt is constant at Φ₀ for all t ≥ 1. With V concave in x, x_t becomes a time-invariant function of s_t: state-variable degeneracy."
+  },
+  {
+   "after": 1,
+   "tag": "",
+   "page": "904",
+   "section": "Section 20.3.1: Recasting state variables",
+   "latex": "\\tau_t^n(s^t) n_t(s^t) - T_t(s^t) + b_{t+1}(s^t)/R_t(s^t) = g_t(s_t) + b_t(s^{t-1})"
+  },
+  {
+   "after": 1,
+   "tag": "20.3.1",
+   "page": "904",
+   "section": "Section 20.3.1: Recasting state variables",
+   "latex": "b_t(s^{t-1}) + \\left(1 - \\tau_t^n(s^t)\\right) n_t(s^t) = c_t(s^t) + b_{t+1}(s^t)/R_t(s^t)",
+   "explanation": "AMSS household budget constraint with zero transfers: only a one-period risk-free bond is traded, so debt b_{t+1} chosen at history s^t pays the same in every state next period."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.2",
+   "page": "904",
+   "section": "Section 20.3.1: Recasting state variables",
+   "latex": "b_t(s^{t-1}) + \\frac{u_\\ell(s^t)}{u_c(s^t)} n_t(s^t) = c_t(s^t) + \\frac{\\beta\\left[E_t u_c(s^{t+1})\\right] b_{t+1}(s^t)}{u_c(s^t)}",
+   "explanation": "The budget constraint after using the household's Euler equation and labor condition to eliminate the risk-free rate R_t and the labor tax rate."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.3",
+   "page": "904",
+   "section": "Section 20.3.1: Recasting state variables",
+   "latex": "u_c(s^t) b_t(s^{t-1}) + u_\\ell(s^t) n_t(s^t) = u_c(s^t) c_t(s^t) + \\beta\\left[E_t u_c(s^{t+1})\\right] b_{t+1}(s^t)",
+   "explanation": "Equation (20.3.2) multiplied through by u_c(s^t), expressing the budget constraint in units of time t marginal utility."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.4",
+   "page": "904",
+   "section": "Section 20.3.1: Recasting state variables",
+   "latex": "x_t(s^t) \\equiv \\beta b_{t+1}(s^t) E_t u_c(s^{t+1}) = u_c(s^t) \\frac{b_{t+1}(s^t)}{R_t(s^t)}",
+   "explanation": "New state variable for the AMSS recursion: the marginal-utility value of the risk-free debt issued at history s^t, which is known at t, unlike Lucas-Stokey scaled debt."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.5",
+   "page": "904",
+   "section": "Section 20.3.1: Recasting state variables",
+   "latex": "\\frac{u_c(s^t) x_{t-1}(s^{t-1})}{\\beta E_{t-1} u_c(s^t)} = u_c(s^t) c_t(s^t) - u_\\ell(s^t) n_t(s^t) + x_t(s^t)",
+   "explanation": "Household budget constraint at t ≥ 1 rewritten in terms of x: the left side is the utility value of maturing risk-free debt, which depends on realized u_c relative to its expectation."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.6",
+   "page": "905",
+   "section": "Section 20.3.2: Measurability constraints",
+   "latex": "b_t(s^{t-1}) = c_t(s^t) - \\frac{u_\\ell(s^t)}{u_c(s^t)} n_t(s^t) + \\frac{\\beta\\left[E_t u_c(s^{t+1})\\right] b_{t+1}(s^t)}{u_c(s^t)}",
+   "explanation": "Measurability constraints: each term on the right depends on s^t, but their sum must equal debt b_t fixed at s^{t−1}. These restrictions are what AMSS adds to the single Lucas-Stokey implementability condition."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.7",
+   "page": "905",
+   "section": "Section 20.3.3: Bellman equations",
+   "latex": "V(x_-, s_-) = \\max_{\\{n(s), x(s)\\}} \\sum_s \\Pi(s|s_-)\\left[u(n(s) - g(s), 1 - n(s)) + \\beta V(x(s), s)\\right]",
+   "explanation": "Ex ante Bellman equation of a t ≥ 1 continuation Ramsey planner in AMSS: given last period's (x₋, s₋), it chooses labor and new scaled debt for every possible current state s."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.8",
+   "page": "905",
+   "section": "Section 20.3.3: Bellman equations",
+   "latex": "\\frac{u_c(s) x_-}{\\beta \\sum_{\\tilde{s}} \\Pi(\\tilde{s}|s_-) u_c(\\tilde{s})} = u_c(s)(n(s) - g(s)) - u_\\ell(s) n(s) + x(s)",
+   "explanation": "One implementability constraint per state s: the utility value of maturing risk-free debt must be covered by the current surplus in utility units plus newly issued scaled debt x(s)."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.9",
+   "page": "906",
+   "section": "Section 20.3.3: Bellman equations",
+   "latex": "W(b_0, s_0) = \\max_{n_0, x_0} u(n_0 - g_0, 1 - n_0) + \\beta V(x_0, s_0)",
+   "explanation": "Bellman equation of the time 0 Ramsey planner, which takes (b₀, s₀) as given and chooses labor n₀ and the initial scaled debt x₀ handed to its successor."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.10",
+   "page": "906",
+   "section": "Section 20.3.3: Bellman equations",
+   "latex": "u_c(s_0) b_0 = u_c(s_0)(n_0 - g_0) - u_\\ell(s_0) n_0 + x_0",
+   "explanation": "Time 0 implementability constraint: the utility value of initial debt b₀ equals the time 0 surplus in utility units plus the scaled value x₀ of newly issued risk-free debt."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.11",
+   "page": "906",
+   "section": "Section 20.3.4: Martingale replaces state-variable degeneracy",
+   "latex": "\\beta V_x(x(s), s) = -\\mu(s)",
+   "explanation": "First-order condition for x(s): the discounted marginal value of scaled debt in state s equals minus the multiplier μ(s) on that state's implementability constraint (20.3.8)."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.12",
+   "page": "906",
+   "section": "Section 20.3.4: Martingale replaces state-variable degeneracy",
+   "latex": "V_x(x_-, s_-) = -\\sum_s \\Pi(s|s_-) \\mu(s) \\frac{u_c(s)}{\\beta \\sum_{\\tilde{s}} \\Pi(\\tilde{s}|s_-) u_c(\\tilde{s})}",
+   "explanation": "Envelope condition for Bellman equation (20.3.7): the marginal value of inherited debt averages the state multipliers, weighted by realized relative marginal utility."
+  },
+  {
+   "after": 1,
+   "tag": "20.3.13",
+   "page": "906",
+   "section": "Section 20.3.4: Martingale replaces state-variable degeneracy",
+   "latex": "V_x(x_-, s_-) = \\sum_s \\left(\\Pi(s|s_-) \\frac{u_c(s)}{\\sum_{\\tilde{s}} \\Pi(\\tilde{s}|s_-) u_c(\\tilde{s})}\\right) V_x(x(s), s)",
+   "explanation": "V_x is a risk-adjusted martingale under twisted probabilities Π̌. Because it drifts over time rather than staying constant, AMSS has no state-variable degeneracy: both x and s are needed."
+  },
+  {
+   "after": 1,
+   "tag": "",
+   "page": "906",
+   "section": "Section 20.3.4: Martingale replaces state-variable degeneracy",
+   "latex": "\\check{\\Pi}(s|s_-) \\equiv \\Pi(s|s_-) \\frac{u_c(s)}{\\sum_{\\tilde{s}} \\Pi(\\tilde{s}|s_-) u_c(\\tilde{s})}"
+  }
+ ]
+}

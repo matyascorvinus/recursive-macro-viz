@@ -1,0 +1,237 @@
+{
+ "6": {
+  "orig": "y_{t+1} = h(y_t, Y_t)",
+  "explanation": "The firm's optimal policy: next period's output depends on its own output and on the market-wide output it takes as given."
+ },
+ "7": {
+  "orig": "Y_{t+1} = nh(Y_t/n, Y_t)",
+  "explanation": "Actual law of motion of industry output when all n identical firms follow the policy h. Rational expectations requires it to match the perceived law H."
+ },
+ "8": {
+  "orig": "S_t = S(Y_t, Y_{t+1}) = \\",
+  "explanation": "Consumer plus producer surplus in the planning problem: the area under the demand curve minus quadratic adjustment costs."
+ },
+ "9": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Planner's objective: the discounted sum of surplus, whose solution coincides with the competitive equilibrium."
+ },
+ "10": {
+  "orig": "V(Y) = \\max_{Y'} \\left\\{ ",
+  "explanation": "Bellman equation of the planner choosing next period's industry output, with the demand curve integrated into a quadratic surplus."
+ },
+ "11": {
+  "orig": "-d(Y' - Y) + \\beta V'(Y')",
+  "explanation": "Planner's first-order condition: the marginal adjustment cost of raising output equals the discounted marginal value of extra output next period."
+ },
+ "12": {
+  "orig": "V'(Y) = \\beta A_1 - A_1 Y",
+  "latex": "V'(Y) = A_0 - A_1 Y + d(Y' - Y)",
+  "explanation": "Benveniste-Scheinkman envelope condition: the marginal value of output equals price A_0 − A_1Y plus the saving in adjustment costs."
+ },
+ "13": {
+  "orig": "\\beta A_0 + dY_t - [\\beta",
+  "latex": "\\beta A_0 + dY_t - [\\beta A_1 + d(1 + \\beta)] Y_{t+1} + d\\beta Y_{t+2} = 0",
+  "explanation": "Second-order Euler equation for industry output from the planning problem. It matches the competitive firm's Euler equation, so the planning solution is an equilibrium."
+ },
+ "14": {
+  "orig": "v(x, X, Z) = \\max_u \\{ R(",
+  "explanation": "Bellman equation of a representative agent in a recursive competitive equilibrium: individual state x, aggregate state X, and exogenous state Z (the 'big K, little k' device)."
+ },
+ "15": {
+  "orig": "x' = g(x, X, Z, u)",
+  "explanation": "Law of motion of the individual state, depending on the agent's own control."
+ },
+ "16": {
+  "orig": "X' = G(X, Z)",
+  "explanation": "Perceived law of motion of the aggregate state, which the agent takes as given."
+ },
+ "17": {
+  "orig": "Z' = \\zeta(Z)",
+  "explanation": "Exogenous law of motion for the state Z."
+ },
+ "18": {
+  "orig": "u = h(x, X, Z)",
+  "explanation": "The agent's optimal decision rule, a function of individual, aggregate and exogenous states."
+ },
+ "19": {
+  "orig": "X' = G_A(X, Z)",
+  "explanation": "Actual law of motion of the aggregate state obtained by imposing x = X on the agent's choices. Equilibrium requires it to equal the perceived law G."
+ },
+ "21": {
+  "orig": "\\begin{aligned} \\theta_{t",
+  "latex": "\\begin{aligned} \\theta_{t+1} &= \\rho \\theta_t + \\sigma_\\theta \\epsilon_{t+1} \\\\ N_{t+1} &= \\delta N_t + n_{t-3} \\end{aligned}",
+  "explanation": "Laws of motion for the schooling model: a persistent productivity shock θ, and a stock of workers that depreciates at rate δ and receives entrants after a four-period time to build."
+ },
+ "22": {
+  "orig": "\\bar{X}_{t+1} = \\left( \\b",
+  "latex": "\\tilde{X}_{t+1} = \\left( \\tilde{A} - \\tilde{B}\\tilde{F} \\right) \\tilde{X}_t + \\tilde{C} \\epsilon_{t+1}",
+  "explanation": "Closed-loop law of motion for the planner's problem written with an expanded state that includes lagged entrants, so shadow wages are linear in the state."
+ },
+ "23": {
+  "orig": "w_t = f_1 - f_2 N_t + \\th",
+  "explanation": "Firm's first-order condition: the wage equals the marginal product of labor, which acts as an inverse demand curve for the stock of workers."
+ },
+ "24": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Household's objective: expected discounted wage income on the labor stock minus quadratic costs of sending entrants to school."
+ },
+ "25": {
+  "orig": "N_{t+j} = \\delta^{j-3} N_",
+  "latex": "N_{t+j} = \\delta^{j-3} N_{t+1} + \\delta^{j-4} n_t + \\delta^{j-3} n_{t+1} + \\ldots \\delta n_{t+j-5} + n_{t+j-4}",
+  "explanation": "Expresses the future labor stock as a weighted sum of past entrants, used to compute how an extra entrant today raises future labor income."
+ },
+ "26": {
+  "orig": "\\frac{\\partial \\sum_{j=0}",
+  "latex": "\\frac{\\partial \\sum_{j=0}^{\\infty} \\beta^j w_{t+j} N_{t+j}}{\\partial n_t} = \\beta^4 \\sum_{j=0}^{\\infty} (\\beta \\delta)^j w_{t+j+4}",
+  "explanation": "Marginal value of one more entrant: discounted wages from four periods ahead onward, with weights decaying at βδ as workers depreciate."
+ },
+ "27": {
+  "orig": "n_t = d^{-1} E_t \\beta^3 ",
+  "latex": "n_t = d^{-1} E_t \\beta^4 \\sum_{j=0}^{\\infty} (\\beta \\delta)^j w_{t+j+4}, \\quad t \\geq 0",
+  "explanation": "Supply curve for new entrants: schooling responds linearly to the expected present value of wages beginning four periods ahead."
+ },
+ "29": {
+  "orig": "Y_t = f_0 + f_1 \\begin{bm",
+  "latex": "Y_t = f_0 + f_1 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix} - \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix}' f_2 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix}",
+  "explanation": "Production function with skilled and unskilled labor stocks entering through a linear term and a quadratic form."
+ },
+ "30": {
+  "orig": "\\begin{aligned} U_{t+1} &",
+  "explanation": "Time-to-build laws of motion: skilled labor takes longer to produce than unskilled labor, and both stocks depreciate."
+ },
+ "31": {
+  "orig": "n_{Ut} + n_{St} = n_t",
+  "explanation": "Each period's flow of new entrants is divided between the two occupations."
+ },
+ "32": {
+  "orig": "n_{t+1} = \\mu_n (1 - \\rho",
+  "explanation": "Exogenous flow of new entrants into the labor market follows a first-order autoregression with mean μ_n."
+ },
+ "33": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "latex": "E_0 \\sum_{t=0}^{\\infty} \\beta^t \\left\\{ f_0 + f_1 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix} - .5 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix}' f_2 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix} - \\frac{e}{2} n_{St}^2 \\right\\}",
+  "explanation": "Planner's objective for the occupational choice model: expected discounted output minus a quadratic cost of training unskilled workers."
+ },
+ "34": {
+  "orig": "X_{t+1} = (A - BF) X_t + ",
+  "explanation": "Closed-loop law of motion of the state under the planner's optimal linear rule."
+ },
+ "35": {
+  "orig": "\\begin{bmatrix} w_{Ut} \\\\",
+  "latex": "\\begin{bmatrix} \\tilde{w}_{Ut} \\\\ \\tilde{w}_{St} \\end{bmatrix} = f_1 - f_2 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix} \\equiv \\begin{bmatrix} S_U \\\\ S_S \\end{bmatrix} X_t",
+  "explanation": "Shadow wages of the two skills are their marginal products, linear in the state vector."
+ },
+ "36": {
+  "orig": "E_0 \\beta \\sum_{j=1}^{\\in",
+  "latex": "E_t \\beta \\sum_{j=1}^{\\infty} (\\beta \\delta_U)^{j-1} \\tilde{w}_{U,t+j} = \\beta S_U \\left( I - (A - BF) \\beta \\delta_U \\right)^{-1} (A - BF) X_t"
+ },
+ "37": {
+  "orig": "E_0 \\beta^3 \\sum_{j=3}^{\\",
+  "latex": "E_t \\beta^3 \\sum_{j=3}^{\\infty} (\\beta \\delta_S)^{j-3} \\tilde{w}_{S,t+j} = \\beta^3 S_S \\left( I - (A - BF) \\beta \\delta_S \\right)^{-1} (A - BF)^3 X_t"
+ },
+ "38": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "latex": "E_0 \\sum_{t=0}^{\\infty} \\beta^t \\left\\{ f_0 + f_1 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix} - .5 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix}' f_2 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix} - w_{Ut} U_t - w_{St} S_t \\right\\}",
+  "explanation": "Objective of the representative firm in the decentralized economy: output net of the wage bill for both skills."
+ },
+ "39": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Representative family's objective: wage income from both skill stocks minus the training cost of unskilled entrants."
+ },
+ "40": {
+  "orig": "\\begin{bmatrix} w_{Ut} \\\\",
+  "explanation": "Perceived law for wages: the family takes wages as linear in a state vector, consistent with the planner's shadow wages."
+ },
+ "41": {
+  "orig": "\\beta E_t \\sum_{j=1}^{\\in",
+  "latex": "\\beta E_t \\sum_{j=1}^{\\infty} (\\beta \\delta_U)^j w_{U,t+j} = E_t \\beta^3 \\sum_{j=3}^{\\infty} (\\beta \\delta_S)^{j-3} w_{S,t+j}",
+  "explanation": "Indifference condition for occupational choice: the present value of wages from entering the skilled occupation equals that from the unskilled one, net of differing training lags."
+ },
+ "42": {
+  "orig": "R_{it} = p_t y_{it} - .5d",
+  "explanation": "Per-period profit of duopolist i: revenue minus a quadratic cost of adjusting output."
+ },
+ "43": {
+  "orig": "p_t = A_0 - A_1 (y_{1t} +",
+  "explanation": "Linear inverse demand curve facing the two duopolists, depending on their total output."
+ },
+ "44": {
+  "orig": "R_{it} = A_0 y_{it} - A_1",
+  "explanation": "Profit of duopolist i after substituting the demand curve, which shows how each firm's payoff depends on its rival's output."
+ },
+ "45": {
+  "orig": "v_i(y_{it}, y_{-i,t}) = \\",
+  "explanation": "Bellman equation of firm i, taking as given the decision rule of its rival."
+ },
+ "46": {
+  "orig": "y_{-i,t+1} = f_{-i}(y_{-i",
+  "explanation": "Perceived decision rule of the rival firm, which firm i takes as given when solving its own problem."
+ },
+ "47": {
+  "orig": "v_i^{j+1}(y_{it}, y_{-i,t",
+  "explanation": "Iteration on the pair of Bellman equations used to compute a Markov perfect equilibrium."
+ },
+ "48": {
+  "orig": "y_{-i,t+1} = f_{-i}^j(y_{",
+  "latex": "y_{-i,t+1} = f_{-i}^j(y_{-i,t}, y_{it})",
+  "explanation": "During the iteration, each firm's maximization takes the rival's current policy iterate as given."
+ },
+ "49": {
+  "orig": "x_{t+1} = A_t x_t + B_{1t",
+  "explanation": "Linear law of motion of a two-player dynamic game, where both players' controls move the shared state."
+ },
+ "50": {
+  "orig": "- \\sum_{t=t_0}^{t_1} \\lef",
+  "explanation": "Player 1's quadratic loss, including a cross term in player 2's control."
+ },
+ "51": {
+  "orig": "- \\sum_{t=t_0}^{t_1} \\lef",
+  "explanation": "Player 2's quadratic loss, symmetric to player 1's."
+ },
+ "55": {
+  "orig": "F_{1t} = (B_{1t}' P_{1t+1",
+  "explanation": "Player 1's best-response feedback rule, given player 2's rule F_2."
+ },
+ "56": {
+  "orig": "\\begin{aligned} P_{1t} &=",
+  "latex": "\\begin{aligned} P_{1t} &= (A_t - B_{2t} F_{2t})^T P_{1t+1} (A_t - B_{2t} F_{2t}) + \\left(R_1 + F_{2t}^T S_1 F_{2t}\\right) \\\\ &\\quad - (A_t - B_{2t} F_{2t})^T P_{1t+1} B_{1t} \\left(B_{1t}^T P_{1t+1} B_{1t} + Q_1\\right)^{-1} B_{1t}^T P_{1t+1} (A_t - B_{2t} F_{2t}) \\end{aligned}",
+  "explanation": "Riccati difference equation for player 1's value matrix, given player 2's rule. Iterating it jointly with player 2's equation computes the Markov perfect equilibrium."
+ },
+ "57": {
+  "orig": "F_{2t} = (B_{2t}' P_{2t+1",
+  "explanation": "Player 2's best-response feedback rule, given player 1's rule."
+ },
+ "58": {
+  "orig": "\\begin{aligned} P_{2t} &=",
+  "latex": "\\begin{aligned} P_{2t} &= (A_t - B_{1t} F_{1t})^T P_{2t+1} (A_t - B_{1t} F_{1t}) + \\left(R_2 + F_{1t}^T S_2 F_{1t}\\right) \\\\ &\\quad - (A_t - B_{1t} F_{1t})^T P_{2t+1} B_{2t} \\left(B_{2t}^T P_{2t+1} B_{2t} + Q_2\\right)^{-1} B_{2t}^T P_{2t+1} (A_t - B_{1t} F_{1t}) \\end{aligned}",
+  "explanation": "Riccati difference equation for player 2's value matrix, given player 1's rule."
+ },
+ "65": {
+  "orig": "- \\sum_{t=0}^{\\infty} \\le",
+  "latex": "-\\sum_{t=0}^{\\infty} \\left\\{ x_t' r_i x_t + 2 x_t' w_i u_{it} + u_{it}' q_i u_{it} + u_{jt}' s_i u_{jt} + 2 u_{jt}' m_i u_{it} \\right\\}"
+ },
+ "67": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Exercise firm's objective: the discounted sum of revenues."
+ },
+ "68": {
+  "orig": "p_t = A_0 - A_1 Y_t, \\qua",
+  "explanation": "Exercise inverse demand curve: price falls linearly with market output Y."
+ },
+ "69": {
+  "orig": "Y_{t+1} = H_0 + H_1 Y_t",
+  "explanation": "Perceived law of motion for market output in the exercise."
+ },
+ "70": {
+  "orig": "y_{t+1} = h_0 + h_1 y_t +",
+  "explanation": "Firm's optimal decision rule in the exercise, linear in its own output and market output."
+ },
+ "71": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Planner's welfare criterion in the exercise: the discounted sum of surplus."
+ },
+ "72": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Duopolist i's objective in the exercise: the discounted sum of its revenues."
+ }
+}

@@ -202,14 +202,14 @@ const avgDurationFlat = computed(() => 1 / Math.max(meanFindFlat.value, 0.001))
 const eqWorker = 'V^U_t = u(b_t) - e_t + \\beta\\bigl[p(e_t)V^E + (1-p(e_t))V^U_{t+1}\\bigr]'
 const eqFOC    = 'p\'(e_t)\\,\\beta\\,(V^E - V^U_{t+1}) = 1 \\quad\\Rightarrow\\quad e_t^* = -\\tfrac{1}{\\lambda}\\ln\\!\\left(\\tfrac{1}{\\lambda\\beta(V^E-V^U_{t+1})}\\right)'
 const eqFront  = 'b_t^* \\text{ decreasing in } t \\;\\Leftrightarrow\\; V^U_{t+1} < V^U_t \\;\\Leftrightarrow\\; e_{t+1} > e_t'
-const eqMort   = 'e_t = \\underbrace{\\arg\\max}_e \\bigl\\{-e + \\beta p(e)(V^E-V^U_{t+1})\\bigr\\} \\quad \\text{(Mortensen condition)}'
+const eqMort   = 'e_t = \\arg\\max_{e\\geq 0} \\bigl\\{-e + \\beta p(e)(V^E-V^U_{t+1})\\bigr\\}'
 // Additional Ch23 equations from catalog
 const eqAutarky   = 'V^e = \\dfrac{u(w)}{1-\\beta}'
 const eqAutarkyU  = 'V^u = \\max_{a\\geq 0}\\left\\{u(0)-a+\\beta[p(a)V^e+(1-p(a))V^u]\\right\\}'
 const eqCostMin   = 'C(V) = \\min_{c,a}\\left\\{c + \\beta[1-p(a)]C(V^u)\\right\\}'
 const eqPKcost    = 'V \\leq u(c)-a+\\beta\\bigl[p(a)V^e+(1-p(a))V^u\\bigr]'
 const eqPKBell    = 'C(V) = \\min_{V^u}\\left[c+\\beta(1-p(a))C(V^u)\\right]'
-const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
+const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a)'
 </script>
 
 <template>
@@ -308,25 +308,50 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
         <EquationCard
           label="Worker's Bellman equation"
           :latex="eqWorker"
-          purpose="Defines the value of unemployment as the maximum expected utility from choosing search effort, subject to the promise-keeping constraint."
-          intuition="The government commits to a path of benefits, and the worker chooses how hard to search. Higher effort raises job-finding probability but is costly. The optimal effort trades off this cost against the gain from moving from unemployment value V_U to employment value V_E."
-          notation="V_U — value of unemployment; c — consumption (= benefit b); a — search effort; p(a) — job-finding probability; V_E — value of employment; β — discount factor"
+          description="Value of an unemployed worker at duration t who consumes the benefit b_t and chooses search effort e_t (the book's (23.2.3) with c = b_t, a = e_t, and a duration-dependent benefit)."
+          purpose="Defines the value of unemployment at each spell duration, given the benefit path the agency has committed to and the worker's own choice of search effort."
+          intuition="The agency commits to a path of benefits b_t, and the worker chooses how hard to search. Higher effort e_t costs one util per unit but raises the job-finding probability p(e_t). The optimal effort trades off this cost against the gain from moving from continued unemployment, V^U_{t+1}, to employment, V^E."
+          notation="V^U_t — value of being unemployed at duration t; b_t — benefit, which is the worker's consumption while unemployed; e_t — search effort (also its utility cost); p(e_t) — job-finding probability; V^E — value of employment; V^U_{t+1} — value if still unemployed next period; β — discount factor"
         />
-        <EquationCard label="Front-loading result" :latex="eqFront" />
+        <EquationCard
+          label="Front-loading result"
+          :latex="eqFront"
+          description="Optimal benefits decline with unemployment duration, while search effort rises."
+          purpose="States the central Shavell-Weiss / Hopenhayn-Nicolini result: when search effort is unobservable, the optimal UI scheme makes the worker's continuation value, and hence consumption, fall the longer the spell lasts."
+          intuition="The insurance agency cannot see effort, so it rewards search indirectly by threatening a worse future if the worker stays unemployed: C′(V^u) < C′(V) and convexity of C imply V^u_{t+1} < V^u_t. A lower continuation value widens the gain from finding a job, V^E − V^U, so the worker's FOC pushes effort up with duration. If p′(e) were zero, effort could not respond and the optimal schedule would be flat — the dashed cyan benchmark in the chart."
+          notation="b_t^* — optimal benefit (consumption) in week t of the spell; V^U_t — value of being unemployed at duration t; V^U_{t+1} — continuation value if still unemployed next period; e_t — search effort at duration t"
+        />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Employment value (benchmark)" :latex="eqAutarky" tag="23.2.2" description="V^e: present value once employed — exogenous boundary condition" />
-        <EquationCard label="Autarky problem (no UI)" :latex="eqAutarkyU" tag="23.2.3" description="Uninsured worker chooses effort a to balance search cost against job-finding gain" color="yellow" />
+        <EquationCard
+          label="Employment value (benchmark)"
+          :latex="eqAutarky"
+          tag="23.2.2"
+          description="V^e: present value once employed — exogenous boundary condition"
+          purpose="Gives the value of the absorbing employment state, the prize that every unemployment problem in the chapter is anchored to."
+          intuition="Once employed, the worker earns w forever and exerts no search effort, so lifetime utility is a simple perpetuity u(w)/(1−β). Because employment is absorbing, the problem can be solved backward from this boundary value. A higher wage or a more patient worker raises V^e, which raises the payoff to search and, through the effort FOC, the effort level."
+          notation="V^e — expected discounted utility of an employed worker; u(w) — period utility of earning wage w; w — wage; \beta — discount factor"
+        />
+        <EquationCard
+          label="Autarky problem (no UI)"
+          :latex="eqAutarkyU"
+          tag="23.2.3"
+          description="Uninsured worker chooses effort a to balance search cost against job-finding gain"
+          color="yellow"
+          purpose="Defines V^aut, the value of an unemployed worker with zero income and no insurance, which is the lower bound on any value an insurance contract must deliver."
+          intuition="Without insurance the worker consumes nothing, pays effort cost a, and moves to V^e with probability p(a). With no state variable the problem is stationary, so effort is constant and solves βp′(a)(V^e − V^u) = 1 (23.2.4). V^aut can be computed by iterating between this FOC and the Bellman equation; any UI contract worth having must offer V > V^aut."
+          notation="V^u — value of an unemployed worker without insurance; u(0) — utility of zero consumption; a — search effort (also its utility cost); p(a) — job-finding probability; V^e — value of employment; \beta — discount factor"
+        />
         <EquationCard
           label="Planner's cost minimisation"
           :latex="eqCostMin"
           tag="23.2.5"
           description="C(V): minimum cost of delivering promised value V — the key Bellman equation"
           color="cyan"
-          purpose="Defines the minimum cost C(V) of delivering promised utility V to an unemployed worker."
-          intuition="C(V) is the fundamental object in the optimal UI problem — it gives the cost of each level of promised welfare. The slope C'(V) is the shadow price of promising more utility. Optimality requires this slope to follow a martingale: C'(V) = E[C'(V')] — benefits are backloaded."
-          notation="C(V) — minimum cost of delivering promised utility V; b — benefit payment; a — required search effort; p(a) — job-finding probability; V^u — continuation promised utility"
+          purpose="Defines the minimum expected discounted cost C(V) to the insurance agency of delivering promised utility V to an unemployed worker."
+          intuition="The agency pays c today and, if the worker is still unemployed tomorrow (probability 1 − p(a)), the cost of the continuation promise V^u; once employed the worker is off its books. With full information the agency dictates a, and the first-order conditions give C′(V^u) = θ = 1/u′(c) (23.2.7): consumption is constant over the spell. When effort is hidden, the incentive constraint (23.2.4) is added, its multiplier η drives C′(V^u) below θ (23.2.8c), and V^u — hence consumption — declines with duration."
+          notation="C(V) — minimum expected discounted cost of delivering promised utility V; c — consumption (benefit) paid today; a — search effort; p(a) — job-finding probability; V^u — continuation value promised if still unemployed; β — discount factor"
         />
         <EquationCard
           label="Promise-keeping constraint"
@@ -334,15 +359,15 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
           tag="23.2.6"
           description="Worker's utility must reach promised value V — links benefit and effort"
           color="magenta"
-          purpose="Requires that the benefit + search effort combination actually delivers the promised utility V to the worker."
-          intuition="This is the mechanism design commitment: the government promises V, so the benefit-effort pair (b,a) must be chosen to honor this promise. Combined with the planner's cost minimization, it pins down the optimal benefit schedule."
-          notation="V — promised utility; b — benefit; a — effort; p(a) — job-finding rate; V^u — continuation utility; V_E — value of employment"
+          purpose="Requires that the consumption and search-effort combination actually delivers the promised utility V to the worker."
+          intuition="This is the agency's commitment: having promised V, it must choose the consumption-effort pair (c, a) and the continuation value V^u so that the worker gets at least V. The constraint binds at the optimum, and its multiplier θ = 1/u′(c) is the marginal cost of a promised util. Combined with cost minimization (23.2.5), it pins down the optimal benefit schedule."
+          notation="V — promised utility; u(c) — utility of consumption (the benefit); a — search effort (also its utility cost); p(a) — job-finding probability; V^e — value of employment; V^u — continuation value if still unemployed; β — discount factor"
         />
       </div>
 
       <div class="insight-box">
-        <strong>Front-loading logic:</strong> With declining benefits, V_U(t+1) &lt; V_U(t), so
-        V_E − V_U(t+1) grows over the spell — the gain from finding a job increases, raising
+        <strong>Front-loading logic:</strong> With declining benefits, V^U(t+1) &lt; V^U(t), so
+        V^E − V^U(t+1) grows over the spell — the gain from finding a job increases, raising
         optimal search effort e_t. The government exploits this by shifting resources to early
         periods when the worker has high marginal utility and paying for it with lower late-spell
         benefits. Hopenhayn-Nicolini also show that a re-employment wage tax (rising over spell)
@@ -352,11 +377,11 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
 
     <!-- ══ Section 2: Search Effort Response ══════════════════════════════ -->
     <section class="viz-section">
-      <h2 class="section-title">Search Effort Response: The Mortensen Condition</h2>
+      <h2 class="section-title">Search Effort Response: The Effort First-Order Condition</h2>
       <p class="section-desc">
-        The worker's optimal effort e_t satisfies the Mortensen condition: marginal cost of effort
-        (= 1) equals marginal benefit (β·p'(e)·[V_E − V_U(t+1)]). Under declining benefits,
-        V_U(t+1) falls over the spell, so the marginal benefit of search increases — effort rises.
+        The worker's optimal effort e_t satisfies the first-order condition (23.2.4) with equality: marginal cost of effort
+        (= 1) equals marginal benefit (β·p'(e)·[V^E − V^U(t+1)]). Under declining benefits,
+        V^U(t+1) falls over the spell, so the marginal benefit of search increases — effort rises.
         The job-finding rate p(e_t) = 1 − exp(−λe_t) tracks this. Optimal UI shortens expected
         spell duration compared to flat benefits by inducing progressively higher search effort.
       </p>
@@ -403,21 +428,45 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
       </svg>
 
       <div class="eq-row">
-        <EquationCard label="Mortensen condition (FOC for effort)" :latex="eqFOC" />
-        <EquationCard label="Effort increasing in V_E − V_U" :latex="eqMort" />
+        <EquationCard
+          label="Effort FOC (incentive constraint)"
+          :latex="eqFOC"
+          tag="cf. 23.2.4"
+          description="Worker's first-order condition for search effort — the book's (23.2.4), βp′(a)[V^e − V^u] ≤ 1, holding with equality at an interior effort — solved in closed form for the exponential hazard."
+          purpose="This is the incentive constraint (23.2.4) the insurance agency must respect: effort is chosen by the worker, not the agency, so the contract can only influence it through V^E − V^U."
+          intuition="The marginal utility cost of effort (one) equals its marginal benefit: the extra job-finding probability p′(e_t) times the discounted gain β(V^E − V^U_{t+1}). With p(e) = 1 − e^{−λe} this gives e* = (1/λ)ln(λβ(V^E − V^U_{t+1})), which is zero whenever λβ(V^E − V^U_{t+1}) ≤ 1. Effort therefore rises with search efficiency λ, patience β and the employment value V^E slider, and falls with generous continuation benefits."
+          notation="p'(e_t) — marginal effect of effort on the job-finding probability; \beta — discount factor; V^E — value of employment; V^U_{t+1} — continuation value if still unemployed; e_t^* — optimal search effort; \lambda — search efficiency in p(e) = 1 − exp(−λe)"
+        />
+        <EquationCard
+          label="Effort as best response (argmax)"
+          :latex="eqMort"
+          description="Effort is the worker's best response to the gap between employment and continued unemployment."
+          purpose="Writes the worker's effort choice as an argmax, making explicit that the agency controls effort only indirectly through the continuation value V^U_{t+1}."
+          intuition="The worker trades a linear utility cost e against the expected discounted gain βp(e)(V^E − V^U_{t+1}). Because p is concave, the argmax is increasing in the gap V^E − V^U_{t+1}. Lowering the continuation value of unemployment is the agency's only lever for raising effort, which is exactly why optimal benefits decline over the spell."
+          notation="e_t — search effort at duration t; e — candidate effort level; \beta — discount factor; p(e) — job-finding probability; V^E — value of employment; V^U_{t+1} — continuation value of unemployment"
+        />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Bellman (V^u as choice variable)" :latex="eqPKBell" tag="23.2.11" description="Eliminate c and a using constraints; minimise over continuation value V^u alone" color="accent" />
+        <EquationCard
+          label="Bellman (V^u as choice variable)"
+          :latex="eqPKBell"
+          tag="23.2.11"
+          description="Eliminate c and a using constraints; minimise over continuation value V^u alone"
+          color="accent"
+          purpose="Reduces the agency's cost-minimization problem to a one-dimensional choice of the continuation value V^u, which makes it straightforward to compute numerically."
+          intuition="The incentive constraint fixes effort as a function of V^u alone (23.2.10), and the promise-keeping constraint then fixes consumption c given V and V^u (23.2.9). The agency pays c today and, if the worker stays unemployed with probability 1 − p(a), the discounted cost of delivering V^u tomorrow. Iterating the resulting policy V^u_{j+1} = f(V^u_j) from V^u_0 > V^aut traces out the declining replacement-ratio schedule of Figure 23.2.1."
+          notation="C(V) — minimum expected discounted cost of delivering promised value V; V^u — continuation value promised if still unemployed; c — consumption (benefit) implied by V and V^u; a — search effort implied by V^u; p(a) — job-finding probability; \beta — discount factor"
+        />
         <EquationCard
           label="Inverse Euler (optimality)"
           :latex="eqInvEulerUI"
           tag="23.3.9a"
-          description="At the optimum: inverse marginal utility = cost-to-deliver slope C_v — key efficiency condition"
+          description="Zhao's model, unemployed state: the inverse marginal utility of current consumption equals the multiplier on promise keeping"
           color="green"
-          purpose="The key optimality condition: the inverse marginal utility is a martingale along the optimal benefit path."
-          intuition="1/u'(c_t) = E[1/u'(c_{t+1})] — the inverse marginal utility follows a martingale. This implies benefits decline over the spell (not consumption — if r > 0, consumption can still be smooth). The declining benefit creates a search incentive while the inverse Euler ensures cost efficiency."
-          notation="u'(c) — marginal utility of consumption; E — expectation; c_t — consumption in unemployment period t; C_v — derivative of cost function"
+          purpose="First-order condition for consumption in Zhao's repeated-spell model (§23.3.3): the cost of delivering a util through consumption, 1/u′(c), equals λ, the shadow cost of the promised value v."
+          intuition="The companion conditions (23.3.9b–c) set the slope of the cost function at the two continuation values equal to λ plus an incentive term ν[·]. When high search effort must be induced (ν > 0), the continuation value after staying unemployed has a lower marginal cost than λ, so benefits fall over the spell (Zhao's proposition). Averaging (23.3.9b–c) with the job-finding probabilities makes the incentive terms cancel, giving Rogerson's inverse Euler: 1/u′(c) today equals the expected value of 1/u′(c) tomorrow."
+          notation="u'(c) — marginal utility of current consumption; \lambda(v,u,a) — multiplier on the promise-keeping constraint in unemployed state u at effort a; v — promised value; u — the unemployed state; a — recommended search effort"
         />
       </div>
 
@@ -435,7 +484,7 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a) = C_v(V^u, u)'
         <div>
           <strong>Ch. 21 Incentives:</strong> The moral hazard problem here (hidden search effort)
           is the same structure as the principal-agent problem — the IC constraint on effort
-          is the Mortensen condition; the PC is the promised-value constraint w̄.
+          is the worker's effort first-order condition (23.2.4); the PC is the promise-keeping constraint (23.2.6).
         </div>
         <div class="crosslink-sep"></div>
         <div>

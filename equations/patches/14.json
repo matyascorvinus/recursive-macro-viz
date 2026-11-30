@@ -1,0 +1,761 @@
+{
+  "0": {
+    "orig": "m_{t+1} = \\beta \\left( \\f",
+    "explanation": "Stochastic discount factor for time-separable CRRA preferences: β times gross consumption growth raised to −γ. It is the benchmark SDF the chapter confronts with asset-return data."
+  },
+  "1": {
+    "orig": "E_t(m_{t+1} R_{j,t+1}) = ",
+    "explanation": "Fundamental pricing restriction: for every asset j, the discounted gross return has conditional expectation one. All Euler-equation tests in the chapter start here."
+  },
+  "4": {
+    "orig": "u\\left[C - \\Delta_c(y, C)",
+    "explanation": "Defines the risk premium Δ_c a consumer would pay to avoid a fair coin-flip gamble of ±y around consumption C, by equating certain and expected utility."
+  },
+  "5": {
+    "orig": "u\\left(C - \\Delta_c\\right",
+    "explanation": "First-order Taylor expansion of utility around C, used to linearize the left side of the gamble-avoidance condition in the small premium Δ_c."
+  },
+  "6": {
+    "orig": "u(C + \\tilde{y}) = u(C) +",
+    "explanation": "Second-order expansion of utility at a random perturbation ỹ; the quadratic term is what makes risk matter for an expected-utility consumer."
+  },
+  "7": {
+    "orig": "E u(C + \\tilde{y}) = u(C)",
+    "explanation": "Taking expectations of the second-order expansion: with mean-zero ỹ, only the variance term survives, so expected utility falls by one half y² times u″(C)."
+  },
+  "10": {
+    "orig": "\\Delta_c / y \\approx \\tfr",
+    "explanation": "Approximate premium per unit of gamble: the share of the bet paid to avoid it equals half the relative risk aversion times the bet as a fraction of consumption."
+  },
+  "11": {
+    "orig": "1 = \\beta E_t \\left[ (1 +",
+    "explanation": "Consumption Euler equations for a stock and a risk-free bond: each return, weighted by the marginal rate of substitution, must have expected value one."
+  },
+  "12": {
+    "orig": "\\frac{C_{t+1}}{C_t} = \\va",
+    "latex": "\\frac{C_{t+1}}{C_t} = \\bar{c}_\\triangle \\exp\\left\\{ \\varepsilon_{c,t+1} - \\sigma_c^2/2 \\right\\}",
+    "explanation": "Log-normal specification of consumption growth with mean growth factor c̄ and shock variance σ_c², the input to the closed-form equity premium calculation."
+  },
+  "13": {
+    "orig": "1 + r_{t+1}^i = (1 + r^i)",
+    "latex": "1 + r_{t+1}^i = (1 + \\bar{r}^i) \\exp\\left\\{ \\varepsilon_{i,t+1} - \\sigma_i^2/2 \\right\\}, \\quad \\text{for } i = s, b",
+    "explanation": "Log-normal returns on stocks and bonds with mean gross returns 1 + r̄ⁱ, chosen so the Euler equations can be evaluated in closed form."
+  },
+  "14": {
+    "orig": "1 = \\beta E \\left[ (1 + r",
+    "latex": "\\begin{aligned} 1 &= \\beta E \\left[ (1 + r_{t+1}^i) \\left( \\frac{C_{t+1}}{C_t} \\right)^{-\\gamma} \\right] \\\\ &= \\beta (1 + \\bar{r}^i)\\, \\bar{c}_\\triangle^{-\\gamma} E \\left\\{ \\exp\\left[ \\varepsilon_{i,t+1} - \\sigma_i^2/2 - \\gamma (\\varepsilon_{c,t+1} - \\sigma_c^2/2) \\right] \\right\\} \\\\ &= \\beta (1 + \\bar{r}^i)\\, \\bar{c}_\\triangle^{-\\gamma} \\exp\\left[ (1+\\gamma) \\gamma \\sigma_c^2/2 - \\gamma \\operatorname{cov}(\\varepsilon_i, \\varepsilon_c) \\right], \\quad \\text{for } i = s, b \\end{aligned}",
+    "explanation": "Substituting log-normal returns and consumption into the CRRA Euler equation and integrating gives an explicit expression linking mean returns, growth, and covariances."
+  },
+  "15": {
+    "orig": "\\log(1 + r^i) = -\\log(\\be",
+    "latex": "\\log(1 + \\bar{r}^i) = -\\log(\\beta) + \\gamma \\log(\\bar{c}_\\triangle) - (1+\\gamma) \\gamma \\sigma_c^2/2 + \\gamma \\operatorname{cov}(\\varepsilon_i, \\varepsilon_c), \\quad \\text{for } i = s, b",
+    "explanation": "Taking logs yields the mean log return on each asset as a function of time preference, growth, risk aversion, consumption volatility, and the asset's covariance with consumption."
+  },
+  "16": {
+    "orig": "\\log(1 + r^s) - \\log(1 + ",
+    "latex": "\\log(1 + \\bar{r}^s) - \\log(1 + \\bar{r}^b) = \\gamma \\left[ \\operatorname{cov}(\\varepsilon_s, \\varepsilon_c) - \\operatorname{cov}(\\varepsilon_b, \\varepsilon_c) \\right]",
+    "explanation": "Differencing the stock and bond conditions gives the equity premium as γ times the excess covariance of stock returns with consumption growth."
+  },
+  "17": {
+    "orig": "r^s - r^b \\approx \\gamma ",
+    "latex": "\\bar{r}^s - \\bar{r}^b \\approx \\gamma \\operatorname{cov}(\\varepsilon_s, \\varepsilon_c)",
+    "explanation": "Approximate equity premium: with a nearly riskless bond, the premium is risk aversion times the covariance between stock returns and consumption growth, which is too small for plausible γ."
+  },
+  "18": {
+    "orig": "q_t = E_t(m_{t+1} p_{t+1}",
+    "explanation": "Generic pricing equation: today's price of a payoff p equals the expected product of the SDF and that payoff."
+  },
+  "19": {
+    "orig": "q_t = E_t m_{t+1} E_t p_{",
+    "explanation": "Splits the price into the risk-neutral value discounted at the riskless rate plus a covariance term with the SDF, which captures the risk adjustment.",
+    "tag": ""
+  },
+  "20": {
+    "orig": "\\frac{q_t}{E_t p_{t+1}} \\",
+    "latex": "\\frac{q_t}{E_t m_{t+1}} \\ge E_t p_{t+1} - \\left( \\frac{\\sigma_t(m_{t+1})}{E_t m_{t+1}} \\right) \\sigma_t(p_{t+1})",
+    "explanation": "Using the correlation bound on the covariance term, the scaled price must exceed expected payoff minus the SDF's coefficient of variation times payoff volatility."
+  },
+  "21": {
+    "orig": "E_t R_{t+1} \\leq R_{f,t+1",
+    "explanation": "Hansen-Jagannathan style bound on expected returns: the excess return per unit of return volatility cannot exceed the SDF's standard deviation relative to its mean."
+  },
+  "23": {
+    "orig": "\\phi(c \\cdot x) = c_1 \\ph",
+    "explanation": "Linearity of the pricing functional: the value of a portfolio is the weighted sum of the values of its component payoffs."
+  },
+  "26": {
+    "orig": "\\phi(p) = E(yp) \\quad \\fo",
+    "explanation": "Riesz representation: any continuous linear pricing functional can be written as an expectation of a single random variable y times the payoff."
+  },
+  "27": {
+    "orig": "q = E(yz)",
+    "explanation": "Vector form of the representation: the price vector of the basic payoffs equals the expected product of the SDF y and the payoff vector z."
+  },
+  "30": {
+    "orig": "y = m_{t+1} \\equiv \\frac{",
+    "explanation": "Identifies the representing random variable with the intertemporal marginal rate of substitution, connecting abstract pricing theory to consumption-based models."
+  },
+  "31": {
+    "orig": "y = a + x'b + e",
+    "explanation": "Projection of any candidate SDF y onto a constant and the payoff space, with residual e orthogonal to the payoffs; the basis of the volatility bound."
+  },
+  "34": {
+    "orig": "b = [\\operatorname{cov}(x",
+    "explanation": "Least-squares coefficients of the projection, pinned down by observed prices, payoff covariances, and the mean of the SDF."
+  },
+  "36": {
+    "orig": "b = [\\operatorname{cov}(x",
+    "explanation": "Specializes the projection coefficients to gross returns, whose prices are all one, so only return moments and the mean SDF are needed."
+  },
+  "37": {
+    "orig": "\\sqrt{b' \\operatorname{co",
+    "explanation": "Hansen-Jagannathan bound: the standard deviation of any valid SDF must be at least that of its projection on returns, setting a lower bound on SDF volatility."
+  },
+  "38": {
+    "orig": "m_{t+1} = \\beta \\left( \\f",
+    "explanation": "Restates the CRRA stochastic discount factor that the chapter will now evaluate under a random-walk model for log consumption."
+  },
+  "39": {
+    "orig": "m_{t+1} = \\beta \\exp(-\\ga",
+    "explanation": "Same SDF written in logs of consumption: β times the exponential of minus γ times log consumption growth."
+  },
+  "40": {
+    "orig": "c_t = \\mu + c_{t-1} + \\si",
+    "explanation": "Random walk with drift for log consumption, with i.i.d. standard normal shocks; the simple statistical model used to compute SDF moments."
+  },
+  "41": {
+    "orig": "m_{t+1} = \\beta \\exp\\{-\\g",
+    "explanation": "Plugging the random walk into the SDF shows it is log-normal, driven only by the current consumption shock."
+  },
+  "43": {
+    "orig": "Em_{t+1} = E[m] = \\beta \\",
+    "explanation": "Unconditional mean of the log-normal SDF, which also equals the price of a one-period riskless bond."
+  },
+  "44": {
+    "orig": "\\operatorname{std}(m_{t+1",
+    "latex": "\\operatorname{std}(m_{t+1}) \\equiv \\sigma(m) = E(m) \\left\\{ \\exp\\left[ \\sigma_c^2 \\gamma^2 \\right] - 1 \\right\\}^{\\frac{1}{2}}",
+    "explanation": "Standard deviation of the CRRA SDF in closed form; comparing its ratio to the mean with the Hansen-Jagannathan bound exposes the need for huge γ."
+  },
+  "45": {
+    "orig": "m_{t+1} = \\exp\\left(-r_t ",
+    "explanation": "Rewrites the SDF in terms of the risk-free rate rₜ, a form that makes the market price of risk γσ_c transparent."
+  },
+  "46": {
+    "orig": "V_t = W(C_t, \\zeta(V_{t+1",
+    "explanation": "Recursive utility in Kreps-Porteus form: current value aggregates current consumption with a certainty equivalent of next period's value."
+  },
+  "48": {
+    "orig": "f(v) = \\begin{cases} v^{1",
+    "explanation": "The function used to build the certainty equivalent of continuation utility; its curvature γ governs attitudes toward risk in future utility."
+  },
+  "49": {
+    "orig": "W(C, \\zeta) = \\left\\{ (1 ",
+    "latex": "W(C, \\xi) = \\begin{cases} \\left[ (1 - \\beta) C^{1-\\eta} + \\beta \\xi^{1-\\eta} \\right]^{\\frac{1}{1-\\eta}} & \\text{if } 0 < \\eta \\neq 1 \\\\ C^{1-\\beta} \\xi^{\\beta} & \\text{if } \\eta = 1 \\end{cases}",
+    "explanation": "CES time aggregator with intertemporal elasticity 1/η, collapsing to a Cobb-Douglas form when η = 1; separates time preference from risk aversion."
+  },
+  "52": {
+    "orig": "\\frac{\\log V_t}{(1-\\beta)",
+    "explanation": "Epstein-Zin recursion with unit intertemporal elasticity, written in logs: log utility equals log consumption plus a risk-adjusted expectation of next period's value."
+  },
+  "53": {
+    "orig": "\\theta = \\frac{-1}{(1-\\be",
+    "explanation": "Tallarini's mapping from risk aversion γ to the risk-sensitivity parameter θ, letting the recursion be reinterpreted as a concern for model misspecification."
+  },
+  "54": {
+    "orig": "U_t = c_t - \\beta \\theta ",
+    "explanation": "Risk-sensitive recursion: continuation utility is penalized through an exponential certainty equivalent with parameter θ, the key object of Tallarini's analysis."
+  },
+  "56": {
+    "orig": "U_t = k_0 + k_1 c_t",
+    "explanation": "Guess that the value function is linear in log consumption, which is verified under random-walk consumption."
+  },
+  "57": {
+    "orig": "k_0 + k_1 c = -\\beta \\the",
+    "latex": "k_0 + k_1 c = c - \\beta \\theta \\log E_t \\exp\\left( \\frac{-\\left( k_0 + k_1 [\\mu + c + \\sigma_c \\varepsilon_{t+1}] \\right)}{\\theta} \\right)",
+    "explanation": "Substituting the linear guess and the consumption law into the risk-sensitive recursion, giving equations that pin down k₀ and k₁."
+  },
+  "58": {
+    "orig": "U_t = \\frac{\\beta}{(1-\\be",
+    "latex": "U_t = \\frac{\\beta}{(1-\\beta)^2} \\left[ \\mu - \\frac{\\sigma_c^2}{2\\theta(1-\\beta)} \\right] + \\frac{1}{1-\\beta} c_t",
+    "explanation": "Solved value function: discounted log consumption plus a constant that subtracts a penalty for consumption volatility scaled by 1/θ."
+  },
+  "59": {
+    "orig": "U_t = c_t + \\beta E_t U_{",
+    "explanation": "Mean-variance interpretation: risk-sensitive utility equals expected discounted utility less a penalty proportional to the conditional variance of continuation value."
+  },
+  "60": {
+    "orig": "U_t = c_t + \\beta E_t U_{",
+    "explanation": "Same mean-variance recursion expressed with γ instead of θ, showing that γ > 1 makes volatility in future utility costly."
+  },
+  "61": {
+    "orig": "m_{t+1} = \\left( \\frac{C_",
+    "latex": "m_{t+1} = \\left( \\beta \\frac{C_t}{C_{t+1}} \\right) \\left( \\frac{\\exp\\left( -\\theta^{-1} U_{t+1} \\right)}{E_t \\left[ \\exp\\left( -\\theta^{-1} U_{t+1} \\right) \\right]} \\right)",
+    "explanation": "SDF under risk-sensitive preferences: the log-utility discount factor times a likelihood-ratio term that tilts probabilities toward low continuation values."
+  },
+  "62": {
+    "orig": "m_{t+1} = \\left( \\frac{C_",
+    "latex": "m_{t+1} = \\left( \\beta \\frac{C_t}{C_{t+1}} \\right) \\left( \\frac{\\exp\\left( (1-\\beta)(1-\\gamma) U_{t+1} \\right)}{E_t \\left[ \\exp\\left( (1-\\beta)(1-\\gamma) U_{t+1} \\right) \\right]} \\right)",
+    "explanation": "The risk-sensitive SDF rewritten using γ, making explicit how risk aversion enters through the exponential of continuation utility."
+  },
+  "63": {
+    "orig": "g(\\varepsilon_{t+1}) \\equ",
+    "latex": "g(\\varepsilon_{t+1}) \\equiv \\left( \\frac{\\exp\\left( (1-\\beta)(1-\\gamma) U_{t+1} \\right)}{E_t \\left[ \\exp\\left( (1-\\beta)(1-\\gamma) U_{t+1} \\right) \\right]} \\right) = \\exp\\left( w \\varepsilon_{t+1} - \\frac{1}{2} w^2 \\right)",
+    "explanation": "Defines the probability distortion g as the normalized exponential of future utility; it has mean one and acts as a change of measure."
+  },
+  "64": {
+    "orig": "w = \\frac{\\sigma_c}{\\thet",
+    "latex": "w = -\\frac{\\sigma_c}{\\theta(1-\\beta)}",
+    "explanation": "Under random-walk consumption, the distortion is log-normal with this shock loading w, expressed through θ."
+  },
+  "65": {
+    "orig": "w = \\sigma_c (1-\\gamma)",
+    "explanation": "Equivalent expression for the distortion's loading in terms of risk aversion; with γ > 1 it is negative, so bad shocks are overweighted."
+  },
+  "66": {
+    "orig": "m_{t+1} = \\beta \\exp\\left",
+    "latex": "m_{t+1} = \\beta \\exp\\left( -(c_{t+1} - c_t) \\right) \\exp\\left( w \\varepsilon_{t+1} - \\frac{1}{2} w^2 \\right)"
+  },
+  "67": {
+    "orig": "= \\beta \\exp\\left(-\\left(",
+    "latex": "\\begin{aligned} m_{t+1} &= \\beta \\exp\\left( -(c_{t+1} - c_t) \\right) \\exp\\left( w \\varepsilon_{t+1} - \\frac{1}{2} w^2 \\right) \\\\ &= \\beta \\exp\\left( -\\left( \\mu + \\sigma_c \\varepsilon_{t+1} - \\sigma_c (1-\\gamma) \\varepsilon_{t+1} + \\frac{1}{2} \\sigma_c^2 (1-\\gamma)^2 \\right) \\right) \\end{aligned}",
+    "explanation": "Explicit Tallarini SDF: log-utility discounting times a log-normal martingale with loading w, combining into a single exponential in the consumption shock."
+  },
+  "68": {
+    "orig": "\\log m_{t+1} = \\log \\beta",
+    "explanation": "Log of the Tallarini SDF, showing its volatility is γσ_c just as with CRRA, but its mean differs."
+  },
+  "69": {
+    "orig": "Em_{t+1} = \\beta \\exp\\lef",
+    "explanation": "Mean of the Tallarini SDF; because only the mean changes with γ, the riskless rate stays plausible while SDF volatility rises."
+  },
+  "70": {
+    "orig": "m_{t+1} = \\exp\\left(-r_t ",
+    "explanation": "Tallarini SDF rewritten around the risk-free rate, showing the market price of risk γσ_c needed to match the Hansen-Jagannathan bound."
+  },
+  "71": {
+    "orig": "r_t = \\mu + \\mu - \\frac{1",
+    "latex": "r_t = \\rho + \\mu - \\frac{1}{2} \\sigma_c^2 (2\\gamma - 1)",
+    "explanation": "Implied riskless rate under risk-sensitive preferences, which falls only mildly as γ rises, avoiding the risk-free rate puzzle."
+  },
+  "72": {
+    "orig": "m_{t+1} = \\exp\\left(-r_t ",
+    "latex": "m_{t+1} = \\exp\\left( -r_t - \\frac{1}{2} \\sigma_c^2 \\gamma^2 - \\sigma_c \\varepsilon_{t+1} + w \\varepsilon_{t+1} \\right)",
+    "explanation": "Decomposes the SDF into a log-utility part with loading σ_c and a worst-case distortion part with loading w."
+  },
+  "74": {
+    "orig": "\\hat{\\phi}(\\varepsilon_{t",
+    "latex": "\\hat{\\phi}(\\varepsilon_{t+1}) = \\frac{1}{\\sqrt{2\\pi}} \\exp\\left( -\\frac{(\\varepsilon_{t+1} - w)^2}{2} \\right) \\sim \\mathcal{N}(w, 1)"
+  },
+  "75": {
+    "orig": "\\varepsilon_{t+1} - c_t =",
+    "latex": "c_{t+1} - c_t = (\\mu + \\sigma_c w) + \\sigma_c \\hat{\\varepsilon}_{t+1}",
+    "explanation": "Consumption growth under the distorted worst-case model: the drift shifts down by σ_c times w while the shock becomes standard normal under the new measure."
+  },
+  "76": {
+    "orig": "\\tilde{E}_t \\beta \\left( ",
+    "latex": "\\hat{E}_t \\beta \\left( \\frac{C_t}{C_{t+1}} \\right) R_{t+1} = 1",
+    "explanation": "Euler equation for a log-utility investor using distorted expectations, showing asset prices can be read as pessimistic beliefs rather than high risk aversion."
+  },
+  "77": {
+    "orig": "\\hat{F}_t\\left(s^t\\right)",
+    "explanation": "A distorted probability measure is constructed by multiplying the original by a nonnegative martingale G with unit mean."
+  },
+  "78": {
+    "orig": "\\mathbf{T}(Z) = \\min_{g(\\",
+    "latex": "\\begin{aligned} \\mathbf{T}(Z) &= \\min_{g(\\varepsilon) \\ge 0} \\int Z(\\varepsilon) g(\\varepsilon) \\phi(\\varepsilon)\\, d\\varepsilon + \\theta \\operatorname{ent}(g(\\varepsilon)) \\\\ &= \\min_{g(\\varepsilon) \\ge 0} \\int \\left[ Z(\\varepsilon) + \\theta \\log g(\\varepsilon) \\right] g(\\varepsilon) \\phi(\\varepsilon)\\, d\\varepsilon \\end{aligned}",
+    "explanation": "Robustness operator: a minimizing agent chooses the distortion g that lowers expected value most, paying an entropy penalty scaled by θ."
+  },
+  "79": {
+    "orig": "= \\min_{g(\\varepsilon) \\g",
+    "latex": "\\mathbf{T}(Z) = \\min_{g(\\varepsilon) \\ge 0} \\int \\left[ Z(\\varepsilon) + \\theta \\log g(\\varepsilon) \\right] g(\\varepsilon) \\phi(\\varepsilon)\\, d\\varepsilon"
+  },
+  "80": {
+    "orig": "\\hat{g}(\\varepsilon) = \\f",
+    "explanation": "Minimizing distortion: an exponential tilt of the original density toward outcomes with low value Z."
+  },
+  "81": {
+    "orig": "\\mathbf{T}(Z) = -\\theta \\",
+    "explanation": "Value of the robustness problem: the T operator equals an exponential certainty equivalent, linking robustness to risk sensitivity."
+  },
+  "83": {
+    "orig": "W_t = c_t - \\beta \\theta ",
+    "explanation": "Value recursion for a robust log-utility consumer, formally identical to Tallarini's risk-sensitive recursion."
+  },
+  "84": {
+    "orig": "m_{t+1} = \\beta \\exp(-( \\",
+    "latex": "m_{t+1} = \\beta \\exp\\left( -(c_{t+1} - c_t) \\right) g(\\varepsilon_{t+1})",
+    "explanation": "SDF of the robust consumer: log-utility discounting times the worst-case distortion, interpreting the market price of risk as model uncertainty."
+  },
+  "85": {
+    "orig": "\\frac{\\sigma(m)}{E(m)} = ",
+    "explanation": "Coefficient of variation of the CRRA SDF is approximately γσ_c, the quantity compared with the Hansen-Jagannathan bound."
+  },
+  "86": {
+    "orig": "c_{t+1} = c_t + (\\mu + \\b",
+    "latex": "c_{t+1} = c_t + (\\mu + \\sigma_c w) + \\sigma_c \\varepsilon_{t+1}",
+    "explanation": "Worst-case consumption law under multiplier preferences: mean log consumption growth is lowered from μ to μ + σ_c w (w < 0), with ε still standard normal. The approximating random walk is its γ = 1 special case."
+  },
+  "87": {
+    "orig": "C_{t+1}^* = \\exp\\left(\\mu",
+    "latex": "C_{t+1}^d = \\exp\\left( \\mu + \\frac{1}{2} \\sigma_c^2 \\right) C_t^d",
+    "explanation": "Deterministic consumption path with the same mean growth as the risky path; the comparison point for measuring the cost of fluctuations."
+  },
+  "88": {
+    "orig": "t_i = \\frac{\\delta}{(1-\\b",
+    "latex": "U_t = \\frac{\\beta}{(1-\\beta)^2} \\left[ \\mu + \\frac{\\sigma_c^2 (1-\\gamma)}{2} \\right] + \\frac{1}{1-\\beta} c_t",
+    "explanation": "Value of the risky consumption plan under risk-sensitive preferences, with a volatility penalty depending on 1 − γ."
+  },
+  "89": {
+    "orig": "\\frac{1}{(1-\\beta)}\\left[",
+    "latex": "\\frac{\\beta}{(1-\\beta)^2} \\left[ \\mu + \\frac{\\sigma_c^2}{2} \\right] + \\frac{1}{1-\\beta} c_0^d = \\frac{\\beta}{(1-\\beta)^2} \\left[ \\mu + \\frac{\\sigma_c^2 (1-\\gamma)}{2} \\right] + \\frac{1}{1-\\beta} c_0"
+  },
+  "90": {
+    "orig": "e_0 - e_0^* = \\left(\\frac",
+    "latex": "c_0 - c_0^d = \\left( \\frac{\\beta}{1-\\beta} \\right) \\frac{\\gamma \\sigma_c^2}{2}",
+    "explanation": "Initial consumption reduction that leaves the consumer indifferent between risky and deterministic paths; Lucas-style welfare cost of aggregate fluctuations."
+  },
+  "91": {
+    "orig": "E_t m_t R_{j,t+1} = 1",
+    "explanation": "Euler equation for an incomplete-markets economy: a common SDF must price all traded returns."
+  },
+  "93": {
+    "orig": "m_{t+1}^i = \\beta \\left(\\",
+    "explanation": "Individual CRRA SDF of consumer i, based on own consumption growth rather than aggregate growth."
+  },
+  "94": {
+    "orig": "E_t \\left(\\frac{m_{t+1}}{",
+    "latex": "E_t \\left( \\frac{m_{t+1}}{\\beta \\left( \\frac{C_{t+1}}{C_t} \\right)^{-\\gamma} \\left( \\frac{\\delta_{t+1}^i}{\\delta_t^i} \\right)^{-\\gamma}} \\right) \\beta \\left( \\frac{C_{t+1}^i}{C_t^i} \\right)^{-\\gamma} R_{j,t+1} = 1",
+    "explanation": "Constantinides-Duffie decomposition: individual consumption equals aggregate consumption times an idiosyncratic factor δ, and pricing depends on its cross-sectional dispersion."
+  },
+  "95": {
+    "orig": "\\delta_t^i = \\exp\\left[\\e",
+    "latex": "\\delta_{t+1}^i = \\exp\\left[ \\eta_{t+1}^i y_{t+1} - \\frac{y_{t+1}^2}{2} \\right] \\delta_t^i",
+    "explanation": "Law of motion for idiosyncratic consumption shares, a log-normal martingale whose volatility yₜ₊₁ varies over time."
+  },
+  "96": {
+    "orig": "E_t \\beta \\left(\\frac{C_{",
+    "latex": "E_t \\beta \\left( \\frac{C_{t+1}^i}{C_t^i} \\right)^{-\\gamma} R_{j,t+1} = 1",
+    "explanation": "Each consumer's own Euler equation holds for every traded return, so individual marginal utilities price assets."
+  },
+  "97": {
+    "orig": "\\left(\\frac{m_{t+1}}{\\bet",
+    "latex": "\\left( \\frac{m_{t+1}}{\\beta \\left( \\frac{C_{t+1}}{C_t} \\right)^{-\\gamma} \\left( \\frac{\\delta_{t+1}^i}{\\delta_t^i} \\right)^{-\\gamma}} \\right)"
+  },
+  "98": {
+    "orig": "\\exp\\left(\\frac{\\gamma(\\g",
+    "latex": "\\exp\\left[ \\left( \\frac{\\gamma(\\gamma+1)}{2} \\right) y_{t+1}^2 \\right] = \\frac{m_{t+1}}{\\beta} \\left( \\frac{C_{t+1}}{C_t} \\right)^{\\gamma}"
+  },
+  "99": {
+    "orig": "\\eta_{t+1}^2 = \\frac{2}{\\",
+    "latex": "y_{t+1}^2 = \\frac{2}{\\gamma(\\gamma+1)} \\left[ \\log m_{t+1} - \\log \\beta + \\gamma \\log\\left( \\frac{C_{t+1}}{C_t} \\right) \\right]",
+    "explanation": "Reverse-engineering the cross-sectional variance needed to make the CRRA model rationalize a given SDF."
+  },
+  "100": {
+    "orig": "y_{t+1}^i = a + b \\log\\le",
+    "latex": "y_{t+1}^2 = a + b \\log\\left( \\frac{C_{t+1}}{C_t} \\right)",
+    "explanation": "Linear relation between cross-sectional volatility and aggregate consumption growth: dispersion must rise in recessions to generate a large premium."
+  },
+  "101": {
+    "orig": "E_t\\left[R_{j,t+1} \\beta\\",
+    "explanation": "Euler equation of a fictitious representative consumer with CRRA utility in aggregate consumption, whose parameters absorb the effects of cross-sectional risk."
+  },
+  "102": {
+    "orig": "\\log \\tilde{\\beta} = \\log",
+    "explanation": "Effective discount factor of the fictitious representative agent: the intercept of cross-sectional volatility raises patience, lowering the implied riskless rate."
+  },
+  "103": {
+    "orig": "\\tilde{\\gamma} = \\gamma -",
+    "explanation": "Effective risk aversion of the fictitious agent: a negative slope of dispersion on consumption growth raises apparent risk aversion above the true γ."
+  },
+  "106": {
+    "orig": "z_{t+1} = \\mu + \\phi z_t ",
+    "explanation": "First-order vector autoregression for the state zₜ driving yields and risk prices in the affine term structure model."
+  },
+  "107": {
+    "orig": "r_t = \\delta_0 + \\delta_1",
+    "explanation": "The short rate is an affine function of the state vector."
+  },
+  "108": {
+    "orig": "\\lambda_t = \\lambda_0 + \\",
+    "latex": "\\lambda_t = \\lambda_0 + \\lambda_z z_t",
+    "explanation": "Market prices of risk are affine in the state, so compensation for exposure to each shock varies over time."
+  },
+  "109": {
+    "orig": "\\log(m_{t+1}) = -r_t - \\f",
+    "explanation": "Log-normal SDF of the affine model, built from the short rate and state-dependent prices of risk λₜ."
+  },
+  "110": {
+    "orig": "E_t(m_{t+1}) = \\exp(-\\del",
+    "latex": "E_t(m_{t+1}) = \\exp\\left( -[\\delta_0 + \\delta_1' z_t] \\right) = \\exp(-r_t)",
+    "explanation": "Conditional mean of the SDF equals the price of a one-period bond, exp(−rₜ), consistent with the short-rate specification."
+  },
+  "111": {
+    "orig": "E_t(m_{t+1} R_{j,t+1}) = ",
+    "explanation": "Every return must satisfy the basic pricing restriction under the affine SDF."
+  },
+  "112": {
+    "orig": "R_{j,t+1} = \\exp\\left(\\nu",
+    "latex": "R_{j,t+1} = \\exp\\left( \\nu_t(j) - \\frac{1}{2} \\alpha_t(j)' \\alpha_t(j) + \\alpha_t(j)' \\varepsilon_{t+1} \\right)",
+    "explanation": "Log-normal return specification with time-varying exposures αₜ(j) to the shocks."
+  },
+  "113": {
+    "orig": "\\log R_{j,t+1} \\sim \\math",
+    "latex": "\\log R_{j,t+1} \\sim \\mathcal{N}\\left( \\nu_t(j) - \\frac{1}{2} \\alpha_t(j)' \\alpha_t(j),\\ \\alpha_t(j)' \\alpha_t(j) \\right)"
+  },
+  "114": {
+    "orig": "\\alpha(j) = \\alpha_0(j) +",
+    "latex": "\\alpha_t(j) = \\alpha_0(j) + \\alpha_z(j) z_t",
+    "explanation": "Exposures of asset j to the shocks are themselves affine in the state."
+  },
+  "115": {
+    "orig": "E_t R_{j,t+1} = \\exp(\\nu_",
+    "latex": "E_t R_{j,t+1} = \\exp(\\nu_t(j))"
+  },
+  "116": {
+    "orig": "\\nu_0(j) = r_t + \\alpha_0",
+    "latex": "\\nu_t(j) = r_t + \\alpha_t(j)' \\lambda_t",
+    "explanation": "Expected log return equals the short rate plus exposures times market prices of risk: the risk premium is α′λ."
+  },
+  "117": {
+    "orig": "p_t(n+1) = E_t(m_{t+1} p_",
+    "explanation": "Recursive bond-pricing relation: an n+1-period bond is priced as the SDF-weighted value of an n-period bond next period."
+  },
+  "118": {
+    "orig": "p_t(1) = E_t(m_{t+1}) = \\",
+    "explanation": "One-period bond price equals the conditional mean of the SDF, initializing the recursion."
+  },
+  "119": {
+    "orig": "p_t(n) = \\exp(\\bar{A}_n +",
+    "explanation": "Guess that log bond prices are affine in the state, which the pricing recursion confirms."
+  },
+  "120": {
+    "orig": "\\bar{A}_{n+1} = \\bar{A}_n",
+    "latex": "\\bar{A}_{n+1} = \\bar{A}_n + \\bar{B}_n' (\\mu - C\\lambda_0) + \\frac{1}{2} \\bar{B}_n' C C' \\bar{B}_n - \\delta_0",
+    "explanation": "Recursion for the intercept of log bond prices, combining risk-adjusted drift, a convexity term, and the short-rate constant."
+  },
+  "121": {
+    "orig": "\\bar{B}_{n+1} = \\bar{B}_n",
+    "latex": "\\bar{B}_{n+1}' = \\bar{B}_n' (\\phi - C\\lambda_z) - \\delta_1'",
+    "explanation": "Recursion for the state loadings of log bond prices, using the risk-adjusted autoregressive matrix."
+  },
+  "122": {
+    "orig": "y_t(n) = -\\frac{\\log(p_t(",
+    "explanation": "Yield to maturity on an n-period zero-coupon bond, defined from its log price."
+  },
+  "123": {
+    "orig": "y_t(n) = A_n + B_n' z_t",
+    "explanation": "Yields are affine in the state, delivering the whole term structure from the coefficient recursions."
+  },
+  "124": {
+    "orig": "\\bar{A}_1 = -\\delta_0, \\q",
+    "latex": "\\bar{A}_1 = -\\delta_0, \\quad \\bar{B}_1 = -\\delta_1"
+  },
+  "125": {
+    "orig": "\\frac{\\xi_{t+1}^Q}{\\xi_t^",
+    "explanation": "Likelihood-ratio increment that converts physical probabilities into risk-neutral ones, built from the prices of risk λₜ."
+  },
+  "126": {
+    "orig": "z_{t+1} \\sim \\mathcal{N}\\",
+    "latex": "z_{t+1} \\sim \\mathcal{N}\\left( \\mu - C\\lambda_0 + (\\phi - C\\lambda_z) z_t,\\ CC' \\right)",
+    "explanation": "Under the risk-neutral measure the state is still Gaussian but with drift shifted by C times the risk prices, so bonds are priced by discounting at rₜ."
+  },
+  "129": {
+    "orig": "\\hat{z}_{t+1} = \\hat{\\mu}",
+    "explanation": "Subjective forecasting model of the state, possibly different from the physical law, as in the distorted-beliefs analysis of Piazzesi, Salomão, and Schneider."
+  },
+  "130": {
+    "orig": "\\frac{\\xi_{t+1}^S}{\\xi_t^",
+    "explanation": "Likelihood ratio relating subjective to physical probabilities, parameterized by belief distortions κₜ."
+  },
+  "131": {
+    "orig": "E_t^S m_{t+1}^S R_{j,t+1}",
+    "latex": "E_t^S m_{t+1}^* R_{j,t+1} = 1",
+    "explanation": "Pricing under subjective beliefs: with the appropriate SDF, the Euler equation holds under the investor's own expectations."
+  },
+  "132": {
+    "orig": "m_{t+1}^S = \\exp(-r_t^*) ",
+    "latex": "m_{t+1}^* = \\exp(-r_t^*) \\exp\\left( -\\lambda_t^{*\\prime} \\varepsilon_{t+1} - \\frac{\\lambda_t^{*\\prime} \\lambda_t^*}{2} \\right)"
+  },
+  "133": {
+    "orig": "E^S \\exp\\left(-r_t^*\\righ",
+    "latex": "E^P \\exp(-r_t^*) \\exp\\left( -\\lambda_t^{*\\prime} \\varepsilon_{t+1} - \\frac{\\lambda_t^{*\\prime} \\lambda_t^*}{2} \\right) \\exp\\left( -\\kappa_t' \\varepsilon_{t+1} - \\frac{\\kappa_t' \\kappa_t}{2} \\right) R_{j,t+1} = 1"
+  },
+  "134": {
+    "orig": "E^P \\exp(-r_t) \\exp\\left(",
+    "latex": "E^P \\exp(-r_t) \\exp\\left( -(\\lambda_t^* + \\kappa_t)' \\varepsilon_{t+1} - \\frac{(\\lambda_t^* + \\kappa_t)'(\\lambda_t^* + \\kappa_t)}{2} \\right) R_{j,t+1} = 1",
+    "explanation": "Under physical expectations, measured risk prices combine true risk compensation λ* and belief distortions κ, which are hard to separate econometrically."
+  },
+  "136": {
+    "orig": "\\phi(x) = E(yx)",
+    "explanation": "Riesz representation for a linear functional on a payoff space: it equals the inner product with a representing element y."
+  },
+  "138": {
+    "orig": "y = \\frac{\\phi(x_1)}{\\lan",
+    "explanation": "Constructs the representer explicitly in a one-dimensional space by scaling the basis vector."
+  },
+  "139": {
+    "orig": "x = ay + (x - ay)",
+    "explanation": "Orthogonal decomposition of any element into its projection on y and a residual, used in proving the representation theorem."
+  },
+  "140": {
+    "orig": "a = \\frac{\\langle x, y \\r",
+    "explanation": "Projection coefficient of x on y, the ratio of their inner product to the squared norm of y."
+  },
+  "144": {
+    "orig": "U(x_t) = \\log C(x_t) + \\b",
+    "latex": "U(x_i) = \\log C(x_i) + \\beta \\sum_{j=1}^{n} P_{ij} U(x_j)"
+  },
+  "146": {
+    "orig": "\\frac{\\partial U_t}{\\part",
+    "latex": "\\frac{\\partial U_t}{\\partial C_{t+1,j}} = \\beta \\frac{1}{C_{t+1,j}} P_{ij}"
+  },
+  "147": {
+    "orig": "\\frac{\\frac{\\partial U_t}",
+    "latex": "\\frac{\\partial U_t / \\partial C_{t+1,j}}{\\partial U_t / \\partial C_t} = \\beta \\left( \\frac{C_t}{C_{t+1,j}} \\right) P_{ij}"
+  },
+  "148": {
+    "orig": "U(x_t) = \\log C(x_t) - \\b",
+    "latex": "U(x_i) = \\log C(x_i) - \\beta \\theta \\log \\sum_{j=1}^{n} P_{ij} \\exp\\left( -\\theta^{-1} U(x_j) \\right)"
+  },
+  "149": {
+    "orig": "\\frac{\\partial U_t}{\\part",
+    "latex": "\\frac{\\partial U_t}{\\partial C_{t+1,j}} = \\beta \\frac{\\exp\\left( -\\theta^{-1} U(x_j) \\right) \\frac{1}{C_{t+1,j}} P_{ij}}{\\sum_{k=1}^{n} \\exp\\left( -\\theta^{-1} U(x_k) \\right) P_{ik}}"
+  },
+  "150": {
+    "orig": "\\frac{\\frac{\\partial U_t}",
+    "latex": "\\frac{\\partial U_t / \\partial C_{t+1,j}}{\\partial U_t / \\partial C_t} = \\beta \\left( \\frac{C_t}{C_{t+1,j}} \\right) \\left( \\frac{\\exp\\left( -\\theta^{-1} U(x_j) \\right) P_{ij}}{\\sum_{k=1}^{n} \\exp\\left( -\\theta^{-1} U(x_k) \\right) P_{ik}} \\right)"
+  },
+  "151": {
+    "orig": "m_{t+1,j} = \\beta \\left(\\",
+    "latex": "m_{t+1,j} = \\beta \\left( \\frac{C_t}{C_{t+1,j}} \\right) \\left( \\frac{\\exp\\left( -\\theta^{-1} U(x_j) \\right)}{\\sum_{k=1}^{n} \\exp\\left( -\\theta^{-1} U(x_k) \\right) P_{ik}} \\right)"
+  },
+  "152": {
+    "orig": "\\log m_{t+1} = \\log \\beta",
+    "latex": "m_{t+1,j} = \\beta \\left( \\frac{C_t}{C_{t+1,j}} \\right) \\left( \\frac{\\exp\\left( -\\theta^{-1} U(x_j) \\right)}{E_t \\exp\\left( -\\theta^{-1} U(x_{t+1}) \\right)} \\right)"
+  },
+  "153": {
+    "orig": "\\log m_{t+1} = \\log \\beta",
+    "latex": "\\log m_{t+1} = -\\delta - e_z z_{t+1}"
+  },
+  "154": {
+    "orig": "\\log m_{t+1} = \\log \\beta",
+    "latex": "z_{t+1} = A_z z_t + C_z w_{t+1}"
+  },
+  "155": {
+    "orig": "\\{\\mu, \\phi, C, \\lambda_0",
+    "latex": "(\\mu, \\phi, C, \\lambda_0', \\lambda_z, \\delta_1') = (0, C_z, e_z C_z, 0, e_z A_z)",
+    "explanation": "Parameter restrictions that map the general affine term structure model into the special case analyzed in the appendix.",
+    "tag": ""
+  },
+  "156": {
+    "orig": "\\delta_0 + \\frac{1}{2} \\l",
+    "latex": "\\delta_0 + \\frac{1}{2} \\lambda_0' \\lambda_0 = \\delta",
+    "explanation": "Implied relation between the short-rate constant and the mean price of risk in that special case.",
+    "tag": ""
+  },
+  "157": {
+    "orig": "\\log E_t m_{t+1} = -\\delt",
+    "latex": "\\log E_t m_{t+1} = -\\delta - e_z A_z z_t + \\frac{e_z C_z C_z' e_z'}{2}",
+    "explanation": "Conditional mean of the log SDF in the appendix example, linear in the state with a variance correction."
+  },
+  "158": {
+    "orig": "-\\{\\log(m_{t+1}) + \\cdots",
+    "latex": "-\\left( \\log(m_{t+1}) + \\cdots + \\log(m_{t+n}) \\right) = n\\delta + e_z \\left( A_z + A_z^2 + \\cdots + A_z^n \\right) z_t + \\cdots",
+    "hide": true
+  },
+  "159": {
+    "orig": "+ e_1'(C_1 + A_1 C_1 + \\c",
+    "latex": "\\begin{aligned} -\\left( \\log(m_{t+1}) + \\cdots + \\log(m_{t+n}) \\right) &= n\\delta + e_z \\left( A_z + A_z^2 + \\cdots + A_z^n \\right) z_t \\\\ &\\quad + e_z C_z w_{t+n} + e_z \\left[ C_z + A_z C_z \\right] w_{t+n-1} \\\\ &\\quad + \\cdots + e_z \\left[ C_z + A_z C_z + \\cdots + A_z^{n-1} C_z \\right] w_{t+1} \\end{aligned}",
+    "explanation": "Sum of n future log SDFs, giving the mean and variance that determine the n-period bond price."
+  },
+  "160": {
+    "orig": "\\mu_{nt} = -\\left[n\\delta",
+    "latex": "\\mu_{nt} = -\\left[ n\\delta + e_z \\left( A_z + \\cdots + A_z^n \\right) z_t \\right]",
+    "explanation": "Conditional mean of minus the cumulated log SDF over n periods."
+  },
+  "161": {
+    "orig": "\\sigma_1^2 = e_1 C_1 C_1'",
+    "latex": "\\sigma_1^2 = e_z C_z C_z' e_z'",
+    "explanation": "One-period variance of the log SDF, starting the variance recursion."
+  },
+  "162": {
+    "orig": "\\sigma_n^2 = \\sigma_{n-1}",
+    "latex": "\\sigma_n^2 = \\sigma_{n-1}^2 + e_z \\left[ I + \\cdots + A_z^{n-1} \\right] C_z C_z' \\left[ I + \\cdots + A_z^{n-1} \\right]' e_z'",
+    "explanation": "Recursion for the n-period conditional variance of cumulated log SDFs."
+  },
+  "163": {
+    "orig": "y_t(n) = \\left(\\delta - \\",
+    "latex": "y_t(n) = \\left( \\delta - \\frac{\\sigma_n^2}{2 \\times n} \\right) + n^{-1} e_z \\left( A_z + \\cdots + A_z^n \\right) z_t",
+    "explanation": "Yield on an n-period bond: a constant less a convexity term plus a state-dependent component averaged over maturities."
+  },
+  "164": {
+    "orig": "y_t(n) = \\delta + n^{-1} ",
+    "latex": "y_t(n) = \\delta + n^{-1} e_z \\left( A_z + \\cdots + A_z^n \\right) z_t",
+    "explanation": "Yield formula ignoring the convexity term, an approximation that isolates expected short rates."
+  },
+  "165": {
+    "orig": "X_{t+1} = A_s X_t + C m_{",
+    "latex": "X_{t+1} = A_o X_t + C w_{t+1}",
+    "explanation": "Linear state-space law of motion used to compute SDFs and yields numerically."
+  },
+  "166": {
+    "orig": "Y_t \\equiv \\begin{bmatrix",
+    "explanation": "Observation equation linking yields and the log SDF to the state vector."
+  },
+  "167": {
+    "orig": "X_t = \\begin{bmatrix} 1 \\",
+    "latex": "X_t = \\begin{bmatrix} 1 \\\\ z_t \\end{bmatrix}, \\quad A_o = \\begin{bmatrix} 1 & 0 \\\\ 0 & A_z \\end{bmatrix}, \\quad C = \\begin{bmatrix} 0 \\\\ C_z \\end{bmatrix}"
+  },
+  "168": {
+    "orig": "G = \\begin{bmatrix} \\delt",
+    "latex": "G = \\begin{bmatrix} \\delta - \\frac{\\sigma_1^2}{2} & e_z A_z \\\\ \\delta - \\frac{\\sigma_2^2}{2 \\times 2} & 2^{-1} e_z \\left( A_z + A_z^2 \\right) \\\\ \\vdots & \\vdots \\\\ \\delta - \\frac{\\sigma_n^2}{2 \\times n} & n^{-1} e_z \\left( A_z + \\cdots + A_z^n \\right) \\\\ -\\delta & -e_z \\end{bmatrix}"
+  },
+  "169": {
+    "orig": "\\sigma_j^2 = \\text{var}_t",
+    "latex": "\\begin{aligned} \\operatorname{var}_t(\\log m_{t+1} + \\log m_{t+2}) &= \\operatorname{var}_t(\\log m_{t+1}) + \\operatorname{var}_t(\\log m_{t+2}) \\\\ &\\quad + 2 \\operatorname{cov}_t(\\log m_{t+1}, \\log m_{t+2}) \\end{aligned}",
+    "explanation": "Variance of a two-period sum of log SDFs, including cross-covariance terms, used in bond-pricing calculations."
+  },
+  "170": {
+    "orig": "\\sigma(L) = 1 - \\sigma_1 ",
+    "latex": "\\phi(L) = 1 - \\phi_1 L - \\phi_2 L^2",
+    "explanation": "Autoregressive lag polynomial in an ARMA model for consumption growth."
+  },
+  "171": {
+    "orig": "\\theta(L) = 1 + \\theta_1 ",
+    "explanation": "Moving-average lag polynomial in the same ARMA model."
+  },
+  "172": {
+    "orig": "z_t = \\begin{bmatrix} \\lo",
+    "latex": "z_t = \\begin{bmatrix} \\log m_t & \\log m_{t-1} & w_t & w_{t-1} & w_{t-2} \\end{bmatrix}"
+  },
+  "173": {
+    "orig": "A_z = \\begin{bmatrix} \\si",
+    "latex": "A_z = \\begin{bmatrix} \\phi_1 & \\phi_2 & \\theta_1 \\sigma & \\theta_2 \\sigma & \\theta_3 \\sigma \\\\ 1 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 0 \\\\ 0 & 0 & 1 & 0 & 0 \\\\ 0 & 0 & 0 & 1 & 0 \\end{bmatrix}"
+  },
+  "174": {
+    "orig": "-\\log m_{t+1} \\approx \\ha",
+    "latex": "-\\log m_{t+1} \\approx \\delta + \\sigma w_{t+1}"
+  },
+  "182": {
+    "orig": "U_t = c_t - \\beta \\theta ",
+    "explanation": "Exercise setting restating the risk-sensitive recursion for continuation utility."
+  },
+  "183": {
+    "orig": "c_{t+1} = c_t + \\mu + \\si",
+    "explanation": "Random-walk-with-drift consumption process used in the exercise."
+  },
+  "184": {
+    "orig": "U_t = c_t + \\beta E_t U_{",
+    "latex": "U_t = c_t + \\beta E_t U_{t+1} - \\frac{\\beta}{2\\theta} \\operatorname{var}_t(U_{t+1})",
+    "explanation": "Mean-variance approximation of the risk-sensitive recursion, to be derived or used in the exercise."
+  },
+  "185": {
+    "orig": "\\frac{\\partial U_t}{\\part",
+    "latex": "\\frac{\\partial U_t}{\\partial C_t} = \\frac{k_1}{C_t}, \\qquad \\frac{\\partial U_t}{\\partial C_{t+1}} = \\beta \\left( \\frac{\\exp\\left( -\\theta^{-1} U_{t+1} \\right)}{E_t \\exp\\left( -\\theta^{-1} U_{t+1} \\right)} \\right) \\frac{k_1}{C_{t+1}}"
+  },
+  "186": {
+    "orig": "g(\\varepsilon_{t+1}) \\equ",
+    "latex": "g(\\varepsilon_{t+1}) \\equiv \\left( \\frac{\\exp\\left( (1-\\beta)(1-\\gamma) U_{t+1} \\right)}{E_t \\left[ \\exp\\left( (1-\\beta)(1-\\gamma) U_{t+1} \\right) \\right]} \\right) = \\exp\\left( w \\varepsilon_{t+1} - \\frac{1}{2} w^2 \\right)"
+  },
+  "187": {
+    "orig": "w = \\frac{\\sigma}{\\theta(",
+    "latex": "w = -\\frac{\\sigma_c}{\\theta(1-\\beta)}"
+  },
+  "188": {
+    "orig": "\\Lambda_t = \\Lambda_0 + \\",
+    "latex": "\\begin{aligned} \\Lambda_t &= \\Lambda_0 + \\Lambda_z z_t \\\\ \\log(m_{t+1}) &= -r_t - \\frac{1}{2} \\Lambda_t' \\Lambda_t - \\Lambda_t' \\varepsilon_{t+1} \\end{aligned}"
+  },
+  "189": {
+    "orig": "R_{j,t+1} = \\exp\\left( \\n",
+    "latex": "R_{j,t+1} = \\exp\\left( \\nu_t(j) - \\frac{1}{2} \\alpha_t(j)' \\alpha_t(j) + \\alpha_t(j)' \\varepsilon_{t+1} \\right)",
+    "explanation": "Exercise restatement of the log-normal return specification with state-dependent exposures."
+  },
+  "191": {
+    "orig": "\\nu_t(j) = r_t + \\alpha_\\",
+    "latex": "\\nu_t(j) = r_t + \\alpha_t(j)' \\Lambda_t",
+    "explanation": "Expected log return as the short rate plus exposure times risk prices, written with Λₜ in the exercise."
+  },
+  "192": {
+    "orig": "U_0 = E_0 \\sum_{t=0}^{\\in",
+    "explanation": "Expected discounted CRRA utility, the preference specification posed in an end-of-chapter exercise."
+  },
+  "194": {
+    "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+    "explanation": "Expected discounted log utility, the special unit-risk-aversion case used in an exercise."
+  },
+  "199": {
+    "orig": "U_0 = E_0 \\sum_{t=0}^{\\in",
+    "explanation": "CRRA lifetime utility posed again as the preference setup for another exercise."
+  },
+  "200": {
+    "orig": "U_t = c_t - \\beta \\theta ",
+    "explanation": "Risk-sensitive recursion used in an exercise on multiplier or risk-sensitive preferences."
+  },
+  "203": {
+    "orig": "U_0 = E_0 \\sum_{t=0}^{\\in",
+    "explanation": "CRRA lifetime utility serving as the baseline preference in a further exercise."
+  },
+  "205": {
+    "orig": "U_0 = E_0 \\sum_{t=0}^{\\in",
+    "explanation": "Log-utility lifetime objective in an exercise, a convenient case for closed-form pricing."
+  },
+  "208": {
+    "orig": "c_{t+1} - c_t = \\mu + \\si",
+    "explanation": "Random-walk consumption growth assumed in the exercise."
+  },
+  "209": {
+    "orig": "\\log m_{t+1} = -\\delta - ",
+    "latex": "\\log m_{t+1} = -\\delta - (c_{t+1} - c_t) + w \\varepsilon_{t+1} - \\frac{1}{2} w^2",
+    "explanation": "Exponential affine log SDF: log-utility discounting plus a shock-loading w term with variance correction."
+  },
+  "211": {
+    "orig": "\\log(R_{j,t+1}) = \\eta_0 ",
+    "latex": "\\log(R_{j,t+1}) = \\eta_{jt} + \\alpha_j \\varepsilon_{t+1} + \\sigma_j u_{j,t+1} - \\left( \\frac{1}{2} \\right) \\left( \\alpha_j^2 + \\sigma_j^2 \\right)",
+    "explanation": "Log return on asset j with exposure to an aggregate shock and an idiosyncratic shock, normalized by a variance correction."
+  },
+  "212": {
+    "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+    "explanation": "Expected discounted utility of consumer i in an incomplete-markets exercise."
+  },
+  "214": {
+    "orig": "C_t^i + R_t^{-1} N_{t+1}^",
+    "explanation": "Budget constraint with a single risk-free bond: consumption plus bond purchases cannot exceed income plus bond holdings."
+  },
+  "223": {
+    "orig": "c_{t+1} - c_t = \\mu + \\si",
+    "explanation": "Consumption law of motion assumed in an exercise on relative entropy or likelihood ratios."
+  },
+  "225": {
+    "orig": "E_t^S m_{t+1}^S R_{j,t+1}",
+    "explanation": "Euler equation under subjective beliefs S with subjective SDF, from the distorted-beliefs exercise."
+  },
+  "227": {
+    "orig": "C_{t+1} = \\exp(\\mu + \\sig",
+    "explanation": "Log-normal consumption growth process used in the exercise on aggregate fluctuation costs."
+  },
+  "228": {
+    "orig": "U_t^P = \\log C_t + \\beta ",
+    "explanation": "Log-utility recursion for a consumer using physical probabilities P."
+  },
+  "229": {
+    "orig": "U_t^S = \\log C_t + \\beta ",
+    "explanation": "Same log-utility recursion evaluated under subjective probabilities S."
+  },
+  "230": {
+    "orig": "C_{t+1}^{d,P} = \\exp(g^P)",
+    "explanation": "Deterministic consumption path with growth gᴾ, the riskless benchmark under P."
+  },
+  "231": {
+    "orig": "C_{t+1}^{d,S} = \\exp(g^S)",
+    "explanation": "Deterministic consumption path with growth gˢ, the riskless benchmark under S."
+  },
+  "232": {
+    "orig": "Q(X_t, X_{t+1}) = \\frac{1",
+    "latex": "Q(X_t, X_{t+1}) = \\frac{1}{\\sigma_x \\sqrt{2\\pi}} \\exp\\left( -\\rho - \\gamma (x_{t+1} - x_t) + \\frac{(x_{t+1} - x_t - \\mu)^2}{2\\sigma_x^2} \\right)",
+    "explanation": "Pricing kernel density over successive states, combining discounting, CRRA marginal utility, and a normal transition, for a reverse-engineering exercise."
+  },
+  "234": {
+    "orig": "\\lambda_t = \\lambda_0 + \\",
+    "explanation": "Affine market prices of risk with loading matrix Λ₁, as specified in the affine term structure exercise."
+  }
+}

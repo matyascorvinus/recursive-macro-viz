@@ -258,6 +258,9 @@ const inefPath = computed(() => {
           :latex="'w(k)=(1-\\alpha)k^\\alpha,\\quad r(k)=\\alpha k^{\\alpha-1}-\\delta'"
           label="Factor prices"
           :color="colors.cyan"
+          purpose="Gives the competitive wage and net return on capital that link the young's saving decision to the inherited capital stock."
+          intuition="Firms pay each factor its marginal product of f(k) = k^α. A higher k_t raises the wage, so the young earn and save more, but lowers the return they will receive, which is the feedback that bends the law of motion k_{t+1} = s(w(k_t), r(k_t)). The wage is labour's share (1 − α) of output and goes entirely to the young; capital income goes to the old who own k_t. Raising α shifts income toward the old and lowers the wage, which cuts saving and the steady-state k*."
+          notation="w(k) — wage per worker (marginal product of labour); r(k) — rental rate of capital net of depreciation; k — capital per worker; \alpha — capital share; \delta — depreciation rate"
         />
       </div>
 
@@ -350,6 +353,9 @@ const inefPath = computed(() => {
           label="9.2.5b — Offer curve condition"
           tag="9.2.5b"
           description="Optimal trade-off between young and old consumption; traces the offer curve"
+          purpose="The young household's first-order condition; together with the budget line (9.2.5a), varying α_i traces out the offer curve e(c_i^i, c_{i+1}^i) = 0."
+          intuition="Preferences u(c_i^i) + u(c_{i+1}^i) have no discounting, so the household equates the ratio of marginal utilities to the relative price α_i of old-age consumption. At α_i = 1 it consumes equally in both periods, as in the high-interest-rate equilibrium H with c = 0.5. Autarky (equilibrium L) needs α = u'(ε)/u'(1 − ε) > 1: the gross interest rate 1/α must fall below 1 to kill all trade. Each α_i is the slope of a budget line through the endowment point, and the tangency it picks out is one point on the offer curve."
+          notation="u'(c_{i+1}^i) — marginal utility of the generation born at i when old; u'(c_i^i) — marginal utility of that generation when young; \alpha_i — q⁰ᵢ₊₁/q⁰ᵢ, price of a time i+1 good in time i goods (reciprocal of the gross one-period interest rate)"
           :color="colors.muted"
         />
       </div>
@@ -358,17 +364,26 @@ const inefPath = computed(() => {
         <EquationCard
           :latex="'c = k^\\alpha - \\delta k'"
           label="Steady-state consumption"
+          purpose="Steady-state aggregate consumption per worker: output minus the investment needed to replace depreciated capital, with no population growth."
+          intuition="In a steady state the capital stock is constant, so gross investment only covers depreciation δk and everything else is eaten by the young and the old together. Consumption is hump-shaped in k: it rises while the marginal product αk^{α−1} exceeds δ and falls after that. This is the orange curve in the chart, and the competitive k* is the cyan marker on it."
+          notation="c — steady-state consumption per worker (young plus old); k — steady-state capital per worker; \alpha — capital share; \delta — depreciation rate"
         />
         <EquationCard
           :latex="'k_{GR} = \\left(\\frac{\\alpha}{\\delta}\\right)^{\\!1/(1-\\alpha)}'"
           label="Golden Rule"
           :highlight="true"
           :color="colors.yellow"
+          purpose="The capital stock that maximises steady-state consumption, found by setting dc/dk = αk^{α−1} − δ = 0."
+          intuition="At k_GR the net return on capital r(k) = αk^{α−1} − δ equals the population growth rate, which is zero here. It depends only on technology (α, δ), not on preferences: β and σ move the competitive k* but leave k_GR where it is. A higher α raises k_GR and a higher δ lowers it."
+          notation="k_{GR} — Golden Rule capital per worker; \alpha — capital share; \delta — depreciation rate"
         />
         <EquationCard
           :latex="'k^* > k_{GR} \\Rightarrow \\text{Inefficient}'"
           label="Efficiency test"
           :color="isInefficient ? colors.magenta : colors.green"
+          purpose="Diamond's (1965) test for dynamic inefficiency: a competitive steady state with more capital than the Golden Rule is Pareto-inefficient."
+          intuition="k* > k_GR is the same as r(k*) < 0: the return on capital is below the economy's growth rate. Cutting capital toward k_GR then frees resources that raise consumption at every date, including for the current old, so everyone gains. Unbacked government debt or fiat money can deliver that transfer, which is why chapter 9 finds valued currency only in low-interest-rate economies. This matches the Balasko-Shell criterion (9.7.18): with a constant negative net rate, the sum of compounded gross interest rates stays finite, so the allocation is not optimal."
+          notation="k^* — competitive steady-state capital per worker; k_{GR} — Golden Rule capital per worker"
         />
       </div>
 

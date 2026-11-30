@@ -314,6 +314,9 @@ const sigmaStar = computed(() => {
           description="Cauchy-Schwarz bound: Sharpe ratio ≤ coefficient of variation of SDF"
           :color="colors.magenta"
           :highlight="true"
+          purpose="Bounds the expected return on any asset by the risk-free rate plus the market price of risk times the return's volatility, using only q_t = E_t(m_{t+1}p_{t+1}) and the Cauchy-Schwarz inequality."
+          intuition="Write the pricing condition for a return as 1 = E_t m E_t R + cov_t(m, R); since the correlation cannot be below −1, the excess expected return per unit of standard deviation cannot exceed σ_t(m)/E_t m. That ratio is the market price of risk. Observed Sharpe ratios near 0.5 therefore require a very volatile SDF — far more volatile than smooth aggregate consumption delivers with moderate risk aversion."
+          notation="E_t R_{t+1} — conditional expected gross return on the asset; R_{f,t+1} — gross risk-free return, with R_{f,t+1}^{-1} = E_t m_{t+1}; m_{t+1} — stochastic discount factor; \sigma_t(\cdot) — conditional standard deviation; \sigma_t(m_{t+1})/E_t m_{t+1} — market price of risk"
         />
         <EquationCard
           latex="y = m_{t+1} \equiv \frac{\beta u'(C_{t+1})}{u'(C_t)}"
@@ -321,6 +324,9 @@ const sigmaStar = computed(() => {
           tag="14.5.4"
           description="Structural SDF from CRRA model; any valid pricing kernel must satisfy HJ bound"
           :color="colors.cyan"
+          purpose="Identifies the consumption-based candidate for the stochastic discount factor y: the representative agent's intertemporal marginal rate of substitution."
+          intuition="Structural models say the SDF is β u'(C_{t+1})/u'(C_t); Hansen and Jagannathan instead treat y as unknown and ask which (mean, volatility) pairs are consistent with observed prices. Plugging this structural m_{t+1} into the bound is a test of the model: it must price assets and be volatile enough. With CRRA utility it becomes β(C_{t+1}/C_t)^{-γ}, whose volatility is roughly γ times consumption-growth volatility."
+          notation="y — a stochastic discount factor (scalar random variable pricing all payoffs); m_{t+1} — intertemporal marginal rate of substitution; \beta — discount factor; u'(C_t) — marginal utility of consumption at t; C_t — aggregate consumption"
         />
       </div>
 
@@ -452,11 +458,18 @@ const sigmaStar = computed(() => {
           label="Hansen-Jagannathan bound"
           :highlight="true"
           description="Any valid SDF must have at least this coefficient of variation"
+          purpose="States the Hansen-Jagannathan volatility bound in unconditional form: the coefficient of variation of any admissible SDF must be at least the Sharpe ratio of any traded excess return."
+          intuition="It is the unconditional counterpart of (14.4.3), rearranged so asset-market data alone (here a historical Sharpe ratio of about 0.5, the dashed line in the chart) put a floor under σ(m)/E[m]. A candidate SDF passes only if its point lies above that line. The CRRA curve rises with risk aversion σ, but clears the bound only for implausibly large σ — the equity premium puzzle in Hansen-Jagannathan form."
+          notation="m — stochastic discount factor; \sigma(m) — standard deviation of m; E[m] — mean of m (price of a sure unit payoff); E[R_e] — expected gross equity return; R_f — gross risk-free return; \sigma(R_e) — standard deviation of the equity return"
         />
         <EquationCard
           :latex="'E[m] = \\beta\\sum_s \\pi_s\\, g_s^{-\\sigma},\\quad \\sigma(m)^2 = \\beta^2 \\sum_s \\pi_s g_s^{-2\\sigma} - E[m]^2'"
           label="CRRA SDF moments"
           :color="colors.magenta"
+          description="Mean and variance of the CRRA stochastic discount factor when gross consumption growth follows the two-state Markov chain, using its stationary distribution."
+          purpose="Computes the (E[m], σ(m)) pair that the CRRA model implies for each risk aversion σ, which the chart plots against the Hansen-Jagannathan bound."
+          intuition="In state s the SDF is m_s = β g_s^{-σ}, so its spread across states depends on how different g_H and g_L are and on σ. Raising σ widens the gap between low-growth and high-growth SDF values (more volatility) but also moves E[m], so the curve sweeps sideways as well as up — this is Weil's risk-free rate puzzle showing up next to the equity premium puzzle. Widening the gap between g_H and g_L raises σ(m) for any given σ."
+          notation="m — stochastic discount factor; E[m] — unconditional mean of m; \sigma(m) — standard deviation of m; \beta — discount factor; \pi_s — stationary probability of growth state s; g_s — gross consumption growth C_{t+1}/C_t in state s; \sigma — coefficient of relative risk aversion"
         />
       </div>
 
@@ -467,19 +480,28 @@ const sigmaStar = computed(() => {
           tag="14.6.1"
           description="Time-separable CRRA: the pricing kernel is power function of consumption ratio"
           :color="colors.cyan"
+          purpose="Specializes the structural SDF (14.5.4) to CRRA utility, giving the benchmark kernel that the chapter confronts with the Hansen-Jagannathan bound."
+          intuition="The SDF falls when consumption grows and rises when it shrinks, so assets that pay off in recessions are valuable. One parameter γ governs both how much the SDF responds to consumption risk and how much consumers dislike unsmooth consumption over time. With smooth aggregate consumption growth, only very large γ makes m volatile enough — and large γ also distorts E[m], hence the risk-free rate."
+          notation="m_{t+1} — stochastic discount factor; \beta — discount factor; C_{t+1}/C_t — gross aggregate consumption growth; \gamma — coefficient of relative risk aversion"
         />
         <EquationCard
           latex="Em_{t+1} = \beta \exp\!\left[-\gamma \mu + \frac{\sigma_c^2 \gamma^2}{2}\right]"
           label="14.6.6 — Mean SDF (lognormal)"
           tag="14.6.6"
           description="Under lognormal consumption growth; Jensen's inequality term raises E[m]"
+          purpose="Gives the mean of the CRRA SDF when log consumption is a random walk with drift, i.e. the reciprocal of the gross risk-free rate."
+          intuition="Since log m_{t+1} = log β − γμ − γσ_c ε_{t+1} is normal, E[m] = exp(mean + variance/2). The −γμ term says faster expected growth lowers E[m] and raises the risk-free rate (consumers want to borrow against a richer future); the +γ²σ_c²/2 term is precautionary saving, which pushes E[m] up. Because γ enters both, raising γ to fit the equity premium sends E[m] far from the data — Weil's risk-free rate puzzle."
+          notation="Em_{t+1} — mean stochastic discount factor (= 1/R_f); \beta — discount factor; \gamma — coefficient of relative risk aversion; \mu — mean log consumption growth; \sigma_c — standard deviation of log consumption growth"
         />
         <EquationCard
           latex="V_t = W(C_t,\, \zeta(V_{t+1}))"
           label="14.7.1 — Epstein-Zin recursion"
           tag="14.7.1"
-          description="Non-expected utility: separates risk aversion γ from intertemporal elasticity η"
+          description="Non-expected utility: separates risk aversion γ from the intertemporal elasticity of substitution 1/η"
           :color="colors.yellow"
+          purpose="Defines Kreps-Porteus / Epstein-Zin recursive preferences, in which today's value aggregates current consumption with a certainty equivalent of tomorrow's value."
+          intuition="Risk attitudes live in the certainty equivalent ζ(V_{t+1}) = f^{-1}(E_t f(V_{t+1})), governed by γ, while intertemporal substitution lives in the aggregator W, with elasticity 1/η. Separating the two lets γ be raised to fit the equity premium without dragging the risk-free rate along. Tallarini (2000) used η = 1 to push the (E[m], σ(m)) pair toward the HJ bound; setting γ = η recovers time-separable power utility."
+          notation="V_t — continuation value (lifetime utility) at t; W — aggregator function, CES with parameter η so 1/η is the intertemporal elasticity of substitution; C_t — consumption at t; \zeta(V_{t+1}) — certainty equivalent of next period's random value, with risk aversion γ"
         />
         <EquationCard
           latex="\phi(p) = E(yp) \quad \forall p \in P"
@@ -487,6 +509,9 @@ const sigmaStar = computed(() => {
           tag="14.5.2"
           description="Law of one price: price functional is inner product with any valid stochastic discount factor y"
           :color="colors.magenta"
+          purpose="Represents the linear pricing functional implied by the law of one price as an expectation of the payoff times a stochastic discount factor (Riesz representation)."
+          intuition="If portfolios with the same payoff cost the same, prices are linear in payoffs, and any linear functional can be written as E(yp) for some random variable y. Then φ(p) = E(y)E(p) + cov(y, p): a payoff is worth more when it pays off in high-y states. With incomplete markets many y work, which is why Hansen and Jagannathan characterize the whole admissible set by bounds on its mean and variance."
+          notation="\phi(p) — price of payoff p; p — random payoff; P — space of traded payoffs (portfolios of primitive securities); y — stochastic discount factor; E(\cdot) — expectation"
         />
       </div>
 

@@ -115,49 +115,59 @@ function lcg(seed: number): () => number {
   }
 }
 
-const gPath = computed(() => {
+// Persistence of the low-spending state (kept from the original display calibration)
+const pLL2 = computed(() => Math.max(0.3, 1 - (1 - pHH2.value) * (gH2.value / gL2.value)))
+
+// Simulated Markov states (0 = low, 1 = high), fixed seed so the path is repeatable
+const sPath = computed(() => {
   const rng = lcg(42)
   const path: number[] = []
-  let state = 0  // 0 = low, 1 = high
+  let state = 0
   for (let t = 0; t < T2; t++) {
-    path.push(state === 1 ? gH2.value : gL2.value)
+    path.push(state)
     const r = rng()
-    if (state === 1) {
-      state = r < pHH2.value ? 1 : 0
-    } else {
-      const pLL = 1 - (1 - pHH2.value) * (gH2.value / gL2.value)  // rough symmetry
-      state = r < Math.max(0.3, pLL) ? 0 : 1
-    }
+    state = state === 1 ? (r < pHH2.value ? 1 : 0) : (r < pLL2.value ? 0 : 1)
   }
   return path
 })
+const gPath = computed(() => sPath.value.map(st => (st === 1 ? gH2.value : gL2.value)))
 
-// Balanced-budget tax: τ_l^BB(t) = G_t (direct coverage, ignoring interest)
+// Balanced-budget tax: τ_l^BB(t) = G_t (no debt ever issued)
 const tauBB = computed(() => gPath.value.map(g => g))
 
-// Smooth tax: τ_l^smooth = E[G_t] (stationary mean under Markov)
-// Stationary distribution: π_H = (1-p_LL)/(2-p_HH-p_LL)
-const smoothTau = computed(() => {
-  const pHH = pHH2.value
-  const pLL = Math.max(0.3, 1 - (1 - pHH) * (gH2.value / gL2.value))
-  const piH = (1 - pLL) / (2 - pHH - pLL)
-  return piH * gH2.value + (1 - piH) * gL2.value
+// Expected PV of spending by state: V = (I − βP)^{-1} G,  V(s) = G(s) + β E[V(s') | s]
+const Vstate = computed<[number, number]>(() => {
+  const b = beta2.value, pLL = pLL2.value, pHH = pHH2.value
+  const a11 = 1 - b * pLL, a12 = -b * (1 - pLL)
+  const a21 = -b * (1 - pHH), a22 = 1 - b * pHH
+  const det = a11 * a22 - a12 * a21
+  return [(a22 * gL2.value - a12 * gH2.value) / det, (-a21 * gL2.value + a11 * gH2.value) / det]
 })
 
-// Debt path under smooth tax: B_{t+1} = (B_t + G_t - τ̄) / β (simplified)
-// B_0 = 0, government borrows when G_t > τ̄, saves when G_t < τ̄
-const debtPath = computed(() => {
-  const tau = smoothTau.value
-  const G = gPath.value
+// Barro permanent-tax rule with one-period risk-free debt at gross rate 1/β:
+//   τ_t = (1 − β)[B_t + V(s_t)]          (annuity value of debt + expected spending)
+//   B_{t+1} = (B_t + G_t − τ_t) / β      (debt B_t owed at the start of t)
+// ⇒ W_t ≡ B_t + V(s_t) satisfies W_{t+1} = W_t + V(s_{t+1}) − E_t V(s_{t+1}),
+//   so W_t and τ_t are martingales: E_t τ_{t+1} = τ_t. Debt never explodes.
+const fiscalSim = computed(() => {
+  const V = Vstate.value
   const b2 = beta2.value
-  const path: number[] = [0]
+  const G = gPath.value
+  const S = sPath.value
+  const tau: number[] = []
+  const debt: number[] = []
   let B = 0
-  for (let t = 0; t < T2 - 1; t++) {
-    B = (B + G[t] - tau) / b2
-    path.push(Math.max(-2, Math.min(2, B)))  // clamp for display
+  for (let t = 0; t < T2; t++) {
+    debt.push(B)
+    const tt = (1 - b2) * (B + V[S[t]])
+    tau.push(tt)
+    B = (B + G[t] - tt) / b2
   }
-  return path
+  return { tau, debt }
 })
+const tauSmooth = computed(() => fiscalSim.value.tau)
+const debtPath = computed(() => fiscalSim.value.debt)
+const smoothTau = computed(() => tauSmooth.value[0])   // τ_0 at B_0 = 0, s_0 = low
 
 // Chart geometry: tax paths
 const txW = 520, txH = 220
@@ -167,7 +177,7 @@ const txIH = txH - txM.top  - txM.bottom
 
 const txXSc = computed(() => d3.scaleLinear().domain([0, T2 - 1]).range([0, txIW]))
 const txYSc = computed(() => {
-  const allTau = [...tauBB.value, smoothTau.value]
+  const allTau = [...tauBB.value, ...tauSmooth.value]
   const hi = (d3.max(allTau) ?? 0.3) * 1.15
   return d3.scaleLinear().domain([0, hi]).range([txIH, 0])
 })
@@ -181,7 +191,11 @@ const bbPath2 = computed(() => {
   const pts: TxPt[] = tauBB.value.map((v, t) => ({ t, v }))
   return txLineGen.x(d => txXSc.value(d.t)).y(d => txYSc.value(d.v))(pts) ?? ''
 })
-const smoothLine = computed(() => txYSc.value(smoothTau.value))
+const smoothPathSvg = computed(() => {
+  const pts: TxPt[] = tauSmooth.value.map((v, t) => ({ t, v }))
+  return txLineGen.x(d => txXSc.value(d.t)).y(d => txYSc.value(d.v))(pts) ?? ''
+})
+const smoothEndY = computed(() => txYSc.value(tauSmooth.value[T2 - 1]))
 const gPathSvg = computed(() => {
   const pts: TxPt[] = gPath.value.map((v, t) => ({ t, v }))
   return txLineGen.x(d => txXSc.value(d.t)).y(d => txYSc.value(d.v))(pts) ?? ''
@@ -211,12 +225,33 @@ const dbPath2 = computed(() => {
   return dbLineGen.x(d => dbXSc.value(d.t)).y(d => dbYSc.value(d.v))(pts) ?? ''
 })
 
-// DWL comparison: BB tax vs smooth tax
-const dwlBB = computed(() => {
-  const G = gPath.value
-  return G.reduce((sum, g) => sum + dwl(g, elastEps.value), 0) / T2
+// DWL comparison in expectation (not on the one simulated sample), starting from
+// s_0 = low, B_0 = 0, reported as a per-period average (1 − β)Σβ^t E[DWL_t]:
+//   BB:     E[τ_t²] = E[G_t²]
+//   Barro:  E[τ_t²] = τ_0² + (1 − β)² Σ_{j<t} E[Var(V(s_{j+1}) | s_j)]   (martingale increments)
+const dwlCompare = computed(() => {
+  const b = beta2.value, eps = elastEps.value
+  const pLL = pLL2.value, pHH = pHH2.value
+  const [VL, VH] = Vstate.value
+  const dV2 = (VH - VL) * (VH - VL)
+  const varL = pLL * (1 - pLL) * dV2, varH = pHH * (1 - pHH) * dV2
+  let piL = 1, piH = 0
+  let eTau2 = smoothTau.value * smoothTau.value
+  let disc = 1, sumBB = 0, sumS = 0
+  const horizon = Math.ceil(Math.log(1e-8) / Math.log(b))
+  for (let t = 0; t < horizon; t++) {
+    sumBB += disc * 0.5 * eps * (piL * gL2.value * gL2.value + piH * gH2.value * gH2.value)
+    sumS  += disc * 0.5 * eps * eTau2
+    eTau2 += (1 - b) * (1 - b) * (piL * varL + piH * varH)
+    const nL = piL * pLL + piH * (1 - pHH)
+    piH = piL * (1 - pLL) + piH * pHH
+    piL = nL
+    disc *= b
+  }
+  return { bb: (1 - b) * sumBB, smooth: (1 - b) * sumS }
 })
-const dwlSmooth = computed(() => dwl(smoothTau.value, elastEps.value))
+const dwlBB = computed(() => dwlCompare.value.bb)
+const dwlSmooth = computed(() => dwlCompare.value.smooth)
 const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 100).toFixed(1))
 </script>
 
@@ -311,12 +346,18 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
           tag="16.5.3a"
           description="Competitive equilibrium prices expressed in terms of marginal utilities"
           :color="colors.cyan"
+          purpose="Step 1 of the primal approach: expresses the time-0 Arrow-Debreu price of date-t goods purely in terms of the allocation, so prices can be substituted out of the household budget."
+          intuition="The price of date-t consumption equals the household's marginal rate of substitution between c_t and c_0. When consumption is high at t, u_c(t) is low and future goods are cheap. Once c_t converges to a constant, q_t^0/q_{t+1}^0 → 1/β — exactly the step that turns the no-arbitrage condition into the zero-capital-tax steady state (16.5.12)."
+          notation="q_t^0 — time-0 price of one unit of date-t consumption; β — discount factor; u_c(t) — marginal utility of consumption at t; u_c(0) — marginal utility of consumption at date 0"
         />
         <EquationCard
           latex="u_c(t) = \beta\, u_c(t+1)\left[F_k(t+1) + 1 - \delta\right]"
           label="16.2.9 — Capital Euler"
           tag="16.2.9"
-          description="Household's optimality condition for capital; pins after-tax return on capital"
+          description="Household's Euler equation for capital, shown in the zero-capital-tax case; the book's 16.2.9 multiplies the rental F_k(t+1) by (1 − τ^k_{t+1})"
+          purpose="Intertemporal condition for capital: the household equates the utility cost of saving one more unit today with the discounted utility value of its gross return tomorrow."
+          intuition="Giving up one unit of consumption costs u_c(t); investing it yields a gross return F_k(t+1) + 1 − δ next period, valued at β u_c(t+1). A capital tax would drive a wedge (1 − τ^k) in front of the rental rate, lowering the private return and hence saving — the distortion the Chamley-Judd chart shows compounding over the horizon. As displayed (no τ^k), this is the undistorted version, i.e. the condition that holds when τ^k = 0."
+          notation="u_c(t) — marginal utility of consumption at t; β — discount factor; F_k(t+1) — marginal product of capital at t+1 (rental rate r_{t+1}); δ — depreciation rate"
         />
       </div>
 
@@ -445,24 +486,32 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
       <h2 class="section-title">Labour Tax Smoothing (Barro-Ramsey)</h2>
       <p class="section-desc">
         When government expenditure G_t follows a Markov process, the Ramsey planner smooths the
-        labour tax τ_l across time rather than balancing the budget each period. The optimal τ_l
-        equals the expected present value of expenditure — constant in the absence of news.
-        Deficits and surpluses absorb the fiscal shocks, minimising the DWL from distortionary
-        taxation (Barro 1979, tax-smoothing analogy to consumption-smoothing).
+        labour tax τ_l across time rather than balancing the budget each period. With only risk-free
+        one-period debt, the Barro (1979) rule sets the tax at the annuity value of outstanding debt plus
+        the expected present value of spending; it changes only when news about G arrives, so it is a
+        martingale (a random walk), not a constant. Deficits and surpluses absorb the predictable part of
+        the fiscal shocks, minimising expected DWL from distortionary taxation (the tax-smoothing analogue
+        of the permanent-income consumption rule).
       </p>
 
       <div class="eq-row">
         <EquationCard
-          :latex="'\\tau_l^{\\text{smooth}} = \\bar{G} = \\sum_s \\pi_s G_s, \\quad B_{t+1} = \\frac{B_t + G_t - \\bar{G}}{\\beta}'"
-          label="Tax smoothing + debt dynamics"
+          :latex="'\\tau_t = (1-\\beta)\\Bigl[B_t + E_t\\sum_{j=0}^{\\infty}\\beta^j G_{t+j}\\Bigr], \\quad B_{t+1} = \\frac{B_t + G_t - \\tau_t}{\\beta} \\;\\Rightarrow\\; E_t\\tau_{t+1} = \\tau_t'"
+          label="Barro tax smoothing + debt dynamics"
           :highlight="true"
-          description="Constant τ_l; debt absorbs G_t shocks"
+          description="Permanent tax = annuity value of debt + expected spending; τ_t is a martingale"
+          purpose="Implements the Barro (1979) tax-smoothing rule with one-period risk-free debt at gross rate 1/β: the tax is the constant rate that, if kept forever, would exactly pay off current debt and the expected present value of all future spending. Not a book equation — an illustrative incomplete-markets benchmark for the Ramsey smoothing result."
+          intuition="With quadratic excess burden, the best a government with only risk-free debt can do is equate today's tax with tomorrow's expected tax, as a permanent-income consumer does. Substituting the rule into the budget constraint gives B_{t+1} + V(s_{t+1}) = B_t + V(s_t) + [V(s_{t+1}) − E_t V(s_{t+1})], where V(s) = E[Σβ^j G_{t+j} | s]: debt plus the value of future spending moves only on surprises, so the tax is a random walk and debt does not explode. Because the tax also pays interest (1 − β)B_t on outstanding debt, predictable spending swings are financed by debt and repaid, while surprises permanently shift the tax. Raising P(H|H) makes spending news more persistent, so each regime switch moves the tax more."
+          notation="\tau_t — labour tax revenue (share of output) at t; β — discount factor (1/β is the gross interest rate); B_t — government debt owed at the start of t; E_t — expectation given the Markov state at t; G_t — government expenditure at t"
         />
         <EquationCard
           :latex="'\\tau_l^{\\text{BB}}(t) = G_t \\implies \\mathrm{DWL} = \\frac{1}{T}\\sum_t \\tfrac{1}{2}G_t^2\\varepsilon > \\tfrac{1}{2}\\bar{G}^2\\varepsilon'"
           label="Balanced budget (suboptimal)"
           :color="colors.accent"
           description="Jensen's inequality: E[τ²] > (Eτ)² — smoothing always wins"
+          purpose="Benchmarks the smoothing rule against a balanced-budget policy that sets the tax equal to current spending every period, and shows why the latter is costlier."
+          intuition="With a quadratic deadweight loss, the average loss under a volatile tax is ½ε·E[G_t²], while a constant tax at the mean costs only ½ε·(E G)². The gap is ½ε·Var(G_t): it grows with the spread between G_H and G_L and with the supply elasticity ε. Only if G_t never varied would the two policies coincide."
+          notation="\tau_l^{\text{BB}}(t) — balanced-budget labour tax at t; G_t — government expenditure at t; \mathrm{DWL} — average deadweight loss; T — number of periods; ε — labour supply elasticity; \bar{G} — mean expenditure"
         />
       </div>
 
@@ -473,6 +522,9 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
           tag="16.2.5"
           description="Government finances expenditure via capital tax, labour tax, and bond issuance"
           :color="colors.cyan"
+          purpose="The government's period-t budget constraint: spending must be covered by flat-rate capital and labour taxes plus net new borrowing."
+          intuition="Each period g_t is financed by taxing capital income r_t k_t, labour income w_t n_t, or by selling one-period bonds b_{t+1} at price 1/R_t net of maturing debt b_t. Because bonds let the government shift revenue across dates, tax rates need not track g_t period by period — the opening that makes tax smoothing possible."
+          notation="g_t — government purchases; \tau_t^k — capital income tax rate; r_t — rental rate on capital; k_t — capital stock; \tau_t^n — labour income tax rate; w_t — wage; n_t — labour; b_{t+1} — bonds issued at t, maturing at t+1; R_t — gross one-period interest rate; b_t — maturing government debt"
         />
         <EquationCard
           latex="\sum_{t=0}^{\infty} \!\left(\prod_{s=0}^{t-1} R_s^{-1}\right) c_t = \sum_{t=0}^{\infty}\!\left(\prod_{s=0}^{t-1} R_s^{-1}\right)(1-\tau_t^n)w_t n_t + \ldots"
@@ -480,6 +532,9 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
           tag="16.2.14"
           description="Household's consolidated intertemporal budget constraint (Arrow-Debreu prices)"
           :color="colors.yellow"
+          purpose="Collapses the sequence of period budget constraints into one present-value constraint by iterating forward and using no-arbitrage between capital and bonds."
+          intuition="The present value of consumption must equal the present value of after-tax labour income plus initial wealth, [(1 − τ_0^k) r_0 + 1 − δ]k_0 + b_0 (the terms behind the ellipsis). Future capital and bonds drop out because no-arbitrage makes them earn the same R_t. Substituting the household's first-order conditions for prices and taxes turns this into the implementability constraint (16.5.5) — and since k_0 and b_0 are sunk, a high τ_0^k is a non-distorting levy the planner would like to use."
+          notation="R_s — gross one-period interest rate from s to s+1; \prod_{s=0}^{t-1} R_s^{-1} — price of date-t goods in date-0 units; c_t — consumption; \tau_t^n — labour tax rate; w_t — wage; n_t — labour supply"
         />
         <EquationCard
           latex="1 = \beta\left[(1-\tau^k)\tilde{F}_k + 1 - \delta\right]"
@@ -488,11 +543,14 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
           description="Chamley-Judd: steady-state Euler with zero capital tax; after-tax return = 1/β"
           :color="colors.magenta"
           :highlight="true"
+          purpose="The household's no-arbitrage condition for capital in a steady state; paired with the planner's condition 1 = β(F̃_k + 1 − δ) (16.5.11) it delivers τ^k = 0."
+          intuition="With consumption constant, q_t^0/q_{t+1}^0 → 1/β, so the after-tax gross return on capital must equal 1/β. The Ramsey planner's own first-order condition requires the pre-tax return to equal 1/β too. Both can hold only if (1 − τ^k)F̃_k = F̃_k, i.e. τ^k = 0: in the long run the planner does not distort capital accumulation."
+          notation="β — discount factor; \tau^k — steady-state capital income tax rate; \tilde{F}_k — steady-state marginal product of capital under the Ramsey allocation; δ — depreciation rate"
         />
       </div>
 
       <div class="slider-grid">
-        <SliderControl v-model="gH2"   :min="0.15" :max="0.50" :step="0.01"  label="G_H \text{ (high expenditure)}" />
+        <SliderControl v-model="gH2"   :min="0.21" :max="0.50" :step="0.01"  label="G_H \text{ (high expenditure)}" />
         <SliderControl v-model="gL2"   :min="0.05" :max="0.20" :step="0.01"  label="G_L \text{ (low expenditure)}" />
         <SliderControl v-model="pHH2"  :min="0.40" :max="0.95" :step="0.01"  label="P(H|H) \text{ (persistence)}" />
         <SliderControl v-model="beta2" :min="0.88" :max="0.99" :step="0.005" label="\beta \text{ (discount)}" />
@@ -500,7 +558,7 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
 
       <div class="chart-panel">
         <div class="chart-title">
-          Labour tax paths: BB (red) vs smooth τ̄ (dashed cyan), with G_t (yellow)
+          Labour tax paths: BB (red) vs Barro permanent tax τ_t (dashed cyan), with G_t (yellow)
         </div>
         <svg viewBox="0 0 520 220" style="width:100%; height:auto">
           <g :transform="`translate(${txM.left},${txM.top})`">
@@ -517,11 +575,10 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
             <!-- BB tax path -->
             <path :d="bbPath2" fill="none" :stroke="colors.accent" stroke-width="2" />
 
-            <!-- Smooth tax (horizontal line) -->
-            <line x1="0" :x2="txIW" :y1="smoothLine" :y2="smoothLine"
-              :stroke="colors.cyan" stroke-width="2" stroke-dasharray="6,4" />
-            <text :x="txIW - 4" :y="smoothLine - 5" text-anchor="end"
-              font-size="9" :fill="colors.cyan">τ̄ = {{ (smoothTau*100).toFixed(1) }}%</text>
+            <!-- Barro permanent tax (martingale path) -->
+            <path :d="smoothPathSvg" fill="none" :stroke="colors.cyan" stroke-width="2" stroke-dasharray="6,4" />
+            <text :x="txIW - 4" :y="smoothEndY - 5" text-anchor="end"
+              font-size="9" :fill="colors.cyan">τ_t (Barro)</text>
 
             <g :transform="`translate(0,${txIH})`">
               <line x1="0" :x2="txIW" stroke="var(--border)" />
@@ -545,19 +602,19 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
               <line x1="6" y1="28" x2="22" y2="28" :stroke="colors.accent" stroke-width="2" />
               <text x="26" y="31" font-size="9" fill="var(--muted)">τ_l^BB (bal. budget)</text>
               <line x1="6" y1="44" x2="22" y2="44" :stroke="colors.cyan" stroke-width="2" stroke-dasharray="5,3" />
-              <text x="26" y="47" font-size="9" fill="var(--muted)">τ̄ (smooth optimal)</text>
+              <text x="26" y="47" font-size="9" fill="var(--muted)">τ_t (Barro smoothing)</text>
             </g>
           </g>
         </svg>
         <p class="chart-note">
-          Smooth τ̄ = {{ (smoothTau*100).toFixed(1) }}%. DWL reduction from smoothing:
-          {{ dwlGain }}% lower than balanced-budget approach.
-          (Jensen's inequality: Var[G] > 0 ⟹ E[G²] > Ē² always favours smoothing.)
+          Initial permanent tax τ_0 = {{ (smoothTau*100).toFixed(1) }}%. Expected DWL (discounted average from
+          s_0 = low, B_0 = 0) is {{ dwlGain }}% lower under Barro smoothing than under a balanced budget.
+          (Convex DWL: the martingale tax minimises E Σβ^t τ_t² given the budget, so it always beats τ_t = G_t.)
         </p>
       </div>
 
       <div class="chart-panel">
-        <div class="chart-title">Government debt path under smooth taxation</div>
+        <div class="chart-title">Government debt path under Barro tax smoothing</div>
         <svg viewBox="0 0 520 180" style="width:100%; height:auto">
           <g :transform="`translate(${dbM.left},${dbM.top})`">
             <line v-for="t in dbXTicks" :key="`dbxg${t}`"
@@ -590,23 +647,23 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
           </g>
         </svg>
         <p class="chart-note">
-          Debt rises during high-G periods and falls during low-G periods.
-          Higher β → faster debt accumulation (government more patient, willing to borrow more).
-          Debt mean-reverts if the Markov process is stationary.
+          Debt rises during high-G periods and falls during low-G periods. Because the tax also covers
+          interest (1 − β)B_t, debt plus the expected value of future spending is a martingale: debt does
+          not explode, but a spending surprise shifts the tax permanently instead of being fully repaid.
         </p>
       </div>
 
       <div class="stats-grid-2">
         <div class="stat-card">
-          <div class="stat-label">Optimal smooth τ̄</div>
+          <div class="stat-label">Initial permanent tax τ_0</div>
           <div class="stat-val" :style="{ color: colors.cyan }">{{ (smoothTau*100).toFixed(2) }}%</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Avg DWL (balanced budget)</div>
+          <div class="stat-label">Expected avg DWL (balanced budget)</div>
           <div class="stat-val" :style="{ color: colors.accent }">{{ (dwlBB*100).toFixed(3) }}%</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">DWL (smooth τ̄)</div>
+          <div class="stat-label">Expected avg DWL (Barro)</div>
           <div class="stat-val" :style="{ color: colors.cyan }">{{ (dwlSmooth*100).toFixed(3) }}%</div>
         </div>
         <div class="stat-card">

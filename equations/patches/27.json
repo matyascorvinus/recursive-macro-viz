@@ -1,0 +1,421 @@
+{
+  "2": {
+    "orig": "c_t + g_t = y",
+    "explanation": "Resource constraint: the constant endowment y is split between private consumption and government purchases."
+  },
+  "3": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "explanation": "Household lifetime utility over consumption and leisure; leisure matters because holding money saves shopping time."
+  },
+  "4": {
+    "orig": "1 = \\ell_t + s_t",
+    "explanation": "Time constraint: each period's unit of time is divided between leisure and time spent shopping."
+  },
+  "5": {
+    "orig": "s_t = H\\left(c_t, \\frac{m",
+    "explanation": "Shopping-time technology: the time needed to buy consumption rises with consumption and falls with real money balances. This is how money earns a nonpecuniary return."
+  },
+  "6": {
+    "orig": "H\\left(c_t, \\frac{m_{t+1}",
+    "latex": "H\\left(c_t, \\frac{m_{t+1}}{p_t}\\right) = \\left(\\frac{c_t}{m_{t+1}/p_t}\\right)^{\\epsilon}",
+    "explanation": "A parametric shopping technology: shopping time depends on the ratio of consumption to real balances, raised to a power ε."
+  },
+  "7": {
+    "orig": "c_t + \\frac{b_{t+1}}{R_t}",
+    "explanation": "Household's period budget constraint: consumption plus new bond and money holdings must be financed by after-tax income plus bonds and money carried in."
+  },
+  "8": {
+    "orig": "c_t + \\frac{c_{t+1}}{R_t}",
+    "latex": "c_t + \\frac{c_{t+1}}{R_t} + \\left(1 - \\frac{p_t}{p_{t+1}} \\frac{1}{R_t}\\right) \\frac{m_{t+1}}{p_t} + \\frac{b_{t+2}}{R_t R_{t+1}} + \\frac{m_{t+2}/p_{t+1}}{R_t} = y - \\tau_t + \\frac{y - \\tau_{t+1}}{R_t} + b_t + \\frac{m_t}{p_t}",
+    "explanation": "Two consecutive budget constraints consolidated. The term multiplying real balances is the opportunity cost of holding money, which must be nonnegative to rule out arbitrage."
+  },
+  "9": {
+    "orig": "1 - \\frac{p_t}{p_{t+1}} \\",
+    "explanation": "No-arbitrage condition: the cost of holding money equals i/(1 + i) and cannot be negative, so the return on money R_m cannot exceed the bond return R."
+  },
+  "10": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "latex": "\\sum_{t=0}^{\\infty} \\beta^t \\left\\{ u(c_t, \\ell_t) + \\lambda_t \\left( y - \\tau_t + b_t + \\frac{m_t}{p_t} - c_t - \\frac{b_{t+1}}{R_t} - \\frac{m_{t+1}}{p_t} \\right) + \\mu_t \\left[ 1 - \\ell_t - H\\left(c_t, \\frac{m_{t+1}}{p_t}\\right) \\right] \\right\\}",
+    "explanation": "Lagrangian of the household problem, with multiplier λ_t on the budget constraint and μ_t on the time constraint (with shopping time substituted in)."
+  },
+  "11": {
+    "orig": "u_c(t) - \\lambda_t - \\mu_",
+    "explanation": "First-order condition for consumption: marginal utility equals the value of resources plus the shadow cost of the extra shopping time consumption requires."
+  },
+  "12": {
+    "orig": "u_\\ell(t) - \\mu_t = 0",
+    "explanation": "First-order condition for leisure: the shadow value of time equals the marginal utility of leisure."
+  },
+  "13": {
+    "orig": "-\\lambda_t \\frac{1}{R_t} ",
+    "explanation": "First-order condition for bonds: the intertemporal Euler equation linking today's and tomorrow's marginal value of resources through the real interest rate."
+  },
+  "14": {
+    "orig": "-\\lambda_t \\frac{1}{p_t} ",
+    "explanation": "First-order condition for money: the cost of holding real balances is offset by the shopping time saved plus their value next period."
+  },
+  "15": {
+    "orig": "\\lambda_t = u_c(t) - u_\\e",
+    "explanation": "Marginal value of goods: utility from an extra unit of consumption net of the leisure lost to the additional shopping it requires."
+  },
+  "16": {
+    "orig": "R_t = \\frac{1}{\\beta} \\fr",
+    "explanation": "Real interest rate implied by the household's Euler equation, using the effective marginal value of consumption net of shopping costs."
+  },
+  "17": {
+    "orig": "\\frac{R_t - R_{mt}}{R_t} ",
+    "latex": "\\frac{R_t - R_{mt}}{R_t} \\lambda_t = -\\mu_t H_{m/p}(t)",
+    "explanation": "Combining the bond and money conditions: the interest-rate spread between bonds and money equals the marginal shopping time saved by money, valued at the shadow price of time."
+  },
+  "18": {
+    "orig": "\\left(1 - \\frac{R_{mt}}{R",
+    "explanation": "Money-demand condition with multipliers eliminated: the opportunity cost of money must equal its marginal reduction in shopping time, scaled by the consumption-leisure tradeoff."
+  },
+  "19": {
+    "orig": "\\frac{m_{t+1}}{p_t} = F(c",
+    "explanation": "Money demand function implied by (27.2.16): real balances depend on consumption and the relative return on money versus bonds."
+  },
+  "20": {
+    "orig": "g_t = \\tau_t + \\frac{B_{t",
+    "explanation": "Government budget constraint: purchases are financed by taxes, net new borrowing, and seigniorage from printing money."
+  },
+  "21": {
+    "orig": "\\begin{aligned} g_t &= g,",
+    "latex": "\\begin{aligned} g_t &= g, \\quad \\forall t \\geq 0; \\\\ \\tau_t &= \\tau, \\quad \\forall t \\geq 1; \\\\ B_t &= B, \\quad \\forall t \\geq 1 \\end{aligned}",
+    "explanation": "Policy assumption for the experiments: constant purchases, and taxes and debt constant from period 1 on, which separates the initial date from the long run."
+  },
+  "22": {
+    "orig": "\\begin{aligned} p_t/p_{t+",
+    "latex": "\\begin{aligned} p_t/p_{t+1} &= R_m, \\quad \\forall t \\geq 0; \\\\ R_t &= R, \\quad \\forall t \\geq 0; \\\\ c_t &= c, \\quad \\forall t \\geq 0; \\\\ s_t &= s, \\quad \\forall t \\geq 0 \\end{aligned}",
+    "explanation": "Stationary equilibrium guess: constant return on money (inverse inflation), interest rate, consumption and shopping time."
+  },
+  "23": {
+    "orig": "\\begin{aligned} R &= \\bet",
+    "latex": "R = \\beta^{-1}, \\qquad \\frac{m_{t+1}}{p_t} = f(R_m)",
+    "explanation": "In a stationary equilibrium the real interest rate equals 1/β and real money demand is a function f of the return on money."
+  },
+  "24": {
+    "orig": "g - \\tau + B(R-1)/R = f(R",
+    "latex": "g - \\tau + B(R-1)/R = f(R_m)(1 - R_m), \\quad \\forall t \\geq 1",
+    "explanation": "Steady-state government budget: the net-of-interest deficit must be financed by seigniorage, f(R_m)(1 − R_m). Its solutions pin down the stationary inflation rates."
+  },
+  "26": {
+    "orig": "M_0/p_0 = f(R_{ss}) - (g ",
+    "latex": "M_0/p_0 = f(R_m) - (g + B_0 - \\tau_0) + B/R",
+    "explanation": "Government budget at time 0 pins the initial price level: real initial money equals money demand minus the initial deficit plus new borrowing."
+  },
+  "30": {
+    "orig": "(1 - 1/R)(\\bar{B} - B) = ",
+    "latex": "(1 - 1/R)(\\hat{B} - \\bar{B}) = \\hat{\\tau} - \\bar{\\tau}",
+    "explanation": "Defines an open-market operation: an increase in government debt must be matched by higher future taxes covering the extra interest."
+  },
+  "31": {
+    "orig": "B_0/p_0 = \\left(\\frac{R -",
+    "latex": "\\frac{M_0}{p_0} = \\left(\\frac{R - R_m}{1 - R_m}\\right) \\frac{B}{R} + \\left(\\frac{1}{1 - R_m}\\right)(g - \\tau) - (g + B_0 - \\tau_0)",
+    "explanation": "Combining the steady-state and time-0 budget constraints, the initial price level depends on fiscal variables; it shows how open-market operations and deficits move p_0."
+  },
+  "32": {
+    "orig": "B/R = \\frac{1}{R-1} \\left",
+    "latex": "B/R = \\frac{1}{R-1} \\left[(\\tau - g) + f(R_m)(1 - R_m)\\right] = \\sum_{t=1}^{\\infty} R^{-t}(\\tau - g) + f(R_m)\\frac{1 - R_m}{R - 1}",
+    "explanation": "Rearranged steady-state budget: the real value of government debt equals the present value of primary surpluses plus seigniorage."
+  },
+  "33": {
+    "orig": "\\begin{aligned} \\frac{B_0",
+    "latex": "\\frac{M_0}{p_0} + B_0 = \\sum_{t=0}^{\\infty} R^{-t}(\\tau_t - g_t) + f(R_m)\\left(1 + \\frac{1 - R_m}{R - 1}\\right) = \\sum_{t=0}^{\\infty} R^{-t}(\\tau_t - g_t) + \\sum_{t=1}^{\\infty} R^{-t} f(R_m)(R - R_m)",
+    "explanation": "Fiscal theory of the price level: initial nominal liabilities divided by p_0 equal the present value of surpluses including seigniorage, so fiscal policy can determine the price level."
+  },
+  "34": {
+    "orig": "M_t/p_t = f(R_{ss})",
+    "latex": "M_1/p_0 = f(R_m)",
+    "explanation": "Money market clearing at time 0 given stationary money demand."
+  },
+  "35": {
+    "orig": "\\frac{M_{t+1}}{p_{tt}} = ",
+    "latex": "\\frac{M_{t+1}}{p_{1t}} = f(R_m)",
+    "explanation": "World money market clearing in a two-country model: households hold either currency, so only total world real balances are determined."
+  },
+  "36": {
+    "orig": "\\tau_i = g_i - B_i \\frac{",
+    "latex": "\\tau_i = g_i - B_i \\frac{(1 - R)}{R} - \\frac{M_{it+1} - M_{it}}{p_{it}}",
+    "explanation": "Budget constraint of government i in steady state, financed by taxes, debt and seigniorage."
+  },
+  "37": {
+    "orig": "\\frac{M_{1t} + eM_{2t}}{p",
+    "latex": "\\frac{M_{11} + e M_{21}}{p_{10}} = f(R_m)",
+    "explanation": "Time-0 world money market clearing holds for any exchange rate e, illustrating Kareken–Wallace exchange-rate indeterminacy."
+  },
+  "38": {
+    "orig": "\\tau_i = g_i - R_i \\frac{",
+    "latex": "\\tau_i = g_i - B_i \\frac{(1 - R)}{R} - x_i",
+    "explanation": "Budget constraint of government i when it targets a real seigniorage level x_i."
+  },
+  "39": {
+    "orig": "x_1 + x_2 = f(R_{ss})(1 -",
+    "latex": "x_1 + x_2 = f(R_m)(1 - R_m)",
+    "explanation": "Total targeted seigniorage must equal world seigniorage at the stationary return on money, which pins down inflation."
+  },
+  "40": {
+    "orig": "R_{ss}^{(i)} = \\frac{M_{i",
+    "latex": "R_m^{-1} = \\frac{M_{it+1}}{M_{it}} \\equiv 1 + \\epsilon, \\qquad \\text{for } i = 1, 2",
+    "explanation": "The common steady-state money growth rate equals the inverse of the return on money."
+  },
+  "41": {
+    "orig": "\\frac{\\epsilon M_{it}}{p_",
+    "explanation": "Each government's real seigniorage equals net money growth valued at its price level; with x_i fixed, this determines each country's real money supply and hence the exchange rate."
+  },
+  "43": {
+    "orig": "\\begin{aligned} y_1 &= y_",
+    "latex": "\\begin{aligned} y_1 &= y_2 = y/2, \\\\ g_1 &= g_2 = 0, \\\\ B_1 &= B_2 = 0, \\\\ M_{10} &= M_{20}, \\\\ \\frac{M_{1t+1}}{M_{1t}} &= \\frac{M_{2t+1}}{M_{2t}} = 1 + \\epsilon > 1, \\quad \\forall t \\geq 0 \\end{aligned}",
+    "explanation": "Symmetric two-country example: equal endowments, no government purchases or debt, equal initial money stocks and equal money growth."
+  },
+  "44": {
+    "orig": "-\\tau_i = \\frac{M_{i,t+1}",
+    "explanation": "Each government hands its seigniorage back to households as lump-sum transfers."
+  },
+  "45": {
+    "orig": "\\begin{aligned} y_1 &= y_",
+    "hide": true
+  },
+  "47": {
+    "orig": "x_1 = x_2 = 0.5 \\cdot f\\l",
+    "explanation": "Seigniorage targets in the fiscal-theory example: each government claims half of world seigniorage at money growth ε. Both budgets balance only if the exchange rate is e = 1.",
+    "tag": ""
+  },
+  "48": {
+    "orig": "c_t + g_t = n_t",
+    "explanation": "Linear technology: output equals labor input and is split between private and government consumption."
+  },
+  "49": {
+    "orig": "1 = \\ell_t + s_t + n_t",
+    "explanation": "Time constraint in the production economy: time is divided among leisure, shopping and work."
+  },
+  "50": {
+    "orig": "s_t = H(c_t, \\tilde{m}_{t",
+    "latex": "s_t = H(c_t, \\hat{m}_{t+1}) = c_t^{\\nu} H\\left(1, \\frac{\\hat{m}_{t+1}}{c_t}\\right), \\qquad \\text{for } c_t > 0",
+    "explanation": "Shopping technology homogeneous of degree ν in consumption and real balances."
+  },
+  "51": {
+    "orig": "H_c(c, \\tilde{m}) c + H_{",
+    "latex": "H_c(c, \\hat{m}) c + H_{\\hat{m}}(c, \\hat{m}) \\hat{m} = \\nu H(c, \\hat{m})",
+    "explanation": "Euler's theorem for the homogeneous shopping function, used to simplify the implementability constraint."
+  },
+  "52": {
+    "orig": "H_{cs}(c, \\tilde{m}) = H(",
+    "latex": "H_{\\hat{m}}(c, \\hat{m}) = H(c, \\hat{m}) = 0, \\qquad \\text{for } \\hat{m} \\geq \\psi c",
+    "explanation": "Satiation in real balances: beyond a level proportional to consumption, extra money no longer saves shopping time."
+  },
+  "53": {
+    "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+    "latex": "\\sum_{t=0}^{\\infty} q_t^0 \\left( c_t + \\frac{i_t}{1+i_t} \\hat{m}_{t+1} \\right) = \\sum_{t=0}^{\\infty} q_t^0 (1 - \\tau_t)(1 - \\ell_t - s_t) + b_0 + \\frac{m_0}{p_0}",
+    "explanation": "Household's present-value budget constraint: consumption plus the interest cost of real balances equals the present value of after-tax labor income plus initial assets."
+  },
+  "54": {
+    "orig": "q_t^0 = \\prod_{j=0}^{t} R",
+    "latex": "q_t^0 = \\prod_{i=0}^{t-1} R_i^{-1}, \\qquad q_0^0 = 1",
+    "explanation": "Arrow–Debreu price of time t goods, the product of past one-period discount factors."
+  },
+  "55": {
+    "orig": "\\lim_{t \\to \\infty} q_t^0",
+    "latex": "\\lim_{T \\to \\infty} q_T^0 \\frac{b_{T+1}}{R_T} = 0",
+    "explanation": "Transversality condition on bonds: the present value of terminal debt goes to zero."
+  },
+  "56": {
+    "orig": "\\lim_{t \\to \\infty} q_t^0",
+    "latex": "\\lim_{T \\to \\infty} q_T^0 \\hat{m}_{T+1} = 0",
+    "explanation": "Transversality condition on real balances."
+  },
+  "57": {
+    "orig": "c_t\\colon \\quad \\beta^t u",
+    "explanation": "First-order condition for consumption: marginal utility equals the cost of goods plus after-tax wages lost to the shopping time consumption requires."
+  },
+  "58": {
+    "orig": "\\ell_t\\colon \\quad \\beta^",
+    "explanation": "First-order condition for leisure: marginal utility of leisure equals the after-tax wage valued at the Arrow–Debreu price."
+  },
+  "59": {
+    "orig": "\\tilde{m}_{t+1}\\colon \\qu",
+    "latex": "\\hat{m}_{t+1}\\colon \\quad -\\lambda q_t^0 \\left[ (1 - \\tau_t) H_{\\hat{m}}(t) + \\frac{i_t}{1 + i_t} \\right] = 0",
+    "explanation": "First-order condition for real balances: the nominal interest cost of money equals the after-tax value of shopping time it saves."
+  },
+  "60": {
+    "orig": "\\frac{u_\\ell(t)}{u_c(t)} ",
+    "latex": "\\frac{u_\\ell(t)}{1 - \\tau_t} = u_c(t) - u_\\ell(t) H_c(t)",
+    "explanation": "Combining the consumption and leisure conditions yields the intratemporal tradeoff between consumption and leisure, distorted by the labor tax and shopping costs."
+  },
+  "61": {
+    "orig": "q_t^0 = \\beta^t \\frac{u_\\",
+    "explanation": "Arrow–Debreu prices expressed in terms of marginal utility of leisure and labor taxes, used to eliminate prices in the Ramsey problem."
+  },
+  "62": {
+    "orig": "\\frac{i_t}{1 + i_t} = -(1",
+    "latex": "\\frac{i_t}{1 + i_t} = -(1 - \\tau_t) H_{\\hat{m}}(t)",
+    "explanation": "Money demand: the nominal interest cost i/(1 + i) equals the after-tax marginal shopping time saved by money."
+  },
+  "64": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "latex": "\\sum_{t=0}^{\\infty} \\beta^t \\left\\{ u_c(t) c_t - u_\\ell(t) \\left[ 1 - \\ell_t - (1 - \\nu) H(c_t, \\hat{m}_{t+1}) \\right] \\right\\} = 0",
+    "explanation": "Implementability constraint: the household budget with prices replaced by marginal utilities; with zero initial assets, the Ramsey planner must choose allocations satisfying it."
+  },
+  "65": {
+    "orig": "1 - \\ell_t - H(c_t, \\tild",
+    "latex": "1 - \\ell_t - H(c_t, \\hat{m}_{t+1}) - c_t - g_t = 0",
+    "explanation": "Feasibility for the Ramsey planner: time not spent on leisure or shopping produces private and government consumption."
+  },
+  "66": {
+    "orig": "c_t\\colon \\quad u_c(t) + ",
+    "latex": "c_t\\colon \\quad u_c(t) + \\Phi \\left\\{ u_{cc}(t) c_t + u_c(t) - u_{\\ell c}(t) \\left[ 1 - \\ell_t - (1 - \\nu) H(c_t, \\hat{m}_{t+1}) \\right] + (1 - \\nu) u_\\ell(t) H_c(t) \\right\\} - \\theta_t \\left[ H_c(t) + 1 \\right] = 0",
+    "explanation": "Ramsey first-order condition for consumption, with Φ the multiplier on implementability and θ_t on feasibility."
+  },
+  "67": {
+    "orig": "\\ell_t\\colon \\quad u_\\ell",
+    "latex": "\\ell_t\\colon \\quad u_\\ell(t) + \\Phi \\left\\{ u_{c\\ell}(t) c_t + u_\\ell(t) - u_{\\ell\\ell}(t) \\left[ 1 - \\ell_t - (1 - \\nu) H(c_t, \\hat{m}_{t+1}) \\right] \\right\\} = -\\theta_t",
+    "explanation": "Ramsey first-order condition for leisure."
+  },
+  "68": {
+    "orig": "\\tilde{m}_{t+1}\\colon \\qu",
+    "latex": "\\hat{m}_{t+1}\\colon \\quad H_{\\hat{m}}(t) \\left[ \\Phi (1 - \\nu) u_\\ell(t) - \\theta_t \\right] = 0",
+    "explanation": "Ramsey first-order condition for real balances: either H_m̂ = 0 or θ_t = Φ(1 − ν)u_ℓ. The book rules out the second case for any homogeneity degree ν ≥ 0, so the planner satiates money demand: the Friedman rule."
+  },
+  "69": {
+    "orig": "\\frac{M_{t+1}}{p_t} = \\ps",
+    "latex": "\\frac{M_{t+1}}{p_t} = \\psi \\hat{c}, \\qquad \\forall t \\geq 0",
+    "explanation": "Under the Friedman rule real balances are constant at the satiation level, so no time is spent shopping."
+  },
+  "70": {
+    "orig": "\\frac{p_t}{p_{t+1}} = R, ",
+    "explanation": "Friedman rule: the real return on money equals the real interest rate, so the nominal interest rate is zero and prices fall at rate β."
+  },
+  "72": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "latex": "\\sum_{t=0}^{\\infty} \\beta^t \\left( \\frac{c_{it}^{\\gamma}}{\\gamma} - n_{it} \\right)",
+    "explanation": "Preferences of household i: power utility of consumption minus linear disutility of labor in the monopolistic-competition model."
+  },
+  "73": {
+    "orig": "y_t = \\left( \\int_0^1 n_{",
+    "latex": "y_t = \\left( \\int_0^1 n_{it}^{\\frac{1-\\alpha}{1+\\alpha}} \\, di \\right)^{\\frac{1+\\alpha}{1-\\alpha}}",
+    "explanation": "CES aggregate of differentiated labor types; α governs the degree of market power of each labor supplier."
+  },
+  "74": {
+    "orig": "\\frac{\\partial y_t}{\\part",
+    "latex": "\\frac{\\partial y_t}{\\partial n_{it}} = \\left( \\int_0^1 n_{it}^{\\frac{1-\\alpha}{1+\\alpha}} \\, di \\right)^{\\frac{2\\alpha}{1-\\alpha}} n_{it}^{\\frac{-2\\alpha}{1+\\alpha}} = \\left( \\frac{y_t}{n_{it}} \\right)^{\\frac{2\\alpha}{1+\\alpha}} \\equiv \\hat{w}(y_t, n_{it})",
+    "explanation": "Marginal product of labor type i, which is also its real wage given competitive goods firms; it falls with the household's own labor supply."
+  },
+  "75": {
+    "orig": "M_{t+1} = x_t M_t",
+    "explanation": "Money supply grows at gross rate x_t, with new money handed to households as lump-sum transfers."
+  },
+  "76": {
+    "orig": "\\frac{m_{it}}{p_t} + \\fra",
+    "latex": "\\frac{m_{it}}{p_t} + \\frac{(x_t - 1)M_t}{p_t} + b_{it} - \\frac{b_{i,t+1}}{R_t} \\geq c_{it}",
+    "explanation": "Cash-in-advance constraint: consumption must be paid for with money held, the money transfer and net bond sales."
+  },
+  "77": {
+    "orig": "\\frac{m_{it}}{p_t} + \\fra",
+    "latex": "\\frac{m_{it}}{p_t} + \\frac{(x_t - 1)M_t}{p_t} + b_{it} + \\frac{w_{it}}{p_t} n_{it} = c_{it} + \\frac{b_{i,t+1}}{R_t} + \\frac{m_{i,t+1}}{p_t}",
+    "explanation": "Household budget constraint including labor income, which sets the resources carried into next period."
+  },
+  "78": {
+    "orig": "c_{it}: \\quad c_{it}^{-\\s",
+    "latex": "c_{it}\\colon \\quad c_{it}^{\\gamma - 1} - \\mu_{it} - \\lambda_{it} = 0",
+    "explanation": "First-order condition for consumption: marginal utility equals the sum of the multipliers on the cash-in-advance and budget constraints."
+  },
+  "79": {
+    "orig": "n_{it}\\colon \\quad -1 + \\",
+    "latex": "n_{it}\\colon \\quad -1 + \\lambda_{it} \\left[ \\frac{\\partial \\hat{w}(y_t, n_{it})}{\\partial n_{it}} n_{it} + \\hat{w}(y_t, n_{it}) \\right] = 0",
+    "explanation": "First-order condition for labor: a monopolistic supplier sets labor where marginal revenue (accounting for its effect on its own wage) equals the marginal disutility of work."
+  },
+  "80": {
+    "orig": "m_{i,t+1}: \\quad -\\frac{\\",
+    "latex": "m_{i,t+1}\\colon \\quad -\\lambda_{it} \\frac{1}{p_t} + \\beta(\\lambda_{i,t+1} + \\mu_{i,t+1}) \\frac{1}{p_{t+1}} = 0",
+    "explanation": "First-order condition for money holdings: money acquired today is valued next period both as income and as cash for purchases."
+  },
+  "81": {
+    "orig": "b_{t+1}: \\quad -(\\lambda_",
+    "latex": "b_{i,t+1}\\colon \\quad -(\\lambda_{it} + \\mu_{it}) \\frac{1}{R_t} + \\beta(\\lambda_{i,t+1} + \\mu_{i,t+1}) = 0",
+    "explanation": "First-order condition for bonds: the Euler equation pricing one-period real bonds."
+  },
+  "82": {
+    "orig": "\\psi(y_t, n_{it}) = \\frac",
+    "latex": "\\hat{w}(y_t, n_{it}) = \\frac{\\lambda_{it}^{-1}}{1 + \\epsilon_{it}^{-1}} = \\frac{1 + \\alpha}{1 - \\alpha} \\lambda_{it}^{-1}",
+    "explanation": "The monopolistic real wage is a markup (1 + α)/(1 − α) over the marginal rate of substitution between leisure and income."
+  },
+  "84": {
+    "orig": "\\frac{\\mu_t}{p_{t+1}} = \\",
+    "latex": "\\frac{p_t}{p_{t+1}} = \\frac{\\lambda_{it}}{\\beta(\\lambda_{i,t+1} + \\mu_{i,t+1})}",
+    "explanation": "Inverse inflation (return on money) from the money first-order condition."
+  },
+  "85": {
+    "orig": "R_t = \\frac{\\lambda_t + \\",
+    "latex": "R_t = \\frac{\\lambda_{it} + \\mu_{it}}{\\beta(\\lambda_{i,t+1} + \\mu_{i,t+1})}",
+    "explanation": "Real interest rate from the bond first-order condition; the gap with the return on money reflects the cash-in-advance multiplier."
+  },
+  "86": {
+    "orig": "c_t = y_t = n_t",
+    "explanation": "Symmetric equilibrium: consumption equals output equals labor input."
+  },
+  "87": {
+    "orig": "\\psi(y_t, n_t) = 1",
+    "latex": "\\hat{w}(y_t, n_t) = 1",
+    "explanation": "With symmetric labor supply each worker's marginal product, hence the real wage, equals one."
+  },
+  "88": {
+    "orig": "\\frac{M_{t+1}}{p_t} = c_t",
+    "explanation": "Binding cash-in-advance constraint: real money balances equal consumption."
+  },
+  "92": {
+    "orig": "\\log(c_t) = \\frac{\\log\\le",
+    "latex": "\\log(c_t) = \\frac{\\log\\left(\\frac{1-\\alpha}{1+\\alpha} \\beta\\right)}{1-\\gamma} - \\sum_{j=0}^{\\infty} \\gamma^j \\log(x_{t+1+j})",
+    "explanation": "Equilibrium consumption solved forward: today's consumption falls with the whole path of future money growth, because inflation taxes money used for future purchases."
+  },
+  "93": {
+    "orig": "\\underline{c} = \\left(\\fr",
+    "latex": "\\underline{c} = \\left(\\frac{\\beta}{\\bar{x}} \\cdot \\frac{1-\\alpha}{1+\\alpha}\\right)^{\\frac{1}{1-\\gamma}} \\quad \\text{and} \\quad \\bar{c} = \\left(\\frac{1-\\alpha}{1+\\alpha}\\right)^{\\frac{1}{1-\\gamma}} < 1",
+    "explanation": "Bounds on consumption implied by the bounds on money growth, x_t ∈ [β, x̄]; the Friedman rule x = β gives the highest attainable consumption, which is still below the efficient level 1."
+  },
+  "94": {
+    "orig": "\\frac{c_t^{-\\sigma}}{1} -",
+    "latex": "\\frac{c_t^{\\gamma}}{\\gamma} - c_t",
+    "explanation": "One-period return of the Ramsey problem as a function of consumption; it rises in consumption up to c = 1, so the planner wants the maximum feasible consumption."
+  },
+  "95": {
+    "orig": "c_0^{-\\sigma} = \\mu_0 + \\",
+    "latex": "c_{it}^{\\gamma - 1} = \\mu_{it} + \\frac{1+\\alpha}{1-\\alpha} > 1",
+    "explanation": "At the equilibrium wage, monopoly power keeps marginal utility of consumption above one, so consumption is inefficiently low."
+  },
+  "97": {
+    "orig": "c_t = \\frac{\\eta M_t}{p_t",
+    "latex": "c_t = \\frac{\\eta M_t}{p_t} = \\frac{\\eta M_t}{w_t} = \\frac{\\eta}{\\tilde{w}_t}",
+    "explanation": "With a surprise money injection, the cash-in-advance constraint ties consumption to the real value of money balances at the preset wage."
+  },
+  "100": {
+    "orig": "\\frac{\\underline{c} - \\ba",
+    "latex": "\\frac{\\frac{\\bar{c}^{\\gamma}}{\\gamma} - \\bar{c}}{1 - \\beta} \\geq \\left(\\frac{1}{\\gamma} - 1\\right) + \\beta \\, \\frac{\\frac{\\underline{c}^{\\gamma}}{\\gamma} - \\underline{c}}{1 - \\beta}",
+    "explanation": "Credibility condition for the Friedman rule: the value of following it forever must exceed the one-period gain from a surprise inflation plus the continuation value of reverting to the worst equilibrium."
+  },
+  "102": {
+    "orig": "g_t - \\tau_t + \\frac{b_t}",
+    "explanation": "Government budget constraint decomposed into the primary deficit plus real interest on debt, financed by new borrowing and seigniorage; used to read deficits net of inflation-driven interest."
+  },
+  "107": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "explanation": "Exercise setup: lifetime utility logarithmic in consumption and real balances (money in the utility function)."
+  },
+  "108": {
+    "orig": "c_t + m_{t+1}/p_t = y_t -",
+    "explanation": "Exercise setup: the household's period budget constraint with money as the only asset."
+  },
+  "109": {
+    "orig": "g_t = \\tau_t + (M_{t+1} -",
+    "explanation": "Exercise setup: government purchases financed by taxes and seigniorage."
+  },
+  "add": [
+    {
+      "after": 68,
+      "tag": "27.5.15",
+      "latex": "\\theta_t = \\Phi(1-\\nu)u_\\ell(t)",
+      "explanation": "The alternative way to satisfy (27.5.14c). The book rules it out: the multipliers would have to be zero or of opposite signs, so H_m = 0 and money demand is satiated (the Friedman rule).",
+      "page": "1190",
+      "section": "Section 27.5.3: Ramsey plan"
+    }
+  ]
+}

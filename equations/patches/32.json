@@ -1,0 +1,22 @@
+{
+ "17": {
+  "orig": "v(x) = \\max_{u \\in R^k}\\{",
+  "explanation": "The Bellman functional equation for a generic discounted dynamic program: the value of state x is the best attainable current return plus β times next period's value. Appendix A shows the associated operator is a contraction, so a unique fixed point exists."
+ },
+ "30": {
+  "orig": "V(a) = \\begin{cases} \\log",
+  "latex": "\\begin{aligned} T_{\\bar{\\mu}}[v_\\mu(x)] &= r[x, \\bar{\\mu}(x)] + \\beta v_\\mu\\{g[x, \\bar{\\mu}(x)]\\} = \\\\ T(v_\\mu)(x) &\\geq r[x, \\mu(x)] + \\beta v_\\mu\\{g[x, \\mu(x)]\\} \\\\ &= T_\\mu[v_\\mu(x)] = v_\\mu(x) \\end{aligned}"
+ },
+ "34": {
+  "orig": "w + \\frac{1-\\beta}{\\beta}",
+  "hide": true
+ },
+ "35": {
+  "orig": "\\frac{1-\\beta}{\\beta}\\,\\b",
+  "hide": true
+ },
+ "36": {
+  "orig": "\\frac{1-\\beta}{\\beta} \\un",
+  "hide": true
+ }
+}

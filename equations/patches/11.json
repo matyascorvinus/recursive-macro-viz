@@ -1,0 +1,529 @@
+{
+ "0": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Representative household's lifetime utility over consumption and leisure, discounted at rate β under perfect foresight."
+ },
+ "1": {
+  "orig": "y_t = c_t + x_t \\leq F(k_",
+  "explanation": "Output, split between consumption and gross investment, cannot exceed what the constant-returns production function yields from capital and labor."
+ },
+ "2": {
+  "orig": "k_{t+1} = (1 - \\delta) k_",
+  "explanation": "Law of motion for capital: next period's stock is undepreciated capital plus gross investment."
+ },
+ "3": {
+  "orig": "g_t + c_t + k_{t+1} \\leq ",
+  "explanation": "Single feasibility constraint obtained by eliminating investment: government purchases, consumption and next period's capital are bounded by output plus undepreciated capital."
+ },
+ "4": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t \\",
+  "latex": "\\begin{aligned} & \\sum_{t=0}^{\\infty} q_t \\left\\{ (1 + \\tau_{ct}) c_t + [k_{t+1} - (1 - \\delta) k_t] \\right\\} \\\\ & \\leq \\sum_{t=0}^{\\infty} q_t \\left\\{ \\eta_t k_t - \\tau_{kt} (\\eta_t - \\delta) k_t + (1 - \\tau_{nt}) w_t n_t - \\tau_{ht} \\right\\} \\end{aligned}",
+  "explanation": "Household's time-0 budget constraint: the value of taxed consumption and net investment cannot exceed after-tax capital rentals (with depreciation allowance), after-tax wages, net of lump-sum taxes."
+ },
+ "5": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t g",
+  "latex": "\\sum_{t=0}^{\\infty} q_t g_t \\leq \\sum_{t=0}^{\\infty} q_t \\left\\{ \\tau_{ct} c_t + \\tau_{kt} (\\eta_t - \\delta) k_t + \\tau_{nt} w_t n_t + \\tau_{ht} \\right\\}",
+  "explanation": "Government's present-value budget constraint: the value of purchases cannot exceed the value of consumption, capital, labor, and lump-sum tax receipts."
+ },
+ "8": {
+  "orig": "m_{t,t+1} = R_{t+1}^{-1} ",
+  "explanation": "One-period stochastic-free discount factor: the inverse gross interest rate between t and t+1, approximated by the exponential of minus the net rate."
+ },
+ "10": {
+  "orig": "r_{0,t} = t^{-1}(r_{0,1} ",
+  "explanation": "The t-period yield is the average of the one-period rates over the horizon, the expectations-free term structure under perfect foresight."
+ },
+ "11": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t (",
+  "explanation": "Government budget at time 0 with no initial debt: the present value of purchases equals the present value of total tax collections."
+ },
+ "16": {
+  "orig": "g_t + R_{t-1,t} B_{t-1} =",
+  "explanation": "Sequential government budget: purchases plus gross interest on maturing debt are financed by taxes plus new borrowing."
+ },
+ "17": {
+  "orig": "B_t \\equiv \\sum_{s=t+1}^{",
+  "explanation": "Government debt at t equals the present value of all future primary surpluses, valued at time-t prices."
+ },
+ "18": {
+  "orig": "B_t - B_{t-1} = g_t - T_t",
+  "explanation": "Change in debt equals the primary deficit plus net interest on existing debt."
+ },
+ "22": {
+  "orig": "B_t = \\sum_{s=t+1}^{\\inft",
+  "explanation": "Debt issued at t valued as the present value of the promised stream of payments across maturities."
+ },
+ "23": {
+  "orig": "\\sum_{s=t+1}^{\\infty} \\fr",
+  "explanation": "Only the present value of promised payments must match the present value of future surpluses, so the maturity structure of government debt is irrelevant in this model."
+ },
+ "26": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t [",
+  "latex": "\\begin{aligned} \\sum_{t=0}^{\\infty} q_t \\left[(1 + \\tau_{ct}) c_t\\right] \\leq {} & \\sum_{t=0}^{\\infty} q_t (1 - \\tau_{nt}) w_t n_t - \\sum_{t=0}^{\\infty} q_t \\tau_{ht} \\\\ & + \\sum_{t=1}^{\\infty} \\left[ \\left((1 - \\tau_{kt})(\\eta_t - \\delta) + 1\\right) q_t - q_{t-1} \\right] k_t \\\\ & + \\left[ (1 - \\tau_{k0})(\\eta_0 - \\delta) + 1 \\right] q_0 k_0 - \\lim_{T \\to \\infty} q_T k_{T+1} \\end{aligned}",
+  "explanation": "Household budget rewritten by collecting terms in each period's capital stock; it exposes the after-tax return on capital that a no-arbitrage argument must pin down."
+ },
+ "27": {
+  "orig": "\\frac{q_t}{q_{t+1}} = [(1",
+  "explanation": "No-arbitrage condition: the gross return from one period's price ratio must equal the after-tax gross return on capital, otherwise the household could make unbounded profits."
+ },
+ "28": {
+  "orig": "-\\lim_{T \\to \\infty} \\bet",
+  "explanation": "Transversality condition: the household does not leave capital with positive value at infinity, ensuring the budget constraint binds."
+ },
+ "29": {
+  "orig": "\\eta_{t+1} = \\delta + \\fr",
+  "explanation": "User cost of capital (Hall-Jorgenson): the rental rate must cover depreciation plus the interest rate grossed up by the capital tax."
+ },
+ "30": {
+  "orig": "\\eta_{t+1} = \\delta + \\le",
+  "explanation": "Same user-cost formula written with the net one-period interest rate: the rental equals depreciation plus r divided by one minus the capital tax."
+ },
+ "31": {
+  "orig": "\\beta^t U_{1t} = \\mu q_t ",
+  "explanation": "Household first-order condition for consumption: discounted marginal utility equals the budget multiplier times the tax-inclusive price."
+ },
+ "32": {
+  "orig": "\\beta^t U_{2t} \\leq \\mu q",
+  "explanation": "First-order condition for labor: marginal utility of leisure is at most the multiplier times the after-tax wage, with equality at an interior labor choice."
+ },
+ "33": {
+  "orig": "\\mu q_t = \\beta^t U_{1t} ",
+  "explanation": "Solving the consumption FOC for prices: Arrow-Debreu prices are proportional to discounted marginal utility divided by one plus the consumption tax."
+ },
+ "34": {
+  "orig": "\\mu q_t = \\beta^t u'(c_t)",
+  "explanation": "Special case with no utility from leisure: prices are proportional to discounted marginal utility of consumption over the consumption-tax factor."
+ },
+ "37": {
+  "orig": "\\eta_t = F_{kt} \\atop w_t",
+  "explanation": "Firm's zero-profit conditions: the rental rate equals the marginal product of capital and the wage equals the marginal product of labor."
+ },
+ "38": {
+  "orig": "k_{t+1} = f(k_t) + (1 - \\",
+  "explanation": "Feasibility with inelastic labor: next period's capital equals output plus undepreciated capital minus government purchases and consumption."
+ },
+ "39": {
+  "orig": "\\frac{u'(f(k_t) + (1 - \\d",
+  "latex": "\\begin{aligned} & \\frac{u'\\left(f(k_t) + (1 - \\delta)k_t - g_t - k_{t+1}\\right)}{(1 + \\tau_{ct})} \\\\ & - \\beta \\frac{u'\\left(f(k_{t+1}) + (1 - \\delta)k_{t+1} - g_{t+1} - k_{t+2}\\right)}{(1 + \\tau_{ct+1})} \\times \\\\ & \\left[(1 - \\tau_{kt+1})(f'(k_{t+1}) - \\delta) + 1\\right] = 0 \\end{aligned}",
+  "explanation": "Second-order difference equation in capital obtained by substituting prices, factor payments and feasibility into the no-arbitrage condition; government policy enters as a forcing process."
+ },
+ "40": {
+  "orig": "u'(c_t) = \\beta u'(c_{t+1",
+  "latex": "u'(c_t) = \\beta u'(c_{t+1}) \\frac{(1 + \\tau_{ct})}{(1 + \\tau_{ct+1})} \\left[ (1 - \\tau_{kt+1})(f'(k_{t+1}) - \\delta) + 1 \\right]",
+  "explanation": "Tax-distorted consumption Euler equation: the marginal rate of substitution equals the after-tax gross return on capital adjusted by changes in the consumption tax."
+ },
+ "41": {
+  "orig": "H(k_t, k_{t+1}, k_{t+2}; ",
+  "explanation": "Compact notation for the equilibrium difference equation, linking three consecutive capital stocks to current and next-period policy variables z."
+ },
+ "42": {
+  "orig": "\\lim_{t \\to \\infty} z_t =",
+  "explanation": "Assumption that government policy eventually becomes constant, which allows convergence to a steady state."
+ },
+ "43": {
+  "orig": "H(\\overline{k}, \\overline",
+  "explanation": "Steady-state condition: constant capital and constant policy satisfy the equilibrium difference equation."
+ },
+ "45": {
+  "orig": "\\delta + \\frac{\\rho}{1 - ",
+  "explanation": "Steady-state capital: the marginal product equals depreciation plus the discount rate grossed up by the capital tax. Only the capital tax, not consumption taxes or g, distorts it."
+ },
+ "46": {
+  "orig": "c_t = f(k_t) + (1 - \\delt",
+  "explanation": "Recovering consumption from the capital path via feasibility."
+ },
+ "47": {
+  "orig": "q_t = \\beta^t u'(c_t) / (",
+  "explanation": "Arrow-Debreu price of time-t goods from the household's FOC, given equilibrium consumption."
+ },
+ "48": {
+  "orig": "\\eta_t = f'(k_t)",
+  "explanation": "Rental rate equals the marginal product of capital."
+ },
+ "49": {
+  "orig": "w_t = f(k_t) - k_t f'(k_t",
+  "explanation": "Wage equals the marginal product of labor, output minus capital's share."
+ },
+ "50": {
+  "orig": "R_{t+1} = \\frac{(1 + \\tau",
+  "explanation": "Tax-adjusted gross return R̄: the after-tax gross return on capital R_{t,t+1}, scaled by the ratio of this period's to next period's consumption-tax factor. It is the return that enters the household's Euler equation.",
+  "latex": "\\begin{aligned} \\bar{R}_{t+1} &= \\frac{(1 + \\tau_{ct})}{(1 + \\tau_{ct+1})} \\left[ (1 - \\tau_{kt+1})(f'(k_{t+1}) - \\delta) + 1 \\right] \\\\ &= \\frac{(1 + \\tau_{ct})}{(1 + \\tau_{ct+1})} R_{t,t+1} \\end{aligned}"
+ },
+ "51": {
+  "orig": "R_{t+1} = \\frac{(1 + \\tau",
+  "explanation": "Gross interest rate between t and t+1 written in terms of the consumption-tax ratio and the after-tax return.",
+  "hide": true
+ },
+ "52": {
+  "orig": "R_{t+1}^{-1} = m_{t+1} = ",
+  "explanation": "Inverse gross interest rate equals the one-period discount factor implied by marginal utilities and consumption taxes.",
+  "latex": "R_{t,t+1}^{-1} = m_{t,t+1} = \\beta \\frac{u'(c_{t+1})}{u'(c_t)} \\frac{(1 + \\tau_{ct})}{(1 + \\tau_{ct+1})}"
+ },
+ "53": {
+  "orig": "r_{t+1} = R_{t+1} - 1 = (",
+  "explanation": "Net one-period interest rate equals the after-tax net marginal product of capital.",
+  "latex": "r_{t,t+1} \\equiv R_{t,t+1} - 1 = (1 - \\tau_{k,t+1})(f'(k_{t+1}) - \\delta)"
+ },
+ "54": {
+  "orig": "u'(c_t) = \\beta u'(c_{t+1",
+  "explanation": "Compact Euler equation: marginal utility today equals β times marginal utility tomorrow times the tax-adjusted gross return.",
+  "latex": "u'(c_t) = \\beta u'(c_{t+1}) \\bar{R}_{t+1}"
+ },
+ "55": {
+  "orig": "\\log \\left( \\frac{c_{t+1}",
+  "explanation": "With CRRA utility, consumption growth is proportional to the log of β times the gross return, scaled by the intertemporal elasticity 1/γ."
+ },
+ "56": {
+  "orig": "R_{t+1} = (1 + \\rho)",
+  "explanation": "In a steady state the gross return equals 1+ρ, the inverse discount factor, regardless of tax rates."
+ },
+ "57": {
+  "orig": "H_{k_t}(k_t - \\overline{k",
+  "latex": "\\begin{aligned} & H_{k_t}\\left(k_t - \\overline{k}\\right) + H_{k_{t+1}}\\left(k_{t+1} - \\overline{k}\\right) + H_{k_{t+2}}\\left(k_{t+2} - \\overline{k}\\right) \\\\ & + H_{z_t}\\left(z_t - \\overline{z}\\right) + H_{z_{t+1}}\\left(z_{t+1} - \\overline{z}\\right) = 0 \\end{aligned}",
+  "explanation": "First-order Taylor approximation of the equilibrium difference equation around the steady state."
+ },
+ "58": {
+  "orig": "\\phi_0 k_{t+2} + \\phi_1 k",
+  "explanation": "The linearized equilibrium written as a second-order linear difference equation in capital driven by current and future policy."
+ },
+ "59": {
+  "orig": "\\phi(L) k_{t+2} = A_0 + A",
+  "explanation": "Same equation in lag-operator form, with characteristic polynomial φ(L)."
+ },
+ "60": {
+  "orig": "\\phi(L) = \\phi_0 + \\phi_1",
+  "explanation": "Factoring the characteristic polynomial into two roots λ_1 and λ_2; typically one exceeds unity and the other is below unity."
+ },
+ "61": {
+  "orig": "\\phi(L) = \\lambda_1 \\lamb",
+  "latex": "\\phi(L) = \\lambda_1 \\lambda_2 \\phi_0 \\left( L - \\frac{1}{\\lambda_1} \\right) \\left( L - \\frac{1}{\\lambda_2} \\right) = \\phi_2 \\left( L - \\frac{1}{\\lambda_1} \\right) \\left( L - \\frac{1}{\\lambda_2} \\right)",
+  "explanation": "Rewriting the factorization so that 1/λ_1 and 1/λ_2 appear as the zeros of φ, using φ_2 = λ_1λ_2φ_0."
+ },
+ "62": {
+  "orig": "\\phi(L) = \\frac{1}{\\lambd",
+  "latex": "\\phi(L) = -\\frac{1}{\\lambda_2} \\phi_2 \\left( 1 - \\lambda_1^{-1} L^{-1} \\right) (1 - \\lambda_2 L)\\, L",
+  "explanation": "Rearranged factorization in which the unstable root appears in a forward operator, preparing to solve that root forward.",
+  "tag": ""
+ },
+ "63": {
+  "orig": "-\\lambda_1^{-1} \\phi_2 L ",
+  "latex": "-\\lambda_2^{-1} \\phi_2 L \\left( 1 - \\lambda_1^{-1} L^{-1} \\right) (1 - \\lambda_2 L)\\, k_{t+2} = A_0 + A_1 z_t + A_2 z_{t+1}",
+  "explanation": "The linearized system rewritten with the unstable factor inverted forward and the stable factor kept backward."
+ },
+ "64": {
+  "orig": "(1 - \\lambda_2 L) k_{t+1}",
+  "latex": "(1 - \\lambda_2 L)\\, k_{t+1} = \\frac{-\\lambda_2 \\phi_2^{-1}}{1 - \\lambda_1^{-1} L^{-1}} \\left[ A_0 + A_1 z_t + A_2 z_{t+1} \\right]",
+  "explanation": "Linear approximation to equilibrium capital: the stable root is solved backward and the unstable root forward, which imposes the terminal condition."
+ },
+ "65": {
+  "orig": "\\hat{k}_{t+1} = \\lambda_2",
+  "latex": "k_{t+1} = \\lambda_2 k_t - \\lambda_2 \\phi_2^{-1} \\sum_{j=0}^{\\infty} (\\lambda_1)^{-j} \\left[ A_0 + A_1 z_{t+j} + A_2 z_{t+j+1} \\right]",
+  "explanation": "Feedback-feedforward rule: next capital depends on current capital through λ_2 and on the whole discounted future path of policy variables."
+ },
+ "66": {
+  "orig": "z_{jt} = \\begin{cases} 0 ",
+  "explanation": "A once-and-for-all foreseen jump: the jth policy component is zero until date T and constant afterwards."
+ },
+ "67": {
+  "orig": "v_j \\equiv \\sum_{i=0}^{\\i",
+  "latex": "\\begin{aligned} v_t &\\equiv \\sum_{i=0}^{\\infty} \\lambda_1^{-i} z_{t+i,j} \\\\ &= \\begin{cases} \\dfrac{\\left(\\frac{1}{\\lambda_1}\\right)^{T-t} \\overline{z}_j}{1 - \\left(\\frac{1}{\\lambda_1}\\right)} & \\text{if } t \\leq T \\\\[2ex] \\dfrac{1}{1 - \\left(\\frac{1}{\\lambda_1}\\right)} \\overline{z}_j & \\text{if } t \\geq T \\end{cases} \\end{aligned}",
+  "explanation": "Discounted sum of the future policy path for a foreseen jump, used to evaluate the feedforward part of the capital rule."
+ },
+ "68": {
+  "orig": "h_j \\equiv \\sum_{i=0}^{\\i",
+  "latex": "\\begin{aligned} h_t &\\equiv \\sum_{i=0}^{\\infty} \\left(\\frac{1}{\\lambda_1}\\right)^{i} z_{t+i+1,j} \\\\ &= \\begin{cases} \\dfrac{\\left(\\frac{1}{\\lambda_1}\\right)^{T-(t+1)} \\overline{z}_j}{1 - \\left(\\frac{1}{\\lambda_1}\\right)} & \\text{if } t \\leq T-1 \\\\[2ex] \\dfrac{1}{1 - \\left(\\frac{1}{\\lambda_1}\\right)} \\overline{z}_j & \\text{if } t \\geq T-1 \\end{cases} \\end{aligned}",
+  "explanation": "Companion discounted sum of the one-period-ahead policy path for the foreseen jump."
+ },
+ "70": {
+  "orig": "\\hat{k}_{t+1} = \\begin{ca",
+  "latex": "k_{t+1} = \\begin{cases} \\lambda_2 k_t - \\dfrac{(\\phi_0 \\lambda_1)^{-1} A_0}{1 - \\left(\\frac{1}{\\lambda_1}\\right)} - \\dfrac{(\\phi_0 \\lambda_1)^{-1} \\left(\\frac{1}{\\lambda_1}\\right)^{T-t}}{1 - \\left(\\frac{1}{\\lambda_1}\\right)} (A_1 + A_2 \\lambda_1) \\overline{z} & \\text{if } t \\leq T-1 \\\\[2ex] \\lambda_2 k_t - \\dfrac{(\\phi_0 \\lambda_1)^{-1}}{1 - \\left(\\frac{1}{\\lambda_1}\\right)} \\left[ A_0 + (A_1 + A_2) \\overline{z} \\right] & \\text{if } t \\geq T \\end{cases}"
+ },
+ "71": {
+  "orig": "x_{t+1} = A_c x_t",
+  "latex": "\\bar{x}_{t+1} = A_x \\bar{x}_t",
+  "explanation": "State-space law of motion for the exogenous state driving government policy."
+ },
+ "72": {
+  "orig": "z_t = G_c x_t",
+  "latex": "z_t = G_z \\bar{x}_t",
+  "explanation": "Policy variables are linear functions of the exogenous state."
+ },
+ "73": {
+  "orig": "\\left( \\frac{A_1}{1 - \\la",
+  "latex": "\\left( \\frac{A_1}{1 - \\lambda_1^{-1} L^{-1}} \\right) z_t = A_1 G_z \\left( I - \\lambda_1^{-1} A_x \\right)^{-1} \\bar{x}_t",
+  "explanation": "With a state-space policy process, the discounted feedforward sum collapses to a matrix expression in the current exogenous state."
+ },
+ "74": {
+  "orig": "\\left( \\frac{A_2}{1 - \\la",
+  "latex": "\\left( \\frac{A_2}{1 - \\lambda_1^{-1} L^{-1}} \\right) z_{t+1} = A_2 G_z \\left( I - \\lambda_1^{-1} A_x \\right)^{-1} A_x \\bar{x}_t",
+  "explanation": "The analogous closed form for the term involving next period's policy, adding one application of A_x."
+ },
+ "75": {
+  "orig": "A = \\begin{bmatrix} 0_{T-",
+  "explanation": "Shift matrix used to represent a foreseen permanent jump at date T in state-space form."
+ },
+ "76": {
+  "orig": "A = \\begin{bmatrix} 0_{T-",
+  "explanation": "Modified shift matrix that produces a one-time pulse in a policy variable at date T instead of a permanent change."
+ },
+ "77": {
+  "orig": "\\lambda_2 = \\frac{a_1 \\ga",
+  "explanation": "Feedback coefficient λ_2, which governs the speed of convergence, as a function of preference curvature γ and technology parameters."
+ },
+ "78": {
+  "orig": "Y_t = F(K_t, A_t N_t)",
+  "explanation": "Production with labor-augmenting technical change A_t."
+ },
+ "79": {
+  "orig": "A_{t+1} = \\mu_{t+1} A_t",
+  "explanation": "Technology grows at gross rate μ_{t+1}."
+ },
+ "80": {
+  "orig": "y_t = f(k_t)",
+  "explanation": "Output per effective unit of labor as a function of capital per effective unit of labor."
+ },
+ "81": {
+  "orig": "\\hat{k}_{t+1} = \\mu_{t+1}",
+  "explanation": "Capital accumulation per effective worker: resources left after consumption and government purchases are deflated by productivity growth."
+ },
+ "82": {
+  "orig": "u'(c_t A_t) = \\beta u'(c_",
+  "latex": "u'(c_t A_t) = \\beta u'(c_{t+1} A_{t+1}) \\frac{(1 + \\tau_{ct})}{(1 + \\tau_{ct+1})} \\left[ (1 - \\tau_{kt+1})(f'(k_{t+1}) - \\delta) + 1 \\right]",
+  "explanation": "Euler equation with growth: per capita consumption is c_t A_t, so the tax-adjusted Euler equation applies to it."
+ },
+ "84": {
+  "orig": "\\left( \\frac{c_{t+1}}{c_t",
+  "latex": "\\left( \\frac{c_{t+1}}{c_t} \\right)^{\\gamma} = \\beta \\mu_{t+1}^{-\\gamma} \\bar{R}_{t+1}",
+  "explanation": "With CRRA utility, growth in consumption per effective worker depends on the return and is reduced by productivity growth μ."
+ },
+ "85": {
+  "orig": "1 = \\mu^{-\\gamma} \\beta [",
+  "explanation": "Steady-state Euler equation with growth: μ^(−γ) β times the after-tax gross return equals one."
+ },
+ "86": {
+  "orig": "f'(\\bar{k}) = \\delta + \\f",
+  "explanation": "Steady-state marginal product of capital with growth: depreciation plus a term increasing in the growth rate μ and the capital tax."
+ },
+ "87": {
+  "orig": "\\hat{R} = (1 + \\rho) \\mu^",
+  "latex": "\\bar{R} = (1 + \\rho) \\mu^{\\gamma}",
+  "explanation": "Steady-state gross interest rate rises with the growth rate: faster technical change raises the return."
+ },
+ "88": {
+  "orig": "\\frac{1}{(1 + \\tau_{ct})}",
+  "latex": "\\begin{aligned} & \\frac{1}{(1 + \\tau_{ct})} U_1\\left(F(k_t, n_t) + (1 - \\delta)k_t - g_t - k_{t+1}, 1 - n_t\\right) \\\\ & = \\beta (1 + \\tau_{ct+1})^{-1} U_1\\left(F(k_{t+1}, n_{t+1}) + (1 - \\delta)k_{t+1} - g_{t+1} - k_{t+2}, 1 - n_{t+1}\\right) \\\\ & \\quad \\times \\left[ (1 - \\tau_{kt+1})(F_k(k_{t+1}, n_{t+1}) - \\delta) + 1 \\right] \\end{aligned}",
+  "explanation": "Intertemporal Euler equation with elastic labor: marginal utility of consumption (tax-adjusted) equals discounted next-period marginal utility times the after-tax return on capital."
+ },
+ "89": {
+  "orig": "\\frac{U_2(F(k_t, n_t) + (",
+  "latex": "\\frac{U_2\\left(F(k_t, n_t) + (1 - \\delta)k_t - g_t - k_{t+1}, 1 - n_t\\right)}{U_1\\left(F(k_t, n_t) + (1 - \\delta)k_t - g_t - k_{t+1}, 1 - n_t\\right)} = \\frac{(1 - \\tau_{nt})}{(1 + \\tau_{ct})} F_n(k_t, n_t)",
+  "explanation": "Intratemporal labor-leisure condition: the marginal rate of substitution of leisure for consumption equals the wage distorted by labor and consumption taxes."
+ },
+ "90": {
+  "orig": "H_{k_t}(k_t - \\overline{k",
+  "latex": "\\begin{aligned} & H_{k_t}(k_t - \\overline{k}) + H_{k_{t+1}}(k_{t+1} - \\overline{k}) + H_{n_{t+1}}(n_{t+1} - \\overline{n}) + H_{k_{t+2}}(k_{t+2} - \\overline{k}) \\\\ & + H_{n_t}(n_t - \\overline{n}) + H_{z_t}(z_t - \\overline{z}) + H_{z_{t+1}}(z_{t+1} - \\overline{z}) = 0 \\end{aligned}",
+  "explanation": "Linearization of the intertemporal Euler equation around the steady state, now including labor terms."
+ },
+ "91": {
+  "orig": "1 = \\beta [(1 + (1 - \\tau",
+  "latex": "1 = \\beta \\left[ 1 + (1 - \\tau_k)\\left(F_k(\\overline{k}, \\overline{n}) - \\delta\\right) \\right]",
+  "explanation": "Steady-state Euler equation with labor: one equals β times the after-tax gross return on capital."
+ },
+ "92": {
+  "orig": "\\frac{U_2(\\overline{k}, 1",
+  "latex": "\\frac{U_2(\\overline{c}, 1 - \\overline{n})}{U_1(\\overline{c}, 1 - \\overline{n})} = \\frac{(1 - \\tau_n)}{(1 + \\tau_c)} F_n(\\overline{k}, \\overline{n})",
+  "explanation": "Steady-state labor-leisure condition: both τ_n and τ_c distort the same margin."
+ },
+ "93": {
+  "orig": "\\overline{c} + \\overline{",
+  "explanation": "Steady-state feasibility: consumption, government purchases, and replacement investment equal output."
+ },
+ "94": {
+  "orig": "\\frac{\\rho + \\overline{g}",
+  "latex": "\\frac{\\overline{c} + \\overline{g}}{\\overline{n}} = f(\\tilde{k}) - \\delta \\tilde{k}",
+  "explanation": "Steady-state feasibility in per-worker terms using the capital-labor ratio."
+ },
+ "95": {
+  "orig": "\\hat{k} + \\frac{\\rho}{(1 ",
+  "latex": "\\delta + \\frac{\\rho}{(1 - \\tau_k)} = f'(\\tilde{k})",
+  "explanation": "Steady-state capital-labor ratio: the marginal product equals depreciation plus ρ over one minus the capital tax, independent of τ_c and τ_n."
+ },
+ "96": {
+  "orig": "U(c, 1 - n) = \\ln c + B(1",
+  "explanation": "Hansen's indivisible-labor preferences: log utility in consumption and linear disutility of work."
+ },
+ "97": {
+  "orig": "Bn = \\frac{(1 - \\tau_n)}{",
+  "explanation": "Labor-leisure condition under Hansen preferences, expressed with the capital-labor ratio."
+ },
+ "98": {
+  "orig": "\\hat{k} + \\frac{\\rho}{(1 ",
+  "explanation": "Steady-state capital-labor ratio condition repeated as part of the system of steady-state equations."
+ },
+ "99": {
+  "orig": "Bn = \\frac{(1 - \\tau_n)}{",
+  "explanation": "Steady-state labor condition: B times consumption equals the tax-distorted marginal product of labor."
+ },
+ "100": {
+  "orig": "c = \\overline{n} \\left( f",
+  "explanation": "Steady-state consumption equals per-worker net output times employment minus government purchases."
+ },
+ "101": {
+  "orig": "c_{t+1} = \\beta \\hat{R}_{",
+  "latex": "c_{t+1} = \\beta \\bar{R}_{t+1} c_t",
+  "explanation": "Euler equation under log utility: consumption grows at β times the gross return."
+ },
+ "102": {
+  "orig": "\\hat{R}_{t+1} = \\frac{1 +",
+  "latex": "\\bar{R}_{t+1} = \\frac{1 + \\tau_{ct}}{1 + \\tau_{ct+1}} \\left[ 1 + (1 - \\tau_{kt+1})\\left(f'(k_{t+1}/n_{t+1}) - \\delta\\right) \\right]",
+  "explanation": "Tax-adjusted gross return on capital with elastic labor, evaluated at the capital-labor ratio."
+ },
+ "103": {
+  "orig": "Bc_t \\frac{(1 - \\tau_{nt}",
+  "latex": "B c_t = \\frac{(1 - \\tau_{nt})}{(1 + \\tau_{ct})} F_n(k_t, n_t)",
+  "explanation": "Labor-leisure condition under Hansen preferences in dynamic form."
+ },
+ "104": {
+  "orig": "k_{t+1} = F(k_t, n_t) + (",
+  "explanation": "Capital accumulation from feasibility; together the four equations determine equilibrium dynamics."
+ },
+ "105": {
+  "orig": "(c_t + c_t^*) + (g_t + g_",
+  "explanation": "World feasibility in the two-country model: total consumption, government purchases, and net investment equal total output."
+ },
+ "106": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t \\",
+  "latex": "\\begin{aligned} & \\sum_{t=0}^{\\infty} q_t \\left( c_t + (k_{t+1} - (1 - \\delta)k_t) + (\\tilde{k}_{t+1} - (1 - \\delta)\\tilde{k}_t) + R_{t-1,t} B_{t-1}^f \\right) \\\\ & \\leq \\sum_{t=0}^{\\infty} q_t \\left( (\\eta_t - \\tau_{kt}(\\eta_t - \\delta)) k_t + (\\eta_t^* - \\tau_{kt}^*(\\eta_t^* - \\delta)) \\tilde{k}_t + (1 - \\tau_{nt}) w_t n_t - \\tau_{ht} + B_t^f \\right) \\end{aligned}",
+  "explanation": "Country 1 consumer's present-value budget constraint with domestic and foreign capital and international borrowing."
+ },
+ "108": {
+  "orig": "q_{t+1} = \\beta [(1 - \\ta",
+  "latex": "\\begin{aligned} q_{t-1} &= \\left[(1 - \\tau_{kt})(\\eta_t - \\delta) + 1\\right] q_t \\\\ q_{t-1} &= \\left[(1 - \\tau_{kt}^*)(\\eta_t^* - \\delta) + 1\\right] q_t \\end{aligned}",
+  "explanation": "No-arbitrage conditions for holding domestic and foreign capital: both must earn the same after-tax gross return as consumption loans."
+ },
+ "109": {
+  "orig": "(1 - \\tau_{kt}^*)(q_t^* -",
+  "latex": "(1 - \\tau_{kt}^*)(\\eta_t^* - \\delta) = (1 - \\tau_{kt})(\\eta_t - \\delta)",
+  "explanation": "After-tax rental rates net of depreciation are equalized across the two countries."
+ },
+ "110": {
+  "orig": "q_{t-1} = q_t R_{t-1,t}",
+  "explanation": "No-arbitrage condition for international loans: their gross return equals the ratio of successive Arrow-Debreu prices."
+ },
+ "111": {
+  "orig": "B_t^f = R_{t-1,t} B_{t-1}",
+  "explanation": "Domestic country's external debt evolves with interest plus the excess of domestic absorption over domestic output."
+ },
+ "112": {
+  "orig": "c_t^* + (k_{t+1}^* - (1 -",
+  "explanation": "Foreign country's resource constraint: its absorption plus repayment of debt equals its output plus new lending."
+ },
+ "113": {
+  "orig": "\\eta_t = f'(k_t), \\quad w",
+  "latex": "\\begin{aligned} \\eta_t &= f'(k_t), & w_t &= f(k_t) - k_t f'(k_t) \\\\ \\eta_t^* &= f'(k_t^*), & w_t^* &= f(k_t^*) - k_t^* f'(k_t^*) \\end{aligned}",
+  "explanation": "Firms' first-order conditions in both countries: rentals and wages equal marginal products."
+ },
+ "114": {
+  "orig": "\\frac{q_t}{p^*} = \\frac{u",
+  "explanation": "Trade in goods equates the tax-adjusted marginal utilities of consumption across countries up to a constant μ*."
+ },
+ "115": {
+  "orig": "u'(c_t) = \\beta u'(c_{t+1",
+  "latex": "u'(c_t) = \\beta u'(c_{t+1}) \\left[ (1 - \\tau_{kt+1})(f'(k_{t+1}) - \\delta) + 1 \\right] \\left[ \\frac{1 + \\tau_{ct+1}}{1 + \\tau_{ct}} \\right]",
+  "explanation": "Domestic consumption Euler equation with distorting taxes."
+ },
+ "116": {
+  "orig": "u'(c_t^*) = \\beta u'(c_{t",
+  "latex": "u'(c_t^*) = \\beta u'(c_{t+1}^*) \\left[ (1 - \\tau_{kt+1}^*)(f'(k_{t+1}^*) - \\delta) + 1 \\right] \\left[ \\frac{1 + \\tau_{ct+1}^*}{1 + \\tau_{ct}^*} \\right]",
+  "explanation": "Foreign consumption Euler equation; given cross-country equalization of marginal utilities, one of the two is redundant."
+ },
+ "117": {
+  "orig": "f'(\\bar{k}) = \\delta + \\f",
+  "latex": "f'(\\overline{k}) = \\delta + \\frac{\\rho}{1 - \\tau_k}",
+  "explanation": "Domestic steady-state capital: the marginal product equals depreciation plus ρ grossed up by the domestic capital tax."
+ },
+ "118": {
+  "orig": "f'(\\bar{k}^*) = \\delta + ",
+  "latex": "f'(\\overline{k}^*) = \\delta + \\frac{\\rho}{1 - \\tau_k^*}",
+  "explanation": "Foreign steady-state capital determined by the foreign capital tax."
+ },
+ "119": {
+  "orig": "(\\bar{c} + \\bar{c}^*) = f",
+  "explanation": "Steady-state world feasibility."
+ },
+ "120": {
+  "orig": "\\bar{c} = f(\\bar{k}) - \\d",
+  "explanation": "Domestic steady-state trade balance including interest payments on foreign debt."
+ },
+ "122": {
+  "orig": "k_0 + k_0^* = \\hat{k}_0 +",
+  "explanation": "Initial reallocation of capital across countries preserves the world capital stock."
+ },
+ "123": {
+  "orig": "(1 - \\tau_{k0}) f'(k_0) +",
+  "explanation": "At time 0 capital is reallocated until after-tax gross rentals are equalized across countries."
+ },
+ "124": {
+  "orig": "p_{k0} = [(1 - \\tau_{k0})",
+  "explanation": "Time-0 price of a unit of installed capital: its after-tax rental plus undepreciated value plus the depreciation allowance."
+ },
+ "125": {
+  "orig": "B_{k0} = p_{k0}(k_0 - \\ha",
+  "explanation": "Initial international debt arises from purchasing capital located abroad."
+ },
+ "126": {
+  "orig": "H_k(\\hat{k}_t - \\hat{k}_{",
+  "latex": "\\begin{aligned} & H_{\\tilde{k}_t}(\\tilde{k}_t - \\tilde{k}_\\infty) + H_{\\tilde{k}_{t+1}}(\\tilde{k}_{t+1} - \\tilde{k}_\\infty) + H_{\\tilde{k}_{t+2}}(\\tilde{k}_{t+2} - \\tilde{k}_\\infty) \\\\ & + H_{z_t}(z_t - \\overline{z}) + H_{z_{t+1}}(z_{t+1} - \\overline{z}) = 0 \\end{aligned}",
+  "explanation": "Log-linear version: first-order Taylor approximation in log capital around the steady state."
+ },
+ "127": {
+  "orig": "\\phi_2 \\hat{k}_{t+2} + \\p",
+  "latex": "\\phi_0 \\tilde{k}_{t+2} + \\phi_1 \\tilde{k}_{t+1} + \\phi_2 \\tilde{k}_t = A_0 + A_1 z_t + A_2 z_{t+1}",
+  "explanation": "The log-linearized system written as a second-order linear difference equation in log capital."
+ },
+ "128": {
+  "orig": "\\phi(L)\\hat{k}_{t+2} = A_",
+  "latex": "\\phi(L)\\, \\tilde{k}_{t+2} = A_0 + A_1 z_t + A_2 z_{t+1}",
+  "explanation": "Lag-operator form of the log-linearized system, solved exactly as before."
+ },
+ "130": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t [",
+  "latex": "\\sum_{t=0}^{\\infty} \\left\\{ q_t \\left[(1 + \\tau_{ct})c_t + k_{t+1} - (1 - \\delta)k_t\\right] \\right\\} \\leq \\sum_{t=0}^{\\infty} q_t \\left\\{ \\eta_t k_t + w_t - \\tau_{ht} \\right\\}"
+ },
+ "132": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t \\",
+  "explanation": "Exercise government budget: the present value of revenue from the consumption tax and lump-sum taxes equals the present value of purchases."
+ },
+ "134": {
+  "orig": "\\sum_{t=0}^{\\infty} \\left",
+  "latex": "\\begin{aligned} & \\sum_{t=0}^{\\infty} \\left\\{ q_t \\left[(1 + \\tau_{ct})c_t + k_{t+1} - (1 - \\delta)k_t\\right] \\right\\} \\\\ & \\leq \\sum_{t=0}^{\\infty} q_t \\left\\{ \\eta_t k_t - \\tau_{kt}(\\eta_t - \\delta) k_t + w_t \\right\\} \\end{aligned}"
+ },
+ "136": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t \\",
+  "explanation": "Exercise government budget with consumption and capital taxes covering the present value of purchases."
+ },
+ "149": {
+  "orig": "u(c) = \\begin{cases} \\fra",
+  "latex": "u(c) = \\begin{cases} \\dfrac{c^{1-\\gamma}}{1-\\gamma} & \\text{if } \\gamma > 0 \\text{ and } \\gamma \\neq 1 \\\\[1ex] \\log(c) & \\text{if } \\gamma = 1 \\end{cases}"
+ },
+ "150": {
+  "orig": "y_t = f(k_t) = zk_t^\\alph",
+  "latex": "\\begin{aligned} y_t &= f(k_t) = z k_t^\\alpha, \\quad 0 < \\alpha < 1, \\quad z > 0 \\\\ y_t &= c_t + x_t + g_t \\\\ k_{t+1} &= (1 - \\delta)k_t + x_t, \\quad 0 < \\delta < 1 \\end{aligned}"
+ },
+ "157": {
+  "orig": "u(c) = \\begin{cases} \\fra",
+  "latex": "u(c) = \\begin{cases} \\dfrac{c^{1-\\gamma}}{1-\\gamma} & \\text{if } \\gamma > 0 \\text{ and } \\gamma \\neq 1 \\\\[1ex] \\log(c) & \\text{if } \\gamma = 1 \\end{cases}"
+ },
+ "160": {
+  "orig": "q_t^0 = q_t^0 m_{t,1} m_{",
+  "latex": "\\begin{aligned} q_t^0 &= q_0^0\\, m_{0,1} m_{1,2} \\cdots m_{t-1,t}, \\qquad m_{t-1,t} = \\frac{q_t^0}{q_{t-1}^0} \\equiv \\exp(-r_{t-1,t}) \\\\ \\bar{R}_{t+1} &= \\frac{(1+\\tau_{ct})}{(1+\\tau_{ct+1})} \\left[ 1 + (1 - \\tau_{kt+1})(f'(k_{t+1}) - \\delta) \\right] \\end{aligned}"
+ },
+ "165": {
+  "orig": "u(c) = \\begin{cases} \\fra",
+  "latex": "u(c) = \\begin{cases} \\dfrac{c^{1-\\gamma}}{1-\\gamma} & \\text{if } \\gamma > 0 \\text{ and } \\gamma \\neq 1 \\\\[1ex] \\log(c) & \\text{if } \\gamma = 1 \\end{cases}"
+ },
+ "171": {
+  "orig": "u(x) = \\begin{cases} \\fra",
+  "latex": "u(x) = \\begin{cases} \\dfrac{x^{1-\\gamma}}{1-\\gamma} & \\text{if } \\gamma > 0 \\text{ and } \\gamma \\neq 1 \\\\[1ex] \\log(x) & \\text{if } \\gamma = 1 \\end{cases}"
+ }
+}

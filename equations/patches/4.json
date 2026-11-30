@@ -1,0 +1,52 @@
+{
+ "0": {
+  "orig": "\\bar{k} = \\frac{\\beta F}{",
+  "hide": true
+ },
+ "1": {
+  "orig": "c = (1 - \\beta\\alpha) A k",
+  "latex": "c = (1 - \\beta\\alpha) A k^{\\alpha}, \\quad \\tilde{k} = \\beta\\alpha A k^{\\alpha}",
+  "hide": true
+ },
+ "2": {
+  "orig": "v(k) = c = (1-\\beta\\alpha",
+  "latex": "v(k) = (1-\\beta)^{-1}\\left\\{\\ln\\left[A(1-\\beta\\alpha)\\right] + \\frac{\\beta\\alpha}{1-\\beta\\alpha}\\ln(A\\beta\\alpha)\\right\\} + \\frac{\\alpha}{1-\\beta\\alpha}\\ln k",
+  "hide": true
+ },
+ "7": {
+  "orig": "v_P = \\max_{P \\in \\mathca",
+  "explanation": "Bellman equation for a finite-state Markov decision problem: the optimal value maximizes the one-period payoff plus discounted expected value over feasible transition matrices P."
+ },
+ "9": {
+  "orig": "Bv = 0",
+  "explanation": "Puterman-Brumelle formulation: define B as the Bellman operator minus the identity, so solving the Bellman equation means finding a zero of B."
+ },
+ "10": {
+  "orig": "(I - \\beta P_n) \\, v_{P_n",
+  "explanation": "Policy evaluation step of Howard's algorithm: the value of policy P_n solves a linear system in the transition matrix."
+ },
+ "11": {
+  "orig": "c_{P_{n+1}} + (\\beta P_{n",
+  "explanation": "Policy improvement step: choose the new policy P_{n+1} that attains the maximum when the old value is plugged into the Bellman equation."
+ },
+ "12": {
+  "orig": "v_{P_n} = (I - \\beta P_n)",
+  "explanation": "Closed-form value of a fixed policy, the inverse of (I − βP_n) applied to its payoff vector."
+ },
+ "14": {
+  "orig": "v_{P_{n+1}} = v_{P_n} + (",
+  "explanation": "Howard's update recast as a Newton step on B v = 0, which explains why policy iteration converges quickly, typically in a few iterations."
+ },
+ "25": {
+  "orig": "\\begin{bmatrix} tv_1 \\\\ t",
+  "latex": "\\begin{bmatrix} tv_1 \\\\ tv_2 \\end{bmatrix} = \\max \\left\\{ \\begin{bmatrix} R_1 \\\\ R_2 \\end{bmatrix} + \\beta \\left(\\mathcal{P} \\otimes \\mathbf{1}\\right) \\begin{bmatrix} v_1' \\\\ v_2' \\end{bmatrix} \\right\\}",
+  "tag": "4.3.2",
+  "explanation": "Bellman operator for the discretized two-state problem: each state's value is its current return plus the discounted expected continuation value under the Markov matrix 𝒫. Iterating this map to a fixed point gives the value vectors v₁, v₂."
+ },
+ "30": {
+  "orig": "\\begin{bmatrix} v_1 \\\\ v_",
+  "latex": "\\begin{bmatrix} v_1 \\\\ v_2 \\end{bmatrix} = \\left[ I - \\beta \\begin{pmatrix} \\mathcal{P}_{11} J_1 & \\mathcal{P}_{12} J_1 \\\\ \\mathcal{P}_{21} J_2 & \\mathcal{P}_{22} J_2 \\end{pmatrix} \\right]^{-1} \\begin{bmatrix} r_1 \\\\ r_2 \\end{bmatrix}",
+  "tag": "4.5.2",
+  "explanation": "Policy-evaluation step of Howard's improvement algorithm: with the policy fixed by the selection matrices J₁, J₂, values solve the linear system v = r + β𝒫_J v, so v = (I − β𝒫_J)⁻¹ r."
+ }
+}

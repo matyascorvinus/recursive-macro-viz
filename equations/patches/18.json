@@ -1,0 +1,196 @@
+{
+  "0": {
+    "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+    "explanation": "Household objective in the Bewley-Aiyagari models: expected discounted utility of consumption."
+  },
+  "1": {
+    "orig": "c_t + a_{t+1} = (1+r)a_t ",
+    "explanation": "Budget constraint: consumption plus next-period assets equals gross asset income plus labor earnings with stochastic productivity sₜ."
+  },
+  "2": {
+    "orig": "v(a, s) = \\max_{a' \\in \\m",
+    "explanation": "Bellman equation for the household with assets a and employment state s on a discrete grid, given prices r and w."
+  },
+  "3": {
+    "orig": "\\lambda_{t+1}(a', s') = \\",
+    "explanation": "Law of motion of the cross-sectional distribution λ over assets and productivity, induced by the decision rule g and the Markov chain."
+  },
+  "4": {
+    "orig": "\\lambda_{t+1}(a',s') = \\s",
+    "explanation": "Repeated statement of the distribution's law of motion; its fixed point is the stationary wealth distribution.",
+    "hide": true
+  },
+  "14": {
+    "orig": "w = \\partial F(K, N) / \\p",
+    "explanation": "Competitive wage equals the marginal product of labor in Aiyagari's production economy."
+  },
+  "19": {
+    "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+    "explanation": "Objective of the household in the nonstochastic version used to build intuition."
+  },
+  "20": {
+    "orig": "c_t + a_{t+1} = w_t + (1 ",
+    "explanation": "Budget constraint with a constant wage and gross interest on assets."
+  },
+  "21": {
+    "orig": "a_{t+1} \\geq -\\phi",
+    "explanation": "Borrowing limit: assets may not fall below −φ."
+  },
+  "22": {
+    "orig": "L = \\sum_{t=0}^{\\infty} \\",
+    "explanation": "Lagrangian for the deterministic savings problem with multipliers on each period's budget constraint."
+  },
+  "23": {
+    "orig": "u'(c_t) \\geq \\beta(1+r)u'",
+    "explanation": "Euler inequality: equality unless the borrowing constraint binds next period."
+  },
+  "24": {
+    "orig": "u'(c_{t+1}) = \\frac{1}{\\b",
+    "explanation": "When β(1 + r) < 1 marginal utility must rise, so consumption declines over time."
+  },
+  "25": {
+    "orig": "c_t = \\ell = ws - r\\phi",
+    "explanation": "Long-run consumption in the deterministic case when the consumer ends up at the borrowing limit, consuming wage income minus interest on maximal debt."
+  },
+  "26": {
+    "orig": "a_0 = (1+r)^{-1} \\sum_{t=",
+    "explanation": "Present-value budget at date zero linking initial assets to future consumption net of earnings."
+  },
+  "27": {
+    "orig": "\\phi \\leq \\frac{ws}{r}",
+    "explanation": "Borrowing limit must not exceed the annuity value of wages so debt can always be serviced."
+  },
+  "29": {
+    "orig": "a_t \\geq -\\frac{1}{1+r} \\",
+    "explanation": "Natural borrowing limit: assets must exceed minus the present value of all future earnings."
+  },
+  "30": {
+    "orig": "a_t \\geq -\\frac{\\underlin",
+    "explanation": "With the lowest productivity level always possible, the natural limit becomes the present value of the minimum wage income."
+  },
+  "31": {
+    "orig": "a_t \\geq -\\phi",
+    "explanation": "General borrowing constraint written with an arbitrary limit φ."
+  },
+  "32": {
+    "orig": "\\phi = \\min\\left\\{b, \\fra",
+    "explanation": "The effective limit is the tighter of an ad hoc limit b and the natural limit."
+  },
+  "34": {
+    "orig": "c_t + \\hat{a}_{t+1} \\leq ",
+    "explanation": "Budget constraint rewritten with assets shifted by the borrowing limit, so the constraint becomes nonnegativity."
+  },
+  "35": {
+    "orig": "z_{t+1} = ws_{t+1} + (1+r",
+    "explanation": "Total resources z next period: earnings plus gross return on shifted assets minus interest on the borrowing limit."
+  },
+  "36": {
+    "orig": "v(z_t, s_t) = \\max_{\\hat{",
+    "explanation": "Bellman equation in terms of total resources z, convenient for the supermartingale convergence argument."
+  },
+  "37": {
+    "orig": "\\hat{a}_{t+1} = A(z_t, s_",
+    "explanation": "Optimal saving rule as a function of resources and productivity."
+  },
+  "38": {
+    "orig": "u'(c_t) \\geq \\beta(1+r) E",
+    "explanation": "Euler inequality with the shifted asset, binding only when the household is at the borrowing limit."
+  },
+  "40": {
+    "orig": "E_t(M_{t+1} - M_t) \\leq 0",
+    "explanation": "Supermartingale property: expected future value does not exceed the current one, implying almost sure convergence."
+  },
+  "41": {
+    "orig": "v'(z_{\\max}) \\geq E_t^r \\",
+    "latex": "\\begin{aligned} v'(z_{\\max}) &\\ge E_t v'\\left[ w s_{t+1} + (1+r) A(z_{\\max}) - r\\phi \\right] \\\\ &> v'\\left[ w s_{\\max} + (1+r) A(z_{\\max}) - r\\phi \\right] = v'(z_{\\max}) \\end{aligned}"
+  },
+  "44": {
+    "orig": "F_K(K_0, N) - \\delta = \\r",
+    "explanation": "Complete-markets benchmark: the capital stock equates the net marginal product with the rate of time preference ρ."
+  },
+  "45": {
+    "orig": "E a(r) = K(r)",
+    "explanation": "Equilibrium of Aiyagari's economy: mean household assets equal the capital stock demanded by firms at interest rate r."
+  },
+  "46": {
+    "orig": "E a(r, \\phi) = 0",
+    "explanation": "Equilibrium in Huggett's pure-credit economy: average asset holdings must net to zero."
+  },
+  "47": {
+    "orig": "E a(0) = \\frac{M}{p}",
+    "explanation": "In a fiat money economy with zero interest, average real balances equal the real money supply."
+  },
+  "48": {
+    "orig": "M_{t+1} = M_t + pG",
+    "explanation": "Money supply grows to finance government purchases G at price level p."
+  },
+  "50": {
+    "orig": "\\bar{a} = \\frac{G}{r}",
+    "explanation": "Stationary government debt must equal the present value of a perpetual primary surplus G."
+  },
+  "52": {
+    "orig": "\\bar{a}_1 = \\bar{a}_1(1+r",
+    "explanation": "Steady-state debt dynamics for government 1, consistent only at the stationary asset level."
+  },
+  "53": {
+    "orig": "\\bar{a}_2 = \\bar{a}_2(1+r",
+    "explanation": "Same steady-state relation for government 2 in the two-economy comparison."
+  },
+  "56": {
+    "orig": "a_i = \\frac{M_{i,0}}{p_{i",
+    "explanation": "Average assets of type i equal initial real money holdings plus government transfers."
+  },
+  "63": {
+    "orig": "\\tau = \\frac{M_t}{p_t}(1+",
+    "latex": "\\tau = \\frac{M_t}{p_{t-1}} r"
+  },
+  "64": {
+    "orig": "c_t + \\frac{m_{t+1}}{p_t}",
+    "explanation": "Household budget when the government pays interest on currency through deflation, financed by the lump-sum tax τ = (M_t/p_{t−1}) r. It matches Aiyagari's setup with M_t/p_{t−1} = φ.",
+    "latex": "c_t + \\frac{m_{t+1}}{p_t} \\leq \\frac{m_t}{p_{t-1}}(1+r) + w s_t - \\frac{M_t}{p_{t-1}} r"
+  },
+  "69": {
+    "orig": "c + k' = \\hat{r}k + wa + ",
+    "explanation": "Household budget in the stochastic growth model with idiosyncratic labor shocks: consumption plus capital equals factor incomes plus undepreciated capital."
+  },
+  "70": {
+    "orig": "\\hat{r} = r(K, N) = \\alph",
+    "explanation": "Rental rate equals the marginal product of capital in the Cobb-Douglas aggregate production function."
+  },
+  "71": {
+    "orig": "w = w(K, N) = (1-\\alpha)\\",
+    "explanation": "Wage equals the marginal product of efficiency labor."
+  },
+  "72": {
+    "orig": "K = \\int k \\lambda(k, s) ",
+    "explanation": "Aggregate capital is the integral of individual holdings over the cross-sectional distribution."
+  },
+  "73": {
+    "orig": "N = \\int s \\lambda(k, s) ",
+    "explanation": "Aggregate efficiency labor is the integral of productivity over the distribution."
+  },
+  "74": {
+    "orig": "c + k' = r(K, N, z)k + w(",
+    "explanation": "Budget constraint with aggregate productivity z, as in Krusell-Smith."
+  },
+  "75": {
+    "orig": "\\hat{r} = r(K, N, z) = z\\",
+    "explanation": "Rental rate in the economy with aggregate shocks depends on z and the capital-labor ratio."
+  },
+  "76": {
+    "orig": "w = w(K, N, z) = z(1-\\alp",
+    "explanation": "Wage in the economy with aggregate shocks."
+  },
+  "77": {
+    "orig": "\\lambda' = H(\\lambda, z)",
+    "explanation": "The distribution itself evolves as a function of its current value and aggregate productivity, making it a state variable."
+  },
+  "78": {
+    "orig": "K_t = \\int k \\lambda_t(k,",
+    "explanation": "Aggregate capital at date t computed from the time-varying distribution."
+  },
+  "79": {
+    "orig": "N_t = \\int s \\lambda_t(k,",
+    "explanation": "Aggregate labor at date t from the time-varying distribution."
+  }
+}

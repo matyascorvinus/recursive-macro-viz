@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Chapter 20: Recursive Optimal Taxation
-// Tax smoothing, implementability constraint, x_t as martingale state variable
+// Tax smoothing, implementability constraint, x_t = u_c b_t as the continuation planner's state
+// (Lucas-Stokey: V_x constant ⇒ x_t a function of s_t; AMSS: V_x a risk-adjusted martingale)
 import { ref, computed } from 'vue'
 import * as d3 from 'd3'
 import SliderControl from '@/components/SliderControl.vue'
@@ -32,28 +33,29 @@ const gBar   = computed(() =>
 // ── Tax regimes ───────────────────────────────────────────────────────────────
 // 1. Balanced budget: τ_t = g_t each period
 // 2. Tax smoothing (Barro):  τ_t = ḡ (always; deficits smoothed via debt)
-// 3. AMSS/Ramsey: martingale x_t with τ from implementability
+// 3. Ramsey (stylised): τ depends on the current state s_t only, as under Lucas-Stokey
 
-// Simulate g path (seeded)
-const gPath = computed(() => {
+// Simulate Markov state path (seeded): 1 = Hi, 0 = Lo
+const sPath = computed(() => {
   const u   = rng.uniform(SIM_T, 0, 1)
   const path: number[] = []
-  let state = 1  // 1=Hi, 0=Lo
+  let state = 1
   for (let t = 0; t < SIM_T; t++) {
-    path.push(state === 1 ? gHi.value : gLo.value)
+    path.push(state)
     if (state === 1) state = u[t] < pHH.value ? 1 : 0
     else             state = u[t] < pLL.value  ? 0 : 1
   }
   return path
 })
+const gPath = computed(() => sPath.value.map(st => (st === 1 ? gHi.value : gLo.value)))
 
 // Inverse CRRA: marginal utility of consumption u'(c) = c^{-σ}
 // τ from implementability (simplified): τ_t = 1 - u'(c_t)/λ
 // Under CRRA and balanced resource constraint c_t = 1 - g_t (normalised output=1)
 // Ramsey: choose τ to minimise Σβ^t[c_t - h(l_t)] s.t. implementability
 // Simplified closed form: τ*  = ḡ + (x_t - x_{t-1}) / E[u_c]
-// x_t martingale: E_t[x_{t+1}] = x_t;  under commitment
-// We simulate x_t as a martingale with small state-dependent noise
+// Lucas-Stokey (20.2.20): V_x(x_t, s_t) = Φ_0 for t ≥ 1, so x_t is a time-invariant
+// function of s_t ("state-variable degeneracy") — not a martingale.
 
 function muC(c: number, sig: number) { return Math.pow(c, -sig) }  // u'(c)
 
@@ -66,13 +68,14 @@ const tauRamsey = computed(() => {
   // Using the implementability normalization
   const mucs = g.map(gt => muC(1 - gt, sig))
   const Emu  = mucs.reduce((s, v) => s + v, 0) / SIM_T
-  return g.map((gt, t) => {
-    // Use Barro smoothing + MU-deviation correction (implementability approximation)
-    const tau0 = gBar.value                           // smooth base
-    const muAdj = (Emu - mucs[t]) / (Emu + 1e-9) * 0.12
-    return Math.min(Math.max(tau0 + muAdj, 0.05), 0.6)
-  })
+  return g.map(gt => tauOfG(gt, Emu, sig))
 })
+
+// Stylised Ramsey tax as a function of the current g only (Barro base + MU-deviation correction)
+function tauOfG(gt: number, Emu: number, sig: number): number {
+  const muAdj = (Emu - muC(1 - gt, sig)) / (Emu + 1e-9) * 0.12
+  return Math.min(Math.max(gBar.value + muAdj, 0.05), 0.6)
+}
 
 // Debt paths under each regime (normalised: b_t = Σ_{s≤t} (g_s - τ_s))
 function buildDebt(tau: number[], g: number[]) {
@@ -89,23 +92,22 @@ const debtBB   = computed(() => buildDebt(tauBB.value,   gPath.value))
 const debtSmth = computed(() => buildDebt(tauSmth.value, gPath.value))
 const debtRam  = computed(() => buildDebt(tauRamsey.value, gPath.value))
 
-// ── x_t martingale simulation ─────────────────────────────────────────────────
-// Under Ramsey commitment: x_t = β·Σ_{s≥t} β^{s-t} E_t[u_c(s)(τ(s)-1)]
-// In practice x_t is a martingale: x_{t+1} = x_t + innovation
-// We show x_t vs discounted-sum benchmark
-const xPath = computed(() => {
-  const g   = gPath.value
-  const sig = sigmaP.value
-  const b   = betaP.value
-  // Compute implementability x_t = E_t[Σ β^s u'(c_{t+s}) τ_{t+s}] approximately
-  // via backward recursion: x_T=0, x_t = u'(c_t)τ_t + β·E[x_{t+1}]
-  const tau = tauRamsey.value
-  const x   = new Array<number>(SIM_T).fill(0)
-  x[SIM_T - 1] = muC(1 - g[SIM_T - 1], sig) * tau[SIM_T - 1]
-  for (let t = SIM_T - 2; t >= 0; t--)
-    x[t] = muC(1 - g[t], sig) * tau[t] + b * x[t + 1]
-  return x
+// ── x_t = u_c b_t under Lucas-Stokey: state-variable degeneracy ───────────────
+// Time-indexed (20.2.10) with n_t = 1 (so c = 1 − g) and u_ℓ = (1 − τ)u_c:
+//   x(s) = u_c(s)[τ(s) − g(s)] + β Σ_{s'} Π(s'|s) x(s')
+// ⇒ x = (I − βΠ)^{-1} z with z(s) = u_c(s)(τ(s) − g(s)). Along the path x_t = x(s_t).
+const xState = computed<[number, number]>(() => {
+  const sig = sigmaP.value, b = betaP.value
+  const mucs = gPath.value.map(gt => muC(1 - gt, sig))
+  const Emu  = mucs.reduce((acc, v) => acc + v, 0) / SIM_T
+  const z = [gLo.value, gHi.value].map(gs => muC(1 - gs, sig) * (tauOfG(gs, Emu, sig) - gs))
+  // Π rows: Lo → [pLL, 1−pLL], Hi → [1−pHH, pHH]
+  const a11 = 1 - b * pLL.value, a12 = -b * (1 - pLL.value)
+  const a21 = -b * (1 - pHH.value), a22 = 1 - b * pHH.value
+  const det = a11 * a22 - a12 * a21
+  return [(a22 * z[0] - a12 * z[1]) / det, (-a21 * z[0] + a11 * z[1]) / det]
 })
+const xPath = computed(() => sPath.value.map(st => xState.value[st]))
 
 // ── SVG layout ─────────────────────────────────────────────────────────────────
 const SVG_W = 580, SVG_H = 200
@@ -146,9 +148,14 @@ const debtPaths = computed(() => ({
   ram:  makeLine(debtRam.value,  yScaleDebt.value),
 }))
 
-// Chart 3: x_t martingale
-const xMax = computed(() => Math.max(...xPath.value) * 1.1)
-const xMin = computed(() => Math.min(...xPath.value, 0) * 1.1)
+// Chart 3: x_t = x(s_t) (Lucas-Stokey state-variable degeneracy)
+const xRange = computed(() => {
+  const lo = Math.min(...xPath.value, 0), hi = Math.max(...xPath.value, 0)
+  const pad = Math.max((hi - lo) * 0.1, 1e-3)
+  return { lo: lo - pad, hi: hi + pad }
+})
+const xMax = computed(() => xRange.value.hi)
+const xMin = computed(() => xRange.value.lo)
 const yScaleX = computed(() =>
   d3.scaleLinear([xMin.value, xMax.value], [SVG_H - mg.bottom, mg.top]))
 const xPathSvg = computed(() => makeLine(xPath.value, yScaleX.value))
@@ -170,17 +177,17 @@ const axisLeft   = `M${mg.left},${mg.top} L${mg.left},${SVG_H - mg.bottom}`
 const zeroY = computed(() => yScaleDebt.value(0))
 
 // Equations (raw LaTeX for EquationCard :latex prop)
-const eqImpl = 'x_t = u_c(c_t)(\\tau_t - 1)\\cdot n_t + \\beta\\, E_t[x_{t+1}]'
-const eqMart = 'E_t[x_{t+1}] = x_t \\quad \\text{(Ramsey martingale)}'
+const eqImpl = 'x_t \\equiv u_c(s^t)\\,b_t(s^t|s^{t-1}) = u_{c,t}(n_t - g_t) - u_{\\ell,t}\\,n_t + \\beta\\, E_t\\, x_{t+1}'
+const eqMart = 'V_x(x_t, s_t) = \\Phi_0 \\;\\;(t \\ge 1) \\;\\Rightarrow\\; x_t = \\vec{x}(s_t)'
 const eqSmth = '\\tau_t = \\bar{g} + \\tfrac{b_t - E[b]}{T}'
 const eqBB   = '\\tau_t = g_t \\quad \\forall\\, t \\text{ (balanced budget)}'
 // Additional Ch20 equations from catalog
 const eqObjLS   = '\\sum_{t=0}^{\\infty}\\sum_{s^t}\\beta^t\\pi_t(s^t)\\,u(c_t(s^t),\\ell_t(s^t))'
 const eqFeasLS  = 'c_t(s^t) + g_t(s_t) = n_t(s^t)'
 const eqContBell = 'x = u_c[n-g(s)] - u_\\ell\\,n + \\beta\\sum_{s^\\prime\\in S}\\Pi(s^\\prime|s)\\,x^\\prime(s^\\prime)'
-const eqRiccatiRam = 'P = R + \\beta A^\\prime PA - \\beta^2 A^\\prime PB(Q+\\beta B^\\prime PB)^{-1}B^\\prime PA'
-const eqPolicyF = 'u_0 = -F\\,y_0, \\quad F = \\beta(Q+\\beta B^\\prime PB)^{-1}B^\\prime PA'
-const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\cdot R^{-1}] \\quad \\text{(risk-adjusted martingale)}'
+const eqBellLS = 'V(x,s) = \\max_{n,\\{x^\\prime(s^\\prime)\\}}\\Bigl\\{u(n-g(s),1-n) + \\beta\\sum_{s^\\prime\\in S}\\Pi(s^\\prime|s)\\,V(x^\\prime(s^\\prime),s^\\prime)\\Bigr\\}'
+const eqVxConst = 'V_x(x^\\prime(s^\\prime),s^\\prime) = V_x(x,s) = \\Phi_1'
+const eqVxMart  = 'V_x(x_-,s_-) = \\sum_{s} \\Pi(s|s_-)\\,\\frac{u_c(s)}{\\sum_{\\tilde s}\\Pi(\\tilde s|s_-)\\,u_c(\\tilde s)}\\,V_x(x(s),s) \\quad \\text{(risk-adjusted martingale)}'
 </script>
 
 <template>
@@ -196,7 +203,7 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
       overview="Chapter 20 returns to optimal fiscal policy with a focus on the dynamic consistency problem. The government wants to commit to low capital taxes but will always be tempted to renege ex post. The chapter derives how the promise-keeping constraints from past announcements shape current tax policy, introducing the 'Ramsey multiplier' as a state variable."
       :keyIdeas="[
         'The Ramsey program with commitment: the government maximizes welfare subject to the representative agent\'s Euler equations as constraints (the primal approach). Optimal taxes are described by a shadow price λ on the budget constraint that is constant across time.',
-        'The Lucas-Stokey recursive structure: by including the value of government promises (the marginal utility of wealth μ_t) as a state variable, the Ramsey problem becomes recursive. Policy today depends on inherited promises, not just current fundamentals.',
+        'The Lucas-Stokey recursive structure: by including marginal-utility-scaled government debt x_t = u_c b_t (promises inherited from the past) as a state variable, the Ramsey problem becomes recursive. Policy today depends on inherited promises, not just current fundamentals.',
         'Taxation of assets: with commitment, initial wealth can be taxed as a lump sum (no distortion) but future capital income should be taxed at zero in the long run. The initial capital levy pins down the long-run tax structure.',
         'Without commitment (Markov perfect): capital tax rates vary with the capital stock and never fully converge to zero. The government repeatedly faces the temptation to levy capital taxes, creating a hold-up problem that depresses investment.'
       ]"
@@ -308,8 +315,22 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
       </svg>
 
       <div class="eq-row">
-        <EquationCard label="Balanced Budget" :latex="eqBB" />
-        <EquationCard label="Tax Smoothing" :latex="eqSmth" />
+        <EquationCard
+          label="Balanced Budget"
+          :latex="eqBB"
+          description="Benchmark rule: the government never borrows, so taxes track spending one-for-one."
+          purpose="Serves as the no-debt benchmark against which tax smoothing and the Ramsey plan are compared in the chart above."
+          intuition="With no borrowing, every spending shock passes straight into the tax rate, so τ_t inherits the full volatility of the g_t Markov chain. Because distortion costs are convex in the tax rate, this volatility is costly: raising the high-state tax by a point hurts more than cutting the low-state tax by a point helps. In the charts its debt path (magenta) stays at zero while its tax path is as jagged as spending itself."
+          notation="\tau_t — labor tax rate at date t; g_t — government purchases at date t"
+        />
+        <EquationCard
+          label="Tax Smoothing"
+          :latex="eqSmth"
+          description="Barro-style rule: tax at the average spending level and let debt absorb the deviations."
+          purpose="Represents Barro's (1979) tax-smoothing prescription, the intuitive precursor to the Ramsey results of Lucas-Stokey and AMSS."
+          intuition="Setting τ near average spending ḡ equalizes marginal distortions across dates, so debt rises in high-g states and falls in low-g states. The correction term (b_t − E[b])/T nudges taxes to keep debt from wandering off; as T grows the rule approaches pure smoothing. Raising the persistence sliders P(H|H), P(L|L) lengthens spending regimes and makes the debt swings in the chart larger."
+          notation="\tau_t — tax rate; \bar{g} — stationary mean of government spending; b_t — government debt at t; E[b] — average debt level; T — horizon over which debt deviations are amortized"
+        />
       </div>
 
       <div class="eq-grid">
@@ -332,8 +353,26 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
           intuition="In this simplified model with only labor, resource feasibility requires c_t + g_t = n_t. Combined with the implementability constraint, this pins down the set of allocations a Ramsey planner can implement — the primal approach reduces the problem to choosing (c,n) sequences directly."
           notation="c_t — consumption; g_t — government spending; n_t — labor supply; g_t — exogenous government spending"
         />
-        <EquationCard label="Riccati (continuation planner)" :latex="eqRiccatiRam" description="LQ Riccati equation from the continuation Ramsey problem" color="yellow" />
-        <EquationCard label="Optimal feedback rule" :latex="eqPolicyF" description="State-contingent policy in LQ Ramsey representation" color="accent" />
+        <EquationCard
+          label="Continuation Ramsey Bellman equation"
+          :latex="eqBellLS"
+          tag="20.2.9"
+          description="Value of a time t ≥ 1 continuation Ramsey planner who inherits the promise x"
+          color="yellow"
+          purpose="Recursive form of the Lucas-Stokey Ramsey problem for dates t ≥ 1: the state is (x, s), and the planner chooses labor n today and one debt promise x′(s′) for each state tomorrow, subject to implementability (20.2.10)."
+          intuition="As in the Ch. 19 Stackelberg problem, the Ramsey plan is split into two subproblems. A continuation planner at t ≥ 1 must deliver the marginal-utility-scaled debt x it was handed; it does so by choosing today's allocation and a vector of state-contingent promises x′(s′) for its successor. The time 0 planner instead faces (b_0, s_0) — the difference in state variables is the recursive signature of time inconsistency (§20.2.8)."
+          notation="V(x,s) — value of a continuation Ramsey plan; x — inherited marginal-utility-scaled debt; s — current Markov state; n — labor; g(s) — government purchases; u(c, 1−n) — period utility with c = n − g(s); \beta — discount factor; \Pi(s'|s) — transition probability; x'(s') — promise handed to next period's planner"
+        />
+        <EquationCard
+          label="First-order + envelope conditions"
+          :latex="eqVxConst"
+          tag="20.2.17"
+          description="The shadow value of promised debt is the same today and in every state tomorrow"
+          color="accent"
+          purpose="Combines the first-order condition for each promise x′(s′) (20.2.15) with the envelope condition V_x(x, s) = Φ_1: the marginal value of x equals the implementability multiplier in every state."
+          intuition="With complete markets the planner can issue a separate promise for each s′, so it equalises the marginal cost of debt across all next-period states and across time. Nothing about the realised s′ changes V_x — spending shocks are fully absorbed by state-contingent debt. Together with the time 0 condition (20.2.18) this yields Φ_0 = Φ_1 and V_x(x_t, s_t) = Φ_0 for all t ≥ 1 (20.2.20)."
+          notation="V_x — derivative of the continuation value with respect to x (shadow value of promised debt); x, x'(s') — current and next-period marginal-utility-scaled debt; s, s' — current and next Markov state; \Phi_1 — multiplier on implementability (20.2.10)"
+        />
       </div>
     </section>
 
@@ -341,15 +380,19 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
     <section class="viz-section">
       <h2 class="section-title">Implementability &amp; the Martingale State Variable</h2>
       <p class="section-desc">
-        The key insight of L&amp;S Ch. 20 (following Aiyagari, Marcet, Sargent, Seppälä 2002):
-        under Ramsey commitment, the <em>continuation planner's state</em>
-        x<sub>t</sub> = E<sub>t</sub>[Σ<sub>s≥t</sub> β<sup>s−t</sup> u<sub>c</sub>(c<sub>s</sub>)τ<sub>s</sub>n<sub>s</sub>]
-        follows a <strong>martingale</strong> — E<sub>t</sub>[x<sub>t+1</sub>] = x<sub>t</sub>.
-        This means taxes inherit a unit root under incomplete markets (AMSS).
+        The continuation Ramsey planner's state is marginal-utility-scaled debt
+        x<sub>t</sub> = u<sub>c</sub>(s<sup>t</sup>)b<sub>t</sub>(s<sup>t</sup>|s<sup>t−1</sup>), the expected discounted
+        value of future primary surpluses in utility units. Under <strong>Lucas-Stokey</strong> complete markets
+        the multiplier is constant, V<sub>x</sub>(x<sub>t</sub>, s<sub>t</sub>) = Φ<sub>0</sub> (20.2.20), so x<sub>t</sub>
+        collapses to a time-invariant function of the current state s<sub>t</sub> — <em>state-variable degeneracy</em>,
+        not a martingale. Under <strong>AMSS</strong> (only a risk-free bond) that degeneracy fails: V<sub>x</sub>
+        becomes a risk-adjusted <strong>martingale</strong> (20.3.13), so the history of shocks matters and taxes
+        inherit near-unit-root persistence. The chart shows the Lucas-Stokey case: x<sub>t</sub> = x(s<sub>t</sub>)
+        computed from (20.2.10) with the stylised Ramsey tax of Section 1.
       </p>
 
       <!-- x_t path -->
-      <div class="chart-label">x<sub>t</sub> — implementability state variable path</div>
+      <div class="chart-label">x<sub>t</sub> = x(s<sub>t</sub>) — MU-scaled debt under Lucas-Stokey (jumps only with the Markov state)</div>
       <svg viewBox="0 0 580 200" style="width:100%;height:auto">
         <line v-for="t in xTicks" :key="'gx3'+t.v"
           :x1="t.x" :y1="mg.top" :x2="t.x" :y2="SVG_H-mg.bottom"
@@ -374,32 +417,51 @@ const eqVxMart  = 'V_x(x,s) = \\beta^{-1}\\mathbb{E}[V_x(x^\\prime,s^\\prime)\\c
 
       <div class="eq-row">
         <EquationCard
-          label="Implementability"
+          label="Implementability (date-t form of 20.2.10)"
           :latex="eqImpl"
-          purpose="The constraint that any tax-implementing allocation must satisfy: derived from the household's lifetime budget evaluated at equilibrium."
-          intuition="This equation encodes all the equilibrium conditions a Ramsey allocation must satisfy. It is one equation in {c_t, n_t}, replacing the infinitely many conditions on prices and tax rates. The Lagrange multiplier Φ on this constraint is constant across time — tax smoothing."
-          notation="u_c — marginal utility of consumption; u_l — marginal utility of leisure; c_t — consumption; n_t — labor; β — discount factor; Φ — Lagrange multiplier"
+          purpose="Date-t form of implementability condition (20.2.10): marginal-utility-scaled debt must equal today's primary surplus in utility units plus the expected value of the debt promised for tomorrow."
+          intuition="Using the household's first-order condition u_ℓ = (1 − τ)u_c, the term u_c(n − g) − u_ℓn equals u_c(τn − g), the primary surplus valued at today's marginal utility. Iterating forward, x_t is the expected discounted utility value of all future surpluses. With complete markets E_t x_{t+1} = Σ Π(s′|s)x′(s′) is built from one promise per state, which is what lets the Lucas-Stokey planner make x_{t+1} depend only on s_{t+1}. The chart sets n = 1 and solves this equation state by state."
+          notation="x_t — marginal-utility-scaled government debt; u_c(s^t) — marginal utility of consumption at history s^t; b_t(s^t|s^{t-1}) — state-contingent debt due at s^t; u_{c,t}, u_{\ell,t} — marginal utilities of consumption and leisure at t; n_t — labor; g_t — government purchases; β — discount factor; E_t — expectation over s_{t+1}"
         />
         <EquationCard
-          label="Martingale (Ramsey)"
+          label="State-variable degeneracy (Lucas-Stokey)"
           :latex="eqMart"
-          purpose="States that the Lagrange multiplier on government debt follows a martingale under the optimal Ramsey plan."
-          intuition="The martingale property of the debt multiplier implies that government debt follows a random walk — news about spending shocks is immediately and permanently incorporated into the debt level. This is the Barro (1979) tax-smoothing result."
-          notation="μ_t — multiplier on government budget constraint; E_t — conditional expectation; μ_{t+1} — next-period multiplier"
+          tag="20.2.20"
+          purpose="States the Lucas-Stokey result of §20.2.7: from t = 1 on, the shadow value of debt V_x is pinned at the time 0 multiplier Φ_0, so x_t is a time-invariant function of the current state."
+          intuition="Because (20.2.17) and (20.2.18) give Φ_0 = Φ_1, V_x never moves after date 0. When V is concave in x, a constant V_x(x, s) = Φ_0 can be inverted for x as a function of s alone: debt and taxes inherit no dependence on past shocks, so they are not martingales (a constant V_x is only trivially one). Contrast AMSS (below), where without state-contingent debt V_x itself must absorb shocks and becomes a risk-adjusted martingale."
+          notation="V_x — shadow value of marginal-utility-scaled debt; x_t — MU-scaled debt at t; s_t — Markov state at t; \Phi_0 — time 0 multiplier on implementability; \vec{x}(s) — vector of debt levels, one per state, solving (16.12.14) at Φ = Φ_0"
         />
       </div>
 
       <div class="eq-grid">
-        <EquationCard label="Continuation Ramsey Bellman" :latex="eqContBell" tag="20.2.10" description="Bellman for continuation planner: x is MU-weighted government debt as state variable" color="green" />
-        <EquationCard label="Risk-adjusted martingale (AMSS)" :latex="eqVxMart" description="V_x is a non-positive martingale under incomplete markets — taxes inherit unit root" color="magenta" />
+        <EquationCard
+          label="Continuation Ramsey Bellman"
+          :latex="eqContBell"
+          tag="20.2.10"
+          description="Bellman for continuation planner: x is MU-weighted government debt as state variable"
+          color="green"
+          purpose="The single implementability constraint facing a time t ≥ 1 continuation Ramsey planner: it links inherited marginal-utility-weighted debt x to today's surplus and tomorrow's state-contingent promises x′(s′)."
+          intuition="x = u_c·b is government debt valued in today's marginal utility. It must be covered by today's primary surplus in utility units, u_c(n−g) − u_ℓn (the household budget evaluated at equilibrium prices), plus the expected discounted value of state-contingent debt issued for tomorrow. Because complete markets let the planner choose a separate x′(s′) for every s′, debt can be made to absorb spending shocks state by state — the source of Lucas-Stokey state-variable degeneracy, where x_t depends only on s_t."
+          notation="x — marginal-utility-weighted government debt inherited today; u_c — marginal utility of consumption; u_\ell — marginal utility of leisure; n — labor supply; g(s) — government purchases in state s; \beta — discount factor; \Pi(s'|s) — Markov transition probability; x'(s') — debt promise for next-period state s'"
+        />
+        <EquationCard
+          label="Risk-adjusted martingale (AMSS)"
+          :latex="eqVxMart"
+          description="V_x is a non-positive martingale under incomplete markets — taxes inherit unit root"
+          color="magenta"
+          purpose="Describes how the marginal value of debt V_x evolves when the government can trade only a risk-free bond (AMSS), replacing the constant multiplier of the Lucas-Stokey model."
+          intuition="With only a risk-free bond the planner cannot make debt state contingent, so the shadow cost of debt V_x must move with every spending shock. The book's version (20.3.13) says V_x is a martingale under a 'twisted' measure that reweights next-period states by u_c(s)/E[u_c]; the risk-free rate R enters through the household Euler equation 1 = βR·E[u_c′]/u_c. Under quasi-linear utility V_x ≤ 0 converges almost surely to zero, so the government eventually accumulates enough assets to drive the labor tax to zero."
+          notation="V_x — derivative of the continuation value with respect to x (shadow cost of debt); x, x' — current and next-period MU-weighted debt; s, s' — current and next Markov state; \beta — discount factor; R — gross risk-free interest rate; \mathbb{E} — conditional expectation"
+        />
       </div>
 
       <div class="insight-box">
-        <strong>Unit root taxes:</strong> Because x<sub>t</sub> is a martingale, optimal taxes also
-        have a unit root under incomplete markets (AMSS, 2002). Fiscal shocks are <em>permanent</em> —
-        the Ramsey planner uses state-contingent debt to absorb transitory shocks, but the average
-        tax rate drifts. This contrasts with complete markets (Ch. 8) where Arrow-Debreu securities
-        fully smooth taxes across all states and dates.
+        <strong>Degeneracy vs. martingale:</strong> With complete markets (Lucas-Stokey) state-contingent
+        debt absorbs every spending shock, V<sub>x</sub> stays at Φ<sub>0</sub>, and x<sub>t</sub> and the tax rate
+        are functions of s<sub>t</sub> alone — they revert as soon as the state does. With only a risk-free
+        bond (AMSS, 2002) that insurance is gone: V<sub>x</sub> is a risk-adjusted martingale (20.3.13), so
+        spending shocks have <em>persistent</em> effects on debt and on the tax rate, as in Barro's
+        random-walk tax-smoothing model.
       </div>
 
       <!-- Cross-link -->

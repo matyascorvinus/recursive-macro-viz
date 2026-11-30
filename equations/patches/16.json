@@ -1,0 +1,901 @@
+{
+ "0": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Lifetime utility of the representative household: discounted sum of period utility from consumption and leisure, with discount factor β strictly between zero and one."
+ },
+ "1": {
+  "orig": "l_t + n_t = 1",
+  "explanation": "Time endowment normalized to one each period, split between leisure ℓ_t and labor n_t."
+ },
+ "2": {
+  "orig": "c_t + g_t + k_{t+1} = F(k",
+  "explanation": "Aggregate resource constraint: output plus undepreciated capital must cover private consumption, government purchases, and next period's capital stock."
+ },
+ "3": {
+  "orig": "F(k, n) = F_k k + F_n n",
+  "explanation": "Euler's theorem for a constant-returns production function: output is exhausted by paying each factor its marginal product, so competitive firms earn zero profits."
+ },
+ "4": {
+  "orig": "g_t = \\tau_t^k r_t k_t + ",
+  "explanation": "Government budget: purchases are financed by flat-rate taxes on capital and labor income plus net new borrowing, where new bonds sell at price 1/R_t and maturing debt b_t is repaid."
+ },
+ "5": {
+  "orig": "c_t + k_{t+1} + \\frac{b_{",
+  "explanation": "Household budget each period: consumption, new capital and bond purchases are paid from after-tax wage and rental income, undepreciated capital, and maturing government debt."
+ },
+ "6": {
+  "orig": "c_t\\!: \\quad u_c(t) = \\la",
+  "explanation": "First-order condition for consumption: the marginal utility of consumption equals λ_t, the shadow value of a unit of time-t income."
+ },
+ "7": {
+  "orig": "n_t\\!: \\quad u_l(t) = \\la",
+  "explanation": "Labor-supply condition: the marginal utility of leisure equals the after-tax wage valued at the marginal utility of income, so the labor tax drives a wedge into the work-leisure choice."
+ },
+ "8": {
+  "orig": "k_{t+1}\\!: \\quad \\lambda_",
+  "explanation": "Capital Euler condition: giving up a unit of income today must equal the discounted value of the after-tax rental return plus undepreciated capital tomorrow."
+ },
+ "9": {
+  "orig": "b_{t+1}\\!: \\quad \\lambda_",
+  "explanation": "Bond Euler condition: a bond costing 1/R_t today pays one unit tomorrow, so its price equals the discounted ratio of next period's to this period's marginal value of income."
+ },
+ "10": {
+  "orig": "u_c(t) = u_c(t)(1 - \\tau_",
+  "latex": "u_\\ell(t) = u_c(t)(1 - \\tau_t^n) w_t",
+  "explanation": "After substituting λ_t = u_c(t), the marginal rate of substitution between leisure and consumption equals the after-tax wage."
+ },
+ "11": {
+  "orig": "R_t = (1 - \\tau_{t+1}^k) ",
+  "explanation": "No-arbitrage between bonds and capital: the gross return on government bonds must equal the after-tax gross return on capital, since both are riskless in this economy."
+ },
+ "12": {
+  "orig": "c_t + \\frac{c_{t+1}}{R_t}",
+  "latex": "\\begin{aligned} c_t + \\frac{c_{t+1}}{R_t} + \\frac{k_{t+2}}{R_t} + \\frac{b_{t+2}}{R_t R_{t+1}} &= (1-\\tau_t^n) w_t n_t \\\\ &\\quad + \\frac{(1-\\tau_{t+1}^n) w_{t+1} n_{t+1}}{R_t} + \\left[ \\frac{(1-\\tau_{t+1}^k) r_{t+1} + 1 - \\delta}{R_t} - 1 \\right] k_{t+1} \\\\ &\\quad + (1-\\tau_t^k) r_t k_t + (1-\\delta) k_t + b_t \\end{aligned}",
+  "explanation": "Two consecutive period budget constraints combined by eliminating b_{t+1}; the k_{t+1} terms drop out because of the no-arbitrage condition between capital and bonds."
+ },
+ "13": {
+  "orig": "\\sum_{t=0}^{\\infty} \\left",
+  "latex": "\\sum_{t=0}^{\\infty} \\left( \\prod_{i=0}^{t-1} R_i^{-1} \\right) c_t = \\sum_{t=0}^{\\infty} \\left( \\prod_{i=0}^{t-1} R_i^{-1} \\right) (1-\\tau_t^n) w_t n_t + \\left[ (1-\\tau_0^k) r_0 + 1 - \\delta \\right] k_0 + b_0",
+  "explanation": "Present-value budget constraint obtained by repeated substitution: discounted lifetime consumption equals discounted after-tax labor income plus the initial value of capital and government bonds."
+ },
+ "14": {
+  "orig": "\\lim_{T \\to \\infty} \\left",
+  "explanation": "Transversality condition on capital: the present value of capital held in the distant future must vanish, ruling out wasteful accumulation."
+ },
+ "15": {
+  "orig": "\\lim_{T \\to \\infty} \\left",
+  "explanation": "Transversality condition on government bonds: the household cannot leave debt of positive present value in the infinite future, which rules out Ponzi schemes."
+ },
+ "16": {
+  "orig": "\\Pi = F(k_t, n_t) - r_t k",
+  "explanation": "Profits of the representative firm, which rents capital and hires labor in competitive markets."
+ },
+ "17": {
+  "orig": "r_t = F_k(t)",
+  "explanation": "Profit maximization: the rental rate equals the marginal product of capital."
+ },
+ "18": {
+  "orig": "w_t = F_n(t)",
+  "explanation": "Profit maximization: the wage equals the marginal product of labor."
+ },
+ "21": {
+  "orig": "\\tau_t^k r_t k_t + \\tau_t",
+  "latex": "\\begin{aligned} \\tau_t^k r_t k_t + \\tau_t^n w_t n_t &= (r_t - \\tilde{r}_t) k_t + (w_t - \\tilde{w}_t) n_t \\\\ &= F_k(t) k_t + F_n(t) n_t - \\tilde{r}_t k_t - \\tilde{w}_t n_t \\\\ &= F(k_t, n_t) - \\tilde{r}_t k_t - \\tilde{w}_t n_t \\end{aligned}"
+ },
+ "22": {
+  "orig": "L = \\sum_{t=0}^{\\infty} \\",
+  "latex": "\\begin{aligned} L = \\sum_{t=0}^{\\infty} \\beta^t \\Big\\{ & u(c_t, 1-n_t) \\\\ & + \\Psi_t \\left[ F(k_t, n_t) - \\tilde{r}_t k_t - \\tilde{w}_t n_t + \\frac{b_{t+1}}{R_t} - b_t - g_t \\right] \\\\ & + \\theta_t \\left[ F(k_t, n_t) + (1-\\delta) k_t - c_t - g_t - k_{t+1} \\right] \\\\ & + \\mu_{1t} \\left[ u_\\ell(t) - u_c(t) \\tilde{w}_t \\right] \\\\ & + \\mu_{2t} \\left[ u_c(t) - \\beta u_c(t+1) (\\tilde{r}_{t+1} + 1 - \\delta) \\right] \\Big\\} \\end{aligned}",
+  "explanation": "Lagrangian for the Ramsey problem in which the planner chooses allocations and after-tax factor prices r̃ and w̃ directly; Ψ_t multiplies the government budget and θ_t the resource constraint."
+ },
+ "23": {
+  "orig": "\\theta_t = \\beta \\left\\{ ",
+  "latex": "\\theta_t = \\beta \\left\\{ \\Psi_{t+1} \\left[ F_k(t+1) - \\tilde{r}_{t+1} \\right] + \\theta_{t+1} \\left[ F_k(t+1) + 1 - \\delta \\right] \\right\\}",
+  "explanation": "Ramsey first-order condition for capital: the shadow value of capital today equals the discounted value of its marginal product net of after-tax rent in the government budget, plus its resource value tomorrow."
+ },
+ "24": {
+  "orig": "\\theta = \\beta \\left[ \\Ps",
+  "explanation": "The capital first-order condition evaluated at a steady state with constant multipliers and factor prices."
+ },
+ "25": {
+  "orig": "1 = \\beta (\\tilde{r} + 1 ",
+  "explanation": "Household Euler equation in a steady state: the after-tax return on capital must equal the rate of time preference."
+ },
+ "26": {
+  "orig": "(\\theta + \\Psi)(r - \\tild",
+  "explanation": "Combining the two steady-state conditions: since θ + Ψ is positive, the pre-tax and after-tax returns coincide, so the limiting capital tax rate is zero."
+ },
+ "27": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+  "latex": "\\sum_{t=0}^{\\infty} q_t^0 c_t = \\sum_{t=0}^{\\infty} q_t^0 (1-\\tau_t^n) w_t n_t + \\left[ (1-\\tau_0^k) r_0 + 1 - \\delta \\right] k_0 + b_0",
+  "explanation": "Household present-value budget in terms of Arrow-Debreu prices: discounted consumption equals discounted after-tax wage income plus the after-tax value of initial capital and government debt."
+ },
+ "28": {
+  "orig": "q_t^0 = \\prod_{s=0}^{t-1}",
+  "explanation": "The time-0 price of a unit of time-t goods is the product of the inverse one-period gross interest rates up to t−1, with q_0^0 normalized to one."
+ },
+ "29": {
+  "orig": "q_t^0 = \\beta^t \\frac{u_c",
+  "explanation": "Household optimality pins down Arrow-Debreu prices: the time-0 price of t-dated goods equals discounted marginal utility relative to marginal utility at date 0."
+ },
+ "30": {
+  "orig": "(1 - \\tau_t^n) w_t = \\fra",
+  "explanation": "Household optimality for labor: the after-tax wage equals the marginal rate of substitution between leisure and consumption."
+ },
+ "31": {
+  "orig": "\\frac{q_t^0}{q_{t+1}^0} =",
+  "explanation": "No-arbitrage: the one-period ratio of Arrow-Debreu prices equals the after-tax gross return on capital."
+ },
+ "32": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Implementability condition: after substituting prices and taxes out of the household budget via its first-order conditions, a feasible allocation must satisfy this single present-value restriction."
+ },
+ "33": {
+  "orig": "A = A(c_0, n_0, \\tau_0^k,",
+  "explanation": "A is the marginal-utility value of the household's initial assets, capital after the time-0 capital tax plus government bonds; it depends on time-0 choices and the initial tax."
+ },
+ "34": {
+  "orig": "V(c_t, n_t, \\Phi) = u(c_t",
+  "explanation": "Pseudo-utility function folding the implementability constraint into the period objective; Φ is the multiplier on that constraint and measures the welfare cost of distortionary taxation."
+ },
+ "35": {
+  "orig": "J = \\sum_{t=0}^{\\infty} \\",
+  "latex": "J = \\sum_{t=0}^{\\infty} \\beta^t \\left\\{ V(c_t, n_t, \\Phi) + \\theta_t \\left[ F(k_t, n_t) + (1-\\delta) k_t - c_t - g_t - k_{t+1} \\right] \\right\\} - \\Phi A",
+  "explanation": "Lagrangian for the Ramsey problem in primal form: maximize the pseudo-utility sum subject to the resource constraint each period (multipliers θ_t), with the A term accounting for initial assets."
+ },
+ "40": {
+  "orig": "V_c(t) = \\beta V_c(t+1) \\",
+  "explanation": "Ramsey first-order condition for consumption and capital from t ≥ 1: the marginal pseudo-utility of consumption follows a planner-style Euler equation at the pre-tax return on capital."
+ },
+ "41": {
+  "orig": "V_n(t) = -V_c(t) F_n(t), ",
+  "explanation": "Ramsey first-order condition for labor from t ≥ 1: the marginal pseudo-disutility of work equals the pseudo-utility value of its marginal product."
+ },
+ "42": {
+  "orig": "V_c(0) - \\Phi A_c = \\beta",
+  "explanation": "Time-0 Euler condition for the Ramsey planner; the extra Φ A_c term arises because time-0 consumption also changes the value of initial assets."
+ },
+ "43": {
+  "orig": "V_n(0) = [\\Phi A_n - V_c(",
+  "latex": "V_n(0) = [\\Phi A_c - V_c(0)] F_n(0) + \\Phi A_n",
+  "explanation": "Time-0 labor condition for the Ramsey planner, adjusted for how time-0 labor affects the value of initial assets through A."
+ },
+ "44": {
+  "orig": "c_t + g_t + k_{t+1} = F(k",
+  "explanation": "Resource constraint imposed on the Ramsey allocation each period from t = 0 onward."
+ },
+ "45": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Implementability condition, repeated as the second constraint the Ramsey allocation must satisfy."
+ },
+ "46": {
+  "orig": "1 = \\beta (\\tilde{F}_k + ",
+  "explanation": "In a steady state of the Ramsey allocation, the planner's Euler equation equates the pre-tax return on capital with the rate of time preference."
+ },
+ "47": {
+  "orig": "1 = \\beta \\left[ (1 - \\ta",
+  "explanation": "In the same steady state, households' Euler equation requires the after-tax return to equal time preference too; comparing with the planner's condition forces τ^k = 0."
+ },
+ "48": {
+  "orig": "\\frac{\\partial J}{\\partia",
+  "explanation": "Raising the time-0 capital tax increases welfare whenever Φ > 0 because it taxes a fixed, inelastic stock; the planner wants this levy high enough to make distortionary taxes unnecessary."
+ },
+ "51": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "latex": "\\sum_{t=0}^{\\infty} \\beta^t \\left\\{ u_c(t) \\left[ c_t - F_z(t) Z \\right] - u_\\ell(t) n_t \\right\\} - A = 0",
+  "explanation": "Implementability condition with an untaxed fixed factor Z: households' rental income from Z enters their budget and shifts the constraint."
+ },
+ "52": {
+  "orig": "V(c_t, n_t, k_t, \\Phi) = ",
+  "latex": "V(c_t, n_t, k_t, \\Phi) = u(c_t, 1 - n_t) + \\Phi \\left\\{ u_c(t) \\left[ c_t - F_z(t) Z \\right] - u_\\ell(t) n_t \\right\\}",
+  "explanation": "Pseudo-utility with a fixed untaxed factor; it now depends on capital because the factor's rental price F_z varies with k_t."
+ },
+ "53": {
+  "orig": "\\theta_t = \\beta V_k(t+1)",
+  "explanation": "Ramsey first-order condition for capital with an untaxed factor: capital now also affects pseudo-utility through V_k, as it changes the rent paid to the fixed factor."
+ },
+ "54": {
+  "orig": "1 = \\beta (F_k + 1 - \\del",
+  "explanation": "Steady-state version of the capital condition: the pre-tax return on capital no longer equals time preference, because the V_k term drives a wedge."
+ },
+ "55": {
+  "orig": "\\tau^k = -\\frac{V_k}{\\the",
+  "latex": "\\tau^k = \\frac{-V_k}{\\theta F_k} = \\frac{\\Phi u_c Z}{\\theta F_k} F_{zk}",
+  "explanation": "Limiting capital tax with an untaxed fixed factor: nonzero, with sign equal to that of F_zk, so capital is taxed when it raises the untaxed factor's rent and subsidized otherwise."
+ },
+ "56": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Expected discounted lifetime utility in the stochastic economy, summing over histories s^t weighted by their probabilities."
+ },
+ "57": {
+  "orig": "c_t(s^t) + g_t(s_t) + k_{",
+  "explanation": "History-contingent resource constraint: capital is chosen one period ahead, so k_t depends on s^{t−1}, while labor, consumption and government purchases depend on the current history."
+ },
+ "58": {
+  "orig": "\\frac{u_l(t)}{u_c(t)} = \\",
+  "explanation": "Stochastic labor-supply condition: in every history, the after-tax wage equals the marginal rate of substitution between leisure and consumption."
+ },
+ "59": {
+  "orig": "u_c(s^t) = \\beta E_t \\lef",
+  "latex": "u_c(s^t) = \\beta E_t \\left\\{ u_c(s^{t+1}) \\cdot \\left[ \\left(1 - \\tau_{t+1}^k(s^{t+1})\\right) r_{t+1}(s^{t+1}) + 1 - \\delta \\right] \\right\\}",
+  "explanation": "Stochastic Euler equation for capital: current marginal utility equals the expected discounted marginal utility of the after-tax gross return on capital."
+ },
+ "60": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, c_t(s^t) = \\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t) \\left[ 1 - \\tau_t^n(s^t) \\right] w_t(s^t)\\, n_t(s^t) + \\left[ (1-\\tau_0^k) r_0 + 1 - \\delta \\right] k_0 + b_0",
+  "explanation": "Household's present-value budget in the stochastic economy, using time-0 Arrow-Debreu prices for history-contingent claims."
+ },
+ "61": {
+  "orig": "q_t^0(s^t) = \\sum_{s_{t+1",
+  "latex": "q_t^0(s^t) = \\sum_{s^{t+1}|s^t} q_{t+1}^0(s^{t+1}) \\cdot \\left\\{ \\left[ 1 - \\tau_{t+1}^k(s^{t+1}) \\right] r_{t+1}(s^{t+1}) + 1 - \\delta \\right\\}",
+  "explanation": "No-arbitrage for capital: the price of a unit of goods at s^t equals the value of its state-contingent after-tax gross return across successor histories."
+ },
+ "62": {
+  "orig": "\\lim_{t \\to \\infty} q_t^0",
+  "explanation": "Transversality condition on capital in the stochastic economy."
+ },
+ "63": {
+  "orig": "r_t(s^t) = F_k(s^t)",
+  "explanation": "Competitive rental rate equals the marginal product of capital in every history."
+ },
+ "64": {
+  "orig": "w_t(s^t) = F_n(s^t)",
+  "explanation": "Competitive wage equals the marginal product of labor in every history."
+ },
+ "65": {
+  "orig": "E_s u_c(s^{t+1})\\, r_{t+1",
+  "explanation": "Defines a perturbation ε whose marginal-utility-weighted expected product with the capital return is zero, so adding it to capital taxes leaves the expected after-tax return, and hence investment incentives, unchanged.",
+  "latex": "E_t\\, u_c(s^{t+1})\\, \\epsilon_{t+1}(s^{t+1})\\, r_{t+1}(s^{t+1}) = 0"
+ },
+ "66": {
+  "orig": "\\hat{\\tau}_t^k = \\tau_t^k",
+  "explanation": "The alternative policy keeps the initial capital tax unchanged, so the time-0 levy on existing capital is not perturbed.",
+  "latex": "\\hat{\\tau}_0^k = \\tau_0^k"
+ },
+ "67": {
+  "orig": "\\hat{\\tau}_{t+1}^k(s^{t+1",
+  "explanation": "In the perturbed plan, next period's state-contingent capital tax differs from the original by a term ε_{t+1}; with matching debt changes the allocation stays the same, so the taxes are not uniquely determined."
+ },
+ "69": {
+  "orig": "\\hat{\\tau}_{t+1}^k(s^t) =",
+  "latex": "\\bar{\\tau}_{t+1}^k(s^t) = \\frac{E_t\\, u_c(s^{t+1})\\, \\tau_{t+1}^k(s^{t+1})\\, r_{t+1}(s^{t+1})}{E_t\\, u_c(s^{t+1})\\, r_{t+1}(s^{t+1})}",
+  "explanation": "Ex ante capital tax rate: the marginal-utility-weighted expected tax on capital income. Unlike state-by-state rates, this is uniquely pinned down by the Ramsey allocation."
+ },
+ "71": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t) \\left[ u_c(s^t)\\, c_t(s^t) - u_\\ell(s^t)\\, n_t(s^t) \\right] - A = 0",
+  "explanation": "Implementability condition for the stochastic economy: prices and taxes are substituted out using household first-order conditions, leaving one present-value restriction on history-contingent allocations."
+ },
+ "72": {
+  "orig": "V\\left[c_t(s^t),\\, n_t(s^",
+  "latex": "V\\left[c_t(s^t), n_t(s^t), \\Phi\\right] = u\\left[c_t(s^t), 1 - n_t(s^t)\\right] + \\Phi\\left[u_c(s^t)\\, c_t(s^t) - u_\\ell(s^t)\\, n_t(s^t)\\right]",
+  "explanation": "Pseudo-utility in each history: true utility plus Φ times the implementability term, so the planner internalizes the cost of raising revenue with distortionary taxes."
+ },
+ "73": {
+  "orig": "J = \\sum_{t=0}^{\\infty} \\",
+  "latex": "\\begin{aligned} J = \\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t) \\Big\\{ & V[c_t(s^t), n_t(s^t), \\Phi] \\\\ & + \\theta_t(s^t) \\Big[ F\\big(k_t(s^{t-1}), n_t(s^t), s_t\\big) + (1-\\delta) k_t(s^{t-1}) \\\\ & \\quad - c_t(s^t) - g_t(s_t) - k_{t+1}(s^t) \\Big] \\Big\\} - \\Phi A \\end{aligned}",
+  "explanation": "Lagrangian for the stochastic Ramsey problem: expected discounted pseudo-utility plus history-contingent resource constraints with multipliers θ_t(s^t), adjusted for the value of initial assets."
+ },
+ "74": {
+  "orig": "c_t(s^t):\\quad V_c(s^t) =",
+  "explanation": "Ramsey condition for consumption after date 0: the marginal pseudo-utility of consumption equals the shadow value of goods θ_t in that history."
+ },
+ "75": {
+  "orig": "n_t(s^t):\\quad V_n(s^t) =",
+  "explanation": "Ramsey condition for labor after date 0: the marginal pseudo-disutility of work equals the shadow value of the extra output it produces."
+ },
+ "77": {
+  "orig": "u_c(s^t) \\leq\\,(\\geq)\\; \\",
+  "latex": "u_c(s^t) \\leq (\\geq)\\; \\beta E_t u_c(s^{t+1}) \\left[ F_k(s^{t+1}) + 1 - \\delta \\right]",
+  "explanation": "Combining the sign of the ex ante capital tax with the household Euler equation: the tax is positive (negative) exactly when marginal utility today is below (above) the expected return at pre-tax rates."
+ },
+ "78": {
+  "orig": "H(s^t) \\equiv \\frac{V_c(s",
+  "explanation": "Defines H as the ratio of marginal pseudo-utility to true marginal utility of consumption; it measures how much the implementability constraint distorts the consumption margin."
+ },
+ "79": {
+  "orig": "u_c(s^t)\\, H(s^t) = \\beta",
+  "explanation": "Planner's capital Euler equation rewritten in terms of H, using the Ramsey condition that V_c equals the resource multiplier."
+ },
+ "80": {
+  "orig": "H(s^t) \\geq\\,(\\leq)\\; \\fr",
+  "latex": "H(s^t) \\geq (\\leq)\\; \\frac{E_t\\, \\omega(s^{t+1})\\, H(s^{t+1})}{E_t\\, \\omega(s^{t+1})}",
+  "explanation": "The ex ante capital tax is positive (negative) when H today exceeds (falls short of) a return-weighted average of next period's H, with weights ω = u_c(F_k + 1 − δ)."
+ },
+ "81": {
+  "orig": "P^{\\infty}\\left[ H(s,k) \\",
+  "explanation": "In the stationary Ramsey equilibrium, H is bounded below by its minimum H⁻ with probability one."
+ },
+ "82": {
+  "orig": "P^{\\infty}\\left[ H(s,k) \\",
+  "explanation": "In the stationary Ramsey equilibrium, H is bounded above by its maximum H⁺ with probability one."
+ },
+ "83": {
+  "orig": "P^{\\infty}\\left[ H(s,k) \\",
+  "explanation": "Hypothesis in the proof: if H never falls below its weighted forecast ΓH, starting from the minimum shows H must be constant, so the ex ante capital tax cannot be always nonnegative unless it is zero."
+ },
+ "84": {
+  "orig": "P^{\\infty}\\left[ H(s,k) \\",
+  "explanation": "Mirror-image hypothesis: if H never exceeds ΓH, starting from the maximum shows H is constant, so ex ante capital taxes cannot be one-signed without being zero; hence they fluctuate around zero."
+ },
+ "85": {
+  "orig": "c_t(s^t) + g_t(s_t) = n_t",
+  "explanation": "Resource constraint in the economy without capital: output is linear in labor, one unit of labor producing one unit of goods split between private consumption and government purchases."
+ },
+ "86": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t) \\left[ u_c(s^t)\\, c_t(s^t) - u_\\ell(s^t)\\, n_t(s^t) \\right] - u_c(s^0)\\, b_0 = 0",
+  "explanation": "Implementability condition without capital: discounted marginal-utility-weighted consumption net of labor disutility must equal the marginal-utility value of initial government debt b₀ held by households."
+ },
+ "87": {
+  "orig": "c_t(s^t):\\quad (1+\\Phi)\\,",
+  "latex": "c_t(s^t):\\quad (1+\\Phi)\\, u_c(s^t) + \\Phi\\left[ u_{cc}(s^t)\\, c_t(s^t) - u_{\\ell c}(s^t)\\, n_t(s^t) \\right] - \\theta_t(s^t) = 0, \\qquad t \\geq 1",
+  "explanation": "Ramsey first-order condition for consumption for t ≥ 1; it depends only on current c, n and Φ, so the allocation is a function of the current government purchases only."
+ },
+ "88": {
+  "orig": "n_t(s^t):\\quad -(1+\\Phi)\\",
+  "latex": "n_t(s^t):\\quad -(1+\\Phi)\\, u_\\ell(s^t) - \\Phi\\left[ u_{c\\ell}(s^t)\\, c_t(s^t) - u_{\\ell\\ell}(s^t)\\, n_t(s^t) \\right] + \\theta_t(s^t) = 0, \\qquad t \\geq 1",
+  "explanation": "Ramsey first-order condition for labor for t ≥ 1, again depending only on the current allocation and the constant multiplier Φ."
+ },
+ "89": {
+  "orig": "c_0(s^0):\\quad (1+\\Phi)\\,",
+  "latex": "c_0(s^0):\\quad (1+\\Phi)\\, u_c(s^0) + \\Phi\\left[ u_{cc}(s^0)\\, c_0(s^0) - u_{\\ell c}(s^0)\\, n_0(s^0) \\right] - \\theta_0(s^0) - \\Phi\\, u_{cc}(s^0)\\, b_0 = 0",
+  "explanation": "Ramsey condition for time-0 consumption; the extra term involving b₀ appears because c₀ changes the marginal-utility value of initial debt."
+ },
+ "90": {
+  "orig": "n_0(s^0):\\quad -(1+\\Phi)\\",
+  "latex": "n_0(s^0):\\quad -(1+\\Phi)\\, u_\\ell(s^0) - \\Phi\\left[ u_{c\\ell}(s^0)\\, c_0(s^0) - u_{\\ell\\ell}(s^0)\\, n_0(s^0) \\right] + \\theta_0(s^0) + \\Phi\\, u_{c\\ell}(s^0)\\, b_0 = 0",
+  "explanation": "Ramsey condition for time-0 labor, with the extra b₀ term arising from how n₀ affects the marginal utility of consumption at date 0."
+ },
+ "91": {
+  "orig": "= (1+\\Phi)\\, u_n(c,1-c-g)",
+  "latex": "\\begin{aligned} & (1+\\Phi) u_c(c, 1-c-g) + \\Phi\\big[ c\\, u_{cc}(c, 1-c-g) - (c+g)\\, u_{\\ell c}(c, 1-c-g) \\big] \\\\ &= (1+\\Phi) u_\\ell(c, 1-c-g) + \\Phi\\big[ c\\, u_{c\\ell}(c, 1-c-g) - (c+g)\\, u_{\\ell\\ell}(c, 1-c-g) \\big] \\end{aligned}",
+  "explanation": "Combining the t ≥ 1 conditions with feasibility: given Φ, consumption depends only on current government purchases g, so allocations and tax rates are history-independent after date 0."
+ },
+ "92": {
+  "orig": "(1+\\Phi)\\, u_c(c_0,1-c_0-",
+  "latex": "\\begin{aligned} & (1+\\Phi) u_c(c_0, 1-c_0-g_0) + \\Phi\\big[ c_0 u_{cc}(c_0, 1-c_0-g_0) - (c_0+g_0) u_{\\ell c}(c_0, 1-c_0-g_0) \\big] - \\Phi u_{cc}(c_0, 1-c_0-g_0) b_0 \\\\ &= (1+\\Phi) u_\\ell(c_0, 1-c_0-g_0) + \\Phi\\big[ c_0 u_{c\\ell}(c_0, 1-c_0-g_0) - (c_0+g_0) u_{\\ell\\ell}(c_0, 1-c_0-g_0) \\big] - \\Phi u_{c\\ell}(c_0, 1-c_0-g_0) b_0 \\end{aligned}",
+  "explanation": "Time-0 counterpart of the previous condition: because of initial debt b₀, the time-0 allocation generally differs from later allocations with the same government purchases."
+ },
+ "93": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t)\\, u_c(s^t) \\left[ \\tau_t^n(s^t)\\, n_t(s^t) - g_t(s_t) \\right] - u_c(s^0)\\, b_0 = 0",
+  "explanation": "Government's present-value budget in marginal-utility units: the value of labor-tax revenue net of purchases must cover the initial debt."
+ },
+ "94": {
+  "orig": "(1+\\Phi) \\left[ c_t(s^t)\\",
+  "latex": "\\begin{aligned} & (1+\\Phi) \\left[ c_t(s^t)\\, u_c(s^t) - n_t(s^t)\\, u_\\ell(s^t) \\right] \\\\ & + \\Phi \\left[ c_t(s^t)^2 u_{cc}(s^t) - 2 n_t(s^t)\\, c_t(s^t)\\, u_{\\ell c}(s^t) + n_t(s^t)^2 u_{\\ell\\ell}(s^t) \\right] \\\\ & - \\theta_t(s^t) \\left[ c_t(s^t) - n_t(s^t) \\right] = 0, \\qquad t \\geq 1 \\end{aligned}",
+  "explanation": "Consumption and labor conditions for t ≥ 1, multiplied by c_t and n_t and added; the term multiplying Φ is a negative quadratic form when utility is strictly concave."
+ },
+ "95": {
+  "orig": "(1+\\Phi) \\left\\{ \\left[ c",
+  "latex": "\\begin{aligned} & (1+\\Phi) \\left\\{ \\left[ c_0(s^0) - b_0 \\right] u_c(s^0) - n_0(s^0)\\, u_\\ell(s^0) \\right\\} \\\\ & + \\Phi \\Big\\{ \\left[ c_0(s^0) - b_0 \\right]^2 u_{cc}(s^0) - 2 n_0(s^0) \\left[ c_0(s^0) - b_0 \\right] u_{\\ell c}(s^0) \\\\ & \\quad + n_0(s^0)^2 u_{\\ell\\ell}(s^0) \\Big\\} - \\theta_0(s^0) \\left[ c_0(s^0) - b_0 - n_0(s^0) \\right] = 0 \\end{aligned}",
+  "explanation": "Time-0 version of the combined condition, including the initial debt b₀."
+ },
+ "96": {
+  "orig": "(1+\\Phi) \\left( \\sum_{t=0",
+  "latex": "\\begin{aligned} & (1+\\Phi) \\left( \\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t) \\left[ c_t(s^t)\\, u_c(s^t) - n_t(s^t)\\, u_\\ell(s^t) \\right] - u_c(s^0)\\, b_0 \\right) \\\\ & + \\Phi Q - \\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t)\\, \\theta_t(s^t) \\left[ c_t(s^t) - n_t(s^t) \\right] + \\theta_0(s^0)\\, b_0 = 0 \\end{aligned}"
+ },
+ "97": {
+  "orig": "+ \\Phi Q - \\sum_{t=0}^{\\i",
+  "latex": "+ \\Phi Q - \\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t)\\, \\theta_t(s^t) \\left[ c_t(s^t) - n_t(s^t) \\right] + \\theta_0(s^0)\\, b_0 = 0",
+  "hide": true
+ },
+ "98": {
+  "orig": "\\Phi Q - \\sum_{t=0}^{\\inf",
+  "latex": "\\Phi Q + \\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t)\\, \\theta_t(s^t)\\, g_t(s_t) + \\theta_0(s^0)\\, b_0 = 0",
+  "explanation": "Summing the combined conditions shows that, if b₀ and purchases are nonnegative and not all zero, Φ must be positive: distortionary taxation is costly whenever revenue must be raised."
+ },
+ "99": {
+  "orig": "u_c(s^t) = u_n(s^t) = \\th",
+  "latex": "u_c(s^t) = u_\\ell(s^t) = \\theta_t(s^t), \\qquad t \\geq 0",
+  "explanation": "With Φ = 0 there is no distortion: marginal utilities of consumption and leisure are equal and equal the resource value of goods, which is the first-best allocation."
+ },
+ "102": {
+  "orig": "1 - \\tau_t^n(s^t) = \\frac",
+  "latex": "1 - \\tau_t^n(s^t) = \\frac{u_\\ell(s^t)}{u_c(s^t)}",
+  "explanation": "Ramsey labor tax rate implied by the allocation: one minus the tax equals the marginal rate of substitution between leisure and consumption, since the wage is one."
+ },
+ "103": {
+  "orig": "\\vec{u}_c (\\tilde{n} - \\t",
+  "latex": "\\vec{u}_c (\\vec{n} - \\vec{g}) - \\vec{u}_\\ell \\vec{n} + \\beta \\Pi \\vec{x} = \\vec{x}",
+  "explanation": "Matrix form of the recursion for x = u_c·b in a Markov economy: today's marginal-utility-valued debt equals the current surplus plus the discounted expected value of next period's."
+ },
+ "104": {
+  "orig": "\\vec{x} = (I - \\beta \\Pi)",
+  "latex": "\\vec{x} = (I - \\beta \\Pi)^{-1} \\left[ \\vec{u}_c (\\vec{n} - \\vec{g}) - \\vec{u}_\\ell \\vec{n} \\right]",
+  "explanation": "Solution for marginal-utility-valued debt in each Markov state: the present value of future surpluses computed with the resolvent (I − βΠ)⁻¹."
+ },
+ "106": {
+  "orig": "(1+\\Phi)\\frac{1}{c} - \\Ph",
+  "latex": "(1+\\Phi)\\frac{1}{c} - \\Phi c \\frac{1}{c^2} = (1+\\Phi)\\kappa \\implies \\frac{1}{c} = (1+\\Phi)\\kappa",
+  "explanation": "With log utility in consumption and linear leisure, the t ≥ 1 Ramsey condition reduces to 1/c = (1+Φ)κ: consumption is constant after date 0."
+ },
+ "107": {
+  "orig": "\\frac{1}{c} + \\Phi\\frac{\\",
+  "latex": "\\frac{1}{c_0} + \\Phi \\frac{1}{c_0^2}\\, b_0 = (1+\\Phi)\\kappa",
+  "explanation": "Time-0 condition with initial debt b₀: positive b₀ raises c₀ above later consumption, so the time-0 labor tax is lower than in later periods."
+ },
+ "109": {
+  "orig": "b_t\\left(s^{t-1}\\right) =",
+  "latex": "b_t(s^{t-1}) = \\tau_t^n(s^t)\\, n_t(s^t) - g_t(s_t) - T_t(s^t) + \\frac{b_{t+1}(s^t)}{R_t(s^t)}",
+  "explanation": "Government budget with only risk-free one-period debt: debt coming due is repaid from labor-tax revenue net of purchases and transfers, plus new borrowing at price 1/R_t."
+ },
+ "110": {
+  "orig": "\\frac{u_\\ell\\left(s^t\\rig",
+  "explanation": "Household labor-supply condition with linear technology: the marginal rate of substitution between leisure and consumption equals one minus the labor tax."
+ },
+ "111": {
+  "orig": "\\left[1 - \\frac{u_\\ell\\le",
+  "latex": "\\left[1 - \\frac{u_\\ell(s^t)}{u_c(s^t)}\\right] \\left[c_t(s^t) + g_t(s_t)\\right] - g_t(s_t) - T_t(s^t) \\equiv z\\left[c_t(s^t), g_t(s_t), T_t(s^t)\\right]",
+  "explanation": "Defines the net-of-interest government surplus z after substituting the labor tax from household optimality and labor from feasibility."
+ },
+ "112": {
+  "orig": "b_0\\left(s^{-1}\\right) = ",
+  "latex": "b_0(s^{-1}) = E_0 \\sum_{j=0}^{\\infty} \\beta^j \\frac{u_c(s^j)}{u_c(s^0)}\\, z(s^j)",
+  "explanation": "Initial debt equals the expected present value of future surpluses, discounted with the household's stochastic discount factor."
+ },
+ "113": {
+  "orig": "b_t\\left(s^{t-1}\\right) =",
+  "latex": "b_t(s^{t-1}) = E_t \\sum_{j=0}^{\\infty} \\beta^j \\frac{u_c(s^{t+j})}{u_c(s^t)}\\, z(s^{t+j})",
+  "explanation": "The same present-value condition must hold at every date and history: debt that pays the same amount in every next-period state must equal the value of future surpluses."
+ },
+ "114": {
+  "orig": "\\max_{\\{c_t(s^t), n_t(s^t",
+  "latex": "\\max_{\\{c_t(s^t),\\, b_{t+1}(s^t)\\}} E_0 \\sum_{t=0}^{\\infty} \\beta^t u\\left(c_t(s^t), 1 - c_t(s^t) - g_t(s_t)\\right)"
+ },
+ "115": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "latex": "E_0 \\sum_{j=0}^{\\infty} \\beta^j \\frac{u_c(s^j)}{u_c(s^0)}\\, z(s^j) \\geq b_0(s^{-1})",
+  "explanation": "Time-0 version of the present-value condition, as an inequality constraint in the Ramsey problem with only risk-free debt."
+ },
+ "116": {
+  "orig": "\\gamma_0\\left(s^t\\right) ",
+  "latex": "\\gamma_t(s^t) \\;\\geq\\; (\\leq)\\; 0 \\quad \\text{if the constraint is binding in the direction}"
+ },
+ "117": {
+  "orig": "E_t \\sum_{j=0}^{\\infty} \\",
+  "latex": "E_t \\sum_{j=0}^{\\infty} \\beta^j \\frac{u_c(s^{t+j})}{u_c(s^t)}\\, z(s^{t+j}) \\;\\geq\\; (\\leq)\\; b_t(s^{t-1})"
+ },
+ "118": {
+  "orig": "J = E_0 \\sum_{t=0}^{\\inft",
+  "latex": "\\begin{aligned} J &= E_0 \\sum_{t=0}^{\\infty} \\beta^t \\Big\\{ u\\left(c_t(s^t), 1 - c_t(s^t) - g_t(s_t)\\right) \\\\ &\\qquad + \\gamma_t(s^t) \\Big[ E_t \\sum_{j=0}^{\\infty} \\beta^j u_c(s^{t+j})\\, z(s^{t+j}) - u_c(s^t)\\, b_t(s^{t-1}) \\Big] \\Big\\} \\\\ &= E_0 \\sum_{t=0}^{\\infty} \\beta^t \\Big\\{ u\\left(c_t(s^t), 1 - c_t(s^t) - g_t(s_t)\\right) \\\\ &\\qquad + \\Psi_t(s^t)\\, u_c(s^t)\\, z(s^t) - \\gamma_t(s^t)\\, u_c(s^t)\\, b_t(s^{t-1}) \\Big\\} \\end{aligned}",
+  "explanation": "Lagrangian for the Ramsey problem with risk-free debt only: a sequence of measurability constraints with multipliers γ_t restricts how the value of future surpluses can vary across histories."
+ },
+ "119": {
+  "orig": "\\Psi_t\\left(s^t\\right) = ",
+  "explanation": "Cumulative multiplier Ψ_t: the sum of past and current multipliers γ on the measurability constraints, a key state variable of the Ramsey plan."
+ },
+ "120": {
+  "orig": "u_c\\left(s^t\\right) - u_\\",
+  "latex": "\\begin{aligned} & u_c(s^t) - u_\\ell(s^t) \\\\ & + \\Psi_t(s^t) \\left\\{ \\left[ u_{cc}(s^t) - u_{c\\ell}(s^t) \\right] z(s^t) + u_c(s^t)\\, z_c(s^t) \\right\\} \\\\ & - \\gamma_t(s^t) \\left[ u_{cc}(s^t) - u_{c\\ell}(s^t) \\right] b_t(s^{t-1}) = 0 \\end{aligned}",
+  "explanation": "Ramsey first-order condition for consumption: the planner trades off the utility gain against the effect on surpluses, weighted by the cumulative multiplier Ψ_t."
+ },
+ "121": {
+  "orig": "E_t\\left[\\gamma_{t+1}\\lef",
+  "explanation": "First-order condition for debt: the innovation γ_{t+1} is orthogonal to next-period marginal utility, so the multiplier responds only to news."
+ },
+ "123": {
+  "orig": "\\Psi_t\\left(s^t\\right) = ",
+  "latex": "\\begin{aligned} \\Psi_t(s^t) &= E_t \\left[ \\Psi_{t+1}(s^{t+1}) \\frac{u_c(s^{t+1})}{E_t u_c(s^{t+1})} \\right] \\\\ &= E_t \\Psi_{t+1}(s^{t+1}) + \\frac{\\operatorname{cov}_t\\left( \\Psi_{t+1}(s^{t+1}),\\, u_c(s^{t+1}) \\right)}{E_t u_c(s^{t+1})} \\end{aligned}",
+  "explanation": "The cumulative multiplier is a risk-adjusted martingale: its expectation under marginal-utility-weighted probabilities equals today's value, so tax distortions behave like a random walk."
+ },
+ "127": {
+  "orig": "\\left[1 + \\Psi_t\\left(s^t",
+  "latex": "\\begin{aligned} & \\left[1 + \\Psi_t(s^t)\\right] \\left\\{ 1 - H_\\ell\\big(1 - c_t(s^t) - g_t(s_t)\\big) \\right\\} \\\\ & = -\\Psi_t(s^t)\\, H_{\\ell\\ell}\\big(1 - c_t(s^t) - g_t(s_t)\\big) \\left[ c_t(s^t) + g_t(s_t) \\right] \\end{aligned}",
+  "explanation": "Ramsey first-order condition under quasi-linear utility c + H(ℓ): consumption and hence the labor tax depend on the cumulative multiplier Ψ_t."
+ },
+ "128": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "latex": "E_t \\sum_{j=0}^{\\infty} \\beta^j \\frac{u_c(s^{t+j})}{u_c(s^t)}\\, z(s^{t+j}) = b_t(s^{t-1}), \\quad \\text{for all } s^t",
+  "explanation": "Measurability constraint: at every history, debt issued last period must equal the present value of future surpluses, which is how risk-free debt limits fiscal insurance."
+ },
+ "129": {
+  "orig": "\\left[1 + \\Psi_0\\right] \\",
+  "explanation": "Before the uncertainty at T resolves, the multiplier stays at Ψ₀, so consumption c₀ and the labor tax are constant up to T."
+ },
+ "130": {
+  "orig": "\\left[1 + \\Psi_0 + \\gamma",
+  "latex": "\\left[1 + \\Psi_0 + \\gamma_T\\right] \\left\\{ 1 - H_\\ell(1 - \\tilde{c}) \\right\\} = -\\left[ \\Psi_0 + \\gamma_T \\right] H_{\\ell\\ell}(1 - \\tilde{c})\\, \\tilde{c}",
+  "explanation": "If high government spending is realized at T, the multiplier rises permanently to Ψ₀ + γ_T, lowering consumption and raising labor taxes for all later periods."
+ },
+ "131": {
+  "orig": "c_{1t}\\left(s^t\\right) + ",
+  "explanation": "Resource constraint in the cash-credit economy: one unit of labor produces one unit of goods, divided among the cash good, the credit good and government purchases."
+ },
+ "132": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t)\\, u\\left[c_{1t}(s^t), c_{2t}(s^t), \\ell_t(s^t)\\right], \\quad \\beta \\in (0,1)",
+  "explanation": "Expected lifetime utility over the cash good c₁, the credit good c₂ and leisure."
+ },
+ "134": {
+  "orig": "M_{t+1}\\left(s^t\\right) +",
+  "latex": "\\begin{aligned} M_{t+1}(s^t) + B_{t+1}(s^t)/R_t(s^t) &= B_t(s^{t-1}) \\\\ &\\quad + M_t(s^{t-1}) - P_{t-1}(s^{t-1})\\, c_{1t-1}(s^{t-1}) - P_{t-1}(s^{t-1})\\, c_{2t-1}(s^{t-1}) \\\\ &\\quad + P_{t-1}(s^{t-1}) \\left[1 - \\tau_{t-1}^n(s^{t-1})\\right] n_{t-1}(s^{t-1}) \\end{aligned}",
+  "explanation": "Household budget in nominal terms: money and bonds carried into the next period come from maturing bonds and money, minus last period's cash and credit purchases, plus after-tax labor income."
+ },
+ "135": {
+  "orig": "P_t\\left(s^t\\right) c_{1t",
+  "explanation": "Cash-in-advance constraint: purchases of the cash good must be paid for with money held at the start of the period."
+ },
+ "136": {
+  "orig": "c_{1t}\\left(s^t\\right):\\;",
+  "latex": "c_{1t}(s^t):\\; \\beta^t \\pi_t(s^t)\\, u_1(s^t) = P_t(s^t) \\left[ \\mu_t(s^t) + \\sum_{s^{t+1}|s^t} \\lambda_{t+1}(s^{t+1}) \\right]",
+  "explanation": "Household first-order condition for the cash good: its marginal utility reflects both the multiplier μ_t on the cash-in-advance constraint and the next-period value of wealth."
+ },
+ "137": {
+  "orig": "c_{2t}\\left(s^t\\right):\\;",
+  "latex": "c_{2t}(s^t):\\; \\beta^t \\pi_t(s^t)\\, u_2(s^t) = P_t(s^t) \\sum_{s^{t+1}|s^t} \\lambda_{t+1}(s^{t+1})",
+  "explanation": "First-order condition for the credit good: it is paid for next period, so its marginal utility equals its price times next period's marginal value of wealth."
+ },
+ "138": {
+  "orig": "n_t\\left(s^t\\right):\\; \\b",
+  "latex": "n_t(s^t):\\; \\beta^t \\pi_t(s^t)\\, u_3(s^t) = P_t(s^t) \\left[1 - \\tau_t^n(s^t)\\right] \\sum_{s^{t+1}|s^t} \\lambda_{t+1}(s^{t+1})",
+  "explanation": "First-order condition for labor: the marginal utility of leisure equals the after-tax wage, received next period, valued at the marginal value of wealth."
+ },
+ "139": {
+  "orig": "M_{t+1}\\left(s^t\\right):\\",
+  "latex": "M_{t+1}(s^t):\\; \\lambda_t(s^t) = \\mu_t(s^t) + \\sum_{s^{t+1}|s^t} \\lambda_{t+1}(s^{t+1})",
+  "explanation": "First-order condition for money: holding cash is worth its liquidity value μ_t plus its value next period."
+ },
+ "140": {
+  "orig": "B_{t+1}\\left(s^t\\right):\\",
+  "latex": "B_{t+1}(s^t):\\; \\lambda_t(s^t)/R_t(s^t) = \\sum_{s^{t+1}|s^t} \\lambda_{t+1}(s^{t+1})",
+  "explanation": "First-order condition for bonds: a bond costs 1/R_t today and pays one unit of money next period."
+ },
+ "141": {
+  "orig": "\\beta^t \\pi_t\\left(s^t\\ri",
+  "explanation": "Simplified condition for the cash good: its marginal utility equals its price times the current marginal value of wealth."
+ },
+ "142": {
+  "orig": "\\beta^t \\pi_t\\left(s^t\\ri",
+  "explanation": "Simplified condition for the credit good: its marginal utility is discounted by the nominal interest rate because payment is delayed one period."
+ },
+ "143": {
+  "orig": "\\beta^t \\pi_t\\left(s^t\\ri",
+  "latex": "\\beta^t \\pi_t(s^t)\\, u_3(s^t) = P_t(s^t) \\left[1 - \\tau_t^n(s^t)\\right] \\lambda_t(s^t)/R_t(s^t)",
+  "explanation": "Simplified labor condition: the after-tax wage, paid next period, is discounted by the nominal interest rate."
+ },
+ "144": {
+  "orig": "\\frac{u_1\\left(s^t\\right)",
+  "latex": "\\frac{u_1(s^t)}{R_t(s^t)\\, u_3(s^t)} = \\frac{u_2(s^t)}{u_3(s^t)} = \\frac{1}{1 - \\tau_t^n(s^t)}"
+ },
+ "146": {
+  "orig": "B_{t+1}\\left(s^t\\right) =",
+  "latex": "\\begin{aligned} B_{t+1}(s^t) &= \\sum_{j=0}^{t-1} \\left( \\prod_{k=j}^{t} R_k(s^k) \\right) P_j(s^j) \\left[ g_j(s_j) - \\tau_j^n(s^j)\\, n_j(s^j) \\right] \\\\ &\\quad + \\sum_{j=1}^{t-1} \\left( \\prod_{k=j}^{t} R_k(s^k) \\right) \\left[ 1 - R_{j-1}(s^{j-1}) \\right] M_j(s^{j-1}) \\\\ &\\quad - R_t(s^t)\\, M_{t+1}(s^t) \\end{aligned}",
+  "explanation": "Nominal, state-noncontingent debt at t+1 equals compounded past nominal primary deficits plus terms from the opportunity cost of money held, minus the money the household carries into next period."
+ },
+ "147": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t) \\left\\{ \\left[1 + \\tau_t^{c1}(s^t)\\right] c_{1t}(s^t) + c_{2t}(s^t) \\right\\} = \\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t) \\left[1 - \\tau_t^n(s^t)\\right] n_t(s^t)",
+  "explanation": "Equivalent nonmonetary budget: a positive nominal interest rate acts like a consumption tax τ^{c1} on the cash good, so the cash-credit economy can be studied with real taxes only."
+ },
+ "148": {
+  "orig": "q_t^0\\left(s^t\\right) = \\",
+  "explanation": "Arrow-Debreu price of goods in history s^t, measured by the marginal utility of the credit good, which carries no cash-in-advance wedge."
+ },
+ "149": {
+  "orig": "1 + \\tau_t^1\\left(s^t\\rig",
+  "explanation": "The implicit tax on the cash good equals the marginal rate of substitution between the cash and credit goods, which in equilibrium is the gross nominal interest rate.",
+  "latex": "1 + \\tau_t^{c1}(s^t) = \\frac{u_1(s^t)}{u_2(s^t)}"
+ },
+ "150": {
+  "orig": "1 - \\tau_t^n\\left(s^t\\rig",
+  "explanation": "Labor tax implied by the allocation: one minus the tax equals the marginal rate of substitution between leisure and the credit good."
+ },
+ "151": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\pi_t(s^t) \\left[ u_1(s^t)\\, c_{1t}(s^t) + u_2(s^t)\\, c_{2t}(s^t) - u_3(s^t)\\, n_t(s^t) \\right] = 0",
+  "explanation": "Implementability condition for the cash-credit economy, derived from the household present-value budget with no initial nominal claims."
+ },
+ "152": {
+  "orig": "(1 + \\Phi) u_i\\left(s^t\\r",
+  "latex": "(1+\\Phi)\\, u_i(s^t) + \\Phi \\left[ \\sum_{j=1}^{2} u_{ji}(s^t)\\, c_{jt}(s^t) - u_{3i}(s^t)\\, n_t(s^t) \\right] = \\theta_t(s^t)",
+  "explanation": "Ramsey first-order condition for the cash good (i = 1) and credit good (i = 2); under homothetic, separable preferences it implies equal marginal utilities, so the nominal interest rate is zero, Friedman's rule."
+ },
+ "153": {
+  "orig": "(1 + \\Phi) + \\Phi \\left[\\",
+  "latex": "(1+\\Phi) + \\Phi \\left[ \\sum_{j=1}^{2} \\frac{u_{ji}(s^t)\\, c_{jt}(s^t)}{u_i(s^t)} - \\frac{V_{12}(s^t)}{V_1(s^t)}\\, n_t(s^t) \\right] = \\frac{\\theta_t(s^t)}{u_i(s^t)}",
+  "explanation": "Ramsey condition divided by marginal utility; with homothetic preferences over the two goods the bracket is the same for both, so u₁ = u₂ and the cash good is not taxed relative to the credit good."
+ },
+ "154": {
+  "orig": "\\sum_{j=1}^{3} \\frac{u_{i",
+  "latex": "\\sum_{j=1}^{2} \\frac{u_{j1}(s^t)\\, c_{jt}(s^t)}{u_1(s^t)} = \\sum_{j=1}^{2} \\frac{u_{j2}(s^t)\\, c_{jt}(s^t)}{u_2(s^t)}"
+ },
+ "155": {
+  "orig": "P_t\\left(s^t\\right) = \\le",
+  "latex": "P_t(s^t) = \\left\\{ P_{t-1}(s^{t-1}) \\left[ g_{t-1}(s_{t-1}) - \\tau_{t-1}^n(s^{t-1})\\, n_{t-1}(s^{t-1}) \\right] + M_t(s^{t-1}) + B_t(s^{t-1}) \\right\\} / b_t(s_t|s^{t-1})",
+  "explanation": "Price-level targeting rule that implements the Ramsey allocation under the Friedman rule: the price level adjusts so that nominal liabilities deliver the required state-contingent real debt."
+ },
+ "156": {
+  "orig": "M_{t+1}\\left(s^t\\right) =",
+  "explanation": "With a positive nominal interest rate the cash-in-advance constraint binds, so money balances equal nominal spending on the cash good."
+ },
+ "157": {
+  "orig": "\\left[R_t\\left(s^t\\right)",
+  "latex": "\\begin{aligned} & \\left[R_t(s^t)\\right]^{-1} \\left\\{ \\left[ g_t(s_t) - \\tau_t^n(s^t)\\, n_t(s^t) \\right] + \\frac{M_{t+1}(s^t) + B_{t+1}(s^t)}{P_t(s^t)} \\right\\} \\\\ &= \\frac{P_{t-1}(s^{t-1})}{P_t(s^t)} \\left\\{ \\left[ g_{t-1}(s_{t-1}) - \\tau_{t-1}^n(s^{t-1})\\, n_{t-1}(s^{t-1}) \\right] + \\frac{M_t(s^{t-1}) + B_t(s^{t-1})}{P_{t-1}(s^{t-1})} \\right\\} \\\\ &\\quad + g_t(s_t) - \\tau_t^n(s^t)\\, n_t(s^t) \\end{aligned}"
+ },
+ "158": {
+  "orig": "M_{t+1}\\left(s^t\\right) +",
+  "latex": "\\begin{aligned} & \\frac{M_t(s^{t-1}) + B_t(s^{t-1}) + P_{t-1}(s^{t-1}) \\left[ g_{t-1}(s_{t-1}) - \\tau_{t-1}^n(s^{t-1}) \\right]}{P_t(s^t)} \\\\ &= \\tau_t^n(s^t)\\, n_t(s^t) - g_t(s_t) \\\\ &\\quad + \\sum_{j=1}^{\\infty} \\sum_{s^{t+j}|s^t} q_{t+j}^t(s^{t+j}) \\left[ \\tau_{t+j}^n(s^{t+j})\\, n_{t+j}(s^{t+j}) - g_{t+j}(s_{t+j}) \\right] \\end{aligned}",
+  "explanation": "Valuation view of the government budget: real value of outstanding nominal liabilities equals the present value of future surpluses, the starting point of fiscal theories of the price level."
+ },
+ "159": {
+  "orig": "\\frac{M_{t+1}\\left(s^t\\ri",
+  "latex": "M_{t+1}(s^t) - M_t(s^{t-1}) = -P_t(s^t)\\, \\tau_t^h(s^t)",
+  "explanation": "Government budget with only lump-sum taxes: the change in the money supply equals the nominal value of lump-sum transfers, negative taxes.",
+  "hide": true
+ },
+ "160": {
+  "orig": "M_{t+1}\\left(s^t\\right) -",
+  "latex": "M_{t+1}(s^t) - M_t(s^{t-1}) = -P_t(s^t)\\, \\tau_t^h(s^t)",
+  "explanation": "Government budget with only lump-sum taxes, used to study an interest-rate peg: the change in the money supply equals minus the nominal lump-sum tax, so transfers inject money and taxes withdraw it."
+ },
+ "161": {
+  "orig": "M_t\\left(s^0\\right) = -P_",
+  "latex": "M_1(s^0) = -P_0(s^0)\\, \\tau_0^h(s^0)",
+  "explanation": "Initial-period version of the budget constraint: with no money outstanding at the start, all money held after period 0 is created through the time-0 lump-sum transfer."
+ },
+ "162": {
+  "orig": "\\tau_0^b\\left(p^0\\right) ",
+  "latex": "\\tau_t^h(s^t) = \\frac{M_t(s^{t-1})}{P_t(s^t)} - c_{1t}(s^t)",
+  "explanation": "Fiscal rule for the fiscal theory: the lump-sum tax equals real money balances carried in minus cash-good spending, so it pins down the price level for t ≥ 1."
+ },
+ "163": {
+  "orig": "\\tau_0^b\\left(p^0\\right) ",
+  "latex": "\\tau_0^h(s^0) = -c_{10}(s^0)",
+  "explanation": "At time 0 there is no initial money stock, so the fiscal rule just transfers the value of cash goods and leaves the initial price level indeterminate."
+ },
+ "164": {
+  "orig": "h_{t+1} = (1 - \\delta_h)\\",
+  "explanation": "Law of motion for human capital: undepreciated human capital plus output of a constant-returns human-capital technology using goods, existing human capital and time."
+ },
+ "165": {
+  "orig": "e_t = M\\left(x_{mt}, h_t,",
+  "explanation": "Effective labor e_t is produced from market goods, human capital and market time, so skills and hours combine into efficiency units of work."
+ },
+ "166": {
+  "orig": "c_t + g_t + k_{t+1} + x_{",
+  "explanation": "Resource constraint with human capital: output from physical capital and effective labor covers consumption, government purchases, new capital and goods inputs into both technologies."
+ },
+ "167": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+  "latex": "\\sum_{t=0}^{\\infty} q_t^0 (1+\\tau_t^c)\\, c_t = \\sum_{t=0}^{\\infty} q_t^0 \\left[ (1-\\tau_t^n) w_t e_t - (1+\\tau_t^m) x_{mt} - x_{ht} \\right] + \\left[ (1-\\tau_0^k) r_0 + 1 - \\delta \\right] k_0 + b_0",
+  "explanation": "Household present-value budget with consumption, labor, capital and market-input taxes: taxed consumption equals the value of after-tax effective-labor earnings net of goods inputs, plus initial wealth."
+ },
+ "168": {
+  "orig": "e_t\\colon \\quad \\beta^t u",
+  "latex": "c_t\\colon \\quad \\beta^t u_c(t) - \\lambda q_t^0 (1 + \\tau_t^c) = 0",
+  "explanation": "Household condition for consumption: discounted marginal utility equals the tax-inclusive price of consumption times the multiplier on the budget."
+ },
+ "169": {
+  "orig": "n_{mt}\\colon \\quad -\\beta",
+  "latex": "n_{mt}\\colon \\quad -\\beta^t u_\\ell(t) + \\lambda q_t^0 (1 - \\tau_t^n) w_t M_n(t) = 0",
+  "explanation": "Household condition for market time: the disutility of working equals the after-tax wage times the marginal effective labor produced by an hour."
+ },
+ "170": {
+  "orig": "n_{ht}\\colon \\quad -\\beta",
+  "latex": "n_{ht}\\colon \\quad -\\beta^t u_\\ell(t) + \\alpha_t H_n(t) = 0",
+  "explanation": "Household condition for time spent building human capital: the disutility of that time equals its marginal product in the human-capital technology, valued at α_t."
+ },
+ "171": {
+  "orig": "x_{mt}\\colon \\quad \\lambd",
+  "latex": "x_{mt}\\colon \\quad \\lambda q_t^0 \\left[ (1-\\tau_t^n) w_t M_x(t) - (1+\\tau_t^m) \\right] = 0",
+  "explanation": "Condition for goods used in effective labor: their after-tax marginal product must equal their tax-inclusive cost."
+ },
+ "172": {
+  "orig": "x_{ht}\\colon \\quad -\\lamb",
+  "explanation": "Condition for goods invested in human capital: their cost equals their marginal product in producing next period's human capital, valued at α_t."
+ },
+ "173": {
+  "orig": "h_{t+1}\\colon \\quad -\\alp",
+  "latex": "h_{t+1}\\colon \\quad -\\alpha_t + \\lambda q_{t+1}^0 (1-\\tau_{t+1}^n)\\, w_{t+1} M_h(t+1) + \\alpha_{t+1} \\left[ 1 - \\delta_h + H_h(t+1) \\right] = 0",
+  "explanation": "Euler condition for human capital: its value today equals next period's after-tax earnings from extra effective labor plus its undepreciated, productive remaining stock."
+ },
+ "174": {
+  "orig": "\\frac{q_t^0}{H_x(t)} = q_",
+  "latex": "\\frac{q_t^0}{H_x(t)} = q_{t+1}^0 \\left[ \\frac{1 - \\delta_h + H_h(t+1)}{H_x(t+1)} + (1 - \\tau_{t+1}^n)\\, w_{t+1} M_h(t+1) \\right]",
+  "explanation": "After substituting the investment condition: a unit of goods invested in skills must earn, in present value, the after-tax wage gain plus the replacement value of remaining human capital."
+ },
+ "176": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+  "latex": "\\sum_{t=0}^{\\infty} q_t^0 \\left\\{ (1-\\tau_t^n) w_t M_x(t)\\, x_{mt} + (1-\\tau_t^n) w_t M_h(t)\\, h_t - (1+\\tau_t^m)\\, x_{mt} - \\frac{h_{t+1} - \\left[1 - \\delta_h + H_h(t)\\right] h_t}{H_x(t)} \\right\\}"
+ },
+ "177": {
+  "orig": "\\left[\\frac{1 - \\delta_h ",
+  "latex": "\\begin{aligned} & \\left[ \\frac{1 - \\delta_h + H_h(0)}{H_x(0)} + (1-\\tau_0^n)\\, w_0 M_h(0) \\right] h_0 - \\sum_{t=1}^{\\infty} h_t \\Bigg\\{ \\frac{q_{t-1}^0}{H_x(t-1)} \\\\ & \\qquad - q_t^0 \\left[ \\frac{1 - \\delta_h + H_h(t)}{H_x(t)} + (1-\\tau_t^n)\\, w_t M_h(t) \\right] \\Bigg\\} \\end{aligned}",
+  "explanation": "Simplified right side of the household budget: the human-capital terms collapse, leaving only the value of initial human capital h₀ since later terms are zero by optimality."
+ },
+ "178": {
+  "orig": "q_t^0 = \\beta^t \\frac{u_c",
+  "explanation": "Arrow-Debreu price implied by household optimality: discounted marginal utility relative to date 0, divided by one plus the consumption tax."
+ },
+ "179": {
+  "orig": "\\left(1 + \\tau_t^c\\right)",
+  "latex": "(1+\\tau_t^c) \\frac{u_\\ell(t)}{u_c(t)} = (1-\\tau_t^n)\\, F_e(t)\\, M_n(t)",
+  "explanation": "Labor tax pinned by the allocation: the tax-adjusted marginal rate of substitution between leisure and consumption equals the after-tax marginal value of market time."
+ },
+ "180": {
+  "orig": "\\left(1 + \\tau_t^c\\right)",
+  "latex": "(1 + \\tau_t^c) \\frac{u_\\ell(t)}{u_c(t)} = \\frac{H_n(t)}{H_x(t)}",
+  "explanation": "Consumption tax pinned by the allocation: the tax-adjusted marginal rate of substitution equals the marginal rate of transformation of time into human capital relative to goods."
+ },
+ "181": {
+  "orig": "1 + \\tau_t^{xm} = \\left(1",
+  "latex": "1 + \\tau_t^m = (1 - \\tau_t^n)\\, F_e(t)\\, M_x(t)",
+  "explanation": "Tax on market goods used to produce effective labor, recovered from the allocation through the after-tax marginal value of those goods."
+ },
+ "182": {
+  "orig": "u_t\\left(t-1\\right) H_x\\l",
+  "latex": "u_\\ell(t-1)\\, H_n(t) = \\beta u_\\ell(t)\\, H_n(t-1) \\cdot \\left[ 1 - \\delta_h + H_h(t) + H_n(t) \\frac{M_h(t)}{M_n(t)} \\right]",
+  "explanation": "Extra constraint on the Ramsey allocation: the labor tax set in the static margin must also be consistent with households' intertemporal choice of human capital."
+ },
+ "183": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Implementability condition with human capital: the present value of marginal-utility-weighted consumption equals the value of initial assets, physical, human and financial."
+ },
+ "184": {
+  "orig": "\\tilde{A} = \\tilde{A}\\lef",
+  "latex": "\\begin{aligned} \\tilde{A} &= \\tilde{A}(c_0, n_{m0}, n_{h0}, x_{m0}, x_{h0}) \\\\ &= u_c(0) \\left\\{ \\left[ \\frac{1 - \\delta_h + H_h(0)}{H_x(0)} + F_e(0)\\, M_h(0) \\right] h_0 + \\left[ F_k(0) + 1 - \\delta_k \\right] k_0 + b_0 \\right\\} \\end{aligned}"
+ },
+ "185": {
+  "orig": "V\\left(c_t, n_{mt}, n_{ht",
+  "latex": "V(c_t, n_{mt}, n_{ht}, \\Phi) = u(c_t, 1 - n_{mt} - n_{ht}) + \\Phi\\, u_c(t)\\, c_t",
+  "explanation": "Pseudo-utility for the human-capital economy: utility plus Φ times marginal-utility-valued consumption, since labor terms dropped out of the implementability condition."
+ },
+ "186": {
+  "orig": "J = \\sum_{t=0}^{\\infty} \\",
+  "latex": "\\begin{aligned} J = \\sum_{t=0}^{\\infty} \\beta^t \\Big\\{ & V(c_t, n_{mt}, n_{ht}, \\Phi) \\\\ & + \\theta_t \\big\\{ F\\left[k_t, M(x_{mt}, h_t, n_{mt})\\right] + (1-\\delta) k_t - c_t - g_t - k_{t+1} - x_{mt} - x_{ht} \\big\\} \\\\ & + \\nu_t \\left[ (1-\\delta_h) h_t + H(x_{ht}, h_t, n_{ht}) - h_{t+1} \\right] \\Big\\} - \\Phi \\tilde{A} \\end{aligned}",
+  "explanation": "Lagrangian for the relaxed Ramsey problem with human capital, including resource constraints (θ_t) and the human-capital law of motion (ν_t), but omitting the extra intertemporal constraint."
+ },
+ "187": {
+  "orig": "c\\colon \\quad V_c = \\thet",
+  "explanation": "Steady-state Ramsey condition for consumption: marginal pseudo-utility equals the shadow value of goods."
+ },
+ "188": {
+  "orig": "n_m\\colon \\quad V_{n_m} =",
+  "explanation": "Steady-state condition for market time: its marginal pseudo-disutility equals the value of the extra effective labor it produces."
+ },
+ "189": {
+  "orig": "n_h\\colon \\quad V_{n_h} =",
+  "explanation": "Steady-state condition for time spent on human capital: its marginal pseudo-disutility equals the value of the extra skills produced, at shadow price ν."
+ },
+ "190": {
+  "orig": "x_m\\colon \\quad 1 = F_e M",
+  "explanation": "Goods used in producing effective labor are undistorted: their marginal product equals one at the Ramsey steady state."
+ },
+ "191": {
+  "orig": "x_h\\colon \\quad \\theta = ",
+  "explanation": "Goods invested in human capital: their resource cost θ equals their marginal skill product valued at ν."
+ },
+ "192": {
+  "orig": "k\\colon \\quad 1 = \\beta \\",
+  "latex": "h\\colon \\quad 1 = \\beta \\left(1 - \\delta_h + H_h + \\frac{\\theta}{\\nu} F_e M_h\\right)",
+  "explanation": "Steady-state Euler condition for human capital: its after-depreciation return, including extra earnings valued at θ/ν, equals the rate of time preference."
+ },
+ "193": {
+  "orig": "k\\colon \\quad 1 = \\beta\\l",
+  "latex": "k\\colon \\quad 1 = \\beta (1 - \\delta_k + F_k)",
+  "explanation": "Steady-state Euler condition for physical capital at pre-tax returns, the same as in the first-best, so capital is untaxed in the limit."
+ },
+ "194": {
+  "orig": "\\frac{\\theta}{\\nu} = \\fra",
+  "latex": "\\frac{\\theta}{\\nu} = \\frac{H_n}{F_e M_n}",
+  "explanation": "Since both uses of time have the same marginal disutility, the relative shadow price of goods and human capital equals the ratio of time's marginal products."
+ },
+ "195": {
+  "orig": "1 = \\theta \\left(1 - \\del",
+  "latex": "1 = \\beta \\left(1 - \\delta_h + H_h + H_n \\frac{M_h}{M_n}\\right)",
+  "explanation": "Combining conditions: the relaxed problem's steady state satisfies the omitted intertemporal constraint, so it coincides with the true Ramsey steady state."
+ },
+ "196": {
+  "orig": "H_x = \\frac{H_n}{F_e M_n}",
+  "explanation": "Planner's steady-state efficiency condition for producing human capital with goods versus time."
+ },
+ "197": {
+  "orig": "(1 - \\tau^n)\\, H_x = \\fra",
+  "explanation": "Household counterpart: comparing with the planner's condition shows the limiting labor tax is zero."
+ },
+ "198": {
+  "orig": "1 + r = \\frac{w}{M_n} F_e",
+  "latex": "1 + \\tau^c = \\frac{u_c}{u_\\ell} F_e M_n",
+  "explanation": "With zero labor tax, the consumption tax equals the marginal rate of substitution between consumption and leisure times the marginal value of market time."
+ },
+ "199": {
+  "orig": "F_e M_n = \\frac{V_{c_0}}{",
+  "latex": "F_e M_n = -\\frac{V_{n_m}}{V_c} = \\frac{u_\\ell + \\Phi u_{c\\ell} c}{u_c + \\Phi (u_c + u_{cc} c)}",
+  "explanation": "Ramsey conditions express the marginal value of market time as a ratio of pseudo-marginal utilities, which generally differs from the household's ratio when Φ > 0."
+ },
+ "200": {
+  "orig": "1 + \\tau = \\frac{u_c u_l ",
+  "latex": "1 + \\tau^c = \\frac{u_c u_\\ell + \\Phi u_c u_{c\\ell} c}{u_c u_\\ell + \\Phi (u_c u_\\ell + u_{cc} u_\\ell c)}",
+  "explanation": "Implied steady-state consumption tax: it is zero when Φ = 0 and generally nonzero in a second-best plan."
+ },
+ "201": {
+  "orig": "u_c u_{lc} c = u_l u_{cc}",
+  "latex": "u_c u_{c\\ell} c = u_c u_\\ell + u_{cc} u_\\ell c",
+  "explanation": "Condition on preferences under which the steady-state consumption tax is zero; it holds for utility multiplicatively separable in power consumption and leisure, so all taxes vanish in the limit."
+ },
+ "202": {
+  "orig": "u\\left(c, \\ell\\right) = \\",
+  "latex": "u(c, \\ell) = \\begin{cases} \\dfrac{c^{1-\\sigma}}{1-\\sigma}\\, v(\\ell) & \\text{if } \\sigma > 0,\\ \\sigma \\neq 1 \\\\[2ex] \\ln(c) + v(\\ell) & \\text{if } \\sigma = 1 \\end{cases}"
+ },
+ "204": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+  "latex": "\\sum_{t=0}^{\\infty} q_t^0 (1+\\tau_t^c)\\, c_t = \\sum_{t=0}^{\\infty} q_t^0 (1-\\tau_t^n)\\, w_t n_t + \\left[ r_0 + 1 - \\delta \\right] k_0 + b_0"
+ },
+ "208": {
+  "orig": "c_t + g_t = 1 - x_t",
+  "explanation": "Resource constraint for the exercise economy: one unit of time not spent in leisure produces output split between private consumption and government purchases."
+ },
+ "209": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Household lifetime utility over consumption and leisure x_t."
+ },
+ "210": {
+  "orig": "c_t + q_t b_{t+1} \\leq (1",
+  "explanation": "Household budget constraint each period: consumption plus bond purchases at price q_t are financed by after-tax labor income and maturing bonds."
+ },
+ "212": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "explanation": "Government present-value budget: discounted purchases equal discounted labor-tax revenue."
+ },
+ "213": {
+  "orig": "x_t = \\tau_t",
+  "explanation": "With utility linear in consumption and quadratic in labor, the household's labor-supply condition sets leisure equal to the tax rate."
+ },
+ "217": {
+  "orig": "\\sum_{t=0}^{\\infty} \\beta",
+  "latex": "\\sum_{t=0}^{\\infty} \\beta^t \\left( c_t - u_1 n_t - .5 u_2 n_t^2 \\right), \\quad \\beta \\in (0,1)",
+  "explanation": "Preferences linear in consumption with linear-quadratic labor disutility; the linearity fixes the interest rate at 1/β and makes labor supply depend only on the current tax."
+ },
+ "218": {
+  "orig": "y_t = n_t",
+  "explanation": "Linear technology: one unit of labor produces one unit of output."
+ },
+ "219": {
+  "orig": "y_t = c_t + g_t",
+  "explanation": "Feasibility: output is divided between private consumption and government purchases."
+ },
+ "220": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t\\l",
+  "explanation": "Household present-value budget at time-0 prices: discounted after-tax labor income equals discounted consumption."
+ },
+ "221": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t\\l",
+  "explanation": "Government present-value budget: discounted labor-tax revenue equals discounted government purchases."
+ },
+ "224": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+  "latex": "\\sum_{t=0}^{\\infty} q_t^0 (1+\\tau_t^c)\\, c_t = \\sum_{t=0}^{\\infty} q_t^0 (1-\\tau_t^n)\\, w_t n_t + \\left[ r_0 (1-\\tau_t^k) + 1 - \\delta \\right] k_0 + b_0"
+ },
+ "225": {
+  "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+  "latex": "\\sum_{t=0}^{\\infty} q_t^0 (1+\\tau_t^c)\\, c_t = \\sum_{t=0}^{\\infty} q_t^0 (1-\\tau_t^n)\\, w_t n_t + \\left[ r_0 (1-\\tau_t^k) + 1 - \\delta \\right] k_0 + b_0"
+ },
+ "226": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "explanation": "Expected discounted utility over consumption and leisure across histories in the stochastic exercise economy."
+ },
+ "227": {
+  "orig": "u\\left(c, \\ell\\right) = c",
+  "explanation": "Quasi-linear preferences: linear in consumption plus a concave function of leisure, which fixes the stochastic discount factor at β times probabilities."
+ },
+ "231": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, g_t(s^t) + q_0^0(s^0)\\, b_0 = \\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, \\tau_t^c(s^t)\\, c_t(s^t)",
+  "explanation": "Government present-value budget when it uses a consumption tax: purchases plus initial debt are financed by the value of consumption-tax revenue."
+ },
+ "232": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, g_t(s^t) + q_0^0(s^0)\\, b_0 = \\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, \\tau_t^c(s^t)\\, c_t(s^t)",
+  "hide": true
+ },
+ "235": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} \\beta^t \\Pi_t(s^t) \\left[ u\\big(c_t(s^t)\\big) + l_t(s^t) \\right]"
+ },
+ "236": {
+  "orig": "\\sum_{t=0}^{\\infty} \\sum_",
+  "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, g_t(s^t) + q_0^0(s^0)\\, b_0 = \\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, \\tau_t^n(s^t)\\, w_t(s^t)\\, n_t(s^t)",
+  "explanation": "Government present-value budget when it uses a labor tax: purchases plus initial debt are financed by the value of labor-tax revenue."
+ }
+}

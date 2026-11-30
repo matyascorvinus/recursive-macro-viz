@@ -235,7 +235,7 @@ const eqStateEq    = 'y_{t+1} = A y_t + B u_t'
 const eqBellman    = 'v(y) = \\max_u \\left[-r(y, u) + \\beta\\, v(y^\\prime)\\right]'
 const eqRiccati    = 'P = R + \\beta A^\\prime PA - \\beta^2 A^\\prime PB(Q + \\beta B^\\prime PB)^{-1}B^\\prime PA'
 const eqValFn      = 'v(y_0) = \\max_{(\\tilde{y}_t,\\tilde{u}_t)\\in\\Omega(y_0)} -\\sum_{t=0}^{\\infty}\\beta^t r(y_t, u_t)'
-const eqSubP2      = 'w(x_0) = \\max_{x_0} v(y_0)'
+const eqSubP2      = 'w(z_0) = \\max_{x_0} v(y_0)'
 const eqPriceLevel = 'p_t = \\bar{h}\\, m_t, \\quad \\bar{h} = \\dfrac{1-\\lambda}{1-\\lambda(1+\\bar{g})}'
 
 // StepAnimator state
@@ -384,32 +384,43 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
         <EquationCard
           label="CB Loss"
           :latex="eqLoss"
+          description="Barro-Gordon loss: squared inflation plus λ times the squared gap between the surprise-driven output term and the target wedge k."
           purpose="Defines the central bank's quadratic loss function over inflation and output — the standard monetary policy objective."
           intuition="The quadratic form implies symmetric penalties: inflation above or below target is equally costly, as is output above or below potential. The relative weight on inflation vs. output determines the 'hawkishness' of the central bank."
-          notation="L — loss function; π — inflation; y — output gap; λ — relative weight on output stabilization"
+          notation="L — loss function; π — actual inflation; π^e — expected inflation; π − π^e — inflation surprise, which raises output; k — wedge between the output target and potential output; λ — relative weight on the output term"
         />
         <EquationCard
           label="Best Response"
           :latex="eqBR"
+          description="Inflation the discretionary central bank chooses for any given expected inflation π^e."
           purpose="The central bank's optimal policy given private sector wage/price-setting expectations."
           intuition="The central bank exploits inflation surprises (π > π^e) to boost output. But private agents anticipate this, setting π^e accordingly — generating the inflation bias in equilibrium. The best-response function is the source of the time-consistency problem."
-          notation="π — chosen inflation; π^e — expected inflation; y^* — output target; λ — loss weight on output"
+          notation="π — chosen inflation; π^e — expected inflation; k — output-target wedge above potential; λ — loss weight on output"
         />
         <EquationCard
           label="Nash"
           :latex="eqNash"
+          description="Discretionary equilibrium: with π^e = π the best response gives inflation λk, with no output gain."
           purpose="The discretion (Nash) equilibrium: inflation is positive even though output equals potential — pure welfare loss."
-          intuition="In Nash equilibrium, π^e = π (expectations are correct) and π = λy* > 0. Despite higher inflation, output equals potential. Society would prefer the commitment equilibrium π = 0 but cannot achieve it without a credible commitment device."
-          notation="π^N — Nash equilibrium inflation; λ — loss weight; y* — output target above potential"
+          intuition="In Nash equilibrium, π^e = π (expectations are correct), so setting π = BR(π) gives π = λk > 0. Despite higher inflation, output equals potential. Society would prefer the commitment equilibrium π = 0 but cannot achieve it without a credible commitment device."
+          notation="\pi^*_{\text{disc}} — discretionary (Nash) equilibrium inflation; λ — loss weight on output; k — output-target wedge above potential"
         />
         <EquationCard
           label="Commitment"
           :latex="eqCommit"
+          description="With a credible commitment the bank announces and delivers zero inflation."
           purpose="The first-best outcome under commitment: zero inflation and target output, achieving the social optimum."
           intuition="A committed central bank announces π = 0, private agents set π^e = 0, and both inflation and the output gap are zero. This is better than Nash for everyone — but it requires the CB to resist the temptation to inflate once expectations are set."
-          notation="π^C — commitment inflation (= 0); L^C — commitment loss; L^N — Nash loss"
+          notation="\pi^*_{\text{commit}} — inflation under commitment (= 0); π^e — expected inflation (also 0 under commitment)"
         />
-        <EquationCard label="Loss Gap" :latex="eqBias" />
+        <EquationCard
+          label="Loss Gap"
+          :latex="eqBias"
+          description="Welfare cost of discretion: Nash loss minus commitment loss"
+          purpose="Quantifies the value of commitment as the difference between the discretionary and commitment losses in the Barro-Gordon model."
+          intuition="Under discretion π = π^e = λk, so the output term is the same (λ/2)k² as under commitment, and the only extra cost is the inflation term ½(λk)². The gap therefore rises with the square of both the output-target wedge k and the weight λ on output: a policymaker who cares more about output, or aims further above potential, suffers more from its inability to commit. With k = 0 there is no temptation to inflate and the gap vanishes."
+          notation="\Delta L — loss under discretion minus loss under commitment; λ — weight on the output (surprise-inflation) term; k — output-target wedge above potential"
+        />
       </div>
 
       <div class="eq-grid">
@@ -422,8 +433,25 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
           intuition="In the LQ Stackelberg framework, both leader and followers have quadratic objectives. The stage reward is a quadratic form in state z and control u. The leader chooses u to minimize cumulative discounted stage rewards, anticipating the followers' reactions."
           notation="r(y,u) — stage reward; y — augmented state vector [z, x]'; u — leader's control; z — exogenous state; x — follower's jump variable"
         />
-        <EquationCard label="State transition" :latex="eqStateEq" tag="19.2.5" description="Augmented state y = [z, x]' includes forward-looking variables" />
-        <EquationCard label="Stackelberg Bellman (Sub-problem 1)" :latex="eqBellman" tag="19.4.3" description="Value function solves this Bellman equation with leader's choice of u" color="cyan" />
+        <EquationCard
+          label="State transition"
+          :latex="eqStateEq"
+          tag="19.2.5"
+          description="Augmented state y = [z, x]' includes forward-looking variables"
+          purpose="Stacks the natural state z_t and the followers' forward-looking variables x_t into one linear law of motion that the leader takes as a constraint."
+          intuition="The second block of rows encodes the followers' Euler equations, which are forward-looking: x_t is a jump variable with no initial condition. Writing them as y_{t+1} = Ay_t + Bu_t lets the leader treat the followers' best responses as ordinary state dynamics. Because only z_0 is given, the leader can also choose x_0 — and that freedom is the source of time inconsistency and history-dependent policy."
+          notation="y_t — augmented state [z_t, x_t]'; A — transition matrix (after inverting the left-hand matrix in 19.2.3); B — control loading matrix; u_t — leader's control"
+        />
+        <EquationCard
+          label="Stackelberg Bellman (Sub-problem 1)"
+          :latex="eqBellman"
+          tag="19.4.3"
+          description="Value function solves this Bellman equation with leader's choice of u"
+          color="cyan"
+          purpose="Recursive form of subproblem 1: for a given y, including the jump variables x, the leader's value is today's payoff plus the discounted value of next period's state."
+          intuition="Once x is treated as a state like z, subproblem 1 is a standard LQ dynamic program from chapter 5, so the guess v(y) = −y'Py leads to the Riccati equation (19.4.5). The resulting rule u = −Fy feeds back on x_t, which itself carries the leader's past promises — that is how history dependence enters a seemingly Markov problem."
+          notation="v(y) — leader's value function in subproblem 1; y — augmented state [z, x]'; u — leader's control; r(y,u) — one-period loss; β — discount factor; y' — next-period state, y' = Ay + Bu"
+        />
         <EquationCard
           label="Riccati equation"
           :latex="eqRiccati"
@@ -527,9 +555,35 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 
       <!-- Additional Stackelberg equations -->
       <div class="eq-grid">
-        <EquationCard label="Outer value function" :latex="eqValFn" tag="19.4.1" description="Leader's value: optimise over all feasible (y,u) sequences from y₀" />
-        <EquationCard label="Sub-problem 2 (choose x₀)" :latex="eqSubP2" tag="19.4.2" description="Leader chooses forward-looking initial state x₀ to maximise v(y₀)" color="yellow" />
-        <EquationCard label="Rational-expectations price" :latex="eqPriceLevel" tag="19.6" description="In the monetary example, price level is a linear function of money under the commitment plan" color="magenta" />
+        <EquationCard
+          label="Inner subproblem (x₀ given)"
+          :latex="eqValFn"
+          tag="19.4.1"
+          description="Leader's value: optimise over all feasible (y,u) sequences from y₀"
+          purpose="Subproblem 1 of the Stackelberg problem: the leader's maximal discounted payoff from a given full initial state y_0, over all sequences satisfying y_{t+1} = Ay_t + Bu_t."
+          intuition="Splitting the problem in two isolates the hard part. Here y_0 = [z_0, x_0]' is taken as fixed, including the followers' initial jump variable, so this is an ordinary optimal-control problem. The answer v(y_0) = −y_0'Py_0 is quadratic in y_0, which makes the second step — choosing x_0 — a simple quadratic maximisation."
+          notation="v(y_0) — value of subproblem 1 given initial state y_0; \Omega(y_0) — set of sequences satisfying y_{t+1} = Ay_t + Bu_t from y_0; \tilde{y}_t, \tilde{u}_t — state and control sequences; β — discount factor; r(y_t,u_t) — one-period loss"
+        />
+        <EquationCard
+          label="Sub-problem 2 (choose x₀)"
+          :latex="eqSubP2"
+          tag="19.4.2"
+          description="Given the predetermined z₀, the leader chooses the forward-looking initial state x₀ to maximise v(y₀); the value w depends on z₀ only"
+          color="yellow"
+          purpose="Subproblem 2: the leader picks the followers' initial jump variable x_0 to maximise the subproblem-1 value, since only z_0 is predetermined."
+          intuition="Because x_0 is not inherited from the past, the leader at time 0 chooses it optimally; the first-order condition sets the shadow price of x_0 to zero (∂v/∂x_0 = 0). In later periods the shadow price of x_t is generally not zero — the leader is bound by past promises — so a leader allowed to re-solve at t > 0 would reset it. This is exactly the temptation to deviate that the cheating path in the simulation exploits."
+          notation="w(z_0) — leader's value after optimally choosing x_0, a function of the predetermined z_0 only; z_0 — natural (predetermined) initial state; x_0 — followers' initial forward-looking variables; v(y_0) — subproblem-1 value at y_0 = [z_0, x_0]'"
+        />
+        <EquationCard
+          label="Rational-expectations price"
+          :latex="eqPriceLevel"
+          tag="Ex. 19.2"
+          description="Exercise 19.2 (Markov perfect policy): price level when the public expects constant money growth ḡ; here λ is the money-demand parameter, not the loss weight"
+          color="magenta"
+          purpose="Gives the price level that solves the money holders' forward-looking difference equation p_t = (1−λ)m_t + λp_{t+1} when they expect money to grow at a constant rate ḡ."
+          intuition="Today's price level is a weighted average of today's money and tomorrow's expected price, so expected future money growth is capitalised into p_t today. With m_{t+1} = (1+ḡ)m_t, guessing p_t = h̄m_t and matching coefficients gives h̄; faster expected money growth ḡ raises h̄ and the price level today. This forward-looking pricing is the follower behaviour the monetary authority exploits — or must take as given — when choosing u_t."
+          notation="p_t — (log) price level; m_t — (log) money supply; \bar{h} — price-money coefficient; λ — weight on next period's price in the money-demand difference equation (not the loss weight above); \bar{g} — constant money growth rate the public expects"
+        />
       </div>
 
       <!-- Cross-link -->

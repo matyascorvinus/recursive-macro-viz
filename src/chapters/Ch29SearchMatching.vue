@@ -24,7 +24,7 @@ const r     = ref(0.04)   // interest rate
 // f(θ) = μ · θ^(1-η)   job finding rate
 // q(θ) = μ · θ^(-η)    vacancy filling rate
 // w = β(y + k·θ) + (1-β)·b   Nash wage
-// Free entry: (y - w)·q(θ) = r·k
+// Free entry (29.3.6): (y - w)·q(θ) = (r + s)·k   [book: w = y − (r+s)c/q(θ), c ≡ k]
 // → solve for θ*
 
 function fTheta(theta: number, muV: number, etaV: number): number {
@@ -38,16 +38,16 @@ function nashWage(theta: number, yV: number, kV: number, bV: number, betaV: numb
 }
 function freeEntryResidual(theta: number,
   yV: number, kV: number, bV: number, betaV: number,
-  muV: number, etaV: number, rV: number): number {
+  muV: number, etaV: number, rV: number, sV: number): number {
   const w = nashWage(theta, yV, kV, bV, betaV)
   const q = qTheta(theta, muV, etaV)
-  return (yV - w) * q - rV * kV
+  return (yV - w) * q - (rV + sV) * kV
 }
 
 // Bisection solver for θ*
 function solveTheta(yV: number, kV: number, bV: number, betaV: number,
-  muV: number, etaV: number, rV: number): number {
-  const f = (t: number) => freeEntryResidual(t, yV, kV, bV, betaV, muV, etaV, rV)
+  muV: number, etaV: number, rV: number, sV: number): number {
+  const f = (t: number) => freeEntryResidual(t, yV, kV, bV, betaV, muV, etaV, rV, sV)
   let lo = 1e-6, hi = 50
   if (f(lo) * f(hi) > 0) return f(lo) > 0 ? hi : lo
   for (let i = 0; i < 80; i++) {
@@ -59,7 +59,7 @@ function solveTheta(yV: number, kV: number, bV: number, betaV: number,
 
 function equilibrium(yV: number, kV: number, bV: number, betaV: number,
   muV: number, etaV: number, sV: number, rV: number) {
-  const theta = solveTheta(yV, kV, bV, betaV, muV, etaV, rV)
+  const theta = solveTheta(yV, kV, bV, betaV, muV, etaV, rV, sV)
   const fR    = fTheta(theta, muV, etaV)
   const uStar = sV / (sV + fR)
   const vStar = theta * uStar
@@ -198,7 +198,7 @@ const xTicks2 = computed(() =>
 const eqBeveridge = 'u = \\dfrac{s}{s + f(\\theta)}, \\quad v = \\theta \\cdot u'
 const eqMatching  = 'f(\\theta) = \\mu \\theta^{1-\\eta},\\quad q(\\theta) = \\mu \\theta^{-\\eta}'
 const eqNashWage  = 'w = \\beta(y + k\\theta) + (1-\\beta)b'
-const eqFreeEntry = '(y - w)\\,q(\\theta) = r\\,k'
+const eqFreeEntry = '(y - w)\\,q(\\theta) = (r + s)\\,k'
 // Additional catalog equations — Ch29
 // Free entry / job creation (29.3.5): J = c / (β q(θ))
 const eqFreeEntryJ = 'J = \\dfrac{c}{\\beta q(\\theta)}'
@@ -247,8 +247,24 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
       </p>
 
       <div class="eq-grid">
-        <EquationCard label="Beveridge curve" :latex="eqBeveridge" tag="Bev. curve" />
-        <EquationCard label="Matching rates" :latex="eqMatching" tag="DMP" />
+        <EquationCard
+          label="Beveridge curve"
+          :latex="eqBeveridge"
+          tag="Bev. curve"
+          description="Steady-state unemployment equates inflows s(1 − u) and outflows f(θ)u; vacancies follow from tightness."
+          purpose="Traces the (u, v) pairs consistent with flow balance in the labor market, parameterized by market tightness θ."
+          intuition="In a steady state the jobs destroyed each period, s(1 − u), equal the jobs created, f(θ)u, so u = s/(s + f(θ)) — the steady-state rate with job-finding probability θq(θ) in L&amp;S §29.3. A tighter market raises f(θ), lowering u while raising v = θu, so the curve slopes down. Shocks to productivity y or posting cost k move the economy along the curve by changing θ*; a higher separation rate s or lower matching efficiency μ shifts the whole curve outward."
+          notation="u — unemployment rate; v — vacancy rate; s — job separation rate; f(\theta) — job-finding rate; \theta — market tightness v/u"
+        />
+        <EquationCard
+          label="Matching rates"
+          :latex="eqMatching"
+          tag="DMP"
+          description="Cobb-Douglas matching: job-finding and vacancy-filling rates as functions of tightness."
+          purpose="Derives the two meeting probabilities from a constant-returns matching function M(u, v) = μ u^η v^(1−η)."
+          intuition="With constant returns, only the ratio θ = v/u matters: f(θ) = M/u and q(θ) = M/v, so f(θ) = θq(θ). More vacancies per searcher make jobs easier for workers to find but harder for firms to fill — the congestion externality at the heart of the DMP model. The elasticity η governs how strongly q falls with θ, and the Hosios condition says bargaining power should equal η for the decentralized θ* to be efficient."
+          notation="f(\theta) — job-finding rate per unemployed worker; q(\theta) — vacancy-filling rate; \mu — matching efficiency; \theta — market tightness v/u; \eta — elasticity of matches with respect to unemployment"
+        />
         <EquationCard label="Nash wage (29.3.11)" :latex="eqNashWage2" tag="29.3.11" color="cyan" description="Nash wage equals the annuity value of unemployment plus φ share of the total match surplus."
           purpose="The equilibrium wage from Nash bargaining: worker gets unemployment value plus their share of match surplus."
           intuition="The wage splits the surplus between worker and firm. Higher worker bargaining power φ raises wages but reduces firm profit, decreasing vacancy creation and raising unemployment. The Hosios condition φ = α (matching elasticity) is the sweet spot for efficiency."
@@ -260,9 +276,9 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
           notation="c — vacancy posting cost; q(θ) — firm's matching rate; J — value of filled job; θ — market tightness (v/u)"
         />
         <EquationCard label="Wage from surplus (29.3.6)" :latex="eqWageSurplus" tag="29.3.6" color="green" description="Wage equals output minus the per-period cost of vacancies amortised over the matching rate."
-          purpose="Alternative expression for the Nash wage: output minus the amortized cost of recruiting."
-          intuition="The wage equals production p minus the per-period cost of the vacancy (c amortized over the expected matching rate). This captures the worker's ability to appropriate the recruiting cost savings — the firm paid c·r/q to find the worker, which the worker extracts."
-          notation="w — wage; p — output; c — vacancy cost; q(θ) — matching rate; r — discount rate"
+          purpose="The free-entry (job-creation) condition written as a wage: the highest wage at which firms with vacancies break even in expected present value. Combined with the Nash wage it pins down θ."
+          intuition="The wage equals output y minus the flow cost of having recruited the worker: the expected hiring cost c/q(θ), annuitized at rate r + s because the match earns interest r and dissolves at rate s. Any wage above this would leave firms with vacancies making losses in expected present value, so entry would stop; any wage below it would draw in more vacancies."
+          notation="w — wage; y — output per match; c — vacancy cost per period; q(θ) — vacancy-filling rate; r — interest rate; s — separation rate"
         />
         <EquationCard label="Employment value (29.3.7)" :latex="eqEmpValue" tag="29.3.7" description="Worker value of employment: wage plus continuation probability-weighted continuation values."
           purpose="The Bellman equation for a matched worker: wage income plus the probability-weighted continuation value."
@@ -481,8 +497,25 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
       </div>
 
       <div class="eq-row">
-        <EquationCard label="Nash wage (baseline)" :latex="eqNashWage" tag="Nash wage" color="cyan" description="Firing cost τ_f shifts the worker's threat point — raising wages and reducing vacancies (European labour market)." />
-        <EquationCard label="Free entry (job creation)" :latex="eqFreeEntry" tag="Free entry" description="With firing cost: the firm's expected profit must cover the expected firing cost as well as the vacancy cost." />
+        <EquationCard
+          label="Nash wage (baseline)"
+          :latex="eqNashWage"
+          tag="Nash wage"
+          color="cyan"
+          description="Firing cost τ_f shifts the worker's threat point — raising wages and reducing vacancies (European labour market)."
+          purpose="Gives the wage-setting curve: the Nash-bargained wage as a function of tightness, which combines with free entry to pin down θ*."
+          intuition="This is L&amp;S (29.3.13) written as w = b + β(y − b + kθ): the worker is compensated for forgone non-market income b and receives a share β of output in excess of b plus the average hiring cost per unemployed worker kθ. A tighter market raises the worker's outside option, so the wage rises with θ. A layoff tax that lowers the firm's threat point (Saint-Paul's specification in §29.7.3) raises the worker's effective share, pushing wages up and vacancies down."
+          notation="w — wage; \beta — worker bargaining power (φ in the book); y — match productivity; k — vacancy posting cost per period (c in the book); \theta — market tightness; b — flow value of unemployment (z in the book)"
+        />
+        <EquationCard
+          label="Free entry (job creation, 29.3.6)"
+          :latex="eqFreeEntry"
+          tag="29.3.6"
+          description="With firing cost: the firm's expected profit must cover the expected firing cost as well as the vacancy cost."
+          purpose="Gives the job-creation curve: firms post vacancies until the expected value of a filled job just covers the cost of posting."
+          intuition="This is L&amp;S (29.3.6), w = y − (r + s)c/q(θ), rearranged. A vacancy costs k per period and takes 1/q(θ) periods to fill on average, so expected hiring cost is k/q(θ); the filled job earns flow profit y − w and is lost at rate s, so its value is (y − w)/(r + s). Free entry equates the two. As more firms enter, θ rises and q(θ) falls, raising hiring costs until entry stops. In the chart the firing cost enters through a higher effective posting cost k + τ_f·s and a lower separation rate, so fewer vacancies are posted at every θ and θ* falls — vacancies drop while lower separations partly offset the rise in unemployment, the ambiguity L&amp;S stress for layoff taxes."
+          notation="y — match productivity; w — wage; q(\theta) — vacancy-filling rate; r — interest rate; s — separation rate; k — vacancy posting cost per period (c in the book)"
+        />
       </div>
     </section>
 

@@ -1,0 +1,283 @@
+{
+  "0": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "latex": "\\sum_{t=0}^{\\infty} \\beta^t u(c_t), \\quad \\text{with } \\beta \\in (0,1) \\text{ and } u(c) = \\frac{c^{1-\\sigma} - 1}{1-\\sigma} \\quad \\text{for } \\sigma \\in [0, \\infty)",
+    "explanation": "Preferences of the identical agents: discounted utility with constant relative risk aversion σ, where σ = 1 is log utility. The intertemporal elasticity 1/σ governs how growth responds to returns."
+  },
+  "1": {
+    "orig": "F(K_t, X_t) = X_t f\\left(",
+    "explanation": "Constant-returns production written in intensive form: output equals the labor input X times f of the capital-to-labor-input ratio K̂."
+  },
+  "2": {
+    "orig": "F(K,X) = F_1(K,X)\\,K + F_",
+    "explanation": "Euler's theorem for linearly homogeneous functions: output is exhausted by paying each factor its marginal product."
+  },
+  "4": {
+    "orig": "\\lim_{K \\to 0} F_1(K,X) =",
+    "latex": "\\begin{aligned} \\lim_{K \\to 0} F_1(K,X) &= \\lim_{X \\to 0} F_2(K,X) = \\infty, \\\\ \\lim_{K \\to \\infty} F_1(K,X) &= \\lim_{X \\to \\infty} F_2(K,X) = 0 \\end{aligned}"
+  },
+  "5": {
+    "orig": "\\lim_{\\hat{K} \\to 0} f'\\l",
+    "explanation": "Inada conditions on the intensive production function, guaranteeing an interior steady-state capital ratio."
+  },
+  "6": {
+    "orig": "F_1(K,X) = \\frac{\\partial",
+    "explanation": "The marginal product of capital depends only on the ratio K̂ and equals the slope of the intensive production function."
+  },
+  "7": {
+    "orig": "F_2(K,X) = \\frac{\\partial",
+    "explanation": "The marginal product of the second factor equals output per unit of X less capital's share, again a function of K̂ alone."
+  },
+  "8": {
+    "orig": "r_t = F_1(K_t, X_t) = f'\\",
+    "explanation": "Competitive firms rent capital at its marginal product, linking the rental rate to the capital ratio."
+  },
+  "9": {
+    "orig": "c_t + k_{t+1} = r_t k_t +",
+    "explanation": "Household budget constraint: consumption plus next period's capital equals capital income, undepreciated capital, and other income χ."
+  },
+  "10": {
+    "orig": "u'(c_t) = \\beta u'(c_{t+1",
+    "explanation": "Consumption Euler equation: marginal utility today equals discounted marginal utility tomorrow times the gross return on capital."
+  },
+  "11": {
+    "orig": "\\left(\\frac{c_{t+1}}{c_t}",
+    "explanation": "With CRRA utility the Euler equation pins down consumption growth from the net return on capital; growth can persist only if this return stays high."
+  },
+  "12": {
+    "orig": "f'\\left(\\hat{K}^*\\right) ",
+    "explanation": "Steady state with constant consumption: the capital ratio settles where its marginal product equals the rate of time preference plus depreciation."
+  },
+  "14": {
+    "orig": "(1+\\mu)^{\\sigma} = \\beta ",
+    "explanation": "With exogenous labor-augmenting technical progress at rate μ, the balanced-growth Euler equation fixes the capital ratio consistent with that growth."
+  },
+  "15": {
+    "orig": "w_t = F_2(K_t, X_t) = F_2",
+    "explanation": "The wage equals the marginal product of effective labor, which rises with the technology level along a balanced path.",
+    "latex": "w_t = F_2(K_t, X_t) \\frac{\\mathrm{d} X_t}{\\mathrm{d} L} = F_2(K_t, X_t)\\, A_t"
+  },
+  "16": {
+    "orig": "r_t \\hat{K}_t + w_t L = F",
+    "latex": "r_t K_t + w_t L = F\\left(K_t, A_t L\\right)"
+  },
+  "17": {
+    "orig": "X_t = K_t L, \\quad \\text{",
+    "explanation": "Romer-style externality: the labor input is aggregate capital times labor, so the effective capital ratio is fixed at K/L."
+  },
+  "18": {
+    "orig": "\\left(\\frac{c_{t+1}}{c_t}",
+    "explanation": "Private Euler equation in the externality model: a constant private return f′(1) delivers constant endogenous growth."
+  },
+  "19": {
+    "orig": "\\frac{d F\\left(K_t, \\frac",
+    "explanation": "Social marginal product of capital accounts for the spillover and equals f(1), which exceeds the private return."
+  },
+  "20": {
+    "orig": "\\left(\\frac{c_{t+1}}{c_t}",
+    "explanation": "Planner's growth rate uses the social return f(1), so the competitive economy grows too slowly relative to the optimum."
+  },
+  "23": {
+    "orig": "w_t = F_2(K_t, X_t)",
+    "explanation": "Human capital earns its marginal product as a rental rate in the two-producible-factor model."
+  },
+  "25": {
+    "orig": "u'(c_t) = \\beta u'(c_{t+1",
+    "explanation": "Euler equation for investing in human capital, whose gross return is its rental rate plus undepreciated stock."
+  },
+  "27": {
+    "orig": "f\\left(\\hat{K}_{t+1}\\righ",
+    "explanation": "No-arbitrage between physical and human capital pins down a constant ratio of the two stocks."
+  },
+  "28": {
+    "orig": "\\left(\\frac{c_{t+1}}{c_t}",
+    "latex": "\\left( \\frac{c_{t+1}}{c_t} \\right)^{\\sigma} = \\beta \\left[ \\frac{f(\\hat{K}^{\\star})}{1 + \\hat{K}^{\\star}} + 1 - \\frac{\\delta_X + \\hat{K}^{\\star} \\delta_K}{1 + \\hat{K}^{\\star}} \\right]",
+    "explanation": "Equilibrium growth rate with two reproducible factors: constant returns to accumulable inputs sustain growth without transition dynamics."
+  },
+  "29": {
+    "orig": "C_t + K_{t+2} = K_t^{\\alp",
+    "explanation": "Lucas-Uzawa style resource constraint: output from capital and the part of human capital devoted to goods production funds consumption and investment.",
+    "latex": "C_t + K_{t+1} = K_t^{\\alpha} (\\phi_t X_t)^{1-\\alpha} + (1-\\delta)\\,K_t"
+  },
+  "30": {
+    "orig": "X_{t+1} - X_t = A\\,(1-\\ph",
+    "explanation": "Human capital grows with the share of time spent in education, 1 − φ, at productivity A."
+  },
+  "31": {
+    "orig": "(1+\\mu)^{\\sigma} = \\beta ",
+    "explanation": "Balanced-growth Euler equation in the Uzawa-Lucas model, tying growth μ to the marginal product of physical capital.",
+    "latex": "(1+\\mu)^{\\sigma} = \\beta \\left(\\alpha K_t^{\\alpha-1} [\\phi X_t]^{1-\\alpha} + 1 - \\delta\\right)"
+  },
+  "32": {
+    "orig": "\\frac{C_t}{K_t} + \\frac{K",
+    "explanation": "Resource constraint divided by capital and combined with the Euler equation: along a balanced path K_{t+1}/K_t is constant, so C_t/K_t must be constant too, and capital grows at the same rate as consumption.",
+    "latex": "\\frac{C_t}{K_t} + \\frac{K_{t+1}}{K_t} = \\frac{(1+\\mu)^{\\sigma} \\beta^{-1} - (1-\\alpha)(1-\\delta)}{\\alpha}"
+  },
+  "33": {
+    "orig": "(1+\\mu)^{\\sigma} - \\beta\\",
+    "latex": "(1+\\mu)^{\\sigma} - \\beta\\,(1-\\delta) = \\beta \\alpha \\left[(1+\\mu) K_{t-1}\\right]^{\\alpha-1} [\\phi X_t]^{1-\\alpha}"
+  },
+  "35": {
+    "orig": "1 + \\mu = 1 + A(1-\\phi)",
+    "explanation": "Growth of human capital equals A times the fraction of time spent accumulating it."
+  },
+  "38": {
+    "orig": "1 + \\mu = \\left[\\beta (1+",
+    "explanation": "Balanced growth rate from the time-allocation decision: growth depends on schooling productivity A and preferences, not on initial stocks."
+  },
+  "39": {
+    "orig": "C_t + \\int_0^{A_t} Z_{t+1",
+    "explanation": "Romer's expanding-variety model resource constraint: output from a continuum of inputs pays for consumption, input production, and inventing new inputs at cost κ.",
+    "latex": "C_t + \\int_0^{A_{t+1}} Z_{t+1}(i) \\, \\mathrm{d}i + (A_{t+1} - A_t)\\,\\kappa = L^{1-\\alpha} \\int_0^{A_t} Z_t(i)^{\\alpha} \\, \\mathrm{d}i"
+  },
+  "40": {
+    "orig": "C_t + A_{t+1} (Z_{t+1} + ",
+    "explanation": "Symmetric version of the resource constraint when all intermediate inputs are used in equal quantity.",
+    "latex": "C_t + A_{t+1} Z_{t+1} + (A_{t+1} - A_t)\\,\\kappa = L^{1-\\alpha} A_t Z_t^{\\alpha}"
+  },
+  "41": {
+    "orig": "w_t = (1-\\alpha)\\,L^{-\\al",
+    "explanation": "Wage in the final-goods sector, the marginal product of labor given the range of inputs."
+  },
+  "42": {
+    "orig": "p_t(i) = \\alpha L^{1-\\alp",
+    "explanation": "Inverse demand for input i from final-goods producers, with constant price elasticity."
+  },
+  "43": {
+    "orig": "\\pi_t(i) = [p_t(i) - (1+R",
+    "explanation": "Profit of the monopolist supplying input i: price minus marginal cost times quantity.",
+    "latex": "\\pi_t(i) = [p_t(i) - (1+R_m)]\\,Z_t(i)"
+  },
+  "44": {
+    "orig": "p_t(i) = \\frac{1+R_{ss}}{",
+    "explanation": "Monopoly pricing rule: price is a markup over marginal cost determined by the demand elasticity.",
+    "latex": "p_t(i) = \\frac{1+R_m}{1+\\epsilon_t(i)}"
+  },
+  "46": {
+    "orig": "p_t(i) = \\frac{1+R_{ss}}{",
+    "explanation": "With constant elasticity, the monopoly price is marginal cost divided by α, a constant markup.",
+    "latex": "p_t(i) = \\frac{1+R_m}{\\alpha}"
+  },
+  "47": {
+    "orig": "Z_t(i) = \\left(\\frac{\\alp",
+    "explanation": "Resulting time-invariant quantity of each input supplied by its monopolist.",
+    "latex": "Z_t(i) = \\left(\\frac{\\alpha^2}{1+R_m}\\right)^{1/(1-\\alpha)} L \\equiv Z_m"
+  },
+  "48": {
+    "orig": "\\pi_t(i) = (1-\\alpha)\\,\\a",
+    "latex": "\\pi_t(i) = (1-\\alpha)\\, \\alpha^{1/(1-\\alpha)} \\left( \\frac{\\alpha}{1+R_m} \\right)^{\\alpha/(1-\\alpha)} L \\equiv \\Omega_m(R_m)",
+    "explanation": "Steady-state profit flow of an input monopolist as a decreasing function of the interest rate."
+  },
+  "49": {
+    "orig": "\\sum_{j=0}^{\\infty} (1+R_",
+    "explanation": "Present value of the perpetual monopoly profit stream at a constant interest rate.",
+    "latex": "\\sum_{t=1}^{\\infty} (1+R_m)^{-t}\\, \\Omega_m(R_m) = \\frac{\\Omega_m(R_m)}{R_m}"
+  },
+  "50": {
+    "orig": "R_{ss}\\,\\kappa = \\Omega_{",
+    "explanation": "Free-entry condition: the interest cost of inventing an input equals the flow of monopoly profit, uniquely determining the interest rate.",
+    "latex": "R_m \\kappa = \\Omega_m(R_m)"
+  },
+  "51": {
+    "orig": "\\left(\\frac{c_{t+1}}{c_t}",
+    "explanation": "Balanced growth rate from the Euler equation once free entry pins down the interest rate.",
+    "latex": "\\left(\\frac{c_{t+1}}{c_t}\\right)^{\\sigma} = \\beta\\,(1+R_m)"
+  },
+  "53": {
+    "orig": "Z_t(i) = \\left(\\frac{\\alp",
+    "explanation": "Socially optimal quantity of each input, larger than the monopoly level because the planner prices at marginal cost."
+  },
+  "54": {
+    "orig": "\\left(\\frac{c_{t+1}}{c_t}",
+    "explanation": "Planner's growth rate in the expanding-variety model, set by the social return to inventing inputs."
+  },
+  "55": {
+    "orig": "R_s\\,\\kappa = (1-\\alpha) ",
+    "explanation": "Planner's analogue of the free-entry condition, determining the social rate of return."
+  },
+  "56": {
+    "orig": "\\Omega_{ss}(R) = \\alpha^{",
+    "explanation": "Monopoly profit is only the fraction α raised to 1/(1−α) of the social surplus from an input, so private incentives to innovate are too weak."
+  },
+  "57": {
+    "orig": "Z_{ss} < Z_s \\quad \\Longl",
+    "explanation": "Monopolists supply less of each input than a planner, implying underprovision and slower growth in the market economy."
+  },
+  "58": {
+    "orig": "C_t = L^{1-\\alpha}\\,(\\phi",
+    "explanation": "Rebelo-style two-sector setup: consumption goods use labor and a fraction φ of capital."
+  },
+  "59": {
+    "orig": "I_t = A(1-\\phi_t)\\,K_t",
+    "explanation": "Investment goods are produced linearly from the remaining fraction of capital, the AK core that sustains growth."
+  },
+  "60": {
+    "orig": "K_{t+1} = (1-\\delta)\\,K_t",
+    "explanation": "Standard capital accumulation with depreciation δ."
+  },
+  "61": {
+    "orig": "r_t = \\alpha L^{1-\\alpha}",
+    "explanation": "Rental rate equals the marginal product in consumption goods, which must also equal the price of capital times A."
+  },
+  "62": {
+    "orig": "\\frac{K_{t+1}}{K_t} = (1-",
+    "explanation": "Constant capital growth rate determined by the share of capital allocated to the investment sector."
+  },
+  "63": {
+    "orig": "\\frac{p_{t+1}}{p_t} = [1+",
+    "explanation": "The relative price of capital falls over time because capital accumulates faster than consumption output."
+  },
+  "64": {
+    "orig": "\\frac{C_{t+1}}{C_t} = \\fr",
+    "explanation": "Consumption grows at a rate α times the capital growth rate, measured in value terms."
+  },
+  "65": {
+    "orig": "c_t + p_t k_{t+1} = r_t k",
+    "explanation": "Household budget constraint with capital priced at pₜ in consumption units."
+  },
+  "66": {
+    "orig": "\\left(\\frac{c_{t+1}}{c_t}",
+    "explanation": "Euler equation including capital gains from changes in the price of capital."
+  },
+  "67": {
+    "orig": "[1+\\rho(\\phi)]^{(1-\\alpha",
+    "explanation": "Balanced-growth condition linking capital growth to preferences and the linear technology A."
+  },
+  "68": {
+    "orig": "\\beta\\,(1-\\delta+A) \\geq ",
+    "explanation": "Technology must be productive enough relative to impatience for positive growth."
+  },
+  "69": {
+    "orig": "\\beta\\,(1-\\delta+A)^{\\sig",
+    "explanation": "Bound ensuring utility is finite along the balanced growth path."
+  },
+  "72": {
+    "orig": "\\frac{A_{t+1}}{A_t} = 1 +",
+    "explanation": "Range of inputs grows with research labor, a fraction 1 − φ of the labor force, with productivity η."
+  },
+  "73": {
+    "orig": "Z_{ss} = \\left(\\frac{\\alp",
+    "explanation": "Steady-state supply of each input when only the fraction φ of labor works in final goods."
+  },
+  "74": {
+    "orig": "\\Omega_{ss}(R_{ss}) = (1-",
+    "latex": "\\Omega_{ss}(R_{ss}) = (1-\\alpha)\\, \\alpha^{1/(1-\\alpha)} \\left( \\frac{\\alpha}{1+R_{ss}} \\right)^{\\alpha/(1-\\alpha)} \\phi L",
+    "explanation": "Monopoly profit flow with labor in final goods equal to φL, used in the researcher indifference condition."
+  },
+  "76": {
+    "orig": "\\phi = \\frac{R_{ss}}{\\alp",
+    "explanation": "Fraction of labor in goods production implied by equal returns to production work and research."
+  },
+  "77": {
+    "orig": "\\frac{A_{t+1}}{A_t} = 1 +",
+    "explanation": "Equilibrium growth of the input range: highest when the interest rate is zero and vanishing as it nears αηL."
+  },
+  "78": {
+    "orig": "1 + \\eta L - \\frac{R_{ss}",
+    "explanation": "Combining technology-driven growth with the Euler equation determines the equilibrium interest rate and growth."
+  },
+  "88": {
+    "orig": "c_t + x_t + g_t - v_t \\le",
+    "latex": "\\begin{aligned} & c_t + x_t + g_t - v_t \\le (1-\\tau_t) f(k_t), \\\\ & k_{t+1} \\le (1-\\delta) k_t + x_t, \\\\ & (c_t, k_{t+1}, x_t) \\ge (0, 0, 0) \\end{aligned}"
+  }
+}

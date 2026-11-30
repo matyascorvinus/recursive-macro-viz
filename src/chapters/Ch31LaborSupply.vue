@@ -271,7 +271,14 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
       </p>
 
       <div class="eq-grid">
-        <EquationCard label="No lottery" :latex="eqNoLottery" />
+        <EquationCard
+          label="No lottery"
+          :latex="eqNoLottery"
+          description="Divisible-labor benchmark: each household chooses its own hours h and enjoys log utility over consumption and leisure."
+          purpose="Sets the benchmark against which employment lotteries are compared: an individual's labor supply elasticity is governed by curvature in leisure."
+          intuition="With log leisure, the marginal disutility of work A/(1 − h) rises steeply as hours increase, so indifference curves in the (h, c) plane are bowed and the Frisch elasticity (1 − h)/h is finite — about 2 at h = 1/3. A wage change therefore moves hours only modestly. Raising A shifts preference toward leisure and lowers hours, but does not change the bowed shape that limits the elasticity; only the lottery's convexification does."
+          notation="u(c,h) — period utility; c — consumption; h — hours worked as a fraction of the time endowment; A — weight on leisure"
+        />
         <EquationCard label="With lotteries" :latex="eqLotteryU" tag="Lottery utility" color="cyan" description="Hansen-Rogerson: with employment lotteries utility is linear in employment rate n → infinite Frisch elasticity."
           purpose="Shows that employment lotteries linearize utility in the employment rate, giving infinite aggregate labor supply elasticity."
           intuition="Hansen (1985): if agents randomize over full-time employment and unemployment, and share consumption equally, aggregate behavior is as if there is a representative agent with linear disutility of work. This explains how low individual Frisch elasticity is consistent with high aggregate elasticity — the key to reconciling micro and macro evidence."
@@ -282,7 +289,15 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
           intuition="The planner internalizes that employment lotteries allow separating consumption smoothing from labor supply. By randomizing who works, the planner achieves the first-best — consumption is smoothed across all agents while labor is concentrated on those working full time."
           notation="U — social welfare; n — employment rate; ψ — fraction of households employed; h̄ — hours per employed worker; c — consumption; A — weight on leisure"
         />
-        <EquationCard label="Budget with lottery (31.5.4)" :latex="eqLotteryBC" tag="31.5.4" description="Consumption bounded by wage income of employed fraction ψ working h̄ hours above the minimum n̲." />
+        <EquationCard
+          label="Budget with lottery (31.5.4)"
+          :latex="eqLotteryBC"
+          tag="31.5.4"
+          description="Consumption bounded by wage income of employed fraction ψ working h̄ hours above the minimum n̲."
+          purpose="Constrains the planner in the Prescott et al. (2009) intensive-margin model: common consumption cannot exceed the output of the fraction ψ sent to work."
+          intuition="Only hours above the threshold n̲ produce effective labor services, n̄ − n̲, capturing set-up costs of holding a job. Because consumption is shared equally but disutility v(n̄) is borne only by workers, the planner can adjust labor on two margins: how many work (ψ) and how long they work (n̄). The resulting FOCs (31.5.5a,b) equate the marginal cost of effective labor across the extensive margin, v(n̄)/(n̄ − n̲), and the intensive margin, v′(n̄)."
+          notation="c — consumption per agent; \psi — fraction of agents sent to work (lottery probability); w — wage per unit of effective labor; \bar{n} — hours of an employed agent; \underline{n} — hours threshold below which labor is unproductive; \varepsilon — factor as decoded from the book (the FOC (31.5.5a) uses c = ψw(n̄ − n̲), i.e. ε = 1)"
+        />
         <EquationCard label="FOC: labour-leisure (31.5.5a)" :latex="eqLotteryFOC" tag="31.5.5a" color="green" description="Optimality: marginal utility of consumption times wage equals marginal utility of leisure at the optimum."
           purpose="The optimality condition for labor in the lottery model: the wage must equal the marginal rate of substitution between leisure and consumption."
           intuition="This Intratemporal condition must hold for the employment rate to be optimal. Combined with the Euler equation (intertemporal condition), it pins down both consumption and hours. The wedge between the wage and MRS measures how much labor taxes distort labor supply."
@@ -421,15 +436,32 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
         <EquationCard label="Prescott labour FOC" :latex="eqPrescottFOC" tag="Prescott" color="cyan" description="After-tax wage equals MRS of leisure to consumption: taxes compress hours by raising the leisure-wage wedge."
           purpose="Prescott's (2004) optimality condition: the after-tax wage equals the MRS of leisure to consumption."
           intuition="Prescott argued that differences in hours worked between the US and Europe can be explained entirely by tax differences. The model predicts that a 10 percentage point increase in the labor tax rate reduces hours by ~5-8%, consistent with cross-country evidence."
-          notation="τ — labor income tax rate; w — pre-tax wage; c — consumption; A — leisure weight; n — hours worked; MRS = A·c/n(1-n)"
+          notation="τ — labor income tax rate; w — pre-tax wage; c — consumption; A — leisure weight; n — hours worked; MRS — marginal rate of substitution of leisure for consumption, A·c/(1−h)"
         />
         <EquationCard label="Ben-Porath training (31.6.1)" :latex="eqBenPorath2" tag="31.6.1" color="yellow" description="Human capital produced from training time m with diminishing returns; γ governs the tax-sensitivity of human capital."
           purpose="The human capital production function: training time m produces new human capital with diminishing returns."
           intuition="The Ben-Porath model explains the life-cycle pattern of human capital investment: heavy training when young (high return), declining to zero near retirement (short payoff horizon). The parameter γ governs how quickly returns diminish and how sensitive training is to taxation."
           notation="ΔH — human capital investment; m — training time; γ — returns-to-scale parameter; H — current human capital stock"
         />
-        <EquationCard label="Budget + FOC: Ben-Porath (31.6.3–4a)" :latex="eqBenPBudget" tag="31.6.3–4a" description="Optimal training m balances marginal product γT against the cost (1−τε)/(1−τ); substitution effect varies with γ." />
-        <EquationCard label="Optimal career length (31.6.5)" :latex="eqCareerLen" tag="31.6.5" color="green" description="Career length T is independent of taxes if τ=τε — taxes are neutral when applied symmetrically to work and training." />
+        <EquationCard
+          label="Budget + FOC: Ben-Porath (31.6.3–4a)"
+          :latex="eqBenPBudget"
+          tag="31.6.3–4a"
+          description="Optimal training m balances marginal product γT against the cost (1−τε)/(1−τ); substitution effect varies with γ."
+          purpose="States the lifetime budget of an agent who invests m goods in human capital once, then works a career of length T, and the resulting optimal investment rule."
+          intuition="Lifetime consumption equals after-tax earnings (1 − τ)m^γ·T minus the after-deduction cost of investment (1 − τε)m. The FOC sets the after-tax marginal return γ(1 − τ)wT·m^(γ−1) equal to the net cost 1 − τε. If investment is fully deductible (ε = 1) the tax cancels and m is unaffected; with ε &lt; 1 returns are taxed more heavily than costs are deducted, so m and human capital fall with τ, more so the closer γ is to one (Manuelli et al. 2012)."
+          notation="\bar{c} — constant lifetime consumption; \tau — flat labor income tax rate; m — goods invested in human capital; \gamma — curvature of the human capital technology; T — career length; \varepsilon — fraction of human capital investment that is tax-deductible; w — wage per unit of human capital"
+        />
+        <EquationCard
+          label="Optimal career length (31.6.5)"
+          :latex="eqCareerLen"
+          tag="31.6.5"
+          color="green"
+          description="Career length T does not depend on the tax rate (absent lump-sum rebates); with full deductibility ε = 1, human-capital investment m is also tax-invariant."
+          purpose="Solves for the optimal length of working life by combining the FOCs for investment (31.6.4a) and career length (31.6.4b)."
+          intuition="With log utility income and substitution effects of a lower after-tax return cancel, so T depends only on the disutility of work B and the curvature γ — not on τ or ε, as long as tax revenues are not handed back lump sum. A larger γ means human capital pays off more, raising the value of a longer career and hence T. Taxes still lower earnings through smaller m when ε &lt; 1, but leave the extensive margin of labor supply untouched; it takes lump-sum transfers to shorten careers."
+          notation="T — optimal career length; \gamma — curvature of the human capital technology; B — disutility of work per unit of career length"
+        />
       </div>
 
       <div class="s2-layout">

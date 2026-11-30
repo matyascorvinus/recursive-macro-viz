@@ -1,0 +1,1300 @@
+{
+  "0": {
+    "orig": "M_t - M_{t-1} = p_t G, \\q",
+    "hide": true
+  },
+  "1": {
+    "orig": "\\frac{M_t}{N p_t} = \\frac",
+    "hide": true
+  },
+  "2": {
+    "orig": "\\hat{m}_t = R_{t-1}\\hat{m",
+    "hide": true
+  },
+  "3": {
+    "orig": "\\{c_t^o\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "4": {
+    "orig": "\\beta R = \\frac{u'(c_0)}{",
+    "hide": true
+  },
+  "5": {
+    "orig": "m_0 = \\hat{m}(R) = \\frac{",
+    "hide": true
+  },
+  "6": {
+    "orig": "\\hat{m}(R)(1-R) = g. \\qqu",
+    "hide": true
+  },
+  "7": {
+    "orig": "\\beta R = \\frac{u'(c_0)}{",
+    "hide": true
+  },
+  "8": {
+    "orig": "\\frac{M_0}{N p_0} = \\frac",
+    "hide": true
+  },
+  "9": {
+    "orig": "\\begin{bmatrix} x' = x^*(",
+    "tag": "",
+    "section": "Section 29.2.2: The aggregate economy"
+  },
+  "10": {
+    "orig": "\\begin{bmatrix} x' = x \\t",
+    "tag": "",
+    "section": "Section 29.2.2: The aggregate economy"
+  },
+  "11": {
+    "orig": "\\Psi_{t+1}(\\theta', x'; v",
+    "tag": "",
+    "section": "Section 29.2.2: The aggregate economy"
+  },
+  "12": {
+    "orig": "\\bar{x}(v_u) = \\sum_{\\the",
+    "tag": "",
+    "section": "Section 29.2.2: The aggregate economy"
+  },
+  "13": {
+    "orig": "\\frac{u'(1-c_0-g)}{\\beta ",
+    "hide": true
+  },
+  "14": {
+    "orig": "c_0 = R(1 - c_0 - g)",
+    "hide": true
+  },
+  "15": {
+    "orig": "\\frac{u'(1 - c_0 - g)}{\\b",
+    "hide": true
+  },
+  "16": {
+    "orig": "J = \\frac{c}{\\beta q(\\the",
+    "explanation": "Free entry: with zero value of a vacancy, the value of a filled job equals the expected cost of recruiting, c divided by the discounted probability of filling a vacancy.",
+    "tag": "29.3.5",
+    "page": "1254",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "17": {
+    "orig": "w = y - \\frac{r + s}{q(\\t",
+    "explanation": "Wage consistent with zero profits: output minus the annuitized recruiting cost per match. Higher labor-market tightness raises recruiting costs and lowers this wage.",
+    "tag": "29.3.6",
+    "page": "1254",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "18": {
+    "orig": "E = w + \\beta[sU + (1-s)E",
+    "explanation": "Value of an employed worker: the wage today plus the discounted value of separating (prob. s) into unemployment or staying employed.",
+    "tag": "29.3.7",
+    "page": "1254",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "19": {
+    "orig": "U = z + \\beta[\\theta q(\\t",
+    "explanation": "Value of an unemployed worker: the unemployment benefit z plus the discounted value of finding a job with probability θq(θ) or remaining unemployed.",
+    "tag": "29.3.8",
+    "page": "1254",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "20": {
+    "orig": "\\max_{(E-U)} \\; (E-U)^{\\p",
+    "latex": "\\max_{(E-U),\\, J} \\; (E-U)^{\\phi} J^{1-\\phi}",
+    "explanation": "Nash bargaining: wages split the match surplus to maximize the weighted product of the worker's and firm's gains, with worker bargaining weight φ.",
+    "tag": "29.3.9",
+    "page": "1254",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "21": {
+    "orig": "\\text{subject to} \\quad S",
+    "tag": "",
+    "page": "1254",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "22": {
+    "orig": "E - U = \\phi S \\quad \\tex",
+    "explanation": "Solution of the Nash bargain: the worker receives share φ of the total match surplus and the firm keeps 1 − φ.",
+    "tag": "29.3.10",
+    "page": "1254",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "23": {
+    "orig": "w = \\frac{r}{1+r}U + \\phi",
+    "explanation": "Bargained wage: the annuity value of unemployment plus share φ of the one-period surplus y minus that annuity value.",
+    "tag": "29.3.11",
+    "page": "1254",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "24": {
+    "orig": "M_{it} - M_{it-1} = p_{it",
+    "hide": true
+  },
+  "25": {
+    "orig": "\\frac{\\partial u(c_t^h)}{",
+    "hide": true
+  },
+  "26": {
+    "orig": "\\frac{\\partial u(c_t^h)/\\",
+    "hide": true
+  },
+  "27": {
+    "orig": "\\frac{\\partial u(c_t^h)/\\",
+    "hide": true
+  },
+  "28": {
+    "orig": "\\frac{p_{2t}}{p_{1t}} = \\",
+    "hide": true
+  },
+  "29": {
+    "orig": "p_{1t} = \\epsilon p_{2t},",
+    "hide": true
+  },
+  "30": {
+    "orig": "\\hat{m} = \\frac{M_{1t}}{p",
+    "hide": true
+  },
+  "31": {
+    "orig": "\\hat{m}(R) = \\frac{M_{1t}",
+    "hide": true
+  },
+  "32": {
+    "orig": "\\frac{M_{10}}{Np_{10}} + ",
+    "hide": true
+  },
+  "33": {
+    "orig": "\\hat{m} - g = \\frac{M_{1,",
+    "hide": true
+  },
+  "34": {
+    "orig": "\\{c_t^j, \\ell_t^j, G_{1t}",
+    "hide": true
+  },
+  "35": {
+    "orig": "\\frac{M_{1,t-1} + \\epsilo",
+    "hide": true
+  },
+  "36": {
+    "orig": "\\{y_t^o\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "37": {
+    "orig": "\\{y_t^e\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "38": {
+    "orig": "c_t^o + c_t^e = 1 + v(S_t",
+    "hide": true
+  },
+  "39": {
+    "orig": "\\frac{u'(c_{t-1}^i)}{u'(c",
+    "hide": true
+  },
+  "40": {
+    "orig": "\\sum_{t=0}^{T} c_t^o \\le ",
+    "latex": "\\sum_{t=0}^{T} c_t^e \\le \\begin{cases} vS + (T+1)/2, & \\text{if } T \\text{ odd}; \\\\ vS + T/2, & \\text{if } T \\text{ even} \\end{cases}",
+    "hide": true
+  },
+  "41": {
+    "orig": "u'(c_0) \\geq \\beta u'(c_0",
+    "hide": true
+  },
+  "42": {
+    "orig": "\\{c_t^e\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "43": {
+    "orig": "\\{c_t\\}_{t=T+1}^\\infty = ",
+    "hide": true
+  },
+  "44": {
+    "orig": "-\\beta^t C^v(v_t^i) + \\la",
+    "latex": "-\\beta^t C^{i\\prime}(v_t^i) + \\lambda_t^i q(\\theta_t) + \\frac{q'(\\theta_t)}{1 - \\sum_j n_t^j} \\sum_j \\lambda_t^j v_t^j = 0",
+    "explanation": "Planner's first-order condition for vacancies of type i: the marginal posting cost equals the shadow value of the new matches it creates, net of the congestion it imposes on other vacancies through lower q(θ).",
+    "hide": true
+  },
+  "45": {
+    "orig": "-\\lambda_t^i + \\beta^{t+1",
+    "hide": true
+  },
+  "46": {
+    "orig": "+ \\frac{q'(\\theta_{t+1})\\",
+    "latex": "-\\lambda_t^i + \\beta^{t+1}(y^i - z) + \\lambda_{t+1}^i (1 - s) + \\frac{q'(\\theta_{t+1})\\,\\theta_{t+1}}{1 - \\sum_j n_{t+1}^j} \\sum_j \\lambda_{t+1}^j v_{t+1}^j = 0",
+    "explanation": "Planner's first-order condition for employment in job type i: a filled job's shadow value equals discounted net output plus its continuation value, including its effect on future market tightness.",
+    "hide": true
+  },
+  "47": {
+    "orig": "\\lambda_t^i - \\lambda_t^j",
+    "latex": "\\lambda_t^i - \\lambda_t^j = \\frac{\\beta^t\\left[C^{i\\prime}(v_t^i) - C^{j\\prime}(v_t^j)\\right]}{q(\\theta_t)}",
+    "explanation": "Differences in shadow values of job types are proportional to differences in their marginal vacancy-posting costs.",
+    "hide": true
+  },
+  "48": {
+    "orig": "y^i - y^j = \\frac{r+s}{q(",
+    "latex": "y^i - y^j = \\frac{r+s}{q(\\theta)}\\left[C^{i\\prime}(v^i) - C^{j\\prime}(v^j)\\right]",
+    "explanation": "Efficient allocation across job types: output differences equal annuitized differences in marginal vacancy costs. Comparing with the equilibrium condition (29.4.8) shows the decentralized vacancy mix is efficient only if φ = 0; otherwise vacancies are too evenly spread across job types.",
+    "hide": true
+  },
+  "49": {
+    "orig": "\\{y_t^o\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "50": {
+    "orig": "\\{y_t^e\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "51": {
+    "orig": "\\{y_t^o\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "52": {
+    "orig": "\\{y_t^e\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "53": {
+    "orig": "M_t = zM_{t-1}, \\quad t \\",
+    "hide": true
+  },
+  "54": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "hide": true
+  },
+  "55": {
+    "orig": "\\sum_{t=0}^\\infty \\beta^t",
+    "hide": true
+  },
+  "56": {
+    "orig": "y_t^o = \\{1, 0, 1, 0, \\ld",
+    "hide": true
+  },
+  "57": {
+    "orig": "y_t^e = \\{0, 1, 0, 1, \\ld",
+    "hide": true
+  },
+  "58": {
+    "orig": "\\{y_t^o\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "59": {
+    "orig": "\\{y_t^e\\}_{t=0}^\\infty = ",
+    "hide": true
+  },
+  "60": {
+    "orig": "y_t^o = \\{1-F, F, 1-F, F,",
+    "hide": true
+  },
+  "61": {
+    "orig": "y_t^e = \\{F, 1-F, F, 1-F,",
+    "hide": true
+  },
+  "62": {
+    "orig": "y_c^o = \\{1 - F, F, 1 - F",
+    "hide": true
+  },
+  "63": {
+    "orig": "c_t + m_t/p_t + b_t = y_t",
+    "hide": true
+  },
+  "64": {
+    "orig": "m_t^h \\geq 0",
+    "hide": true
+  },
+  "65": {
+    "orig": "b_t \\geq -F/R_t",
+    "hide": true
+  },
+  "66": {
+    "orig": "c_t + m_t/p_t + b_t = y_t",
+    "hide": true
+  },
+  "67": {
+    "orig": "\\frac{M - \\bar{M}}{p_0} =",
+    "hide": true
+  },
+  "68": {
+    "orig": "f' > 0, \\quad f'' < 0, \\q",
+    "hide": true
+  },
+  "69": {
+    "orig": "f' > 0, \\qquad f'' < 0, \\",
+    "latex": "f' > 0, \\qquad f'' < 0, \\qquad \\text{and} \\qquad \\lim_{n \\to 0} f'(n) = \\infty",
+    "explanation": "Assumptions on each island's production function: positive, diminishing marginal product and an Inada condition as employment goes to zero.",
+    "hide": true
+  },
+  "70": {
+    "orig": "w(\\theta, x) = \\theta f'[",
+    "hide": true
+  },
+  "71": {
+    "orig": "\\bar{x}(v_a) = \\sum_\\thet",
+    "hide": true
+  },
+  "72": {
+    "orig": "\\bar{x}(v_a) = \\bar{x}",
+    "tag": "",
+    "page": "1251",
+    "section": "Section 29.2.2: The aggregate economy",
+    "hide": true
+  },
+  "73": {
+    "orig": "\\beta = (1 + r)^{-1}",
+    "hide": true
+  },
+  "74": {
+    "orig": "q(v/u) \\equiv M(u, v)/v",
+    "hide": true
+  },
+  "75": {
+    "orig": "\\theta \\equiv v/u",
+    "hide": true
+  },
+  "76": {
+    "orig": "\\frac{\\partial M(u,v)}{\\p",
+    "hide": true
+  },
+  "77": {
+    "orig": "u = \\frac{s}{s + \\delta q",
+    "hide": true
+  },
+  "78": {
+    "orig": "J = y - w + \\beta [s J^V ",
+    "hide": true
+  },
+  "79": {
+    "orig": "V = -c + \\beta [q(\\theta)",
+    "hide": true
+  },
+  "80": {
+    "orig": "\\frac{c}{1 + r} U = z + \\",
+    "latex": "\\frac{r}{1 + r} U = z + \\frac{\\phi\\, \\theta\\, c}{1 - \\phi}",
+    "explanation": "Annuity value of unemployment under Nash bargaining: benefits z plus the worker's share of expected hiring costs per unemployed worker, which rises with tightness θ.",
+    "tag": "29.3.12",
+    "page": "1255",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "81": {
+    "orig": "\\frac{r}{1+r} U = z + \\ph",
+    "hide": true
+  },
+  "82": {
+    "orig": "w = z + \\phi(y - z + \\the",
+    "tag": "29.3.13",
+    "latex": "w = z + \\phi(y - z + \\theta c)",
+    "explanation": "Nash-bargained wage: leisure value plus a share phi of the net output and of the vacancy costs saved per unemployed worker.",
+    "page": "1255",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "83": {
+    "orig": "y - z = \\frac{r + s + \\de",
+    "tag": "29.3.14",
+    "latex": "y - z = \\frac{r + s + \\phi\\theta q(\\theta)}{(1-\\phi)q(\\theta)}\\,c",
+    "explanation": "Equilibrium market tightness: equating the zero-profit wage and the bargained wage. A small surplus y - z makes theta very sensitive to productivity.",
+    "page": "1255",
+    "section": "Section 29.3.1: A steady state"
+  },
+  "84": {
+    "orig": "\\max_{\\{v_t, n_{t+1}\\}} \\",
+    "tag": "29.3.15",
+    "latex": "\\max_{\\{v_t,n_{t+1}\\}_t}\\sum_{t=0}^{\\infty}\\beta^t\\left[y n_t + z(1-n_t) - c v_t\\right]",
+    "explanation": "The social planner's problem: maximize discounted output plus home production net of vacancy costs.",
+    "page": "1255",
+    "section": "Section 29.3.2: Welfare analysis"
+  },
+  "85": {
+    "orig": "\\text{subject to} \\quad n",
+    "tag": "29.3.16",
+    "latex": "\\text{subject to}\\quad n_{t+1} = (1-s)n_t + q\\!\\left(\\frac{v_t}{1-n_t}\\right)v_t",
+    "explanation": "Employment law of motion: surviving matches plus new matches, where tightness is vacancies per unemployed worker.",
+    "page": "1255",
+    "section": "Section 29.3.2: Welfare analysis"
+  },
+  "86": {
+    "orig": "\\frac{r}{1+r} U = z + \\ph",
+    "hide": true
+  },
+  "87": {
+    "orig": "w = z + \\phi(y - z + \\the",
+    "hide": true
+  },
+  "88": {
+    "orig": "e = q(\\theta) \\beta \\sum_",
+    "hide": true
+  },
+  "89": {
+    "orig": "J^i = y^i - w^i + \\beta \\",
+    "tag": "29.4.1",
+    "latex": "J^i = y^i - w^i + \\beta\\left[sV^i + (1-s)J^i\\right]",
+    "explanation": "Value of a filled job of type i with productivity y^i.",
+    "page": "1259",
+    "section": "Section 29.4.1: A steady state"
+  },
+  "90": {
+    "orig": "V^i = -C^i(v^i) + \\beta \\",
+    "tag": "29.4.2",
+    "latex": "V^i = -C^{i\\prime}(v^i) + \\beta\\left\\{q(\\theta)J^i + [1 - q(\\theta)]V^i\\right\\}",
+    "explanation": "Value of a type-i vacancy with an increasing marginal posting cost C^i'(v^i).",
+    "page": "1259",
+    "section": "Section 29.4.1: A steady state"
+  },
+  "91": {
+    "orig": "E^i = w^i + \\beta \\left[ ",
+    "tag": "29.4.3",
+    "latex": "E^i = w^i + \\beta\\left[sU + (1-s)E^i\\right]",
+    "explanation": "Value of a worker employed in a type-i job.",
+    "page": "1259",
+    "section": "Section 29.4.1: A steady state"
+  },
+  "92": {
+    "orig": "U = z + \\beta \\left[ \\the",
+    "tag": "29.4.4",
+    "latex": "U = z + \\beta\\left\\{\\theta q(\\theta)\\sum_j \\eta^j E^j + [1 - \\theta q(\\theta)]U\\right\\}",
+    "explanation": "Value of unemployment: matches with job types occur in proportion to their vacancy shares eta^j.",
+    "page": "1259",
+    "section": "Section 29.4.1: A steady state"
+  },
+  "93": {
+    "orig": "J^i = y^i - w^i + \\beta \\",
+    "hide": true
+  },
+  "94": {
+    "orig": "w^i = y - \\frac{r+s}{q(\\t",
+    "tag": "29.4.5",
+    "latex": "w^i = y^i - \\frac{r+s}{q(\\theta)}C^{i\\prime}(v^i)",
+    "explanation": "Zero-profit wage for job type i.",
+    "page": "1260",
+    "section": "Section 29.4.1: A steady state"
+  },
+  "95": {
+    "orig": "w^i = z + \\phi \\left[ y^i",
+    "tag": "29.4.6",
+    "latex": "w^i = z + \\phi\\left[y^i - z + \\theta\\sum_j \\eta^j C^{j\\prime}(v^j)\\right]",
+    "explanation": "Nash-bargained wage for job type i, the analogue of (29.3.13).",
+    "page": "1260",
+    "section": "Section 29.4.1: A steady state"
+  },
+  "96": {
+    "orig": "y^i - z = \\frac{r + s + \\",
+    "tag": "29.4.7",
+    "latex": "y^i - z = \\frac{r + s + \\phi\\theta q(\\theta)\\frac{\\sum_j \\eta^j C^{j\\prime}(v^j)}{C^{i\\prime}(v^i)}}{(1-\\phi)q(\\theta)}\\,C^{i\\prime}(v^i)",
+    "explanation": "Equilibrium conditions for the distribution of vacancies across job types and market tightness.",
+    "page": "1260",
+    "section": "Section 29.4.1: A steady state"
+  },
+  "97": {
+    "orig": "-\\beta^t C^i(v_t^i) + \\la",
+    "hide": true
+  },
+  "98": {
+    "orig": "-\\lambda_t^i + \\beta^{t+1",
+    "hide": true
+  },
+  "99": {
+    "orig": "\\lambda_t^i = \\frac{\\beta",
+    "hide": true
+  },
+  "100": {
+    "orig": "y^i - y^j = \\frac{\\beta (",
+    "hide": true
+  },
+  "101": {
+    "orig": "\\max_{\\{v_t^j,\\, n_{t+1}^",
+    "latex": "\\max_{\\{v_t^i,\\, n_{t+1}^i\\}_{t,i}} \\sum_{t=0}^{\\infty} \\beta^t \\left[ \\sum_j y^j n_t^j + z \\left(1 - \\sum_j n_t^j \\right) - \\sum_j C^j(v_t^j) \\right]",
+    "explanation": "Social planner's objective in the model with heterogeneous jobs: discounted output from filled jobs plus home production of the unemployed, net of vacancy costs.",
+    "tag": "29.4.10a",
+    "page": "1261",
+    "section": "Section 29.4.2: Welfare analysis"
+  },
+  "102": {
+    "orig": "\\text{subject to } n_{t+1",
+    "latex": "\\text{subject to } \\quad n_{t+1}^i = (1-s)\\, n_t^i + q\\!\\left(\\frac{\\sum_j v_t^j}{1 - \\sum_j n_t^j}\\right) v_t^i, \\quad \\forall i,\\ t \\geq 0",
+    "explanation": "Law of motion for employment of each job type: survivors from separations plus new matches, with matching rate depending on aggregate tightness.",
+    "tag": "29.4.10b",
+    "page": "1261",
+    "section": "Section 29.4.2: Welfare analysis"
+  },
+  "103": {
+    "orig": "\\sum_i \\lambda_t^i v_t^i ",
+    "tag": "29.4.15",
+    "latex": "\\sum_i \\lambda_t^i v_t^i = \\frac{\\beta^t\\sum_i v_t^i C^{i\\prime}(v_t^i)}{q(\\theta_t) + q'(\\theta_t)\\theta_t}",
+    "explanation": "Vacancy-weighted sum of the planner's first-order conditions for vacancies.",
+    "page": "1262",
+    "section": "Section 29.4.2: Welfare analysis"
+  },
+  "104": {
+    "orig": "\\sum_i v^i (y^i - z) = \\f",
+    "tag": "29.4.16",
+    "latex": "\\sum_i v^i(y^i - z) = \\frac{r + s + \\alpha\\theta q(\\theta)}{(1-\\alpha)q(\\theta)}\\sum_i v^i C^{i\\prime}(v^i)",
+    "explanation": "Efficient aggregate condition; with (29.4.14) it differs from the equilibrium (29.4.8)-(29.4.9) even when phi = alpha, so a single market cannot be efficient.",
+    "page": "1262",
+    "section": "Section 29.4.2: Welfare analysis"
+  },
+  "105": {
+    "orig": "U = z + \\beta \\left[ \\the",
+    "hide": true
+  },
+  "106": {
+    "orig": "w^i = \\phi_0 q^i + (1 - \\",
+    "hide": true
+  },
+  "107": {
+    "orig": "U = z + \\beta \\left[\\phi\\",
+    "latex": "U = z + \\beta \\left[\\theta^i q(\\theta^i) E^i + \\left\\{1 - \\theta^i q(\\theta^i)\\right\\} U\\right]",
+    "explanation": "Value of unemployment when each job type has its own labor market: the unemployed choose a market i, and in equilibrium every market yields the same value U.",
+    "tag": "29.4.17",
+    "page": "1263",
+    "section": "Section 29.4.3: The allocating role of wages I: separate markets"
+  },
+  "108": {
+    "orig": "w^i = \\phi\\, y^i + (1 - \\",
+    "explanation": "Bargained wage in market i: share φ of the job's output plus share 1 − φ of the annuity value of unemployment.",
+    "tag": "29.4.18",
+    "page": "1263",
+    "section": "Section 29.4.3: The allocating role of wages I: separate markets"
+  },
+  "109": {
+    "orig": "\\frac{r}{1+r} U = z + \\fr",
+    "tag": "29.4.19",
+    "latex": "\\frac{r}{1+r}U = z + \\frac{\\phi\\theta^i C^{i\\prime}(v^i)}{1-\\phi}",
+    "explanation": "Annuity value of unemployment in separate markets: the same in every market i, so worker search equalizes payoffs.",
+    "page": "1264",
+    "section": "Section 29.4.3: The allocating role of wages I: separate markets"
+  },
+  "110": {
+    "orig": "\\bar{w} = \\frac{r}{1+r} U",
+    "tag": "29.4.22",
+    "latex": "\\tilde w = \\frac{r}{1+r}U + \\frac{r+s}{\\tilde\\theta q(\\tilde\\theta)}\\left[\\frac{r}{1+r}U - z\\right]",
+    "explanation": "Wage announcements: the trade-off between the announced wage and tightness that keeps unemployed workers indifferent across submarkets.",
+    "page": "1265",
+    "section": "Section 29.4.4: The allocating role of wages II: wage announcements"
+  },
+  "111": {
+    "orig": "f(n) = \\gamma n, \\quad \\t",
+    "tag": "29.5.1",
+    "latex": "f(n) = \\gamma n, \\quad \\gamma > 0",
+    "explanation": "Constant-returns technology using labor only.",
+    "page": "1266",
+    "section": "Section 29.5: Employment lotteries"
+  },
+  "112": {
+    "orig": "\\max_{\\{c_1, c_2\\}} \\psi ",
+    "tag": "",
+    "page": "1267",
+    "section": "Section 29.5: Employment lotteries"
+  },
+  "113": {
+    "orig": "\\text{subject to} \\quad \\",
+    "tag": "",
+    "page": "1267",
+    "section": "Section 29.5: Employment lotteries"
+  },
+  "114": {
+    "orig": "V_c = \\frac{\\psi}{1-\\beta",
+    "latex": "V_c = \\frac{\\psi}{1-\\beta}\\left\\{(1-\\beta)x + \\beta\\theta x\\Pi[M\\Pi + (1-M)x]\\right\\}",
+    "explanation": "Reduced-form lifetime welfare of commodity traders in the Kiyotaki–Wright money model, where x is the probability of a double coincidence of wants, Π the probability money is accepted, and M the fraction of money holders.",
+    "hide": true
+  },
+  "115": {
+    "orig": "V_m = \\frac{\\psi}{1-\\beta",
+    "latex": "V_m = \\frac{\\psi}{1-\\beta}\\left\\{(1-\\beta)\\Pi + \\beta\\theta x\\Pi[M\\Pi + (1-M)x]\\right\\}",
+    "explanation": "Reduced-form lifetime welfare of money traders; it differs from commodity traders' welfare by ψ(Π − x), so holding money pays only if money is accepted at least as often as barter succeeds.",
+    "hide": true
+  },
+  "116": {
+    "orig": "V_m = V_c + \\psi(\\Pi - x)",
+    "hide": true
+  },
+  "117": {
+    "orig": "F(N) = \\begin{cases} N \\g",
+    "hide": true
+  },
+  "118": {
+    "orig": "g(0) = 0, \\quad g(1) = \\g",
+    "hide": true
+  },
+  "119": {
+    "orig": "f(n) = \\begin{cases} g(n)",
+    "explanation": "Production technology with an indivisibility: a firm produces only if it employs at least one unit of labor, which makes employment lotteries useful.",
+    "hide": true
+  },
+  "120": {
+    "orig": "\\beta(2\\pi - 1)\\theta_H >",
+    "explanation": "Exercise condition for a stationary equilibrium with labor movements between islands: the discounted gain from moving to a high-productivity state must exceed the low-productivity payoff.",
+    "hide": true
+  },
+  "121": {
+    "orig": "V(p) = \\max\\left\\{p - w +",
+    "tag": "29.7.1",
+    "latex": "V(p) = \\max\\left\\{p - w + \\beta\\left[\\xi V(p) + (1-\\xi)\\tilde V\\right],\\ -\\tau\\right\\}",
+    "explanation": "Value of a job with productivity p under a layoff tax tau: keep operating, or shut down and pay the tax. Productivity persists with probability xi.",
+    "page": "1274",
+    "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+  },
+  "122": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "hide": true
+  },
+  "123": {
+    "orig": "V(p) = \\max\\left\\{p - z +",
+    "hide": true
+  },
+  "124": {
+    "orig": "V(p) = \\max \\left\\{ p - z",
+    "latex": "V(p) = \\max \\left\\{ p - z + \\beta \\left[\\xi\\, V(p) + (1 - \\xi) \\int V(p')\\, dG(p')\\right],\\; -\\tau + \\beta^T V(p_0) \\right\\}",
+    "explanation": "Bellman equation of a worker who bears the layoff tax himself: keep working at productivity p (which persists with probability ξ), or pay τ and spend T periods moving to a new island where productivity starts at p0.",
+    "tag": "29.7.16",
+    "page": "1281",
+    "section": "Section 29.7.2: An island model with layoff taxes"
+  },
+  "125": {
+    "orig": "JD_t = (1 - u_t)s",
+    "tag": "",
+    "page": "1304",
+    "section": "Exercises",
+    "hide": true
+  },
+  "126": {
+    "orig": "JC_t = \\theta_t q(\\theta_",
+    "tag": "",
+    "page": "1304",
+    "section": "Exercises",
+    "hide": true
+  },
+  "127": {
+    "orig": "u_{t+1} - u_t = JD_t - JC",
+    "tag": "",
+    "page": "1304",
+    "section": "Exercises",
+    "hide": true
+  },
+  "128": {
+    "orig": "V(p_0) = p_0 - z + \\beta\\",
+    "tag": "29.7.17",
+    "latex": "V(p_0) = p_0 - z + \\beta\\left[\\xi V(p_0) + (1-\\xi)\\int V(p')\\,dG(p')\\right] \\implies \\beta(1-\\xi)\\tilde V = (1-\\beta\\xi)V(p_0) + z - p_0",
+    "explanation": "Island model with layoff taxes: the value of a new job with productivity p_0, solved for the expected value of a fresh draw.",
+    "page": "1282",
+    "section": "Section 29.7.2: An island model with layoff taxes"
+  },
+  "129": {
+    "orig": "\\Rightarrow\\quad \\beta(1-",
+    "hide": true
+  },
+  "130": {
+    "orig": "\\bar{p}(\\tau') - \\bar{p}(",
+    "tag": "",
+    "page": "1282",
+    "section": "Section 29.7.2: An island model with layoff taxes"
+  },
+  "131": {
+    "orig": "< -(1-\\beta\\xi)\\left[\\Del",
+    "tag": "",
+    "page": "1282",
+    "section": "Section 29.7.2: An island model with layoff taxes"
+  },
+  "add": [
+    {
+      "after": -1,
+      "tag": "29.2.1",
+      "latex": "f' > 0, \\qquad f'' < 0, \\qquad \\text{and} \\qquad \\lim_{n \\to 0} f'(n) = \\infty",
+      "explanation": "Assumptions on each island's production function: positive, diminishing marginal product and an Inada condition as employment goes to zero.",
+      "page": "1247",
+      "section": "Section 29.2: An island model"
+    },
+    {
+      "after": -1,
+      "tag": "",
+      "latex": "w(\\theta, x) = \\theta f'[n(\\theta, x)]",
+      "explanation": "Competitive labor demand on an island: the wage equals the marginal product of labor given the island's productivity theta and labor force.",
+      "page": "1248",
+      "section": "Section 29.2.1: A single market (island)"
+    },
+    {
+      "after": -1,
+      "tag": "29.2.2",
+      "latex": "v(\\theta,x) = \\max\\left\\{\\beta v_u,\\ w(\\theta,x) + \\beta E\\left[v(\\theta',x')\\,|\\,\\theta,x\\right]\\right\\}",
+      "explanation": "Bellman equation of a worker on an island with productivity theta and labor force x: leave and search (worth beta v_u) or stay and earn the competitive wage.",
+      "page": "1248",
+      "section": "Section 29.2.1: A single market (island)"
+    },
+    {
+      "after": -1,
+      "tag": "29.2.3",
+      "latex": "v(\\theta,x) = \\max\\left\\{\\beta v_u,\\ \\theta f'(x) + \\min\\left\\{\\beta v_u,\\ \\beta E\\left[v(\\theta',x)\\,|\\,\\theta\\right]\\right\\}\\right\\}",
+      "explanation": "Rewritten Bellman equation: next period's island value is capped by the value of moving, because workers flow in whenever staying is worth more than searching.",
+      "page": "1249",
+      "section": "Section 29.2.1: A single market (island)"
+    },
+    {
+      "after": -1,
+      "tag": "29.2.4",
+      "latex": "\\theta f'(x') + \\beta E\\left[v(\\theta',x')\\,|\\,\\theta\\right] = \\beta v_u",
+      "explanation": "Workers leave an island until those who stay get the same utility as the movers.",
+      "page": "1249",
+      "section": "Section 29.2.1: A single market (island)"
+    },
+    {
+      "after": -1,
+      "tag": "29.2.5",
+      "latex": "E\\left[v(\\theta',x')\\,|\\,\\theta\\right] = v_u",
+      "explanation": "When workers flow into an island, next period's labor force adjusts until the expected value of being there equals the value of searching.",
+      "page": "1249",
+      "section": "Section 29.2.1: A single market (island)"
+    },
+    {
+      "after": 12,
+      "tag": "",
+      "latex": "\\beta = (1 + r)^{-1}",
+      "page": "1252",
+      "section": "Section 29.3: A matching model"
+    },
+    {
+      "after": 12,
+      "tag": "",
+      "latex": "q(v/u) \\equiv M(u, v)/v",
+      "page": "1252",
+      "section": "Section 29.3: A matching model"
+    },
+    {
+      "after": 12,
+      "tag": "",
+      "latex": "\\theta \\equiv v/u",
+      "page": "1252",
+      "section": "Section 29.3: A matching model"
+    },
+    {
+      "after": 12,
+      "tag": "29.3.1",
+      "latex": "M(u,v) = Au^{\\alpha}v^{1-\\alpha}, \\qquad \\frac{\\partial M(u,v)}{\\partial u}\\frac{u}{M(u,v)} = -q'(\\theta)\\frac{\\theta}{q(\\theta)} = \\alpha",
+      "explanation": "Cobb-Douglas matching function: the elasticity of matches with respect to unemployment is the constant alpha, which equals minus the elasticity of the vacancy-filling rate q(theta).",
+      "page": "1253",
+      "section": "Section 29.3: A matching model"
+    },
+    {
+      "after": 12,
+      "tag": "29.3.2",
+      "latex": "u = \\frac{s}{s + \\theta q(\\theta)}",
+      "explanation": "Steady-state unemployment: inflows s(1 - u) equal outflows theta q(theta) u.",
+      "page": "1253",
+      "section": "Section 29.3.1: A steady state"
+    },
+    {
+      "after": 12,
+      "tag": "29.3.3",
+      "latex": "J = y - w + \\beta\\left[sV + (1-s)J\\right]",
+      "explanation": "Value of a filled job: output minus wage, and next period the job either survives or is destroyed and becomes a vacancy.",
+      "page": "1253",
+      "section": "Section 29.3.1: A steady state"
+    },
+    {
+      "after": 12,
+      "tag": "29.3.4",
+      "latex": "V = -c + \\beta\\left\\{q(\\theta)J + [1 - q(\\theta)]V\\right\\}",
+      "explanation": "Value of a vacancy: posting cost c now, and the vacancy is filled with probability q(theta).",
+      "page": "1253",
+      "section": "Section 29.3.1: A steady state"
+    },
+    {
+      "after": 85,
+      "tag": "29.3.17",
+      "latex": "-\\beta^t c + \\lambda_t\\left[q'(\\theta_t)\\theta_t + q(\\theta_t)\\right] = 0",
+      "explanation": "Planner's first-order condition for vacancies: cost c equals the shadow value of the extra matches, accounting for congestion.",
+      "page": "1256",
+      "section": "Section 29.3.2: Welfare analysis"
+    },
+    {
+      "after": 85,
+      "tag": "29.3.18",
+      "latex": "-\\lambda_t + \\beta^{t+1}(y - z) + \\lambda_{t+1}\\left[(1-s) + q'(\\theta_{t+1})\\theta_{t+1}^2\\right] = 0",
+      "explanation": "Planner's first-order condition for employment.",
+      "page": "1256",
+      "section": "Section 29.3.2: Welfare analysis"
+    },
+    {
+      "after": 85,
+      "tag": "29.3.19",
+      "latex": "y - z = \\frac{r + s + \\alpha\\theta q(\\theta)}{(1-\\alpha)q(\\theta)}\\,c",
+      "explanation": "Socially efficient tightness; it coincides with the equilibrium condition (29.3.14) when phi = alpha, the Hosios condition.",
+      "page": "1256",
+      "section": "Section 29.3.2: Welfare analysis"
+    },
+    {
+      "after": 85,
+      "tag": "29.3.20",
+      "latex": "y - z = \\frac{(r+s)\\frac{\\alpha}{\\phi} + \\phi\\theta q(\\theta)}{(1-\\phi)q(\\theta)}\\,c",
+      "explanation": "Tangency condition for the bargaining share that maximizes an unemployed worker's value; together with (29.3.14) it gives phi = alpha.",
+      "page": "1257",
+      "section": "Section 29.3.2: Welfare analysis"
+    },
+    {
+      "after": 85,
+      "tag": "29.3.21",
+      "latex": "c = q(\\theta)\\beta\\sum_{t=0}^{\\infty}\\beta^t(1-s)^t\\epsilon \\implies \\epsilon = \\frac{r+s}{q(\\theta)}\\,c",
+      "explanation": "An intermediary financing vacancy costs c breaks even with a per-period payment epsilon from successful matches.",
+      "page": "1258",
+      "section": "Section 29.3.3: Size of the match surplus"
+    },
+    {
+      "after": 96,
+      "tag": "29.4.8",
+      "latex": "y^i - y^j = \\frac{r+s}{(1-\\phi)q(\\theta)}\\left[C^{i\\prime}(v^i) - C^{j\\prime}(v^j)\\right]",
+      "explanation": "In equilibrium, productivity differences across job types are matched by differences in marginal vacancy costs, scaled by 1/(1 - phi).",
+      "page": "1260",
+      "section": "Section 29.4.1: A steady state"
+    },
+    {
+      "after": 96,
+      "tag": "29.4.9",
+      "latex": "\\sum_i v^i(y^i - z) = \\frac{r + s + \\phi\\theta q(\\theta)}{(1-\\phi)q(\\theta)}\\sum_i v^i C^{i\\prime}(v^i)",
+      "explanation": "Vacancy-weighted aggregate version of the equilibrium condition.",
+      "page": "1260",
+      "section": "Section 29.4.1: A steady state"
+    },
+    {
+      "after": 102,
+      "tag": "29.4.10c",
+      "latex": "\\text{given } \\{n_0^i\\}_i",
+      "explanation": "Initial employment in each job type is given.",
+      "page": "1261",
+      "section": "Section 29.4.2: Welfare analysis"
+    },
+    {
+      "after": 102,
+      "tag": "29.4.11",
+      "latex": "-\\beta^t C^{i\\prime}(v_t^i) + \\lambda_t^i q(\\theta_t) + \\frac{q'(\\theta_t)}{1 - \\sum_j n_t^j} \\sum_j \\lambda_t^j v_t^j = 0",
+      "explanation": "Planner's first-order condition for vacancies of type i: the marginal posting cost equals the shadow value of the new matches it creates, net of the congestion it imposes on other vacancies through lower q(θ).",
+      "page": "1261",
+      "section": "Section 29.4.2: Welfare analysis"
+    },
+    {
+      "after": 102,
+      "tag": "29.4.12",
+      "latex": "-\\lambda_t^i + \\beta^{t+1}(y^i - z) + \\lambda_{t+1}^i (1 - s) + \\frac{q'(\\theta_{t+1})\\,\\theta_{t+1}}{1 - \\sum_j n_{t+1}^j} \\sum_j \\lambda_{t+1}^j v_{t+1}^j = 0",
+      "explanation": "Planner's first-order condition for employment in job type i: a filled job's shadow value equals discounted net output plus its continuation value, including its effect on future market tightness.",
+      "page": "1261",
+      "section": "Section 29.4.2: Welfare analysis"
+    },
+    {
+      "after": 102,
+      "tag": "29.4.13",
+      "latex": "\\lambda_t^i - \\lambda_t^j = \\frac{\\beta^t\\left[C^{i\\prime}(v_t^i) - C^{j\\prime}(v_t^j)\\right]}{q(\\theta_t)}",
+      "explanation": "Differences in shadow values of job types are proportional to differences in their marginal vacancy-posting costs.",
+      "page": "1261",
+      "section": "Section 29.4.2: Welfare analysis"
+    },
+    {
+      "after": 102,
+      "tag": "29.4.14",
+      "latex": "y^i - y^j = \\frac{r+s}{q(\\theta)}\\left[C^{i\\prime}(v^i) - C^{j\\prime}(v^j)\\right]",
+      "explanation": "Efficient allocation across job types: output differences equal annuitized differences in marginal vacancy costs. Comparing with the equilibrium condition (29.4.8) shows the decentralized vacancy mix is efficient only if φ = 0; otherwise vacancies are too evenly spread across job types.",
+      "page": "1261",
+      "section": "Section 29.4.2: Welfare analysis"
+    },
+    {
+      "after": 109,
+      "tag": "29.4.20",
+      "latex": "y^i - z = \\frac{r + s + \\phi\\theta^i q(\\theta^i)}{(1-\\phi)q(\\theta^i)}\\,C^{i\\prime}(v^i)",
+      "explanation": "Equilibrium condition for separate market i.",
+      "page": "1264",
+      "section": "Section 29.4.3: The allocating role of wages I: separate markets"
+    },
+    {
+      "after": 109,
+      "tag": "29.4.21",
+      "latex": "y^i - z = \\frac{r + s + \\alpha\\theta^i q(\\theta^i)}{(1-\\alpha)q(\\theta^i)}\\,C^{i\\prime}(v^i)",
+      "explanation": "Efficient condition for market i; with separate markets the Hosios condition phi = alpha restores efficiency.",
+      "page": "1264",
+      "section": "Section 29.4.3: The allocating role of wages I: separate markets"
+    },
+    {
+      "after": 110,
+      "tag": "29.4.23",
+      "latex": "y^i - z = \\frac{r + s + \\alpha\\tilde\\theta q(\\tilde\\theta)}{(1-\\alpha)q(\\tilde\\theta)}\\,\\frac{\\theta^i}{\\tilde\\theta}\\,C^{i\\prime}(v^i)",
+      "explanation": "Firms' optimal wage announcements reproduce the efficient condition: competitive wage posting internalizes the matching externality.",
+      "page": "1265",
+      "section": "Section 29.4.4: The allocating role of wages II: wage announcements"
+    },
+    {
+      "after": 113,
+      "tag": "29.5.2",
+      "latex": "\\max_{c,\\psi}\\ u(c) - \\psi A, \\quad \\text{subject to } c \\le \\psi\\gamma,\\ c \\ge 0,\\ \\psi\\in[0,1]",
+      "explanation": "With employment lotteries and full insurance, the planner chooses common consumption and the fraction psi of people who work, making aggregate labor supply linear in disutility.",
+      "page": "1267",
+      "section": "Section 29.5: Employment lotteries"
+    },
+    {
+      "after": 113,
+      "tag": "29.6.1",
+      "latex": "f(n) = \\begin{cases} g(n) & \\text{if } n \\geq 1, \\\\ 0 & \\text{otherwise,} \\end{cases}",
+      "explanation": "Production technology with an indivisibility: a firm produces only if it employs at least one unit of labor, which makes employment lotteries useful.",
+      "page": "1270",
+      "section": "Section 29.6.1: An aggregate production function"
+    },
+    {
+      "after": 113,
+      "tag": "29.6.2",
+      "latex": "F(N) = \\begin{cases} N \\gamma & \\text{if } N < Z, \\\\ Z\\, g\\!\\left(\\frac{N}{Z}\\right) & \\text{if } N \\geq Z. \\end{cases}",
+      "explanation": "Aggregate production function implied by firms that need at least one worker: linear when the economy is below capacity Z, concave once all Z firms operate.",
+      "page": "1270",
+      "section": "Section 29.6.1: An aggregate production function"
+    },
+    {
+      "after": 113,
+      "tag": "",
+      "latex": "g(0) = 0, \\quad g(1) = \\gamma, \\quad g' > 0, \\quad g'' < 0 \\implies g'(1) < \\gamma",
+      "page": "1270",
+      "section": "Section 29.6.1: An aggregate production function"
+    },
+    {
+      "after": 113,
+      "tag": "29.6.3",
+      "latex": "\\frac{A}{u'(0)} < \\gamma, \\qquad g'\\!\\left(\\frac{1}{Z}\\right) < \\frac{A}{u'\\left[Z g\\left(\\frac{1}{Z}\\right)\\right]}",
+      "explanation": "Parameter restrictions ensuring that in equilibrium employment exceeds the economy's firm capacity, so capacity utilization varies.",
+      "page": "1271",
+      "section": "Section 29.6.2: Time-varying capacity utilization"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.2",
+      "latex": "V(p_0) = p_0 - w + \\beta\\left[\\xi V(p_0) + (1-\\xi)\\tilde V\\right] = 0 \\implies w = p_0 + \\beta(1-\\xi)\\tilde V",
+      "explanation": "Free entry: a new job with initial productivity p_0 has zero value, which pins down the wage.",
+      "page": "1274",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.3",
+      "latex": "V(p) = \\frac{p - w + \\beta(1-\\xi)\\tilde V}{1-\\beta\\xi} = \\frac{p - p_0}{1-\\beta\\xi}",
+      "explanation": "Value of an operating job above the reservation productivity, obtained by successive substitution.",
+      "page": "1275",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.4",
+      "latex": "\\tilde V = \\int_{-\\infty}^{\\bar p} -\\tau\\,dG(p) + \\int_{\\bar p}^{\\infty} V(p)\\,dG(p) = -\\tau G(\\bar p) + \\int_{\\bar p}^{\\infty}\\frac{p - p_0}{1-\\beta\\xi}\\,dG(p)",
+      "explanation": "Expected value of a job after a new productivity draw: pay the layoff tax below p-bar, operate above it.",
+      "page": "1275",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.5",
+      "latex": "\\bar p = p_0 - (1-\\beta\\xi)\\tau \\equiv \\bar p(\\tau)",
+      "explanation": "Reservation productivity falls with the layoff tax: firms keep less productive jobs to avoid paying tau.",
+      "page": "1275",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.6",
+      "latex": "\\mu\\sum_{i=0}^{\\infty}\\xi^i = \\frac{\\mu}{1-\\xi}",
+      "explanation": "Steady-state mass of jobs still at initial productivity p_0 when mu new jobs are created each period.",
+      "page": "1275",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.7",
+      "latex": "\\sum_{i=0}^{\\infty}\\xi^i\\mu(1-\\xi)\\left[1-G(\\bar p)\\right]\\sum_{j=0}^{\\infty}\\left\\{\\xi + (1-\\xi)\\left[1-G(\\bar p)\\right]\\right\\}^j = \\frac{\\mu}{1-\\xi}\\,\\frac{1-G(\\bar p)}{G(\\bar p)}",
+      "explanation": "Steady-state mass of operating jobs that have drawn a new productivity.",
+      "page": "1275",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.8",
+      "latex": "\\mu = N G(\\bar p)(1-\\xi)",
+      "explanation": "Job creation equals job destruction in steady state, where N is total employment.",
+      "page": "1276",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.9",
+      "latex": "\\Pi + T = \\frac{\\mu}{1-\\xi}(p_0 - w) + \\frac{\\mu}{1-\\xi}\\frac{1-G(\\bar p)}{G(\\bar p)}\\int_{\\bar p}^{\\infty}\\frac{p-w}{1-G(\\bar p)}\\,dG(p) = N\\left[G(\\bar p)(p_0 - w) + \\int_{\\bar p}^{\\infty}(p - w)\\,dG(p)\\right]",
+      "explanation": "Aggregate profits gross of layoff taxes, which are rebated lump sum.",
+      "page": "1276",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.10",
+      "latex": "\\max_{c,\\psi}\\ u(c) - \\psi A, \\quad \\text{subject to } c \\le \\psi w + \\Pi + T,\\ c \\ge 0,\\ \\psi\\in[0,1]",
+      "explanation": "The representative agent's static problem with employment lotteries, taking profits and transfers as given.",
+      "page": "1276",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.11",
+      "latex": "c^{*} = Nw + \\Pi + T = N\\left[G(\\bar p)p_0 + \\int_{\\bar p}^{\\infty} p\\,dG(p)\\right]",
+      "explanation": "Equilibrium consumption equals average output per job times employment.",
+      "page": "1276",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.12",
+      "latex": "\\psi^{*} = \\frac{1}{A} - \\frac{T + \\Pi}{w}",
+      "explanation": "Optimal work probability with log utility, equal to equilibrium employment N.",
+      "page": "1277",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.13",
+      "latex": "\\tilde V = -\\tau\\bar p + \\left[\\frac{1+\\bar p}{2} - 1\\right]\\frac{1-\\bar p}{1-\\beta\\xi}",
+      "explanation": "Expected job value with uniformly distributed productivity draws.",
+      "page": "1278",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.14",
+      "latex": "\\Pi + T = N\\left[\\bar p + (1-\\bar p)\\frac{1+\\bar p}{2} - w\\right]",
+      "explanation": "Profits plus transfers per job in the uniform example.",
+      "page": "1278",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 121,
+      "tag": "29.7.15",
+      "latex": "w = 1 - \\beta(1-\\xi)\\tau\\left[1 - \\frac{(1-\\beta\\xi)\\tau}{2}\\right] \\equiv w(\\tau)",
+      "explanation": "The equilibrium wage falls with the layoff tax; in general equilibrium employment falls when the tax is introduced.",
+      "page": "1278",
+      "section": "Section 29.7.1: A model of employment lotteries with layoff taxes"
+    },
+    {
+      "after": 128,
+      "tag": "29.7.18",
+      "latex": "\\bar p = p_0 - (1-\\beta\\xi)\\left[\\tau + (1-\\beta^T)V(p_0)\\right]",
+      "explanation": "Reservation productivity in the island model, where a laid-off worker must wait T periods before working again.",
+      "page": "1282",
+      "section": "Section 29.7.2: An island model with layoff taxes"
+    },
+    {
+      "after": 128,
+      "tag": "29.7.19",
+      "latex": "V(p;\\tau') > V(p;\\tau) - \\sum_{i=0}^{\\infty}\\beta^{iT}\\Delta\\tau",
+      "explanation": "A higher layoff tax lowers job values by less than the present value of tax payments, since layoffs occur at most every T periods.",
+      "page": "1282",
+      "section": "Section 29.7.2: An island model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.20",
+      "latex": "v(\\theta,x) = \\max\\left\\{\\beta v_u - \\tau,\\ \\theta f'(x) + \\min\\left\\{\\beta v_u,\\ \\beta E\\left[v(\\theta',x)\\,|\\,\\theta\\right]\\right\\}\\right\\}",
+      "explanation": "Island-model Bellman equation (29.2.3) when workers who leave must pay a layoff tax tau.",
+      "page": "1283",
+      "section": "Section 29.7.2: An island model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.21",
+      "latex": "\\theta f'(n) + \\beta E\\left[v(\\theta',n)\\,|\\,\\theta\\right] = \\beta v_u - \\tau",
+      "explanation": "Outflow condition with a layoff tax: workers stay on a bad island until staying is worth the value of moving net of the tax.",
+      "page": "1283",
+      "section": "Section 29.7.2: An island model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.22",
+      "latex": "S_i(p) + U_i = \\max\\left\\{p + \\beta\\left[\\xi S_i(p) + (1-\\xi)\\int S_i(p')\\,dG(p') + U_i\\right],\\ U_i - \\tau\\right\\}",
+      "explanation": "Matching model with layoff taxes: match surplus plus the outside value, for bargaining specification i.",
+      "page": "1284",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.23",
+      "latex": "\\left[E_a(p) - U_a\\right]^{\\phi}J_a(p)^{1-\\phi}",
+      "explanation": "Nash product a: the layoff tax is not part of the firm's threat point.",
+      "page": "1284",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.24",
+      "latex": "\\left[E_b(p) - U_b\\right]^{\\phi}\\left[J_b(p) + \\tau\\right]^{1-\\phi}",
+      "explanation": "Nash product b: the firm's threat point includes paying the layoff tax, which applies once a match is formed.",
+      "page": "1284",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.25",
+      "latex": "E_a(p) - U_a = \\phi S_a(p), \\qquad J_a(p) = (1-\\phi)S_a(p)",
+      "explanation": "Surplus sharing under Nash product a.",
+      "page": "1284",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.26",
+      "latex": "E_b(p) - U_b = \\phi\\left[S_b(p) + \\tau\\right], \\qquad J_b(p) = (1-\\phi)S_b(p) - \\phi\\tau",
+      "explanation": "Surplus sharing under Nash product b: the worker gains a share of the tax the firm would pay to separate.",
+      "page": "1284",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.27",
+      "latex": "U_a = z + \\beta\\left[\\theta q(\\theta)\\phi S_a(p_0) + U_a\\right]",
+      "explanation": "Value of unemployment under specification a.",
+      "page": "1284",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.28",
+      "latex": "U_b = z + \\beta\\left\\{\\theta q(\\theta)\\phi\\left[S_b(p_0) + \\tau\\right] + U_b\\right\\}",
+      "explanation": "Value of unemployment under specification b.",
+      "page": "1284",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.29",
+      "latex": "(1-\\phi)S_a(p_0) = \\frac{c}{\\beta q(\\theta)}",
+      "explanation": "Zero-profit condition for vacancies under specification a.",
+      "page": "1285",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.30",
+      "latex": "(1-\\phi)S_b(p_0) - \\phi\\tau = \\frac{c}{\\beta q(\\theta)}",
+      "explanation": "Zero-profit condition for vacancies under specification b.",
+      "page": "1285",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.31",
+      "latex": "J_a(p) = p - w_a(p) + \\beta\\left[\\xi J_a(p) + (1-\\xi)\\int J_a(p')\\,dG(p')\\right]",
+      "explanation": "Firm's value of a match under specification a.",
+      "page": "1286",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.32",
+      "latex": "w_a(p) = p - (1-\\phi)S_a(p) + \\beta\\left[\\xi(1-\\phi)S_a(p) + (1-\\xi)\\int(1-\\phi)S_a(p')\\,dG(p')\\right]",
+      "explanation": "Implied wage under specification a.",
+      "page": "1286",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.7.33",
+      "latex": "J_1(p) = (1-\\phi)S_a(p), \\qquad J_+(p) = (1-\\phi)S_a(p) - \\phi\\tau",
+      "explanation": "Two-tier wages: an initial wage before the layoff tax binds and a continuation wage after, giving the same allocation under both bargaining setups.",
+      "page": "1286",
+      "section": "Section 29.7.3: A matching model with layoff taxes"
+    },
+    {
+      "after": 131,
+      "tag": "29.8.1",
+      "latex": "V_c^n = \\frac{\\theta x^2(U - \\epsilon)}{1-\\beta}",
+      "explanation": "Barter benchmark: a commodity trader's value when exchange requires a double coincidence of wants, with probability x squared.",
+      "page": "1289",
+      "section": "Section 29.8: Kiyotaki-Wright search model of money"
+    },
+    {
+      "after": 131,
+      "tag": "29.8.2",
+      "latex": "V_c = \\theta(1-M)x^2\\left(U - \\epsilon + \\beta V_c\\right) + \\theta M x\\max_{\\pi}\\left[\\pi\\beta V_m + (1-\\pi)\\beta V_c\\right] + \\left[1 - \\theta(1-M)x^2 - \\theta M x\\right]\\beta V_c",
+      "explanation": "Value of holding a commodity when a fraction M of agents hold money: barter with other commodity holders or decide whether to accept money.",
+      "page": "1290",
+      "section": "Section 29.8.1: Monetary equilibria"
+    },
+    {
+      "after": 131,
+      "tag": "29.8.3",
+      "latex": "V_m = \\theta(1-M)x\\Pi\\left(U - \\epsilon + \\beta V_c\\right) + \\left[1 - \\theta(1-M)x\\Pi\\right]\\beta V_m",
+      "explanation": "Value of holding money: it buys a good from a commodity holder who accepts money with probability Pi.",
+      "page": "1290",
+      "section": "Section 29.8.1: Monetary equilibria"
+    },
+    {
+      "after": 131,
+      "tag": "29.8.4",
+      "latex": "V_c = \\frac{\\psi}{1-\\beta}\\left\\{(1-\\beta)x + \\beta\\theta x\\Pi[M\\Pi + (1-M)x]\\right\\}",
+      "explanation": "Reduced-form lifetime welfare of commodity traders in the Kiyotaki–Wright money model, where x is the probability of a double coincidence of wants, Π the probability money is accepted, and M the fraction of money holders.",
+      "page": "1292",
+      "section": "Section 29.8.2: Welfare"
+    },
+    {
+      "after": 131,
+      "tag": "29.8.5",
+      "latex": "V_m = \\frac{\\psi}{1-\\beta}\\left\\{(1-\\beta)\\Pi + \\beta\\theta x\\Pi[M\\Pi + (1-M)x]\\right\\}",
+      "explanation": "Reduced-form lifetime welfare of money traders; it differs from commodity traders' welfare by ψ(Π − x), so holding money pays only if money is accepted at least as often as barter succeeds.",
+      "page": "1292",
+      "section": "Section 29.8.2: Welfare"
+    },
+    {
+      "after": 131,
+      "tag": "",
+      "latex": "V_m = V_c + \\psi(\\Pi - x)",
+      "page": "1292",
+      "section": "Section 29.8.2: Welfare"
+    },
+    {
+      "after": 131,
+      "tag": "29.8.6",
+      "latex": "W = \\bar M V_m^{p} + (1-\\bar M)V_c^{p} = \\frac{\\theta(1-\\bar M)x(U-\\epsilon)}{1-\\beta}\\left[\\bar M + (1-\\bar M)x\\right]",
+      "explanation": "Average welfare in the pure monetary equilibrium as a function of the money supply M-bar.",
+      "page": "1293",
+      "section": "Section 29.8.2: Welfare"
+    },
+    {
+      "after": 131,
+      "tag": "29.8.7",
+      "latex": "\\frac{\\partial W}{\\partial \\bar M} = \\frac{\\theta x(U-\\epsilon)}{1-\\beta}\\left\\{1 - 2\\left[\\bar M + (1-\\bar M)x\\right]\\right\\}",
+      "explanation": "First derivative of welfare with respect to the quantity of money.",
+      "page": "1293",
+      "section": "Section 29.8.2: Welfare"
+    },
+    {
+      "after": 131,
+      "tag": "29.8.8",
+      "latex": "\\frac{\\partial^2 W}{\\partial \\bar M^2} = -\\frac{2\\theta x(U-\\epsilon)}{1-\\beta}(1-x) < 0",
+      "explanation": "Welfare is concave in the money supply, so there is an interior optimal quantity M* = (1 - 2x)/(2 - 2x) when x < 1/2.",
+      "page": "1293",
+      "section": "Section 29.8.2: Welfare"
+    },
+    {
+      "after": 131,
+      "tag": "1",
+      "latex": "\\beta(2\\pi - 1)\\theta_H > \\theta_L",
+      "explanation": "Exercise condition for a stationary equilibrium with labor movements between islands: the discounted gain from moving to a high-productivity state must exceed the low-productivity payoff.",
+      "page": "1296",
+      "section": "Exercises"
+    },
+    {
+      "after": 131,
+      "tag": "2",
+      "latex": "\\left[\\theta_L + \\beta(1-\\pi)\\theta_H\\right] f'(2\\hat x - x_2) = \\beta\\pi\\theta_H f'(x_2)",
+      "explanation": "Exercise 29.1: implicit condition for the equilibrium labor force x_2 on high-productivity islands; it coincides with the planner's first-order condition.",
+      "page": "1297",
+      "section": "Exercises"
+    },
+    {
+      "after": 131,
+      "tag": "",
+      "latex": "JD_t = (1 - u_t)s",
+      "page": "1304",
+      "section": "Exercises"
+    },
+    {
+      "after": 131,
+      "tag": "",
+      "latex": "JC_t = \\theta_t q(\\theta_t) u_t",
+      "page": "1304",
+      "section": "Exercises"
+    },
+    {
+      "after": 131,
+      "tag": "",
+      "latex": "u_{t+1} - u_t = JD_t - JC_t",
+      "page": "1304",
+      "section": "Exercises"
+    }
+  ]
+}

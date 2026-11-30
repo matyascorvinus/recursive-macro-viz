@@ -1,0 +1,763 @@
+{
+ "0": {
+  "orig": "\\sum_{j=1}^{n} P_{ij} = 1",
+  "explanation": "Each row of a stochastic matrix sums to one: from any state i, the chain must move to some state next period. It is the defining property of the transition matrix P."
+ },
+ "5": {
+  "orig": "\\pi_{t+1}' = \\pi_t' P",
+  "explanation": "Law of motion for the unconditional distribution: next period's probability vector is today's vector postmultiplied by the transition matrix P."
+ },
+ "7": {
+  "orig": "\\pi' = \\pi' P",
+  "explanation": "Stationarity condition: a distribution π is stationary when one step of the chain leaves it unchanged."
+ },
+ "8": {
+  "orig": "(I - P')\\pi = 0",
+  "explanation": "Rewrites stationarity as a homogeneous linear system, so a stationary distribution is an eigenvector of P transpose associated with a unit eigenvalue."
+ },
+ "12": {
+  "orig": "x_{t+1} = P' x_t + v_{t+1",
+  "explanation": "Represents a Markov chain with unit-vector states as a first-order vector autoregression: the next state equals P transpose times today's state plus a martingale difference error."
+ },
+ "13": {
+  "orig": "y_{t+1} = \\overline{y}' P",
+  "explanation": "A function of the Markov state inherits a linear forecasting structure, so the conditional expectation of next period's value is linear in today's state vector."
+ },
+ "15": {
+  "orig": "(P - I)\\overline{y} = 0",
+  "explanation": "Invariant functions: a random variable whose values ȳ form an eigenvector of P with unit eigenvalue has a conditional expectation equal to its current value forever."
+ },
+ "17": {
+  "orig": "\\frac{1}{T} \\sum_{t=1}^{T",
+  "explanation": "Law of large numbers for a stationary ergodic Markov chain: time averages of a function of the state converge to its unconditional mean."
+ },
+ "19": {
+  "orig": "L = \\text{Prob}(x_{T_0}, ",
+  "explanation": "Likelihood of an observed sample path: the product of the initial probability and the successive one-step transition probabilities. It is the basis for estimating P by maximum likelihood."
+ },
+ "21": {
+  "orig": "x_{t+1} = Ax_t + Cw_{t+1}",
+  "explanation": "First-order linear stochastic difference equation that drives most models in the book: the state vector evolves by a matrix A plus shocks loaded through C."
+ },
+ "23": {
+  "orig": "x_{t+1} = Ax_t + Cw_{t+1}",
+  "explanation": "State transition equation of the linear state-space system: tomorrow's state is a linear function of today's state plus Gaussian or martingale difference shocks."
+ },
+ "24": {
+  "orig": "y_t = Gx_t",
+  "explanation": "Observation equation of the state-space system: observable variables are linear combinations of the state vector."
+ },
+ "25": {
+  "orig": "\\begin{bmatrix} x_{1,t+1}",
+  "latex": "\\begin{bmatrix} z_{t+1} \\\\ z_t \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} \\rho_1 & \\rho_2 & \\alpha \\\\ 1 & 0 & 0 \\\\ 0 & 0 & 1 \\end{bmatrix} \\begin{bmatrix} z_t \\\\ z_{t-1} \\\\ 1 \\end{bmatrix} + \\begin{bmatrix} 1 \\\\ 0 \\\\ 0 \\end{bmatrix} w_{t+1}"
+ },
+ "28": {
+  "orig": "\\begin{bmatrix} x_{t+1} \\",
+  "latex": "\\begin{bmatrix} z_{t+1} \\\\ w_{t+1} \\end{bmatrix} = \\begin{bmatrix} \\rho & \\gamma \\\\ 0 & 0 \\end{bmatrix} \\begin{bmatrix} z_t \\\\ w_t \\end{bmatrix} + \\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix} w_{t+1}"
+ },
+ "29": {
+  "orig": "x_{t+1} = \\sum_{j=1}^{p} ",
+  "explanation": "Vector autoregression of order p, written with lag coefficient matrices A_j. Stacking the lags turns it into the first-order system."
+ },
+ "30": {
+  "orig": "\\begin{bmatrix} x_{t+1} \\",
+  "latex": "\\begin{bmatrix} z_{t+1} \\\\ z_t \\\\ z_{t-1} \\\\ z_{t-2} \\end{bmatrix} = \\begin{bmatrix} A_1 & A_2 & A_3 & A_4 \\\\ I & 0 & 0 & 0 \\\\ 0 & I & 0 & 0 \\\\ 0 & 0 & I & 0 \\end{bmatrix} \\begin{bmatrix} z_t \\\\ z_{t-1} \\\\ z_{t-2} \\\\ z_{t-3} \\end{bmatrix} + \\begin{bmatrix} C_y \\\\ 0 \\\\ 0 \\\\ 0 \\end{bmatrix} w_{t+1}",
+  "explanation": "Companion form that stacks a fourth-order vector autoregression into a first-order system, showing that any finite VAR fits the x_{t+1} = Ax_t + Cw_{t+1} framework."
+ },
+ "31": {
+  "orig": "\\begin{bmatrix} x_{1,t+1}",
+  "latex": "\\begin{bmatrix} x_{1,t+1} \\\\ x_{2,t+1} \\end{bmatrix} = \\begin{bmatrix} 1 & 0 \\\\ 0 & \\tilde{A} \\end{bmatrix} \\begin{bmatrix} x_{1,t} \\\\ x_{2t} \\end{bmatrix} + \\begin{bmatrix} 0 \\\\ \\tilde{C} \\end{bmatrix} w_{t+1}",
+  "explanation": "Partitioned system with a constant: the last state component is identically one, which lets the first-order system carry nonzero means."
+ },
+ "32": {
+  "orig": "\\mu_{t+1} = A\\mu_t",
+  "explanation": "Mean of the state vector evolves deterministically by the same matrix A that governs the state, because shocks have zero mean."
+ },
+ "33": {
+  "orig": "(I - A)\\mu = 0",
+  "explanation": "Stationary mean condition: the mean is an eigenvector of A with unit eigenvalue, which the constant term in the state supplies."
+ },
+ "34": {
+  "orig": "x_{t+1} - \\mu_{t+1} = A\\l",
+  "explanation": "Deviations of the state from its mean follow the same linear law with shocks, the starting point for computing the covariance matrix recursion."
+ },
+ "35": {
+  "orig": "E\\left(x_{t+1} - \\mu_{t+1",
+  "latex": "E\\left(x_{t+1} - \\mu_{t+1}\\right)\\left(x_{t+1} - \\mu_{t+1}\\right)' = AE\\left(x_t - \\mu_t\\right)\\left(x_t - \\mu_t\\right)' A' + CC'"
+ },
+ "37": {
+  "orig": "\\Sigma_{\\infty} = A\\Sigma",
+  "explanation": "Discrete Lyapunov equation: the stationary covariance matrix of the state is a fixed point of the covariance recursion. It can be solved by iteration or doubling."
+ },
+ "39": {
+  "orig": "\\Sigma_{x,t,j} \\equiv E\\l",
+  "explanation": "Autocovariance of the state at lag j equals A to the power j times the contemporaneous covariance, so the dynamics of A shape the whole autocovariance function."
+ },
+ "40": {
+  "orig": "E\\left(y_{t+j} - \\mu_{y,t",
+  "explanation": "Autocovariances of the observed vector y follow from those of the state by pre- and post-multiplying by G."
+ },
+ "41": {
+  "orig": "(I - AL)x_{t+1} = Cw_{t+1",
+  "explanation": "The state equation written with the lag operator, the form used to invert the system into a moving average."
+ },
+ "42": {
+  "orig": "x_t = A^t x_0 + \\sum_{j=0",
+  "explanation": "Solution of the state equation by forward iteration: the current state equals the propagated initial condition plus a weighted sum of past shocks."
+ },
+ "43": {
+  "orig": "y_t = GA^t x_0 + G \\sum_{",
+  "explanation": "Moving-average representation of the observables; the coefficients GA^jC are the impulse response functions of y to the shocks."
+ },
+ "44": {
+  "orig": "E_t x_{t+j} = A^j x_t",
+  "explanation": "Optimal j-step-ahead forecast of the state is A^j times the current state, since future shocks are unpredictable."
+ },
+ "45": {
+  "orig": "E_t \\sum_{j=0}^{\\infty} \\",
+  "explanation": "Expected discounted sum of future observables: a geometric sum of forecasts collapses to G times the inverse of (I − βA) applied to the current state."
+ },
+ "46": {
+  "orig": "a_t = x_t' \\nu x_t + \\sig",
+  "explanation": "Guess that a discounted expected sum of quadratic forms in the state is itself a quadratic form plus a constant, the setup for evaluating quadratic objectives."
+ },
+ "47": {
+  "orig": "a_t = x_t' Y x_t + \\beta ",
+  "latex": "\\begin{aligned} \\alpha_t &= x_t' Y x_t + \\beta E_t \\left(x_{t+1}' \\nu x_{t+1} + \\sigma\\right) \\\\ &= x_t' Y x_t + \\beta E_t \\left[\\left(Ax_t + Cw_{t+1}\\right)' \\nu \\left(Ax_t + Cw_{t+1}\\right) + \\sigma\\right] \\\\ &= x_t' \\left(Y + \\beta A' \\nu A\\right) x_t + \\beta \\,\\mathrm{trace}\\left(\\nu CC'\\right) + \\beta \\sigma \\end{aligned}"
+ },
+ "48": {
+  "orig": "\\nu = Y + \\beta A' \\nu A",
+  "explanation": "Matrix equation the quadratic-form coefficient ν must satisfy, found by matching terms after substituting the guess into its recursion. It is another discrete Lyapunov equation."
+ },
+ "49": {
+  "orig": "\\sigma = \\beta \\sigma + \\",
+  "explanation": "Equation for the constant σ: it absorbs the effect of shock variance on the expected discounted sum, through the trace of ν CC'."
+ },
+ "50": {
+  "orig": "a_t = E_t \\sum_{j=0}^{\\in",
+  "explanation": "Defines α_t as an expected discounted sum of cross products of two linear functions of the state, a quantity evaluated with the same quadratic-form formulas."
+ },
+ "51": {
+  "orig": "x_{t+1} = Ax_t + Bu_t + C",
+  "explanation": "Controlled version of the state equation, with a control vector u entering through B. It is the law of motion for linear-quadratic dynamic programming."
+ },
+ "52": {
+  "orig": "u_t = -F_0 x_t",
+  "explanation": "A fixed linear feedback rule for the control, whose value will be evaluated before being improved."
+ },
+ "55": {
+  "orig": "v(x_0) = -x_0' P_0 x_0 - ",
+  "explanation": "Value of following the fixed rule F_0 from date zero: a negative quadratic form in the initial state minus a constant from the shocks."
+ },
+ "56": {
+  "orig": "P_0 = R + F_0' Q F_0 + \\b",
+  "explanation": "Lyapunov equation for P_0, the quadratic value matrix of the fixed rule F_0, obtained by plugging the closed-loop system into the evaluation formulas."
+ },
+ "57": {
+  "orig": "v(x_1) = -x_1' P_0 x_1 - ",
+  "explanation": "Continuation value of following F_0 from date one onward, used to set up a one-period improvement problem."
+ },
+ "58": {
+  "orig": "\\max -\\left[x_0' R x_0 + ",
+  "latex": "\\max_{u_0} -\\left\\{x_0' R x_0 + u_0' Q u_0 + \\beta E \\left(Ax_0 + Bu_0 + Cw_1\\right)' P_0 \\left(Ax_0 + Bu_0 + Cw_1\\right) + \\beta\\sigma\\right\\}",
+  "explanation": "One-period policy-improvement problem: choose today's control optimally, knowing that rule F_0 will be followed from tomorrow on."
+ },
+ "59": {
+  "orig": "u_0 = -F_1 x_0",
+  "explanation": "The improved control from the one-period problem is again linear in the state, with a new feedback matrix F_1."
+ },
+ "60": {
+  "orig": "F_1 = \\beta (Q + \\beta B'",
+  "explanation": "Formula for the improved feedback matrix F_1 in terms of the value matrix P_0 of the old rule."
+ },
+ "61": {
+  "orig": "P_j = R + F_j' Q F_j + \\b",
+  "explanation": "Policy iteration for the linear-quadratic problem: alternately evaluate the current rule and improve it. Chapter 4 shows the iterations converge to the optimal rule."
+ },
+ "62": {
+  "orig": "P_{j+1} = R + F_j' Q F_j ",
+  "explanation": "Evaluation step of the policy-improvement algorithm: update the value matrix given the current feedback rule."
+ },
+ "63": {
+  "orig": "F_j = \\beta (Q + \\beta B'",
+  "explanation": "Improvement step: compute the next feedback matrix from the latest value matrix."
+ },
+ "64": {
+  "orig": "E(Y - \\beta X) X' = 0",
+  "explanation": "Orthogonality condition from least squares: the regression residual is uncorrelated with every regressor."
+ },
+ "65": {
+  "orig": "\\beta = (EYX') \\left[E(XX",
+  "explanation": "Population least-squares coefficient: the cross moment of Y and X times the inverse of the second moment of X."
+ },
+ "66": {
+  "orig": "Y = \\beta X + \\epsilon",
+  "explanation": "Regression representation of Y as a linear projection on X plus a residual that is orthogonal to X by construction."
+ },
+ "67": {
+  "orig": "Y = \\beta X + \\epsilon",
+  "explanation": "Multiple regression with a vector of left-hand variables; each row is a separate least-squares projection on the same regressors."
+ },
+ "68": {
+  "orig": "\\hat{\\beta} = E(YX')[E(XX",
+  "explanation": "Population coefficient matrix for multivariate regression, the vector analogue of the scalar normal equations."
+ },
+ "69": {
+  "orig": "x_{t+1} = Ax_t + Cw_{t+1}",
+  "explanation": "Hidden-state transition equation of the Kalman filtering problem."
+ },
+ "70": {
+  "orig": "y_t = Gx_t + v_t",
+  "explanation": "Measurement equation: signals equal a linear function of the hidden state plus Gaussian measurement error with covariance R."
+ },
+ "71": {
+  "orig": "x_0 \\sim \\mathcal{N}(\\hat",
+  "explanation": "Prior for the initial hidden state: Gaussian with mean x̂_0 and covariance Σ_0. Normality keeps every later posterior Gaussian."
+ },
+ "72": {
+  "orig": "y_t \\sim \\mathcal{N}(G\\ha",
+  "explanation": "Predictive distribution of the signal implied by the prior on the state and the measurement equation."
+ },
+ "73": {
+  "orig": "y_t \\sim \\mathcal{N}(G\\ha",
+  "explanation": "Marginal distribution of the date-t signal given past signals, a building block of the Gaussian likelihood."
+ },
+ "74": {
+  "orig": "x_a - \\hat{x}_0 = L_0(y_0",
+  "explanation": "Regression of the state's forecast error on the signal surprise: the coefficient L_0 extracts the information that is new in y_0."
+ },
+ "75": {
+  "orig": "L_0 = \\Sigma_0 G'(G\\Sigma",
+  "explanation": "Projection coefficient L_0: the covariance of state and signal divided by the variance of the signal."
+ },
+ "76": {
+  "orig": "x_1 = A\\hat{x}_0 + A(x_a ",
+  "explanation": "Decomposes next period's state into a forecastable part, the propagated estimation error, and the new shock."
+ },
+ "77": {
+  "orig": "x_1 - \\hat{x}_1 = A(x_a -",
+  "explanation": "Forecast error for the state one period ahead, expressed in the prior estimation error, the state shock, and the signal surprise weighted by the Kalman gain K_0."
+ },
+ "78": {
+  "orig": "\\Sigma_1 = (A - K_0 G)\\Si",
+  "explanation": "Updated one-step-ahead covariance of the state estimate, computed from the forecast error formula."
+ },
+ "79": {
+  "orig": "\\hat{x}_1 = A\\hat{x}_0 + ",
+  "explanation": "Updating the state estimate: the new forecast is the old one propagated by A plus the Kalman gain times the innovation a_0."
+ },
+ "80": {
+  "orig": "\\Sigma_1 = CC' + K_0 R K_",
+  "explanation": "Covariance update of the Kalman filter at the first step: shock variance, measurement noise filtered through the gain, and propagated prior uncertainty."
+ },
+ "81": {
+  "orig": "a_t = y_t - G\\hat{x}_t",
+  "explanation": "Innovation: the part of the current signal not predicted by the current state estimate."
+ },
+ "82": {
+  "orig": "K_t = A\\Sigma_t G'(G\\Sigm",
+  "explanation": "Kalman gain at date t, the weight placed on the innovation when revising the state estimate."
+ },
+ "83": {
+  "orig": "\\hat{x}_{t+1} = A\\hat{x}_",
+  "explanation": "Recursive update of the state estimate, the central equation of the Kalman filter."
+ },
+ "84": {
+  "orig": "\\Sigma_{t+1} = CC' + K_t ",
+  "explanation": "Recursion for the conditional covariance of the state estimate, which can be computed in advance of seeing any data."
+ },
+ "85": {
+  "orig": "\\Sigma_{t+1} = A\\Sigma_t ",
+  "explanation": "Matrix Riccati difference equation obtained by substituting the gain into the covariance update. Its fixed point gives the stationary Kalman filter."
+ },
+ "86": {
+  "orig": "\\hat{x}_{t+1} = A\\hat{x}_",
+  "explanation": "Innovations representation: the state estimate evolves with the innovation as its shock."
+ },
+ "87": {
+  "orig": "y_t = G\\hat{x}_t + a_t",
+  "explanation": "Observation equation of the innovations representation; the signal equals the predicted signal plus the innovation, which makes the likelihood easy to compute."
+ },
+ "88": {
+  "orig": "\\hat{x}_{t+1} = \\bar{A}\\h",
+  "explanation": "Time-invariant innovations representation, using the stationary Kalman gain K."
+ },
+ "89": {
+  "orig": "y_t = G\\hat{x}_t + a_t",
+  "explanation": "Observation equation of the time-invariant innovations representation."
+ },
+ "90": {
+  "orig": "\\hat{x}_{t+1} = \\sum_{j=0",
+  "explanation": "Solves the time-invariant filter backward: the state estimate is a distributed lag of past signals with weights (A − KG)^j K."
+ },
+ "91": {
+  "orig": "y_t = G \\sum_{j=0}^{\\inft",
+  "explanation": "Vector autoregression for y implied by the innovations representation, with coefficients built from the stationary Kalman filter."
+ },
+ "92": {
+  "orig": "E\\left[a_t y_{t-j-1}'\\rig",
+  "explanation": "Innovations are orthogonal to all past signals, which identifies the preceding equation as a genuine vector autoregression."
+ },
+ "93": {
+  "orig": "y_{t+1}^e = K \\sum_{j=0}^",
+  "explanation": "Muth's adaptive expectations: the forecast of next period's y is a geometrically declining weighted average of past observations."
+ },
+ "94": {
+  "orig": "y_{t+1}^e = (1 - K) y_t^e",
+  "explanation": "Recursive form of adaptive expectations: the new forecast is a weighted average of the old forecast and the newest observation."
+ },
+ "95": {
+  "orig": "x_{t+1} = x_t + w_{t+1}",
+  "explanation": "Muth's model: the hidden permanent component follows a random walk."
+ },
+ "96": {
+  "orig": "y_t = x_t + v_t",
+  "explanation": "The observed variable equals the random-walk component plus transitory noise."
+ },
+ "97": {
+  "orig": "K_t = \\frac{\\Sigma_t}{\\Si",
+  "explanation": "Kalman gain for Muth's random walk plus noise model: the ratio of state uncertainty to total signal uncertainty."
+ },
+ "98": {
+  "orig": "\\Sigma_{t+1} = \\Sigma_t +",
+  "explanation": "Covariance recursion for Muth's problem, the scalar Riccati equation."
+ },
+ "99": {
+  "orig": "\\Sigma_{t+1} = \\frac{\\Sig",
+  "explanation": "Rearranged scalar Riccati equation whose fixed point gives the stationary gain, justifying adaptive expectations as optimal forecasting."
+ },
+ "100": {
+  "orig": "\\hat{x}_{t+1} = (1 - K)\\h",
+  "explanation": "With a stationary gain, the optimal Kalman forecast coincides with Muth's adaptive expectations scheme."
+ },
+ "102": {
+  "orig": "y_{t+1} - y_t = a_{t+1} +",
+  "explanation": "Univariate representation of Muth's process: first differences of y are a first-order moving average of innovations."
+ },
+ "103": {
+  "orig": "m_t = (1 - K_t) m_{t-1} +",
+  "explanation": "Jovanovic's learning about match quality: the posterior mean is a weighted average of the prior mean and the latest output observation."
+ },
+ "104": {
+  "orig": "K_t = \\frac{\\Sigma_0}{\\Si",
+  "explanation": "Time-varying gain in Jovanovic's problem, which shrinks as the precision of beliefs about match quality rises."
+ },
+ "105": {
+  "orig": "\\Sigma_{t+1} = \\frac{\\Sig",
+  "explanation": "Posterior variance of match quality after an observation; with a constant state there are no new shocks, so uncertainty only falls."
+ },
+ "106": {
+  "orig": "\\frac{1}{\\Sigma_{t+1}} = ",
+  "explanation": "Precisions add: the inverse posterior variance equals the inverse prior variance plus the precision of the signal, so beliefs harden steadily over time."
+ },
+ "111": {
+  "orig": "S_x(\\omega) \\equiv \\sum_{",
+  "explanation": "Spectral density: the Fourier transform of the autocovariance function. It decomposes the variance of a covariance stationary process by frequency."
+ },
+ "112": {
+  "orig": "S_x(\\omega) = \\left[I - A",
+  "latex": "S_x(\\omega) = \\left[I - Ae^{-i\\omega}\\right]^{-1} CC' \\left[I - A'e^{+i\\omega}\\right]^{-1}, \\quad \\forall \\omega \\in [-\\pi, \\pi]",
+  "explanation": "Closed-form spectral density of the stationary state-space system, computed from A and CC'."
+ },
+ "116": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Expected discounted utility of the consumer in the linear-quadratic permanent income model."
+ },
+ "117": {
+  "orig": "c_t + b_t = R^{-1} b_{t+1",
+  "explanation": "Budget constraint of the permanent income model: consumption plus debt due equals income plus the proceeds of new one-period borrowing at gross rate R."
+ },
+ "118": {
+  "orig": "z_{t+1} = A_{22} z_t + C_",
+  "explanation": "Exogenous state process z that drives the consumer's endowment."
+ },
+ "119": {
+  "orig": "y_t = U_y z_t",
+  "explanation": "Endowment is a linear function of the exogenous state."
+ },
+ "120": {
+  "orig": "E_t \\sum_{j=0}^{\\infty} \\",
+  "explanation": "Condition ruling out Ponzi schemes: the expected discounted sum of squared debt must be finite."
+ },
+ "121": {
+  "orig": "E_t u'(c_{t+1}) = u'(c_t)",
+  "explanation": "Euler equation with βR = 1: expected marginal utility tomorrow equals marginal utility today."
+ },
+ "122": {
+  "orig": "E_t c_{t+1} = c_t",
+  "explanation": "With quadratic utility, marginal utility is linear, so consumption itself is a martingale."
+ },
+ "123": {
+  "orig": "b_t = \\sum_{j=0}^{\\infty}",
+  "explanation": "Intertemporal budget constraint: current debt equals the present value of future income minus consumption."
+ },
+ "124": {
+  "orig": "b_t = \\sum_{j=0}^{\\infty}",
+  "explanation": "Taking expectations of the budget constraint and using the martingale property of consumption ties current debt to expected future income and current consumption."
+ },
+ "125": {
+  "orig": "c_t = (1 - \\beta) \\left[\\",
+  "explanation": "Permanent income rule: consume the annuity value of expected human wealth minus debt."
+ },
+ "126": {
+  "orig": "c_t = \\frac{r}{1+r} \\left",
+  "explanation": "Same consumption rule written with the net interest rate r, since 1 − β equals r/(1 + r)."
+ },
+ "127": {
+  "orig": "\\begin{aligned} z_{t+1} &",
+  "latex": "\\begin{aligned} z_{t+1} &= A_{22} z_t + C_2 w_{t+1} \\\\ b_{t+1} &= b_t + U_y \\left[(I - \\beta A_{22})^{-1} (A_{22} - I)\\right] z_t \\\\ y_t &= U_y z_t \\\\ c_t &= (1 - \\beta) \\left[U_y (I - \\beta A_{22})^{-1} z_t - b_t\\right] \\end{aligned}"
+ },
+ "128": {
+  "orig": "b_{t+1} = b_t + (\\beta^{-",
+  "explanation": "Law of motion of debt implied by the consumption rule: debt rises when current income falls short of permanent income."
+ },
+ "129": {
+  "orig": "c_{t+1} = (1 - \\beta) \\su",
+  "latex": "c_{t+1} = (1 - \\beta) \\sum_{j=0}^{\\infty} E_{t+1} \\beta^j y_{t+j+1} - (1 - \\beta) \\left[\\beta^{-1}(c_t + b_t - y_t)\\right]"
+ },
+ "130": {
+  "orig": "c_{t+1} - c_t = (1 - \\bet",
+  "explanation": "Consumption changes only when expectations of the present value of income are revised, scaled by 1 − β."
+ },
+ "131": {
+  "orig": "y_{t+1} = d(L)\\, w_{t+1}",
+  "explanation": "Moving-average representation of the endowment in terms of white-noise shocks."
+ },
+ "132": {
+  "orig": "y_{t+1} - E_t y_{t+j} = d",
+  "explanation": "Forecast error for future income expressed through moving-average coefficients and the shocks that have not yet been seen."
+ },
+ "133": {
+  "orig": "E_{t+1} y_{t+j} - E_t y_{",
+  "explanation": "Revision in the forecast of income j periods ahead when a new shock arrives equals d_{j−1} times that shock."
+ },
+ "134": {
+  "orig": "c_{t+1} - c_t = (1 - \\bet",
+  "explanation": "Consumption responds to an income innovation by (1 − β) times the present value of its moving-average coefficients, d(β)."
+ },
+ "135": {
+  "orig": "c_{t+1} = c_t + (1 - \\bet",
+  "explanation": "Consumption equals last period's consumption plus the annuitized revision in expected future income."
+ },
+ "136": {
+  "orig": "b_t = \\sum_{j=0}^{\\infty}",
+  "explanation": "Debt equals expected discounted income minus the capitalized value of consumption, closing the optimal decision rule."
+ },
+ "142": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "The consumer's objective repeated in the discussion of impulse responses, which show that consumption moves once and permanently after a shock.",
+  "hide": true
+ },
+ "143": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "The consumer's objective repeated in the debt dynamics subsection.",
+  "hide": true
+ },
+ "144": {
+  "orig": "b_{t+1} - b_t = U_y (I - ",
+  "explanation": "Change in debt is a linear function of the exogenous state, so debt tracks predictable movements in income.",
+  "page": "117",
+  "section": "Section 2.12.2: Debt dynamics"
+ },
+ "145": {
+  "orig": "c_t + b_t = R^{-1} b_{t+1",
+  "explanation": "Budget constraint restated for the two classic examples of the permanent income model.",
+  "hide": true
+ },
+ "146": {
+  "orig": "z_{t+1} = A_{22} z_t + C_",
+  "explanation": "Exogenous state law of motion restated for the classic examples.",
+  "hide": true
+ },
+ "147": {
+  "orig": "y_t = U_y z_t",
+  "explanation": "Endowment as a linear function of the state, restated.",
+  "hide": true
+ },
+ "148": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Ex ante version of the no-Ponzi condition used in the examples.",
+  "hide": true
+ },
+ "149": {
+  "orig": "b_t = \\sum_{j=0}^{\\infty}",
+  "explanation": "Present-value budget constraint restated for the classic examples.",
+  "hide": true
+ },
+ "150": {
+  "orig": "b_t = \\sum_{j=0}^{\\infty}",
+  "explanation": "Debt in terms of expected income and current consumption, used in the classic examples.",
+  "hide": true
+ },
+ "151": {
+  "orig": "c_t = (1-\\beta) \\left[ \\s",
+  "explanation": "Permanent income consumption rule restated for the examples.",
+  "hide": true
+ },
+ "152": {
+  "orig": "b_{t+1} = b_t + (\\beta^{-",
+  "explanation": "Debt law of motion restated before deriving the invariant subspace.",
+  "hide": true
+ },
+ "153": {
+  "orig": "c_{t+1} = (1-\\beta) \\sum_",
+  "explanation": "Consumption change as the annuitized revision in expected income, restated in the invariant-subspace discussion.",
+  "hide": true
+ },
+ "155": {
+  "orig": "y_{t+j} = d(L) w_{t+j}",
+  "explanation": "Moving-average representation of income, restated.",
+  "hide": true
+ },
+ "156": {
+  "orig": "E_{t+1} y_{t+j} - E_t y_{",
+  "explanation": "Forecast revision formula for future income, restated.",
+  "hide": true
+ },
+ "158": {
+  "orig": "c_{t+1} = c_t + (1-\\beta)",
+  "explanation": "Consumption follows a random walk whose innovation is (1 − β) times the present value of the endowment's response to the shock.",
+  "page": "116",
+  "section": "Section 2.12.1: Another representation"
+ },
+ "159": {
+  "orig": "z_{t+1} = A_{22} z_t + C_",
+  "explanation": "Exogenous state equation completing the state-space form of the optimal consumption and debt rules.",
+  "page": "116",
+  "section": "Section 2.12.1: Another representation"
+ },
+ "160": {
+  "orig": "\\begin{bmatrix} z_{1t+1} ",
+  "latex": "\\begin{bmatrix} z_{1t+1} \\\\ z_{2t+1} \\end{bmatrix} = \\begin{bmatrix} 1 & 0 \\\\ 0 & 0 \\end{bmatrix} \\begin{bmatrix} z_{1t} \\\\ z_{2t} \\end{bmatrix} + \\begin{bmatrix} \\sigma_1 & 0 \\\\ 0 & \\sigma_2 \\end{bmatrix} \\begin{bmatrix} w_{1t+1} \\\\ w_{2t+1} \\end{bmatrix}",
+  "page": "118",
+  "section": "Section 2.12.3: Two classic examples"
+ },
+ "161": {
+  "orig": "c_{t+1} - c_t = \\sigma_1 ",
+  "explanation": "Example with permanent and transitory income shocks: consumption fully absorbs permanent shocks but only the annuity value, 1 − β, of transitory shocks.",
+  "page": "118",
+  "section": "Section 2.12.3: Two classic examples"
+ },
+ "162": {
+  "orig": "c_{t+1} - c_t = [1 - \\bet",
+  "explanation": "When income is observed but not its components, consumption responds to the univariate innovation by 1 − β(1 − K), where K is the Kalman gain.",
+  "page": "119",
+  "section": "Section 2.12.4: Spreading consumption cross section"
+ },
+ "163": {
+  "orig": "y_{t+1} - y_t = a_{t+1} -",
+  "explanation": "Univariate innovations representation of income in the hidden-components example: a moving average in first differences.",
+  "page": "119",
+  "section": "Section 2.12.4: Spreading consumption cross section"
+ },
+ "164": {
+  "orig": "b_{t+1} - b_t = (K-1) a_t",
+  "explanation": "Debt rises with past innovations at rate K − 1, so the consumer saves the part of a shock regarded as transitory.",
+  "page": "119",
+  "section": "Section 2.12.4: Spreading consumption cross section"
+ },
+ "165": {
+  "orig": "\\begin{bmatrix} \\beta & 0",
+  "latex": "\\begin{bmatrix} \\beta & 0 & 0 \\\\ 0 & I & 0 \\\\ 0 & 0 & 1 \\end{bmatrix} \\begin{bmatrix} b_{t+1} \\\\ z_{t+1} \\\\ c_{t+1} \\end{bmatrix} = \\begin{bmatrix} 1 & -U_y & 1 \\\\ 0 & A_{22} & 0 \\\\ 0 & 0 & 1 \\end{bmatrix} \\begin{bmatrix} b_t \\\\ z_t \\\\ c_t \\end{bmatrix} + \\begin{bmatrix} 0 \\\\ C_2 \\\\ C_1 \\end{bmatrix} w_{t+1}",
+  "tag": "2.12.26",
+  "page": "120",
+  "section": "Section 2.12.5: Invariant subspace approach",
+  "explanation": "Stacks debt, the exogenous state z and consumption into one first-order system for the LQ permanent income model. The invariant-subspace method solves it by keeping the initial (b, z, c) on the system's stable subspace, which rules out explosive debt."
+ },
+ "167": {
+  "orig": "(1 - \\lambda L) y_t = u_t",
+  "explanation": "First-order difference equation in lag-operator form, the starting point of the appendix on solving linear difference equations.",
+  "page": "121",
+  "section": "Appendix 2.A.1: A first-order difference equation"
+ },
+ "168": {
+  "orig": "y_t = (1 - \\lambda L)^{-1",
+  "explanation": "General solution of the difference equation: the backward-looking particular solution plus a homogeneous term kλ^t.",
+  "page": "121",
+  "section": "Appendix 2.A.1: A first-order difference equation"
+ },
+ "169": {
+  "orig": "(1 - \\lambda L)\\, y_t = u",
+  "explanation": "First-order difference equation, restated as holding for all t.",
+  "hide": true
+ },
+ "170": {
+  "orig": "y_t = (1 - \\lambda L)^{-1",
+  "explanation": "General backward solution restated: the arbitrary constant k indexes the homogeneous solutions.",
+  "hide": true
+ },
+ "172": {
+  "orig": "y_{t+1} = \\lambda^{-1} y_",
+  "explanation": "The difference equation solved for y_{t+1}, preparing a forward solution when |λ| exceeds one.",
+  "page": "122",
+  "section": "Appendix 2.A.1: A first-order difference equation"
+ },
+ "173": {
+  "orig": "(1 - \\lambda^{-1} L^{-1})",
+  "explanation": "Forward-looking lag-operator form, the version to invert in the forward direction.",
+  "page": "122",
+  "section": "Appendix 2.A.1: A first-order difference equation"
+ },
+ "174": {
+  "orig": "y_t = -\\lambda^{-1} \\left",
+  "explanation": "Forward solution: y depends on future u, which is the stable solution when |λ| > 1, plus a homogeneous term.",
+  "page": "122",
+  "section": "Appendix 2.A.1: A first-order difference equation"
+ },
+ "175": {
+  "orig": "(1 - \\lambda_1 L)(1 - \\la",
+  "explanation": "Second-order difference equation factored into two first-order lag polynomials.",
+  "page": "122",
+  "section": "Appendix 2.A.2: A second-order difference equation"
+ },
+ "176": {
+  "orig": "y_{t+1} = \\lambda_1 y_t -",
+  "explanation": "Solution of the second-order equation: solve the stable root backward and the unstable root forward.",
+  "page": "122",
+  "section": "Appendix 2.A.2: A second-order difference equation"
+ },
+ "177": {
+  "orig": "y_{t+1} = \\lambda^{-1} y_",
+  "explanation": "Forward-looking rearrangement of the first-order difference equation, restated.",
+  "hide": true
+ },
+ "178": {
+  "orig": "(1 - \\lambda^{-1} L^{-1})",
+  "explanation": "Forward lag-operator form, restated.",
+  "hide": true
+ },
+ "179": {
+  "orig": "y_t = -\\lambda^{-1} \\left",
+  "explanation": "Forward solution with homogeneous term, restated.",
+  "hide": true
+ },
+ "180": {
+  "orig": "(1 - \\lambda_1 L)(1 - \\la",
+  "explanation": "Factored second-order difference equation, restated.",
+  "hide": true
+ },
+ "182": {
+  "orig": "p_t = \\sum_{j=0}^{\\infty}",
+  "explanation": "Guess for the equilibrium price level in the Cagan-type exercise: a distributed lag of money supplies plus a term f_t."
+ },
+ "183": {
+  "orig": "x_{t+1} = A x_t + C_t w_{",
+  "explanation": "State-space law of motion for the exercise on asset pricing in a linear-Markov economy."
+ },
+ "184": {
+  "orig": "p_{t+1} = P' x_{t+1}",
+  "explanation": "Price is a linear function of the state in the asset pricing exercise."
+ },
+ "185": {
+  "orig": "m_{t+1} = \\frac{M' x_{t+1",
+  "explanation": "Stochastic discount factor for the exercise: a ratio of linear functions of the state."
+ },
+ "186": {
+  "orig": "P = \\left( \\begin{bmatrix",
+  "latex": "P = \\begin{bmatrix} 1 & 0 & 0 \\\\ .2 & .5 & .3 \\\\ 0 & 0 & 1 \\end{bmatrix}"
+ },
+ "190": {
+  "orig": "y_{t+1} = \\alpha + \\sum_{",
+  "explanation": "Exercise autoregression with a constant α and k lags."
+ },
+ "191": {
+  "orig": "\\beta_{t+1} = \\sum_{j=1}^",
+  "explanation": "Exercise: a k-th order autoregression for β_t with shocks loaded by C."
+ },
+ "192": {
+  "orig": "A = \\begin{bmatrix} \\rho_",
+  "latex": "A = \\begin{bmatrix} \\rho_1 & \\rho_2 & \\delta_1 & \\delta_2 & \\alpha_c \\\\ 1 & 0 & 0 & 0 & 0 \\\\ \\gamma_1 & \\gamma_2 & \\phi_1 & \\phi_2 & 0 \\\\ 0 & 0 & 1 & 0 & 0 \\\\ 0 & 0 & 0 & 0 & 1 \\end{bmatrix}"
+ },
+ "194": {
+  "orig": "m_t - p_t = -\\alpha(p_{t+",
+  "explanation": "Cagan's money demand: real balances fall when expected inflation rises, with semi-elasticity α."
+ },
+ "195": {
+  "orig": "x_{t+1} = A x_t + C_t w_{",
+  "explanation": "State equation for the exercise on pricing with a linear-Markov state."
+ },
+ "196": {
+  "orig": "p_{t+1} = P x_t",
+  "explanation": "Price determined by a linear function of the current state in the exercise."
+ },
+ "197": {
+  "orig": "m_{t+1} = \\frac{M_{t+1}}{",
+  "explanation": "Money growth ratio defined from the money supply in the exercise."
+ },
+ "203": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "explanation": "Preferences of consumer i in the two-consumer exercise: expected discounted utility of consumption."
+ },
+ "212": {
+  "orig": "m_{t+1}^1 = \\begin{cases}",
+  "latex": "m_{t+1}^1 = \\begin{cases} \\beta + .25 \\dfrac{\\beta(1-\\beta)}{\\left(\\gamma - c_t^1\\right)}, & \\text{if } s_{t+1} = 0; \\\\[4pt] \\beta - .25 \\dfrac{\\beta(1-\\beta)}{\\left(\\gamma - c_t^1\\right)}, & \\text{if } s_{t+1} = 1 \\end{cases}"
+ },
+ "213": {
+  "orig": "m_{t+1}^2 = \\begin{cases}",
+  "latex": "m_{t+1}^2 = \\begin{cases} \\beta - .25 \\dfrac{\\beta(1-\\beta)}{\\left(\\gamma - c_t^2\\right)}, & \\text{if } s_{t+1} = 0; \\\\[4pt] \\beta + .25 \\dfrac{\\beta(1-\\beta)}{\\left(\\gamma - c_t^2\\right)}, & \\text{if } s_{t+1} = 1 \\end{cases}"
+ },
+ "214": {
+  "orig": "y_t = \\epsilon_t - 2\\epsi",
+  "explanation": "Moving-average process with a noninvertible root, the starting point of the exercise on fundamental representations."
+ },
+ "215": {
+  "orig": "y_t = a_t - .5a_{t-1}",
+  "explanation": "Invertible moving-average representation with the same autocovariances, whose shock a_t is the fundamental innovation."
+ },
+ "216": {
+  "orig": "y_t = \\sum_{j=1}^{\\infty}",
+  "explanation": "Autoregressive representation the exercise asks to derive from the invertible moving average."
+ },
+ "217": {
+  "orig": "\\mu_t = Rx_t + K' \\mu_{t+",
+  "explanation": "Linear forward-looking equation for μ_t in the exercise on solving expectational difference equations."
+ },
+ "218": {
+  "orig": "\\mu_t = R \\sum_{j=0}^{\\in",
+  "explanation": "Forward solution expressing μ_t as a discounted sum of future terms."
+ },
+ "219": {
+  "orig": "P = R + A'PA",
+  "explanation": "Verifying the guess μ = Px leads to this Lyapunov equation for P."
+ },
+ "222": {
+  "orig": "V(x) = r(x, -Fx) + \\beta ",
+  "explanation": "Bellman equation for the value of following a fixed linear rule u = −Fx."
+ },
+ "223": {
+  "orig": "U(x) = \\max_u \\left\\{r(x,",
+  "explanation": "Bellman equation for the exercise with a different discount factor δ in the one-period improvement step."
+ },
+ "224": {
+  "orig": "U(x) = r(x, -Gx) + \\delta",
+  "explanation": "Value of the improved rule u = −Gx in the exercise comparing policy-improvement steps."
+ },
+ "140": {
+  "orig": "(1 - .8L^4)y_t = w_t",
+  "hide": true
+ },
+ "141": {
+  "orig": "(1 - .98L)y_t = (1 - .7L)",
+  "hide": true
+ },
+ "154": {
+  "orig": "h_{t+1} = h_t + U_y \\left",
+  "page": "120",
+  "section": "Section 2.12.5: Invariant subspace approach"
+ },
+ "157": {
+  "orig": "E_0 \\sum_{j=0}^{\\infty} \\",
+  "page": "116",
+  "section": "Section 2.12.1: Another representation"
+ },
+ "166": {
+  "orig": "\\tilde{A} = V \\Lambda V^{",
+  "page": "120",
+  "section": "Section 2.12.5: Invariant subspace approach"
+ },
+ "181": {
+  "orig": "-\\frac{\\lambda_2^{-1}}{1 ",
+  "page": "122",
+  "section": "Appendix 2.A.2: A second-order difference equation"
+ }
+}

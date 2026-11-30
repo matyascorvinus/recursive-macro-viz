@@ -112,7 +112,7 @@ const yTicksV = computed(() =>
 
 // ── Section 2: Inside vs Outside Money & Banking Fragility ─────────────────
 // Outside money M (fiat, government-created)
-// Inside money: bank deposits D, backed by loans L + reserves R_r
+// Inside money: bank deposits D, backed by loans L + reserves ℛ (script R, to avoid clashing with the return R)
 // Balance sheet: D = L + R_r
 // Money multiplier: M2 = M + D = M·(1 + 1/rr) where rr = reserve ratio = R_r/D
 
@@ -237,7 +237,7 @@ watch([reserveRr, rrShock, withdrawFrac], () => reset2())
 const eqTurnpike   = 'Q = \\frac{1}{1+\\pi},\\quad \\text{use currency iff } \\pi < \\xi'
 const eqVelocity   = 'V = \\frac{PY}{M} = \\frac{1}{\\sigma_{\\text{currency}}(\\pi,\\xi)}'
 const eqMult       = 'M_2 = M \\cdot \\frac{1}{rr},\\quad P = \\frac{M_2 \\cdot V}{Y}'
-const eqRealBills  = 'D_t \\leq L_t + R_t,\\quad rr = R_t/D_t \\;\\text{(fragility when } rr\\to 0\\text{)}'
+const eqRealBills  = 'D_t \\leq L_t + \\mathcal{R}_t,\\quad rr = \\mathcal{R}_t/D_t \\;\\text{(fragility when } rr\\to 0\\text{)}'
 // Additional catalog equations — Ch28
 // Pareto social welfare (28.3.1)
 const eqPareto = '\\theta \\sum_{t=0}^{\\infty} \\beta^t u(c_t^o) + (1-\\theta) \\sum_{t=0}^{\\infty} \\beta^t u(c_t^e)'
@@ -320,8 +320,22 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
             </span>
           </div>
 
-          <EquationCard label="Money return &amp; threshold" :latex="eqTurnpike" />
-          <EquationCard label="Velocity" :latex="eqVelocity" />
+          <EquationCard
+            label="Money return &amp; threshold"
+            :latex="eqTurnpike"
+            description="Currency's gross real return falls with inflation; agents who can use credit abandon currency once inflation exceeds the cost of credit."
+            purpose="Sets up the currency-versus-credit choice behind the chart: holding money costs the inflation tax, using credit costs the monitoring cost ξ."
+            intuition="On Townsend's turnpike, agents paired at a trading post never meet again, so IOUs cannot be enforced and currency is the only way to trade across dates. Its gross real return Q = p(t)/p(t+1) = 1/(1+π) falls as inflation rises. In this stylized extension, agents for whom local credit is feasible pay ξ to use it, so they switch as soon as π > ξ, while spatially separated traders must keep holding currency at any π. Raising ξ moves the dashed threshold right and widens the all-currency region."
+            notation="Q — gross real return on currency; \pi — inflation rate; \xi — per-unit cost of monitoring and enforcing credit"
+          />
+          <EquationCard
+            label="Velocity"
+            :latex="eqVelocity"
+            description="Velocity is the inverse of the share of transactions settled with currency."
+            purpose="Translates the currency-versus-credit split into the income velocity of money plotted against inflation."
+            intuition="If every transaction used currency, real balances would equal real income and V = 1. When inflation pushes credit-eligible agents out of currency, the same income is supported by fewer real balances, so V jumps up at π = ξ. Higher relative income of credit users (the income-ratio slider) makes the jump larger, because a bigger share of spending leaves currency. This is why velocity is not a structural constant: it depends on policy through π."
+            notation="V — income velocity of money; P — price level; Y — real income; M — nominal currency stock; \sigma_{\text{currency}} — share of transactions settled in currency; \pi — inflation rate; \xi — cost of credit"
+          />
         </div>
 
         <!-- Turnpike chart: velocity + credit share vs π -->
@@ -383,30 +397,38 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
       <div class="eq-grid">
         <EquationCard label="Pareto social welfare (28.3.1)" :latex="eqPareto" tag="28.3.1" description="Planner's objective: weight θ on odd agents, (1−θ) on even agents."
           purpose="Defines the social planner's objective as a weighted sum of odd and even agents' utilities."
-          intuition="By varying the welfare weight θ, the planner traces out the Pareto frontier. The competitive monetary equilibrium corresponds to a specific θ — typically not equal to 1/2, meaning the market may not implement the symmetric optimum."
-          notation="W — social welfare; θ — welfare weight on odd agents; U^odd, U^even — lifetime utilities of odd and even agents"
+          intuition="By varying the welfare weight θ, the planner traces out the Pareto frontier, and every Pareto optimum gives each type constant consumption (28.3.3). The complete-markets equilibrium corresponds to one particular θ; the monetary equilibrium of §28.4, whose consumption alternates between c₀ and 1 − c₀, is not Pareto optimal."
+          notation="θ — welfare weight on odd agents; c_t^o, c_t^e — consumption of odd and even agents at t; β — discount factor; u(\cdot) — period utility"
         />
         <EquationCard label="Market clearing (28.3.2)" :latex="eqMktClear" tag="28.3.2" color="cyan" description="Goods market clears each period: odd and even consumption sum to aggregate endowment."
           purpose="Goods market clearing: the total endowment is allocated between odd and even agents each period."
-          intuition="In a pure exchange economy, total endowment is fixed. Trade between agents improves allocation — young agents trade with old agents. Money facilitates this trade when double coincidence of wants fails."
-          notation="c^odd, c^even — consumption of odd and even agents; ω — total endowment; t — time period"
+          intuition="Each period exactly one type is endowed with one unit of the good (odd agents at even dates, even agents at odd dates), so the aggregate endowment per pair is always 1. Smoothing consumption requires the endowed type to give goods to the other type, which needs either credit (complete markets) or a medium of exchange such as fiat currency."
+          notation="c_t^o, c_t^e — consumption of odd and even agents at t; 1 — aggregate endowment per odd-even pair; t — date"
         />
-        <EquationCard label="Complete-markets CE (28.3.5)" :latex="eqCMEq" tag="28.3.5" color="yellow" description="Arrow-Debreu equilibrium: odd agents (endowed in even periods) are relatively impatient."
-          purpose="The Arrow-Debreu equilibrium allocation when all contingent claims can be traded — the benchmark for efficiency."
-          intuition="With complete markets, risk is fully shared and the allocation is Pareto optimal. The difference between complete-markets and monetary equilibrium reveals the welfare cost of using fiat money (which cannot condition on all states) instead of Arrow-Debreu securities."
-          notation="c̄^odd, c̄^even — complete-markets consumption; β — discount factor; odd/even — timing of endowment receipt"
+        <EquationCard label="Complete-markets CE (28.3.5)" :latex="eqCMEq" tag="28.3.5" color="yellow" description="Complete-markets equilibrium: each type consumes a constant amount; odd agents, endowed first (at t = 0), are wealthier and consume more."
+          purpose="The allocation when agents can trade claims on all future dates at time 0 — the efficient benchmark against which the monetary equilibrium is judged."
+          intuition="There is no risk here, only a deterministic odd-even endowment pattern, so complete markets deliver perfect consumption smoothing. The odd agent's endowment stream (1, 0, 1, 0, …) has present value 1/(1 − β²), versus β/(1 − β²) for the even agent; spending a constant share of wealth gives c^o = 1/(1 + β) and c^e = β/(1 + β). The fiat-money equilibrium cannot reproduce this smooth allocation, which is the welfare cost of shutting down private credit."
+          notation="c^o, c^e — constant consumption of odd and even agents; β — discount factor"
         />
-        <EquationCard label="Friedman rule optimality (28.6.4)" :latex="eqFriedmanCond" tag="28.6.4" color="green" description="At the Friedman rule the marginal utility ratio equals β — no opportunity cost of holding money."
-          purpose="The optimality condition at the Friedman rule: the marginal utility ratio equals β, eliminating the opportunity cost of money."
-          intuition="The Friedman rule sets the nominal interest rate to zero: deflate at rate β to make the return on money equal the return on bonds. At this point, agents hold the socially optimal quantity of real balances — the satiation point. Any positive inflation creates a distortion."
-          notation="u' — marginal utility; β — discount factor; c — consumption; M/P — real money balances; Friedman rule: i = 0"
+        <EquationCard label="Odd agents' preferred allocation (28.6.4)" :latex="eqFriedmanCond" tag="28.6.4" color="green" description="Odd agents' welfare is maximized at the c₀ solving u′(c₀) = βu′(1 − c₀), which by (28.6.2) is the zero-inflation equilibrium τ = 0 — not the Friedman rule."
+          purpose="First-order condition U^o′(c₀) = 0 for the odd agents' preferred member of the family of stationary monetary equilibria indexed by c₀ (§28.6.1)."
+          intuition="Each money-growth rate τ supports a different c₀. Odd agents, who are endowed at t = 0 and sell goods for currency, prefer the c₀ that equates u′(c₀) with βu′(1 − c₀); by (28.6.2) that is constant money, τ = 0. Even agents would prefer c₀ below 0.5, which no monetary equilibrium can deliver, so their best feasible choice is c₀ = 0.5, attained by the Friedman rule 1 + τ = β (deflation at rate β). Behind a veil of ignorance the ex ante optimum is also c₀ = 0.5, so the Friedman rule is the ex ante preferred policy — yet both types agree that zero inflation beats any positive inflation."
+          notation="u'(c_0) — marginal utility of an odd agent's consumption in endowment periods; u'(1-c_0) — marginal utility in non-endowment periods; c_0 — odd agent's consumption when endowed; β — discount factor"
         />
-        <EquationCard label="Price level: monetary economy (28.4.5)" :latex="eqPriceLevel" tag="28.4.5" color="magenta" description="Quantity theory: price level is M divided by aggregate real demand for currency (N odd agents)."
-          purpose="Determines the equilibrium price level as the ratio of money supply to aggregate real money demand."
-          intuition="This is the quantity theory of money: P = M·V/Y. In the Lagos-Wright model, real money demand (N·c_0 where c_0 is the old agents' cash demand) is endogenous — it depends on the inflation rate through the Euler equation. Higher inflation reduces demand, raising the price level more than proportionally."
-          notation="p_t — price level; M_t — nominal money supply; N — number of old (odd) agents; c_0 — real money demand per old agent"
+        <EquationCard label="Price level: monetary economy (28.4.5)" :latex="eqPriceLevel" tag="28.4.5" color="magenta" description="Constant price level in the stationary monetary equilibrium: the money stock divided by the real balances that the N agents of the endowed type want to hold."
+          purpose="Pins down the price level from the odd agent's time-0 budget constraint: he sells 1 − c₀ of his endowment for the entire money stock M/N per agent."
+          intuition="In each period the N endowed agents keep c₀ of their unit endowment and sell 1 − c₀ for currency, which they spend next period when they have nothing. Aggregate real balances are therefore N(1 − c₀), and with a constant money stock the price level is the constant M/[N(1 − c₀)] — a quantity-theory outcome. Because c₀ is set by u′(c₀) = βu′(1 − c₀) independently of M, doubling M doubles p and leaves the allocation unchanged: money is neutral in this turnpike/odd-even economy."
+          notation="p — constant price level; M — nominal stock of fiat currency; N — number of agents of each type (odd and even); c_0 — consumption of the endowed agent, so 1 − c_0 is real balances per endowed agent"
         />
-        <EquationCard label="Commodity money equilibrium (28.7.4–5)" :latex="eqCommodMoney" tag="28.7.4–5" description="Inflationary finance: gross money return R and Euler equation pin c₀ and R simultaneously." />
+        <EquationCard
+          label="Inflationary finance equilibrium (28.7.4–5)"
+          :latex="eqCommodMoney"
+          tag="28.7.4–5"
+          description="Inflationary finance: gross money return R and Euler equation pin c₀ and R simultaneously."
+          purpose="Solves for the stationary allocation and return on currency when the government prints money to buy g goods per odd agent each period."
+          intuition="The first equation is the odd agent's Euler equation for currency: saving 1 − c₀ in money and receiving R per unit must be worth it at the margin. The second is the budget identity of the guessed periodic allocation: balances 1 − c₀ carried forward buy 1 − c₀ − g next period, because the government's purchases absorb g. With g = 0 the second equation gives R = 1 and the first collapses to u′(c₀) = βu′(1 − c₀), the constant-price monetary equilibrium of §28.4. A positive g drives R below one (inflation) and lowers the return on saving; solving the pair amounts to equating inflation-tax revenue m(R)(1 − R) to g, which can have two roots when that revenue is a Laffer curve (Figure 28.7.2)."
+          notation="\beta — discount factor; R — gross real return on currency, p(t−1)/p(t); u' — marginal utility; c_0 — odd agent's consumption in endowment periods; g — government purchases per odd agent"
+        />
       </div>
     </section>
 
@@ -416,12 +438,13 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
       <p class="section-desc">
         <em>Outside money</em> M is created by the government (fiat currency).
         <em>Inside money</em> (bank deposits D) is created by private banks:
-        D = L + R<sub>r</sub> (loans plus reserves).
+        D = L + ℛ (loans plus reserves ℛ; script ℛ so as not to clash with the gross return R used elsewhere in the chapter).
         The <strong>money multiplier</strong> M₂/M = 1/rr amplifies outside money —
         lower reserve ratios create more inside money but increase fragility.
-        The <span :style="{color: colors.magenta}">Real Bills Doctrine</span> (banks only issue
-        deposits backed by productive loans) is <em>unstable</em>: a fall in output shrinks loans,
-        contracts deposits, and causes deflation.
+        The <span :style="{color: colors.magenta}">Real Bills Doctrine</span> holds that notes issued
+        to buy safe private IOUs are not inflationary; L&amp;S formalize it as the irrelevance of such
+        open market operations (§9.8.4, Exercises 18.7 and 28.11). The fragility shown here is a separate,
+        liquidity issue: loans are illiquid, so only reserves can meet withdrawals.
       </p>
 
       <div class="s2-layout">
@@ -460,7 +483,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
                   <span class="bs-val" :style="{color: colors.accent}">{{ loans.toFixed(1) }}</span>
                 </div>
                 <div class="bs-item">
-                  <span>Reserves R</span>
+                  <span>Reserves ℛ</span>
                   <span class="bs-val" :style="{color: colors.cyan}">{{ (deposits * reserveRr).toFixed(1) }}</span>
                 </div>
               </div>
@@ -474,7 +497,14 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
             </div>
           </div>
 
-          <EquationCard label="Money multiplier" :latex="eqMult" />
+          <EquationCard
+            label="Money multiplier"
+            :latex="eqMult"
+            description="Broad money is outside money scaled up by the inverse reserve ratio; the quantity equation then maps broad money into the price level."
+            purpose="Links the stock of outside (government) money to inside money created by banks, and hence to the price level in the balance-sheet panel."
+            intuition="Each unit of reserves supports 1/rr units of deposits, because banks lend out the fraction 1 − rr of every deposit and those loans are redeposited. Halving rr doubles M₂ for the same outside money M, and with V and Y fixed the price level rises in proportion. L&amp;S's caution (§28.5, footnote on M1) is that such inside money is partly backed by private loans, so it is not the same object as the outside currency m of the model — whether it is inflationary depends on what backs it."
+            notation="M_2 — broad money (currency plus deposits); M — outside money; rr — reserve ratio, reserves/deposits; P — price level; V — velocity of broad money; Y — real output"
+          />
         </div>
 
         <!-- Multiplier chart -->
@@ -520,14 +550,26 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
       </div>
 
       <div class="doctrine-box">
-        <strong :style="{color: colors.magenta}">Real Bills Doctrine (False in general):</strong>
-        If banks only lend against real productive assets, then a fall in Y → loans contract →
-        D contracts → P falls → deflation → further contraction. The "real" anchor amplifies shocks
-        rather than stabilising. This is the classic Sargent-Wallace (1982) critique.
+        <strong :style="{color: colors.magenta}">Real Bills Doctrine vs. the Quantity Theory:</strong>
+        Adam Smith's doctrine says that issuing notes to purchase safe private IOUs is not inflationary.
+        In L&amp;S §9.8.4 this is a theorem: such open market operations leave the allocation, interest rate
+        and price level unchanged, because the price level is pinned down by the outside money stock alone.
+        Sargent and Wallace (1982) <em>defended</em> a version of the doctrine: with unrestricted
+        (laissez-faire) intermediation the equilibrium is efficient, but the price level fluctuates with
+        the demand for credit. Legal restrictions that separate money from credit — the quantity-theory
+        regime — can stabilize the price level, at a cost in economic efficiency. The traditional
+        complaint that "needs of trade" money moves procyclically is a different, older criticism.
       </div>
 
       <div class="eq-row">
-        <EquationCard label="Real Bills / fragility" :latex="eqRealBills" />
+        <EquationCard
+          label="Real Bills / fragility"
+          :latex="eqRealBills"
+          description="Bank balance sheet: deposits must be covered by loans plus reserves, and the reserve ratio measures how much of that cover is liquid."
+          purpose="Formalizes the real-bills idea that inside money is backed by private IOUs, and shows where that backing can fail."
+          intuition="Under the real bills doctrine, notes issued to buy safe private IOUs are not inflationary because each unit of inside money has an asset behind it (L&amp;S §9.8.4 and Exercise 28.11). The balance sheet stays solvent as long as D ≤ L + ℛ, but loans are illiquid: only reserves can meet withdrawals on demand. As rr falls the multiplier rises and the bank becomes more exposed, because a given wave of withdrawals exhausts a thinner reserve layer."
+          notation="D_t — bank deposits (inside money); L_t — loans, backed by private IOUs; \mathcal{R}_t — bank reserves (outside money held by banks, distinct from the gross return R); rr — reserve ratio \mathcal{R}_t/D_t"
+        />
       </div>
     </section>
 
@@ -573,7 +615,14 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
             </template>
           </div>
 
-          <EquationCard label="Fragility condition" :latex="eqRealBills" />
+          <EquationCard
+            label="Fragility condition"
+            :latex="eqRealBills"
+            description="The run simulation tracks the reserve ratio as withdrawals drain reserves; the bank fails when reserves hit zero."
+            purpose="Gives the failure criterion used by the bank-run animation: the bank survives only while reserves can still meet withdrawals."
+            intuition="Withdrawals are paid out of reserves while loans stay locked up, so each period both D and ℛ fall by the amount withdrawn and rr = ℛ/D shrinks faster than deposits. A larger initial shock Δrr or a higher withdrawal fraction w drives rr to zero in fewer periods. The bank can be solvent (D ≤ L + ℛ) yet still fail for lack of liquidity — the sense in which fractional-reserve inside money is fragile."
+            notation="D_t — remaining deposits; L_t — illiquid loans; \mathcal{R}_t — reserves (distinct from the gross return R); rr — reserve ratio \mathcal{R}_t/D_t"
+          />
         </div>
 
         <!-- Bank run chart -->
@@ -626,7 +675,16 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
       </div>
 
       <div class="eq-row">
-        <EquationCard label="Inflationary finance budget (28.7.2)" :latex="eqInflFin" tag="28.7.2" color="yellow" description="Government real-balance accumulation: new money g finances government expenditure." />
+        <EquationCard
+          label="Inflationary finance budget (28.7.2)"
+          :latex="eqInflFin"
+          tag="28.7.2"
+          color="yellow"
+          description="Government real-balance accumulation: new money g finances government expenditure."
+          purpose="Writes the government's budget in real per-odd-agent terms: purchases g are paid for entirely by printing currency."
+          intuition="Last period's balances are worth R times as much today because prices changed by p(t−1)/p(t), and the government adds g of new real balances to buy goods. In a stationary equilibrium real balances are constant, so the equation becomes m(1 − R) = g: inflation-tax revenue (base m times rate 1 − R) must equal the deficit. Higher g requires a lower R, i.e. more inflation, until revenue reaches its Laffer peak."
+          notation="\tilde{m}_t — real balances per odd agent, M_t/(N p_t); R_{t-1} — gross real return on currency, p_{t-1}/p_t; g — government purchases per odd agent, G/N"
+        />
       </div>
     </section>
 

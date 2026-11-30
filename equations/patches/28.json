@@ -1,0 +1,578 @@
+{
+  "3": {
+    "orig": "\\lim_{c \\downarrow 0} u'(",
+    "explanation": "Inada condition: marginal utility becomes infinite as consumption goes to zero, which guarantees interior consumption choices."
+  },
+  "4": {
+    "orig": "\\theta \\sum_{t=0}^{\\infty",
+    "explanation": "Planner's objective in the Townsend turnpike economy: a weighted sum of the lifetime utilities of odd and even agents, with weight θ on odd agents."
+  },
+  "5": {
+    "orig": "c_t^o + c_t^e = 1, \\quad ",
+    "explanation": "Feasibility: per-capita consumption of an odd and an even agent sums to the one unit of endowment available each period."
+  },
+  "7": {
+    "orig": "\\frac{u'(c_t^o)}{u'(1 - c",
+    "explanation": "Pareto optimality condition: the ratio of the two agents' marginal utilities equals the inverse ratio of their Pareto weights, so each agent's consumption is constant over time."
+  },
+  "13": {
+    "orig": "q_t^0 = q_0^0 \\beta^t",
+    "tag": "28.3.4",
+    "explanation": "Equilibrium Arrow-Debreu prices: with constant consumption the price of time-t goods falls geometrically at the rate beta, so the gross interest rate is 1/beta.",
+    "page": "1213",
+    "section": "Section 28.3.2: A complete markets equilibrium"
+  },
+  "14": {
+    "orig": "\\frac{1}{1 - \\beta^2}",
+    "hide": true
+  },
+  "15": {
+    "orig": "\\frac{\\beta}{1 - \\beta^2}",
+    "hide": true
+  },
+  "16": {
+    "orig": "c^o = \\frac{1}{\\beta + 1}",
+    "explanation": "Complete-markets equilibrium allocation: odd agents (endowed at t = 0) consume 1/(1 + β) each period and even agents β/(1 + β), perfectly smoothing their alternating endowments."
+  },
+  "17": {
+    "orig": "\\frac{M_{t+1}}{p_t} = \\ba",
+    "hide": true
+  },
+  "18": {
+    "orig": "\\frac{p_t}{p_{t+1}} = R, ",
+    "hide": true
+  },
+  "19": {
+    "orig": "(R-1)\\bar{c} = R\\frac{M_{",
+    "hide": true
+  },
+  "20": {
+    "orig": "(G_0 - \\tau_0) + \\sum_{t=",
+    "tag": "",
+    "latex": "(G_0 - \\tau_0) = \\sum_{t=1}^{\\infty}\\frac{q_t^0}{q_0^0}(\\tau_t - G_t) \\equiv B_1",
+    "explanation": "A time-0 deficit is financed by issuing debt B_1, repaid by the present value of future surpluses.",
+    "page": "1215",
+    "section": "Section 28.3.4: Loan market interpretation"
+  },
+  "21": {
+    "orig": "\\frac{q_0^0}{q_0^1}(G_0 -",
+    "tag": "",
+    "latex": "\\frac{q_0^0}{q_1^0}(G_0 - \\tau_0) + (G_1 - \\tau_1) = \\sum_{t=2}^{\\infty} \\frac{q_t^0}{q_1^0}(\\tau_t - G_t) \\equiv B_2",
+    "explanation": "Debt rolled over to time 2: last period's debt with interest plus the time-1 deficit equals the present value of surpluses from time 2 on.",
+    "page": "1215",
+    "section": "Section 28.3.4: Loan market interpretation"
+  },
+  "22": {
+    "orig": "R_1 B_1 + (G_1 - \\tau_1) ",
+    "tag": "",
+    "page": "1215",
+    "section": "Section 28.3.4: Loan market interpretation"
+  },
+  "23": {
+    "orig": "R_t B_t + (G_t - \\tau_t) ",
+    "tag": "",
+    "page": "1215",
+    "section": "Section 28.3.4: Loan market interpretation"
+  },
+  "24": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "hide": true
+  },
+  "25": {
+    "orig": "y_t = \\left( \\int_0^1 n_{",
+    "hide": true
+  },
+  "26": {
+    "orig": "\\frac{\\partial y_t}{\\part",
+    "latex": "\\frac{\\partial y_t}{\\partial n_{it}} = \\left( \\int_0^1 n_{it}^{\\frac{1-\\alpha}{1+\\alpha}} \\, di \\right)^{\\frac{2\\alpha}{1-\\alpha}} n_{it}^{\\frac{-2\\alpha}{1+\\alpha}} = \\left( \\frac{y_t}{n_{it}} \\right)^{\\frac{2\\alpha}{1+\\alpha}} \\equiv \\hat{w}(y_t, n_{it})",
+    "hide": true
+  },
+  "27": {
+    "orig": "\\frac{m_{it}}{p_t} = \\fra",
+    "hide": true
+  },
+  "28": {
+    "orig": "p = \\frac{M}{N(1 - c_0)}",
+    "explanation": "Price level in the stationary monetary equilibrium, from the odd agent's time-0 budget: the money stock per agent buys the 1 − c0 goods sold by endowed agents.",
+    "tag": "28.4.5",
+    "page": "1217",
+    "section": "Section 28.4: A monetary economy"
+  },
+  "29": {
+    "orig": "\\frac{c_t^s}{c_t} - c_t",
+    "hide": true
+  },
+  "30": {
+    "orig": "c_{\\tilde{g}t}^{s-1} = \\f",
+    "hide": true
+  },
+  "31": {
+    "orig": "\\frac{1}{(1+\\tau)} - \\fra",
+    "latex": "\\frac{1}{1+\\tau} - \\frac{u'(c_0)}{\\beta u'(1-c_0)} = 0",
+    "explanation": "In a stationary monetary equilibrium with money growth τ, the first-order condition for currency pins down c0: higher inflation lowers the return on money and raises the endowed agent's consumption c0.",
+    "tag": "28.6.2",
+    "page": "1221",
+    "section": "Section 28.6: The Friedman rule"
+  },
+  "32": {
+    "orig": "(1-c_0)p_0 = \\frac{M_{-1}",
+    "tag": "",
+    "page": "1221",
+    "section": "Section 28.6: The Friedman rule"
+  },
+  "33": {
+    "orig": "\\dot{c}_t = \\frac{m M_t}{",
+    "hide": true
+  },
+  "34": {
+    "orig": "\\dot{x}_t^g = \\beta_t^g \\",
+    "hide": true
+  },
+  "35": {
+    "orig": "\\dot{x}_t^h = \\bar{x} \\qu",
+    "hide": true
+  },
+  "36": {
+    "orig": "\\dot{c}_t = \\frac{m M_t}{",
+    "hide": true
+  },
+  "37": {
+    "orig": "\\dot{x}_t^g = \\beta_t^g \\",
+    "hide": true
+  },
+  "38": {
+    "orig": "\\dot{x}_t^h = \\bar{x} \\qu",
+    "hide": true
+  },
+  "39": {
+    "orig": "U^{e\\prime}(c_0) = \\frac{",
+    "tag": "",
+    "page": "1222",
+    "section": "Section 28.6.1: Welfare"
+  },
+  "40": {
+    "orig": "\\frac{u'(c_0)}{\\beta u'(1",
+    "explanation": "Odd agents' preferred stationary allocation: their first-order condition coincides with the zero-inflation equilibrium condition, so they favor constant money (τ = 0).",
+    "tag": "28.6.4",
+    "page": "1222",
+    "section": "Section 28.6.1: Welfare"
+  },
+  "41": {
+    "orig": "\\frac{\\bar{c}}{1-\\beta} -",
+    "hide": true
+  },
+  "42": {
+    "orig": "\\left( \\frac{1-\\alpha}{1+",
+    "hide": true
+  },
+  "43": {
+    "orig": "\\frac{\\bar{c}}{1-\\beta} -",
+    "hide": true
+  },
+  "44": {
+    "orig": "\\tilde{m}_t = R_{t-1}\\til",
+    "explanation": "Government budget in real terms when currency finances a constant deficit g: real balances grow by the return on money times last period's balances plus new issue.",
+    "tag": "28.7.2",
+    "page": "1225",
+    "section": "Section 28.7: Inflationary finance"
+  },
+  "45": {
+    "orig": "\\{c_t^o\\}_{t=0}^{\\infty} ",
+    "explanation": "Guessed periodic allocation with inflationary finance: odd agents alternate between c0 when endowed and 1 − c0 − g when not, the government absorbing g each period.",
+    "tag": "28.7.3",
+    "page": "1225",
+    "section": "Section 28.7: Inflationary finance"
+  },
+  "46": {
+    "orig": "\\{c_t^e\\}_{t=0}^{\\infty} ",
+    "tag": "",
+    "page": "1225",
+    "section": "Section 28.7: Inflationary finance"
+  },
+  "47": {
+    "orig": "\\tilde{m}_t = \\tilde{m} \\",
+    "tag": "",
+    "page": "1225",
+    "section": "Section 28.7: Inflationary finance"
+  },
+  "48": {
+    "orig": "\\beta R = \\frac{u'(c_0)}{",
+    "explanation": "Odd household's Euler equation for currency: the discounted return on money equals the ratio of marginal utilities across endowed and nonendowed periods.",
+    "tag": "28.7.4",
+    "page": "1225",
+    "section": "Section 28.7: Inflationary finance"
+  },
+  "49": {
+    "orig": "R = \\frac{1-c_0-g}{1-c_0}",
+    "explanation": "Return on currency in the stationary equilibrium: real balances 1 − c0 bought when endowed buy 1 − c0 − g next period, so R < 1 reflects the inflation tax that finances g.",
+    "tag": "28.7.5",
+    "page": "1225",
+    "section": "Section 28.7: Inflationary finance"
+  },
+  "50": {
+    "orig": "g_t - \\tau_t = \\frac{b_{t",
+    "hide": true
+  },
+  "51": {
+    "orig": "p_t (g_t - \\tau_t) = b_{t",
+    "hide": true
+  },
+  "52": {
+    "orig": "\\left[ (g_t - \\tau_t) + b",
+    "hide": true
+  },
+  "53": {
+    "orig": "b_t \\left(1 - \\frac{1}{R_",
+    "latex": "b_t \\left(1 - \\frac{1}{R_{t-1}}\\right) = \\alpha_t b_t \\left(1 - \\frac{1}{R_{t-1} p_t / p_{t-1}}\\right), \\qquad \\alpha_t = \\frac{R_{t-1} - 1}{R_{t-1} - p_{t-1}/p_t}",
+    "hide": true
+  },
+  "54": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "hide": true
+  },
+  "55": {
+    "orig": "R_{mt} = p_t / p_{t+1}",
+    "hide": true
+  },
+  "56": {
+    "orig": "d = F(y - g, \\beta R(R-1)",
+    "hide": true
+  },
+  "57": {
+    "orig": "u(c, \\ell) = [c^\\sigma \\e",
+    "hide": true
+  },
+  "58": {
+    "orig": "u(c, \\ell) = [c^\\sigma \\e",
+    "hide": true
+  },
+  "59": {
+    "orig": "s_t = \\xi c_t / (m_{t+1}/",
+    "hide": true
+  },
+  "60": {
+    "orig": "p_t = \\gamma^t p_0",
+    "hide": true
+  },
+  "61": {
+    "orig": "g = \\gamma^t g_0",
+    "hide": true
+  },
+  "62": {
+    "orig": "x = m_{t+1}/p_t",
+    "hide": true
+  },
+  "63": {
+    "orig": "\\tilde{m} = \\frac{M_{1t}}",
+    "tag": "",
+    "page": "1233",
+    "section": "Section 28.9: A two-money model"
+  },
+  "64": {
+    "orig": "\\tilde{m}(R) = \\frac{M_{1",
+    "tag": "",
+    "page": "1233",
+    "section": "Section 28.9: A two-money model"
+  },
+  "65": {
+    "orig": "\\frac{M_{10}}{Np_{10}} + ",
+    "tag": "",
+    "page": "1233",
+    "section": "Section 28.9: A two-money model"
+  },
+  "66": {
+    "orig": "\\tilde{m} - g = \\frac{M_{",
+    "tag": "",
+    "page": "1233",
+    "section": "Section 28.9: A two-money model"
+  },
+  "67": {
+    "orig": "U = \\sum_{t=0}^{\\infty} \\",
+    "hide": true
+  },
+  "68": {
+    "orig": "\\theta \\sum_{t=0}^{\\infty",
+    "hide": true
+  },
+  "69": {
+    "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+    "hide": true
+  },
+  "70": {
+    "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+    "hide": true
+  },
+  "71": {
+    "orig": "\\sum_{t=0}^{\\infty} q_t^0",
+    "hide": true
+  },
+  "72": {
+    "orig": "\\sum_{t=0}^{\\infty} \\frac",
+    "latex": "\\frac{q_0^0}{q_1^0}(G_0 - \\tau_0) + (G_1 - \\tau_1) = \\sum_{t=2}^{\\infty} \\frac{q_t^0}{q_1^0}(\\tau_t - G_t) \\equiv B_2",
+    "hide": true
+  },
+  "73": {
+    "orig": "m_{it} + p_{it} c_{it} \\l",
+    "hide": true
+  },
+  "74": {
+    "orig": "L = \\sum_{t=0}^{\\infty} \\",
+    "hide": true
+  },
+  "75": {
+    "orig": "u'(c_t) \\leq \\lambda_t p_",
+    "hide": true
+  },
+  "76": {
+    "orig": "\\{c_t^o\\}_{t=0}^{\\infty} ",
+    "hide": true
+  },
+  "77": {
+    "orig": "\\{c_t^e\\}_{t=0}^{\\infty} ",
+    "hide": true
+  },
+  "78": {
+    "orig": "\\frac{\\beta u'(1-c_0)}{p}",
+    "hide": true
+  },
+  "79": {
+    "orig": "\\beta = \\frac{u'(c_0)}{u'",
+    "hide": true
+  },
+  "80": {
+    "orig": "\\frac{c_{t+1}^o + \\frac{1",
+    "hide": true
+  },
+  "81": {
+    "orig": "c_t^o = c_0, \\quad c_{t+1",
+    "hide": true
+  },
+  "82": {
+    "orig": "-u'(c_t^o) / \\beta u'(c_{",
+    "hide": true
+  },
+  "83": {
+    "orig": "y_t^o = \\{1, 0, 1, 0, 1, ",
+    "tag": "",
+    "page": "1242",
+    "section": "Exercises"
+  },
+  "84": {
+    "orig": "y_t^e = \\{0, 1, 0, 1, 0, ",
+    "tag": "",
+    "page": "1242",
+    "section": "Exercises"
+  },
+  "85": {
+    "orig": "\\{y_t^o\\}_{t=0}^{\\infty} ",
+    "tag": "",
+    "latex": "\\{y_t^o\\}_{t=0}^{\\infty} = \\{1-F,\\,F,\\,1-F,\\,F,\\ldots\\}",
+    "page": "1243",
+    "section": "Exercises"
+  },
+  "86": {
+    "orig": "\\{y_t^e\\}_{t=0}^{\\infty} ",
+    "tag": "",
+    "latex": "\\{y_t^e\\}_{t=0}^{\\infty} = \\{F,\\,1-F,\\,F,\\,1-F,\\ldots\\}",
+    "page": "1243",
+    "section": "Exercises"
+  },
+  "87": {
+    "orig": "\\sum_{t=0}^{\\infty} \\beta",
+    "hide": true
+  },
+  "88": {
+    "orig": "m_{-1}^e = m_0",
+    "tag": "",
+    "page": "1243",
+    "section": "Exercises"
+  },
+  "89": {
+    "orig": "\\{y_t^o\\}_{t=0}^{\\infty} ",
+    "hide": true
+  },
+  "90": {
+    "orig": "\\{y_t^e\\}_{t=0}^{\\infty} ",
+    "hide": true
+  },
+  "91": {
+    "orig": "M_t = (1+r)M_{t-1}",
+    "tag": "",
+    "page": "1244",
+    "section": "Exercises"
+  },
+  "92": {
+    "orig": "\\frac{1}{1+r} \\le \\frac{u",
+    "hide": true
+  },
+  "add": [
+    {
+      "after": 19,
+      "tag": "",
+      "latex": "\\sum_{t=0}^{\\infty} q_t^0 c_t^i \\leq \\sum_{t=0}^{\\infty} q_t^0 (y_t^i - \\tau_t^i)",
+      "explanation": "Household budget constraint in the complete-markets economy with lump-sum taxes tau_t^i.",
+      "page": "1214",
+      "section": "Section 28.3.3: Ricardian proposition"
+    },
+    {
+      "after": 19,
+      "tag": "",
+      "latex": "\\sum_{t=0}^{\\infty} q_t^0 G_t = \\sum_{i=o,e} \\sum_{t=0}^{\\infty} q_t^0 \\tau_t^i",
+      "explanation": "Government budget constraint: the present value of purchases equals the present value of taxes, so only that present value matters (Ricardian equivalence).",
+      "page": "1214",
+      "section": "Section 28.3.3: Ricardian proposition"
+    },
+    {
+      "after": 23,
+      "tag": "28.4.1",
+      "latex": "m_t + p_t c_t \\le p_t y_t + m_{t-1}, \\quad t \\ge 0",
+      "explanation": "Household budget constraint in the monetary economy: with no private loans, currency carried between periods is the only way to smooth consumption.",
+      "page": "1216",
+      "section": "Section 28.4: A monetary economy"
+    },
+    {
+      "after": 23,
+      "tag": "",
+      "latex": "L = \\sum_{t=0}^{\\infty}\\beta^t\\left\\{u(c_t) + \\lambda_t\\left[p_t y_t + m_{t-1} - m_t - p_t c_t\\right]\\right\\}",
+      "explanation": "Lagrangian for the household's problem.",
+      "page": "1216",
+      "section": "Section 28.4: A monetary economy"
+    },
+    {
+      "after": 23,
+      "tag": "",
+      "latex": "u'(c_t) \\le \\lambda_t p_t, \\quad = \\text{ if } c_t > 0",
+      "explanation": "First-order condition for consumption.",
+      "page": "1216",
+      "section": "Section 28.4: A monetary economy"
+    },
+    {
+      "after": 23,
+      "tag": "28.4.2",
+      "latex": "\\frac{\\beta u'(c_{t+1})}{p_{t+1}} \\le \\frac{u'(c_t)}{p_t}, \\quad = \\text{ if } m_t > 0",
+      "explanation": "Euler inequality for currency: holding money pays off only if the discounted marginal utility of what it buys next period matches today's; it binds whenever currency is held.",
+      "page": "1216",
+      "section": "Section 28.4: A monetary economy"
+    },
+    {
+      "after": 23,
+      "tag": "28.4.3",
+      "latex": "\\{c_t^o\\}_{t=0}^{\\infty} = \\{c_0,\\,1-c_0,\\,c_0,\\,1-c_0,\\ldots\\}, \\qquad \\{c_t^e\\}_{t=0}^{\\infty} = \\{1-c_0,\\,c_0,\\,1-c_0,\\,c_0,\\ldots\\}",
+      "explanation": "Guess for a stationary monetary equilibrium: each type consumes c_0 when endowed and 1 - c_0 when not, financed by currency.",
+      "page": "1217",
+      "section": "Section 28.4: A monetary economy"
+    },
+    {
+      "after": 23,
+      "tag": "",
+      "latex": "\\frac{\\beta u'(1-c_0)}{p} = \\frac{u'(c_0)}{p}",
+      "explanation": "The currency Euler equation at equality with a constant price level.",
+      "page": "1217",
+      "section": "Section 28.4: A monetary economy"
+    },
+    {
+      "after": 23,
+      "tag": "28.4.4",
+      "latex": "\\beta - \\frac{u'(c_0)}{u'(1-c_0)} = 0",
+      "explanation": "Determines c_0 in the stationary monetary equilibrium: the marginal rate of substitution between endowed and non-endowed periods equals beta, so the allocation is not fully smoothed.",
+      "page": "1217",
+      "section": "Section 28.4: A monetary economy"
+    },
+    {
+      "after": 28,
+      "tag": "28.6.1",
+      "latex": "p_t = (1+\\tau)p_{t-1}",
+      "explanation": "With currency growing at rate tau through lump-sum transfers, the price level grows at the same rate in a stationary equilibrium.",
+      "page": "1221",
+      "section": "Section 28.6: The Friedman rule"
+    },
+    {
+      "after": 32,
+      "tag": "28.6.3",
+      "latex": "\\frac{1}{1+\\tau} \\le \\frac{u'(1-c_0)}{\\beta u'(c_0)}",
+      "explanation": "Even agents' Euler inequality at time 0; it rules out deflations faster than beta, so the Friedman rule is the limit of feasible monetary policies.",
+      "page": "1222",
+      "section": "Section 28.6: The Friedman rule"
+    },
+    {
+      "after": 43,
+      "tag": "28.7.1",
+      "latex": "M_t - M_{t-1} = p_t G, \\quad t \\ge 0",
+      "explanation": "Government budget constraint with pure money finance: new currency pays for a constant real purchase G.",
+      "page": "1224",
+      "section": "Section 28.7: Inflationary finance"
+    },
+    {
+      "after": 49,
+      "tag": "28.7.6",
+      "latex": "\\beta R = \\frac{u'(1-m_0)}{u'(Rm_0)}",
+      "explanation": "Currency demand condition written in terms of real balances m_0 = 1 - c_0 and the gross return on currency R.",
+      "page": "1226",
+      "section": "Section 28.7: Inflationary finance"
+    },
+    {
+      "after": 49,
+      "tag": "28.7.7",
+      "latex": "m_0 = \\tilde m(R) \\equiv \\frac{(\\beta R^{1-\\delta})^{1/\\delta}}{1 + (\\beta R^{1-\\delta})^{1/\\delta}}",
+      "explanation": "Demand for real balances with CRRA utility u(c) = c^(1-delta)/(1-delta).",
+      "page": "1226",
+      "section": "Section 28.7: Inflationary finance"
+    },
+    {
+      "after": 49,
+      "tag": "28.7.8",
+      "latex": "\\tilde m(R)(1 - R) = g",
+      "explanation": "Steady-state seigniorage: the inflation tax on real balances finances per capita purchases g. Generally two values of R satisfy it, a Laffer curve.",
+      "page": "1226",
+      "section": "Section 28.7: Inflationary finance"
+    },
+    {
+      "after": 62,
+      "tag": "28.9.1",
+      "latex": "M_{it} - M_{it-1} = p_{it}G_{it}, \\quad i = 1,2",
+      "explanation": "Two countries each finance purchases by printing their own currency.",
+      "page": "1232",
+      "section": "Section 28.9: A two-money model"
+    },
+    {
+      "after": 62,
+      "tag": "28.9.2",
+      "latex": "p_{1t} = e\\,p_{2t}, \\quad \\forall t \\ge 0",
+      "explanation": "If agents hold both currencies, their rates of return must be equal, so the exchange rate e is constant but indeterminate.",
+      "page": "1232",
+      "section": "Section 28.9: A two-money model"
+    },
+    {
+      "after": 66,
+      "tag": "28.9.3",
+      "latex": "\\frac{M_{1,-1} + eM_{2,-1}}{Np_{10}} = 1 - c_0 - g",
+      "explanation": "Initial price level condition: total real balances at time 0 finance the non-endowed agents' consumption. Any exchange rate e is consistent with equilibrium.",
+      "page": "1234",
+      "section": "Section 28.9: A two-money model"
+    },
+    {
+      "after": 66,
+      "tag": "28.10.1",
+      "latex": "c_t^o + c_t^e = 1 + v(S_{t-1} - S_t)",
+      "explanation": "Commodity money: aggregate consumption equals endowment plus the consumption value v of silver released from the monetary stock S.",
+      "page": "1236",
+      "section": "Section 28.10.1: Equilibrium"
+    },
+    {
+      "after": 66,
+      "tag": "28.10.2",
+      "latex": "\\frac{u'(c_{t-1}^e)}{\\beta u'(c_t^e)} = 1",
+      "explanation": "Even agents carrying silver between periods must have a marginal rate of substitution of one, since silver earns a zero net return.",
+      "page": "1237",
+      "section": "Section 28.10.1: Equilibrium"
+    },
+    {
+      "after": 66,
+      "tag": "28.10.3",
+      "latex": "\\sum_{t=0}^{T} c_t^e \\le \\begin{cases} vS + (T+1)/2, & \\text{if } T \\text{ odd}; \\\\ vS + T/2, & \\text{if } T \\text{ even} \\end{cases}",
+      "explanation": "Intertemporal budget constraint of even agents in the commodity-money economy: consumption through T is bounded by the value of their silver plus endowments received.",
+      "page": "1237",
+      "section": "Section 28.10.1: Equilibrium"
+    }
+  ]
+}

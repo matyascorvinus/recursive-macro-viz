@@ -376,6 +376,9 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
           tag="13.8.7"
           description="Recursive Euler equation for zero-coupon bond of maturity j"
           :color="colors.yellow"
+          purpose="Prices a sure claim to one unit of consumption j periods ahead, generalizing the one- and two-period bond Euler equations (13.8.5)–(13.8.6) by the law of iterated expectations."
+          intuition="A j-period bond is just the j-step stochastic discount factor averaged over future states. If marginal utility is expected to be high at t+j (bad times, low endowment), the bond is valuable and its yield is low. Because the state is Markov, the price depends only on s_t, so the yield curve shifts between boom and recession — exactly what the chart plots for each maturity."
+          notation="R_{jt}^{-1} — time-t price of a zero-coupon bond paying 1 at t+j; R_{jt} — gross j-period risk-free return; \beta^j — j-period discount factor; u'(s_{t+j}) — marginal utility of consumption (= dividend) at t+j; E_t — expectation conditional on time-t information; j — maturity"
         />
         <EquationCard
           latex="p_t = E_t \sum_{j=1}^{\infty} \beta^j \frac{u'(y_{t+j})}{u'(y_t)} y_{t+j}"
@@ -383,12 +386,18 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
           tag="13.6.2"
           description="Stock price equals present value of discounted marginal-utility-weighted dividends (no bubble)"
           :color="colors.magenta"
+          purpose="Solves the Lucas tree Euler equation forward, imposing c_t = y_t and ruling out bubbles, to express the equilibrium tree price as the present value of future dividends."
+          intuition="Each future dividend is discounted by the stochastic discount factor β^j u'(y_{t+j})/u'(y_t), not a constant interest rate. Dividends that arrive in states of scarcity (high marginal utility) are worth more, so assets that pay off in bad times command higher prices. Raising risk aversion σ makes marginal utility move more with y, which is why the P/D ratio in the chart is sensitive to σ."
+          notation="p_t — ex-dividend price of the tree at t; y_{t+j} — dividend (= endowment = consumption) at t+j; \beta^j — j-period discount factor; u'(y) — marginal utility; E_t — conditional expectation at t"
         />
         <EquationCard
           latex="p_t = \frac{\beta}{1-\beta} y_t"
           label="13.7.1 — Log utility P/D"
           tag="13.7.1"
           description="With log utility, P/D ratio is constant: p_t/y_t = β/(1−β)"
+          purpose="Closed-form special case of (13.6.2) under u(c) = ln c, giving the Lucas tree price as a simple function of the current dividend."
+          intuition="With log utility u'(y) = 1/y, so each term u'(y_{t+j}) y_{t+j}/u'(y_t) collapses to y_t: the higher future dividend is exactly offset by its lower marginal utility. Income and substitution effects cancel, so neither the dividend process nor uncertainty matters and P/D = β/(1−β). Setting σ = 1 in the chart recovers this flat benchmark; σ ≠ 1 breaks the cancellation."
+          notation="p_t — tree price at t; y_t — current dividend; \beta — discount factor"
         />
         <EquationCard
           latex="\tilde{\pi}(s_{t+1} \mid s_t) = R_t \beta \frac{u'[c_{t+1}]}{u'[c_t]} \pi(s_{t+1} \mid s_t)"
@@ -396,6 +405,9 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
           tag="13.4.5a"
           description="Equivalent martingale measure: risk-adjusted transition density under which discounted prices are martingales"
           :color="colors.cyan"
+          purpose="Constructs a 'risk-neutral' transition density by multiplying true probabilities by a likelihood ratio built from the stochastic discount factor, so that assets can be priced by discounting at the risk-free rate."
+          intuition="Because R_t^{-1} = β E_t[u'(c_{t+1})/u'(c_t)], the factor R_t β u'(c_{t+1})/u'(c_t) has conditional mean one and is a likelihood ratio, so the twisted density still sums to one. It shifts probability toward states with high marginal utility (bad states), absorbing risk aversion into the probabilities. Since u' > 0, π and π̃ agree on which events are possible — hence 'equivalent'."
+          notation="\tilde{\pi}(s_{t+1} \mid s_t) — twisted (risk-neutral) transition density; \pi(s_{t+1} \mid s_t) — true transition density; R_t — one-period gross risk-free return; \beta — discount factor; u'[c_t] — marginal utility of consumption at t; s_t — Markov state"
         />
         <EquationCard
           latex="v = (I - \beta P)^{-1} \alpha"
@@ -403,6 +415,9 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
           tag="13.7.3"
           description="Solve for MU-weighted prices in n-state Markov endowment economy via matrix inversion"
           :color="colors.yellow"
+          purpose="Solves the Mehra-Prescott finite-state Euler equation v = α + βPv in one linear step, giving marginal-utility-weighted tree prices in every Markov state."
+          intuition="Writing v_k = p(σ_k)u'(σ_k) turns the nonlinear Euler equation (13.7.2) into a linear system. Since β < 1 and P is stochastic, I − βP is invertible and v = (I + βP + β²P² + …)α: today's value sums the expected discounted payoffs over every future horizon. Prices are recovered as p_k = v_k/u'(σ_k); this is the computation behind the boom/recession P/D ratios in the chart."
+          notation="v — n×1 vector with v_k = p(σ_k) u'(σ_k); \alpha — n×1 vector with α_k = β Σ_l σ_l u'(σ_l) P_{kl}; P — n×n Markov transition matrix of dividends; I — identity matrix; \beta — discount factor"
         />
       </div>
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { renderMath } from '@/composables/useMath'
+import katex from 'katex'
 
 interface Equation {
   tag: string
@@ -8,8 +8,14 @@ interface Equation {
   description: string
   quality: 'tagged' | 'untagged_plausible'
   section: string
-  page: string
+  page: string                  // PDF page of the 2018 edition
+  status?: 'ok' | 'partial' | 'broken'   // set by equations/build_equations.mjs
+  explanation?: string          // what the equation says, in words
 }
+
+// One lazy chunk per chapter (built by `npm run equations`), so opening the
+// drawer fetches ~30 KB instead of the whole 3,226-equation catalog.
+const loaders = import.meta.glob<{ default: Equation[] }>('../data/equations/*.json')
 
 const props = defineProps<{ chapter: number }>()
 
@@ -26,9 +32,8 @@ watch(open, async (isOpen) => {
   if (!isOpen || allEqs.value.length > 0) return
   loading.value = true
   try {
-    const mod = await import('@/data/equations.json')
-    const data = mod.default as Record<string, Equation[]>
-    allEqs.value = data[String(props.chapter)] ?? []
+    const load = loaders[`../data/equations/${props.chapter}.json`]
+    allEqs.value = load ? (await load()).default : []
   } finally {
     loading.value = false
   }
@@ -64,10 +69,37 @@ const grouped = computed(() => {
   return map
 })
 
-// Lightweight render: KaTeX display only, no full EquationCard overhead
-function renderEq(latex: string) {
-  try { return renderMath(latex, true) }
-  catch { return `<code>${latex}</code>` }
+// Lightweight render: KaTeX display only, no full EquationCard overhead.
+// Equations whose decode still does not parse (or was cut off with "...")
+// are shown as flagged source instead of KaTeX's red error dump; the build
+// script reports how many remain.
+type Rendered = { html: string; status: 'ok' | 'partial' | 'broken' }
+
+function escapeHtml(s: string) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+const renderCache = new Map<string, Rendered>()
+function renderEq(latex: string): Rendered {
+  const hit = renderCache.get(latex)
+  if (hit) return hit
+  const truncated = /\.\.\.\s*$/.test(latex.trim())
+  let out: Rendered
+  try {
+    const html = katex.renderToString(latex, { displayMode: true, throwOnError: true, strict: false })
+    out = { html, status: truncated ? 'partial' : 'ok' }
+  } catch {
+    out = { html: `<code class="eq-raw">${escapeHtml(latex)}</code>`, status: 'broken' }
+  }
+  renderCache.set(latex, out)
+  return out
+}
+
+// Descriptions are surrounding book text cut at 120 chars by the extractor.
+function contextText(desc: string) {
+  const d = desc.trim()
+  if (d.length >= 118 && !/[.!?:)]$/.test(d)) return d + '…'
+  return d
 }
 </script>
 
@@ -110,10 +142,20 @@ function renderEq(latex: string) {
               <div v-for="(eq, i) in eqs" :key="i" class="eq-row-item">
                 <div class="eq-meta">
                   <span v-if="eq.tag" class="eq-tag">{{ eq.tag }}</span>
-                  <span v-else class="eq-page">p.{{ eq.page }}</span>
+                  <span v-if="eq.page" class="eq-page" title="PDF page">p.{{ eq.page }}</span>
+                  <span
+                    v-if="renderEq(eq.latex).status !== 'ok'"
+                    class="eq-flag"
+                    :title="renderEq(eq.latex).status === 'broken'
+                      ? 'Decoded LaTeX does not parse — showing source. Check the textbook page.'
+                      : 'Equation was cut off during extraction — see the textbook page for the full form.'"
+                  >{{ renderEq(eq.latex).status === 'broken' ? 'source' : 'partial' }}</span>
                 </div>
-                <div class="eq-math" v-html="renderEq(eq.latex)" />
-                <div v-if="eq.description" class="eq-desc">{{ eq.description }}</div>
+                <div class="eq-math" v-html="renderEq(eq.latex).html" />
+                <div v-if="eq.explanation" class="eq-explain">{{ eq.explanation }}</div>
+                <div v-if="eq.description" class="eq-desc">
+                  <span class="eq-desc-label">Context</span> {{ contextText(eq.description) }}
+                </div>
               </div>
             </div>
           </div>
@@ -255,6 +297,44 @@ function renderEq(latex: string) {
   font-size: 0.68rem;
   font-family: monospace;
   color: var(--dim, #555);
+}
+
+.eq-meta { flex-direction: column; align-items: flex-start; gap: 3px; }
+.eq-flag {
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 12%, transparent);
+  border-radius: 3px;
+  padding: 0 4px;
+  cursor: help;
+}
+.eq-math :deep(.eq-raw) {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.eq-explain {
+  grid-column: 2;
+  font-size: 0.78rem;
+  color: var(--text);
+  line-height: 1.5;
+  margin-top: 0.3rem;
+  padding-left: 0.5rem;
+  border-left: 2px solid color-mix(in srgb, var(--cyan) 50%, transparent);
+}
+.eq-desc-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--dim);
+  margin-right: 0.3rem;
 }
 
 .eq-math {

@@ -1,0 +1,1281 @@
+{
+  "0": {
+    "orig": "+ \\beta(1-q(\\theta))V \\qq",
+    "hide": true
+  },
+  "1": {
+    "orig": "S_i(\\epsilon) = \\epsilon ",
+    "latex": "\\begin{aligned} S_i(\\epsilon) = {} & \\epsilon - z + \\beta \\int_{R_{i+1}}^{1} \\left[ J_{i+1}(\\epsilon') + E_{i+1}(\\epsilon') \\right] dG(\\epsilon') - \\beta \\left[ 1 - G(R_{i+1}) \\right] U_{i+1} - \\beta\\theta q(\\theta) \\int_{R_{i+1}}^{1} \\left[ E_{i+1}(\\epsilon') - U_{i+1} \\right] dG(\\epsilon') \\\\ = {} & \\epsilon - z + \\beta \\left[ 1 - \\theta q(\\theta) \\phi \\right] \\int_{R_{i+1}}^{1} S_{i+1}(\\epsilon')\\, dG(\\epsilon') \\end{aligned}",
+    "hide": true
+  },
+  "2": {
+    "orig": "- \\beta\\theta q(\\theta) \\",
+    "hide": true
+  },
+  "3": {
+    "orig": "= \\epsilon - z + \\beta[1 ",
+    "hide": true
+  },
+  "4": {
+    "orig": "S_i(\\epsilon) = \\max\\left",
+    "latex": "S_i(\\epsilon) = \\max\\left\\{ \\epsilon - z + \\beta[1 - \\theta q(\\theta)\\phi] \\int_{R_{i+1}}^{1} S_{i+1}(\\epsilon')\\, dG(\\epsilon'),\\ 0 \\right\\}",
+    "hide": true
+  },
+  "5": {
+    "orig": "R_i = z - \\beta[1 - \\thet",
+    "hide": true
+  },
+  "6": {
+    "orig": "S_i(\\epsilon) = \\epsilon ",
+    "latex": "\\begin{aligned} S_i(\\epsilon) = {} & \\epsilon - z + \\beta \\int_{R_{i+1}}^{1} \\left[ J_{i+1}(\\epsilon') + E_{i+1}(\\epsilon') \\right] dG(\\epsilon') - \\beta \\left[ 1 - G(R_{i+1}) \\right] U_{i+1} - \\beta\\theta q(\\theta) \\int_{R_{i+1}}^{1} \\left[ E_{i+1}(\\epsilon') - U_{i+1} \\right] dG(\\epsilon') \\\\ = {} & \\epsilon - z + \\beta \\left[ 1 - \\theta q(\\theta) \\phi \\right] \\int_{R_{i+1}}^{1} S_{i+1}(\\epsilon')\\, dG(\\epsilon') \\end{aligned}",
+    "hide": true
+  },
+  "7": {
+    "orig": "S_i(\\epsilon) = \\max\\{\\ep",
+    "hide": true
+  },
+  "8": {
+    "orig": "R_i = z - \\beta[1 - \\thet",
+    "hide": true
+  },
+  "9": {
+    "orig": "R_T = z. \\qquad (30.4.14b",
+    "hide": true
+  },
+  "10": {
+    "orig": "U_i = z + \\beta U_{i+1} +",
+    "hide": true
+  },
+  "11": {
+    "orig": "\\kappa_{i+1} \\equiv \\frac",
+    "latex": "\\kappa_{i+1} \\equiv \\frac{\\int_{R_{i+1}}^{1} S_{i+1}(\\epsilon')\\, dG(\\epsilon')}{\\sum_{j=2}^{T} \\frac{u_{j-1}}{u} \\int_{R_j}^{1} S_j(\\epsilon)\\, dG(\\epsilon)}",
+    "hide": true
+  },
+  "12": {
+    "orig": "E_i(e) - U_i = \\phi \\left",
+    "hide": true
+  },
+  "13": {
+    "orig": "(1-\\phi) E_i(e) = E_i(e) ",
+    "hide": true
+  },
+  "14": {
+    "orig": "= w_i(e) - \\phi c + (1-\\p",
+    "hide": true
+  },
+  "15": {
+    "orig": "+ \\beta \\int_{R_{i+1}}^{1",
+    "latex": "\\begin{aligned} (1-\\phi) U_i &= E_i(\\epsilon) - \\phi\\left[J_i(\\epsilon) + E_i(\\epsilon)\\right] \\\\ &= w_i(\\epsilon) - \\phi\\epsilon + (1-\\phi)\\beta G(R_{i+1}) U_{i+1} + \\beta \\int_{R_{i+1}}^{1} \\left\\{ E_{i+1}(\\epsilon') - \\phi\\left[J_{i+1}(\\epsilon') + E_{i+1}(\\epsilon')\\right] \\right\\} dG(\\epsilon') \\\\ &= w_i(\\epsilon) - \\phi\\epsilon + (1-\\phi)\\beta G(R_{i+1}) U_{i+1} + (1-\\phi)\\beta[1 - G(R_{i+1})] U_{i+1} \\\\ &\\quad + \\beta \\int_{R_{i+1}}^{1} \\left\\{ E_{i+1}(\\epsilon') - U_{i+1} - \\phi\\left[J_{i+1}(\\epsilon') + E_{i+1}(\\epsilon') - U_{i+1}\\right] \\right\\} dG(\\epsilon') \\\\ &= w_i(\\epsilon) - \\phi\\epsilon + (1-\\phi)\\beta U_{i+1} \\end{aligned}",
+    "hide": true
+  },
+  "16": {
+    "orig": "\\theta: \\quad cu = q(\\the",
+    "latex": "\\theta\\colon \\quad c\\, u = q(\\theta)[1-\\alpha] \\sum_{i=2}^{T} u_{i-1} \\left\\{ \\int_{R_i}^{1} \\epsilon\\, dG(\\epsilon) - \\lambda_i [1 - G(R_i)] \\right\\}",
+    "hide": true
+  },
+  "17": {
+    "orig": "\\kappa_{i+1} = \\tilde{\\ka",
+    "hide": true
+  },
+  "18": {
+    "orig": "\\delta_T = c\\theta",
+    "hide": true
+  },
+  "19": {
+    "orig": "d_T = c\\theta",
+    "hide": true
+  },
+  "20": {
+    "orig": "E_{i+1} - U_{i+1} = w_{i+",
+    "hide": true
+  },
+  "21": {
+    "orig": "= w_{i+1} - z - \\frac{\\ph",
+    "hide": true
+  },
+  "22": {
+    "orig": "\\left[1 - \\beta(1-s)\\righ",
+    "hide": true
+  },
+  "23": {
+    "orig": "S_i - S_{i+1} = \\sum_{j=0",
+    "latex": "S_i - S_{i+1} = \\sum_{j=0}^{T-i} \\beta^j (1-s)^j [y - z] - \\sum_{j=0}^{T-i-1} \\beta^j (1-s)^j [y - z] - \\frac{\\phi}{1-\\phi} c \\sum_{j=0}^{T-i} \\beta^j (1-s)^j \\theta_{i+j} + \\frac{\\phi}{1-\\phi} c \\sum_{j=0}^{T-i-1} \\beta^j (1-s)^j \\theta_{i+1+j}",
+    "hide": true
+  },
+  "24": {
+    "orig": "- \\frac{\\phi}{1-\\phi} c \\",
+    "latex": "- \\frac{\\phi}{1-\\phi} c \\sum_{j=0}^{T-i} \\beta^j (1-s)^j \\theta_{i+j} + \\frac{\\phi}{1-\\phi} c \\sum_{j=0}^{T-i-1} \\beta^j (1-s)^j \\theta_{i+1+j}",
+    "hide": true
+  },
+  "25": {
+    "orig": "= \\beta^{T-i-1}(1-s)^{T-i",
+    "latex": "\\begin{aligned} &= \\beta^{T-i}(1-s)^{T-i} [y - z] - \\frac{\\phi}{1-\\phi} c\\, \\theta_i + \\frac{\\phi}{1-\\phi} c \\sum_{j=0}^{T-i-1} \\beta^j (1-s)^j [1 - \\beta(1-s)] \\theta_{i+1+j} \\\\ &= \\beta^{T-i}(1-s)^{T-i} [y - z] - \\frac{\\phi}{1-\\phi} c\\, \\theta_i + \\left[1 - \\beta^{T-i}(1-s)^{T-i}\\right][y - z] - \\frac{r+s}{(1-\\phi) q(\\theta_i)} c \\\\ &= y - z - \\frac{r + s + \\phi\\theta_i q(\\theta_i)}{(1-\\phi) q(\\theta_i)} c \\end{aligned}",
+    "hide": true
+  },
+  "26": {
+    "orig": "= \\beta^{T-1}(1-s)^{T-i} ",
+    "hide": true
+  },
+  "27": {
+    "orig": "i = 2, 3, \\ldots, T",
+    "hide": true
+  },
+  "28": {
+    "orig": "\\max_{c, \\bar{n}, \\psi} \\",
+    "latex": "\\max_{\\bar{c}, \\bar{n}, \\psi} \\left\\{ u(\\bar{c}) - \\psi v(\\bar{n}) \\right\\}",
+    "explanation": "Planner's problem with employment lotteries and an intensive margin: choose consumption, hours n̄ for those sent to work, and the fraction ψ of agents who work, trading utility of consumption against total disutility of work.",
+    "hide": true
+  },
+  "29": {
+    "orig": "c \\leq \\psi \\, w(\\bar{n} ",
+    "latex": "\\bar{c} \\leq w(\\bar{n} - \\underline{n})\\, \\psi",
+    "explanation": "Resource constraint: consumption is limited by effective labor of workers (hours above the fixed cost n̲) times the wage and the fraction ψ working.",
+    "hide": true
+  },
+  "30": {
+    "orig": "\\varepsilon \\geq 0, \\quad",
+    "hide": true
+  },
+  "31": {
+    "orig": "u'\\left(\\psi \\, w(\\bar{n}",
+    "latex": "u'\\left(\\psi w(\\bar{n} - \\underline{n})\\right) w(\\bar{n} - \\underline{n}) = v(\\bar{n})",
+    "explanation": "First-order condition for the employment fraction ψ: the consumption value of sending one more agent to work equals that agent's disutility of work.",
+    "hide": true
+  },
+  "32": {
+    "orig": "v'\\left(\\psi \\, w(\\bar{n}",
+    "latex": "u'\\left(\\psi w(\\bar{n} - \\underline{n})\\right) w \\psi = \\psi v'(\\bar{n})",
+    "explanation": "First-order condition for hours n̄: the marginal consumption value of an extra hour equals its marginal disutility.",
+    "hide": true
+  },
+  "33": {
+    "orig": "\\max_{\\{n_t, \\{u_i\\}\\}_{i",
+    "latex": "\\begin{aligned} \\max_{\\theta_1, \\{\\theta_i, u_i\\}_{i=2}^{T}} \\quad & z u_1 - \\theta_1 u_1 c \\\\ & + \\sum_{i=2}^{T} \\beta^{i-1} \\Big\\{ y\\big[(1-s)(1-u_{i-1}) + \\theta_{i-1} q(\\theta_{i-1}) u_{i-1}\\big] + z u_i - \\theta_i u_i c \\Big\\} \\end{aligned}",
+    "hide": true
+  },
+  "34": {
+    "orig": "\\text{subject to} \\quad u",
+    "latex": "\\text{subject to} \\quad u_i = [1 - \\theta_{i-1} q(\\theta_{i-1})] u_{i-1} + s(1 - u_{i-1}), \\quad \\text{for } i = 2, \\ldots, T, \\quad \\text{given } u_1 = 1",
+    "hide": true
+  },
+  "35": {
+    "orig": "\\text{given} \\quad u_1 = ",
+    "hide": true
+  },
+  "36": {
+    "orig": "\\theta_i: \\quad -\\beta^{i",
+    "latex": "\\theta_i\\colon \\quad -\\beta^{i-1} u_i c + \\beta^i y [q(\\theta_i) + \\theta_i q'(\\theta_i)] u_i - \\beta^i \\lambda_{i+1} [q(\\theta_i) + \\theta_i q'(\\theta_i)] u_i = 0, \\quad \\text{for } i = 1, \\ldots, T-1",
+    "hide": true
+  },
+  "37": {
+    "orig": "-\\beta^{i-1} \\lambda_{i+1",
+    "hide": true
+  },
+  "38": {
+    "orig": "u_i: \\quad \\beta^{i-1} \\l",
+    "latex": "\\begin{aligned} u_i\\colon \\quad & \\beta^{i-1}[z - \\theta_i c] - \\beta^{i-1}\\lambda_i + \\beta^i y[-(1-s) + \\theta_i q(\\theta_i)] - \\beta^i \\lambda_{i+1}[1 - \\theta_i q(\\theta_i) - s] = 0, \\quad \\text{for } i = 2, \\ldots, T-1 \\\\ u_T\\colon \\quad & \\beta^{T-1}[z - \\theta_T c] - \\beta^{T-1}\\lambda_T = 0 \\end{aligned}",
+    "hide": true
+  },
+  "39": {
+    "orig": "u_T: \\quad \\beta^{T-1}\\le",
+    "hide": true
+  },
+  "40": {
+    "orig": "h = m^{\\gamma}, \\quad \\ga",
+    "explanation": "Ben-Porath style human capital technology: investing m goods yields human capital m^γ with diminishing returns.",
+    "hide": true
+  },
+  "41": {
+    "orig": "\\max_{\\bar{c}, m, T}\\left",
+    "latex": "\\max_{\\bar{c}, m, T} \\left\\{ \\log(\\bar{c}) - BT \\right\\}",
+    "explanation": "Agent's problem with human capital and career length T: logarithmic utility of constant consumption minus disutility B per unit of time worked.",
+    "hide": true
+  },
+  "42": {
+    "orig": "\\bar{c} \\leq (1-\\tau)m^{\\",
+    "latex": "\\bar{c} \\leq (1-\\tau) w m^{\\gamma} T - (1 - \\tau\\epsilon) m",
+    "explanation": "Budget constraint: after-tax earnings from human capital over the career, minus the cost of human capital investment net of the tax deduction rate ε.",
+    "hide": true
+  },
+  "43": {
+    "orig": "\\bar{c} \\geq 0, \\quad m \\",
+    "hide": true
+  },
+  "44": {
+    "orig": "m^{1-\\gamma} = \\frac{\\gam",
+    "latex": "m^{1-\\gamma} = \\frac{\\gamma(1-\\tau) w}{1 - \\tau\\epsilon} T",
+    "explanation": "First-order condition for human capital investment: optimal m rises with career length and the after-tax return.",
+    "hide": true
+  },
+  "45": {
+    "orig": "T = \\frac{1}{B} \\cdot \\fr",
+    "latex": "T = \\frac{1}{B} + \\frac{1 - \\tau\\epsilon}{1 - \\tau} \\cdot \\frac{m^{1-\\gamma}}{w}",
+    "explanation": "First-order condition for career length T: the marginal utility of working longer equals the disutility B.",
+    "hide": true
+  },
+  "46": {
+    "orig": "T = \\frac{1}{(1-\\gamma)B}",
+    "explanation": "Equilibrium career length with human capital: it is independent of the tax rate, because taxes reduce both the return to working and the cost of investment.",
+    "hide": true
+  },
+  "47": {
+    "orig": "h = [(1-\\tau)w\\gamma T]^{",
+    "hide": true
+  },
+  "48": {
+    "orig": "\\max_{c, m, \\psi}\\left\\{\\",
+    "latex": "\\max_{\\bar{c}, m, \\psi} \\left\\{ \\log(\\bar{c}) - B\\psi \\right\\}",
+    "explanation": "Planner's problem with employment lotteries and human capital: choose consumption, investment and the employment fraction ψ.",
+    "hide": true
+  },
+  "49": {
+    "orig": "\\bar{c} \\leq (1-\\tau)\\var",
+    "latex": "\\bar{c} \\leq (1-\\tau) w m^{\\gamma} \\psi - (1 - \\tau\\epsilon) m \\psi",
+    "explanation": "Resource constraint for the lottery economy with human capital: only the fraction ψ sent to work earn and invest.",
+    "hide": true
+  },
+  "50": {
+    "orig": "\\bar{c} \\geq 0, \\quad m \\",
+    "hide": true
+  },
+  "51": {
+    "orig": "m^{1-\\gamma} = \\frac{\\gam",
+    "latex": "m^{1-\\gamma} = \\frac{\\gamma(1-\\tau) w}{1 - \\tau\\epsilon}",
+    "explanation": "Optimal human capital investment for those sent to work.",
+    "hide": true
+  },
+  "52": {
+    "orig": "\\psi = \\frac{1}{B}",
+    "explanation": "Optimal fraction of agents sent to work equals 1/B, independent of the tax rate.",
+    "hide": true
+  },
+  "53": {
+    "orig": "\\int_0^{\\infty} e^{-\\rho ",
+    "latex": "\\int_0^1 e^{-\\rho t} \\left[ u(c_t) - v(n_t) \\right] dt",
+    "explanation": "Lifetime utility of an agent living in continuous time on [0, 1]: discounted utility of consumption minus disutility of work.",
+    "tag": "31.2.1",
+    "page": "1356",
+    "section": "Section 31.2: Equivalent allocations"
+  },
+  "54": {
+    "orig": "\\int_0^1 e^{-\\rho t} \\lef",
+    "latex": "\\int_0^1 e^{-\\rho t} \\left[ u(c_t) - v(n_t) \\right] dt",
+    "explanation": "Duplicate decode of the continuous-time lifetime preferences used in section 31.2.",
+    "hide": true
+  },
+  "55": {
+    "orig": "v(1) = B > 0",
+    "tag": "",
+    "page": "1356",
+    "section": "Section 31.2: Equivalent allocations"
+  },
+  "56": {
+    "orig": "\\dot{a}_t = r a_t + w n_t",
+    "explanation": "Asset accumulation: wealth grows with interest income and labor earnings minus consumption.",
+    "tag": "31.2.2",
+    "page": "1357",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "57": {
+    "orig": "H_t = u(c_t) - v(n_t) + \\",
+    "latex": "H_t = u(c_t) - B n_t + \\lambda_t \\left[ r a_t + w n_t - c_t \\right]",
+    "explanation": "Current-value Hamiltonian of the agent's problem, with costate λ_t on assets and linear disutility B of indivisible work.",
+    "tag": "31.2.3",
+    "page": "1357",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "58": {
+    "orig": "u'(c_t) - \\lambda_t = 0",
+    "explanation": "First-order condition for consumption: marginal utility equals the shadow value of wealth.",
+    "tag": "31.2.4a",
+    "page": "1357",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "59": {
+    "orig": "-B + \\lambda_t w \\begin{c",
+    "latex": "-B + \\lambda_t w \\begin{cases} < 0 & \\text{if } n_t = 0; \\\\ = 0 & \\text{if indifferent to } n_t \\in \\{0, 1\\}; \\\\ > 0 & \\text{if } n_t = 1 \\end{cases}",
+    "explanation": "Bang-bang condition for indivisible labor: the agent works when the value of the wage exceeds disutility B, never works if below, and is indifferent at equality.",
+    "tag": "31.2.4b",
+    "page": "1357",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "60": {
+    "orig": "u'(c) = \\frac{B}{w}",
+    "latex": "u'(\\bar{c}) = \\frac{B}{w}",
+    "explanation": "At an interior lifetime labor supply the agent is indifferent between work and leisure, which pins constant consumption at u'(c̄) = B/w, the same as in the employment-lottery economy.",
+    "tag": "31.2.7",
+    "page": "1358",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "61": {
+    "orig": "c = u'^{-1}\\!\\left(\\frac{",
+    "latex": "\\bar{c} = \\frac{w}{B}, \\quad \\text{if } u(c) = \\log(c)",
+    "explanation": "With logarithmic utility the constant consumption level is the wage divided by the disutility of work.",
+    "tag": "31.2.8",
+    "page": "1358",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "62": {
+    "orig": "w \\int_0^T n_t \\, dt = c ",
+    "latex": "w \\int_0^1 e^{-rt} n_t\\, dt = \\bar{c} \\int_0^1 e^{-rt}\\, dt",
+    "explanation": "Present-value budget constraint: discounted labor earnings finance the constant consumption stream; many work schedules satisfy it, so timing of work is indeterminate.",
+    "tag": "31.2.9",
+    "page": "1358",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "63": {
+    "orig": "T = \\int_0^T n_t \\, dt = ",
+    "tag": "31.2.10",
+    "latex": "T \\equiv \\int_0^1 n_t\\,dt = \\frac{\\bar c}{w}",
+    "explanation": "With no discounting, career length (the fraction of life spent working) equals consumption over the wage, equivalent to the employment rate under lotteries.",
+    "page": "1359",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "64": {
+    "orig": "T = \\frac{1}{B}, \\quad \\t",
+    "tag": "31.2.11",
+    "latex": "T = \\frac{1}{B}, \\quad \\text{if } u(c) = \\log(c)",
+    "explanation": "With log utility, combining c = w/B with T = c/w gives career length 1/B: the fraction of life spent working depends only on the disutility of work.",
+    "page": "1359",
+    "section": "Section 31.2.1: Choosing career length"
+  },
+  "65": {
+    "orig": "\\int_0^1 \\int_0^1 e^{-\\rh",
+    "tag": "31.2.12",
+    "latex": "\\int_0^1\\!\\!\\int_0^1 e^{-\\rho t}\\left[u(c_{jt}) - B n_{jt}\\right] dt\\, dj",
+    "explanation": "The planner's objective: discounted lifetime utility summed over a continuum of identical agents j, each with indivisible labor n in {0,1}.",
+    "page": "1359",
+    "section": "Section 31.2.2: Employment lotteries"
+  },
+  "66": {
+    "orig": "\\int_0^1 \\int_0^1 e^{-\\rh",
+    "tag": "31.2.13",
+    "latex": "\\int_0^1\\!\\!\\int_0^1 e^{-rt}\\left[w n_{jt} - c_{jt}\\right] dt\\, dj \\ge 0",
+    "explanation": "The planner's aggregate present-value resource constraint: total discounted earnings across agents and time must cover total discounted consumption.",
+    "page": "1359",
+    "section": "Section 31.2.2: Employment lotteries"
+  },
+  "67": {
+    "orig": "T \\equiv \\int_0^1 n_t \\, ",
+    "latex": "T \\equiv \\int_0^1 n_t\\, dt = \\frac{\\bar{c}}{w}",
+    "explanation": "With no discounting, career length (the fraction of life spent working) equals consumption over the wage, equivalent to the employment rate under lotteries.",
+    "hide": true
+  },
+  "68": {
+    "orig": "\\int_0^1 e^{-rt} \\left[ w",
+    "tag": "31.2.14",
+    "latex": "\\int_0^1 e^{-\\rho t}\\left[u(\\bar c) - B\\psi_t\\right] dt",
+    "explanation": "With employment lotteries, each agent consumes a constant amount and is sent to work at time t with probability psi_t, so expected disutility is B times psi_t.",
+    "page": "1360",
+    "section": "Section 31.2.2: Employment lotteries"
+  },
+  "69": {
+    "orig": "\\int_0^1 e^{-rt} \\left[ w",
+    "tag": "31.2.15",
+    "latex": "\\int_0^1 e^{-rt}\\left[w\\psi_t - \\bar c\\right] dt \\ge 0",
+    "explanation": "The lottery allocation's budget constraint: expected discounted earnings, w times the work probability, must cover constant consumption. It gives the same allocation as time averaging.",
+    "page": "1360",
+    "section": "Section 31.2.2: Employment lotteries"
+  },
+  "70": {
+    "orig": "\\tau w T^* = x",
+    "tag": "31.3.1",
+    "latex": "\\tau w T^{\\star} = x",
+    "explanation": "Government budget balance: labor-tax revenue at the equilibrium career length T* is rebated as a lump-sum transfer x over each agent's lifetime.",
+    "page": "1362",
+    "section": "Section 31.3.1: Taxation"
+  },
+  "71": {
+    "orig": "\\max_{T} \\left\\{ \\log(\\ha",
+    "tag": "31.3.2",
+    "latex": "\\max_{\\bar c,\\,T}\\left\\{\\log(\\bar c) - BT\\right\\}",
+    "explanation": "The agent's lifetime problem under time averaging: choose constant consumption and career length T to trade off log consumption against disutility of work.",
+    "page": "1362",
+    "section": "Section 31.3.1: Taxation"
+  },
+  "72": {
+    "orig": "T^*(\\tau) \\equiv \\frac{1-",
+    "tag": "31.3.5",
+    "latex": "T^{\\star}(\\tau) \\equiv \\frac{1-\\tau}{B}",
+    "explanation": "Equilibrium career length after the lump-sum rebate is substituted in: Prescott's tax-and-transfer scheme shortens careers in proportion to the net-of-tax rate.",
+    "page": "1363",
+    "section": "Section 31.3.1: Taxation"
+  },
+  "73": {
+    "orig": "\\tau w T^* - (1 - \\max(R,",
+    "tag": "31.3.6",
+    "latex": "\\tau w\\tilde T = \\left(1 - \\max\\{R,\\tilde T\\}\\right)\\rho w",
+    "explanation": "Social security budget balance: payroll taxes from a career of length T-tilde fund benefits rho w paid from the later of the official retirement age R and actual retirement.",
+    "page": "1363",
+    "section": "Section 31.3.2: Social security"
+  },
+  "74": {
+    "orig": "\\rho = \\frac{\\tau \\hat{T}",
+    "tag": "31.3.7",
+    "latex": "\\rho = \\frac{\\tau\\tilde T}{1 - \\max\\{R,\\tilde T\\}}",
+    "explanation": "The replacement rate implied by a balanced social security budget, given the tax rate, equilibrium career length and official retirement age.",
+    "page": "1364",
+    "section": "Section 31.3.2: Social security"
+  },
+  "75": {
+    "orig": "\\max_{T \\in [0,1]} \\left\\",
+    "tag": "31.3.8",
+    "latex": "\\max_{T\\in[0,1]}\\left\\{\\log\\left[(1-\\tau)wT + \\rho w\\min\\{1-R,\\,1-T\\}\\right] - BT\\right\\}",
+    "explanation": "The agent picks career length knowing that benefits are paid for the years after the later of R and his own retirement.",
+    "page": "1364",
+    "section": "Section 31.3.2: Social security"
+  },
+  "76": {
+    "orig": "\\frac{(1-\\tau)w}{(1-\\tau)",
+    "tag": "31.3.9",
+    "page": "1364",
+    "section": "Section 31.3.2: Social security",
+    "explanation": "First-order condition for retiring before the official age R: benefits rho w(1 - R) are then fixed, so only the after-tax wage matters at the margin."
+  },
+  "77": {
+    "orig": "\\hat{T} = \\frac{1-\\tau}{B",
+    "tag": "31.3.10",
+    "latex": "\\tilde T = \\frac{1-\\tau}{B} \\equiv T^{+}(\\tau)",
+    "explanation": "When workers retire before the official age, budget balance makes the payroll tax act like Prescott's tax-and-transfer scheme, giving career length (1 - tau)/B.",
+    "page": "1364",
+    "section": "Section 31.3.2: Social security"
+  },
+  "78": {
+    "orig": "\\frac{(1-\\tau)w}{(1-\\tau)",
+    "hide": true
+  },
+  "79": {
+    "orig": "\\hat{T} = \\frac{1 + B + \\",
+    "hide": true
+  },
+  "80": {
+    "orig": "\\hat{T} = \\frac{1-\\tau}{B",
+    "hide": true
+  },
+  "81": {
+    "orig": "B\\hat{T}^2 - (1+B)\\hat{T}",
+    "hide": true
+  },
+  "82": {
+    "orig": "\\rho = r\\hat{T}/(1 - \\hat",
+    "tag": "",
+    "page": "1365",
+    "section": "Section 31.3.2: Social security"
+  },
+  "83": {
+    "orig": "\\hat{T} = \\frac{1 - \\tau ",
+    "latex": "\\tilde{T} = \\frac{1 - \\tau - \\rho}{B} = \\frac{1 - \\frac{\\tau}{1 - \\tilde{T}}}{B}",
+    "explanation": "Equilibrium career length when social security benefits are financed by payroll taxes, after substituting the government budget for the replacement rate ρ.",
+    "tag": "31.3.12",
+    "page": "1365",
+    "section": "Section 31.3.2: Social security"
+  },
+  "84": {
+    "orig": "B\\hat{T}^2 - (1 + B)\\hat{",
+    "latex": "B\\tilde{T}^2 - (1 + B)\\tilde{T} + 1 - \\tau = 0",
+    "explanation": "Quadratic equation for equilibrium career length obtained by rearranging (31.3.12).",
+    "tag": "31.3.13",
+    "page": "1365",
+    "section": "Section 31.3.2: Social security"
+  },
+  "85": {
+    "orig": "\\hat{T} = \\frac{1 + B - \\",
+    "latex": "\\tilde{T} = \\frac{1 + B - \\sqrt{(1 + B)^2 - 4B(1 - \\tau)}}{2B} \\equiv T^{-}(\\tau)",
+    "explanation": "Equilibrium career length is the smaller root of the quadratic; it equals 1/B without taxes and falls toward zero as the tax rate goes to one.",
+    "tag": "31.3.14",
+    "page": "1365",
+    "section": "Section 31.3.2: Social security"
+  },
+  "86": {
+    "orig": "\\frac{1 + B \\pm \\sqrt{1 +",
+    "tag": "",
+    "page": "1365",
+    "section": "Section 31.3.2: Social security"
+  },
+  "87": {
+    "orig": "\\int_0^1 \\left[ u(c) - v(",
+    "tag": "31.5.1",
+    "latex": "\\int_0^1 \\left[u(c_j) - v(n_j)\\right] dj",
+    "explanation": "The planner's objective with an intensive margin: hours n_j are now continuous in [0,1] and disutility v is a general increasing function.",
+    "page": "1372",
+    "section": "Section 31.5.1: Employment lotteries"
+  },
+  "88": {
+    "orig": "v'(\\bar{n}) = \\frac{v(\\ba",
+    "tag": "31.5.6",
+    "page": "1373",
+    "section": "Section 31.5.1: Employment lotteries",
+    "explanation": "Dividing the two first-order conditions: optimal hours set the marginal disutility of work equal to its average disutility per effective hour, net of the fixed time cost."
+  },
+  "89": {
+    "orig": "\\int_0^1 \\left[ u(c_t) - ",
+    "tag": "31.5.7",
+    "latex": "\\int_0^1 \\left[u(c_t) - v(n_t)\\right] dt",
+    "explanation": "The time-averaging counterpart: one agent with no discounting allocates hours n_t over a lifetime of unit length.",
+    "page": "1373",
+    "section": "Section 31.5.2: Time averaging"
+  },
+  "90": {
+    "orig": "v'(\\bar{n}) = \\frac{v(\\ba",
+    "hide": true
+  },
+  "91": {
+    "orig": "\\tau w (\\bar{n} - \\underl",
+    "tag": "31.5.11",
+    "latex": "\\tau w\\left(\\bar n - \\underline{n}\\right) T^{\\star} = x",
+    "explanation": "Government budget with both margins: labor-tax revenue is rebated lump sum.",
+    "page": "1374",
+    "section": "Section 31.5.3: Prescott taxation"
+  },
+  "92": {
+    "orig": "\\max_{\\hat{c}, \\bar{n}} \\",
+    "tag": "31.5.12",
+    "latex": "\\max_{\\bar c,\\,\\bar n,\\,T}\\left\\{\\log(\\bar c) - T v(\\bar n)\\right\\}",
+    "explanation": "The agent's problem under Prescott taxation with log utility and both intensive (n-bar) and extensive (T) margins.",
+    "page": "1374",
+    "section": "Section 31.5.3: Prescott taxation"
+  },
+  "93": {
+    "orig": "\\hat{c} \\leq (1 - \\tau) w",
+    "tag": "31.5.13",
+    "latex": "\\bar c \\le (1-\\tau)w\\left(\\bar n - \\underline{n}\\right)T + x",
+    "explanation": "After-tax budget constraint including the lump-sum transfer x.",
+    "page": "1374",
+    "section": "Section 31.5.3: Prescott taxation"
+  },
+  "94": {
+    "orig": "\\frac{1}{(1+r)a + w - a'}",
+    "latex": "\\frac{1}{(1+r)a + w - a'} = \\beta V'(a'), \\qquad a' = \\frac{1}{\\beta} a + w - \\frac{w}{B}",
+    "explanation": "Euler equation of a worker under time averaging: the asset-accumulation rule when working, implied by the conjectured value function.",
+    "tag": "31.9.5",
+    "page": "1399",
+    "section": "Section 31.9.2: Verify optimality of time averaging"
+  },
+  "95": {
+    "orig": "a^* = \\bar{a} - \\beta w <",
+    "latex": "a^{\\star} = \\bar{a} - \\beta w < \\bar{a}",
+    "explanation": "Upper bound on assets for which working keeps next period's assets inside the time-averaging region.",
+    "tag": "31.9.6",
+    "page": "1399",
+    "section": "Section 31.9.2: Verify optimality of time averaging"
+  },
+  "96": {
+    "orig": "\\frac{1}{\\beta}a^* + w - ",
+    "tag": "",
+    "page": "1399",
+    "section": "Section 31.9.2: Verify optimality of time averaging"
+  },
+  "97": {
+    "orig": "a^* + \\beta w - \\frac{\\be",
+    "tag": "",
+    "page": "1399",
+    "section": "Section 31.9.2: Verify optimality of time averaging"
+  },
+  "98": {
+    "orig": "h = m^\\gamma, \\quad \\gamm",
+    "hide": true
+  },
+  "99": {
+    "orig": "h = m^\\gamma, \\qquad \\gam",
+    "explanation": "Duplicate decode of the human capital technology h = m^γ with diminishing returns.",
+    "hide": true
+  },
+  "100": {
+    "orig": "a_* = \\underline{a} + \\be",
+    "latex": "a_{\\star} = \\underline{a} + \\beta w > \\underline{a}",
+    "explanation": "Lower bound on assets for which not working keeps next period's assets inside the time-averaging region.",
+    "tag": "31.9.8",
+    "page": "1400",
+    "section": "Section 31.9.2: Verify optimality of time averaging"
+  },
+  "101": {
+    "orig": "\\frac{1}{\\beta}a_* - \\fra",
+    "tag": "",
+    "page": "1400",
+    "section": "Section 31.9.2: Verify optimality of time averaging"
+  },
+  "102": {
+    "orig": "a_* - \\frac{\\beta w}{B} =",
+    "tag": "",
+    "page": "1400",
+    "section": "Section 31.9.2: Verify optimality of time averaging"
+  },
+  "103": {
+    "orig": "\\max_{c, T} \\left\\{ \\log(",
+    "hide": true
+  },
+  "104": {
+    "orig": "\\hat{c} \\leq (1-\\tau) w m",
+    "hide": true
+  },
+  "105": {
+    "orig": "T = \\frac{1}{(1-\\gamma) B",
+    "hide": true
+  },
+  "106": {
+    "orig": "h = \\left[ \\gamma (1-\\tau",
+    "hide": true
+  },
+  "107": {
+    "orig": "\\tau w h^* T^* - \\tau e m",
+    "hide": true
+  },
+  "108": {
+    "orig": "T = \\frac{1-\\tau}{B} + \\f",
+    "hide": true
+  },
+  "109": {
+    "orig": "T^* = \\frac{1-\\tau}{\\left",
+    "hide": true
+  },
+  "110": {
+    "orig": "A(t) = w(t - t_0) - \\frac",
+    "hide": true
+  },
+  "add": [
+    {
+      "after": 59,
+      "tag": "31.2.5",
+      "latex": "\\dot{\\lambda}_t = \\lambda_t\\rho - \\frac{\\partial H_t}{\\partial a_t} = \\lambda_t[\\rho - r]",
+      "explanation": "The costate (marginal value of assets) grows at rate rho minus r. When r equals rho it is constant, so by (31.2.4a) consumption is constant over the lifetime.",
+      "page": "1357",
+      "section": "Section 31.2.1: Choosing career length"
+    },
+    {
+      "after": 59,
+      "tag": "31.2.6",
+      "latex": "-B + u'(\\bar c)w \\begin{cases} < 0 & \\text{Case 1: } n_t = 0 \\text{ for all } t;\\\\ = 0 & \\text{Case 2: indifference to } n_t\\in\\{0,1\\} \\text{ at any instant};\\\\ > 0 & \\text{Case 3: } n_t = 1 \\text{ for all } t. \\end{cases}",
+      "explanation": "With constant consumption, the sign of the marginal gain from work, u'(c)w minus B, determines lifetime labor supply: never work, always work, or be indifferent about when to work (the interior case).",
+      "page": "1357",
+      "section": "Section 31.2.1: Choosing career length"
+    },
+    {
+      "after": 71,
+      "tag": "31.3.3",
+      "latex": "\\bar c \\le (1-\\tau)wT + x",
+      "explanation": "Lifetime budget constraint: after-tax earnings over a career of length T plus the lump-sum transfer x finance constant consumption.",
+      "page": "1362",
+      "section": "Section 31.3.1: Taxation"
+    },
+    {
+      "after": 71,
+      "tag": "31.3.4",
+      "latex": "\\frac{(1-\\tau)w}{(1-\\tau)wT + x} - B = 0",
+      "explanation": "First-order condition for career length: the marginal utility from one more unit of after-tax earnings equals the disutility of work B.",
+      "page": "1362",
+      "section": "Section 31.3.1: Taxation"
+    },
+    {
+      "after": 77,
+      "tag": "31.3.11",
+      "latex": "\\frac{(1-\\tau)w - \\rho w}{(1-\\tau)wT + \\rho w(1-T)} - B \\ge 0",
+      "explanation": "First-order condition when the agent works past the official age: each extra year of work costs a year of benefits, so the net gain is (1 - tau - rho)w.",
+      "page": "1364",
+      "section": "Section 31.3.2: Social security"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.1",
+      "latex": "w_t = W h_t^{\\phi}, \\quad W>0,\\ \\phi\\in[0,1], \\qquad h_t = \\int_0^t n_s\\,ds",
+      "explanation": "Earnings-experience profile: the wage rises with accumulated work experience h_t, with curvature phi.",
+      "page": "1367",
+      "section": "Section 31.4: Earnings-experience profiles"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.2",
+      "latex": "\\int_0^T W t^{\\phi}\\,dt = \\frac{W T^{\\phi+1}}{\\phi+1}",
+      "explanation": "Present value (no discounting) of labor income for someone who works the first fraction T of his life and gains experience while working.",
+      "page": "1368",
+      "section": "Section 31.4.1: Time averaging"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.3",
+      "latex": "\\max_{\\bar c,\\,T}\\left\\{\\log(\\bar c) - BT\\right\\}",
+      "explanation": "The time-averaging agent's problem with an earnings-experience profile: choose constant consumption and career length.",
+      "page": "1368",
+      "section": "Section 31.4.1: Time averaging"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.4",
+      "latex": "\\bar c \\le \\frac{W T^{\\phi+1}}{\\phi+1}",
+      "explanation": "Lifetime budget constraint: consumption is financed by career earnings, which rise more than proportionally with T because of experience effects.",
+      "page": "1368",
+      "section": "Section 31.4.1: Time averaging"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.5",
+      "latex": "T = \\frac{\\phi+1}{B}",
+      "explanation": "Optimal career length rises with phi: returns to experience make longer careers more attractive than in the flat-wage case T = 1/B.",
+      "page": "1368",
+      "section": "Section 31.4.1: Time averaging"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.6",
+      "latex": "\\max_{\\bar c,\\,\\psi}\\left\\{\\log(\\bar c) - B\\psi\\right\\}",
+      "explanation": "The planner's problem with employment lotteries: choose constant consumption and the fraction psi of agents sent to work for life.",
+      "page": "1369",
+      "section": "Section 31.4.2: Employment lotteries"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.7",
+      "latex": "\\bar c \\le \\psi\\,\\frac{W}{\\phi+1}",
+      "explanation": "Resource constraint under lotteries: average output per worker with a full career is W/(phi + 1), scaled by the employment fraction psi.",
+      "page": "1369",
+      "section": "Section 31.4.2: Employment lotteries"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.8",
+      "latex": "\\psi = \\frac{1}{B}",
+      "explanation": "Under lotteries the employment rate is 1/B regardless of phi, so the two economies no longer give the same aggregate labor supply.",
+      "page": "1369",
+      "section": "Section 31.4.2: Employment lotteries"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.9",
+      "latex": "T^{\\star} = \\frac{(1-\\tau)(\\phi+1)}{B}",
+      "explanation": "Equilibrium career length in the time-averaging economy under Prescott taxation: proportional to the net-of-tax rate.",
+      "page": "1370",
+      "section": "Section 31.4.3: Prescott tax and transfer scheme"
+    },
+    {
+      "after": 86,
+      "tag": "31.4.10",
+      "latex": "\\psi^{\\star} = \\frac{1-\\tau}{B}",
+      "explanation": "Employment rate under Prescott taxation in the lotteries economy: the elasticity with respect to (1 - tau) is one in both economies.",
+      "page": "1370",
+      "section": "Section 31.4.3: Prescott tax and transfer scheme"
+    },
+    {
+      "after": 87,
+      "tag": "31.5.2",
+      "latex": "\\int_0^1 c_j\\,dj \\le w\\int_0^1 \\left(n_j - \\underline{n}\\right) dj",
+      "explanation": "Resource constraint: each worker loses a fixed time cost n-underbar, so effective labor is hours minus that cost, which creates a nonconvexity.",
+      "page": "1372",
+      "section": "Section 31.5.1: Employment lotteries"
+    },
+    {
+      "after": 87,
+      "tag": "31.5.3",
+      "latex": "\\max_{\\bar{c}, \\bar{n}, \\psi} \\left\\{ u(\\bar{c}) - \\psi v(\\bar{n}) \\right\\}",
+      "explanation": "Planner's problem with employment lotteries and an intensive margin: choose consumption, hours n̄ for those sent to work, and the fraction ψ of agents who work, trading utility of consumption against total disutility of work.",
+      "page": "1372",
+      "section": "Section 31.5.1: Employment lotteries"
+    },
+    {
+      "after": 87,
+      "tag": "31.5.4",
+      "latex": "\\bar{c} \\leq w(\\bar{n} - \\underline{n})\\, \\psi",
+      "explanation": "Resource constraint: consumption is limited by effective labor of workers (hours above the fixed cost n̲) times the wage and the fraction ψ working.",
+      "page": "1372",
+      "section": "Section 31.5.1: Employment lotteries"
+    },
+    {
+      "after": 87,
+      "tag": "",
+      "latex": "\\varepsilon \\geq 0, \\quad \\bar{n} \\in [0,1], \\quad \\psi \\in [0,1]",
+      "page": "1372",
+      "section": "Section 31.5.1: Employment lotteries"
+    },
+    {
+      "after": 87,
+      "tag": "31.5.5a",
+      "latex": "u'\\left(\\psi w(\\bar{n} - \\underline{n})\\right) w(\\bar{n} - \\underline{n}) = v(\\bar{n})",
+      "explanation": "First-order condition for the employment fraction ψ: the consumption value of sending one more agent to work equals that agent's disutility of work.",
+      "page": "1372",
+      "section": "Section 31.5.1: Employment lotteries"
+    },
+    {
+      "after": 87,
+      "tag": "31.5.5b",
+      "latex": "u'\\left(\\psi w(\\bar{n} - \\underline{n})\\right) w \\psi = \\psi v'(\\bar{n})",
+      "explanation": "First-order condition for hours n̄: the marginal consumption value of an extra hour equals its marginal disutility.",
+      "page": "1372",
+      "section": "Section 31.5.1: Employment lotteries"
+    },
+    {
+      "after": 89,
+      "tag": "31.5.8",
+      "latex": "\\int_0^1 c_t\\,dt \\le w\\int_0^1 \\left(n_t - \\underline{n}\\right) dt",
+      "explanation": "Lifetime budget constraint with the fixed time cost of working, integrated over time instead of across agents.",
+      "page": "1373",
+      "section": "Section 31.5.2: Time averaging"
+    },
+    {
+      "after": 89,
+      "tag": "31.5.9",
+      "latex": "\\max_{\\bar c,\\,\\bar n,\\,T}\\left\\{u(\\bar c) - T v(\\bar n)\\right\\}",
+      "explanation": "Reformulated agent problem: work hours n-bar for a fraction T of life and consume a constant amount, mirroring the planner's lottery problem.",
+      "page": "1373",
+      "section": "Section 31.5.2: Time averaging"
+    },
+    {
+      "after": 89,
+      "tag": "31.5.10",
+      "latex": "\\bar c \\le w\\left(\\bar n - \\underline{n}\\right) T",
+      "explanation": "Budget constraint of the reformulated problem; it matches (31.5.4) with T in place of psi, so both economies give the same allocation.",
+      "page": "1373",
+      "section": "Section 31.5.2: Time averaging"
+    },
+    {
+      "after": 93,
+      "tag": "31.5.14a",
+      "latex": "\\frac{(1-\\tau)w(\\bar n - \\underline{n})}{(1-\\tau)w(\\bar n - \\underline{n})T + x} - v(\\bar n) = 0",
+      "explanation": "First-order condition for career length T under Prescott taxation.",
+      "page": "1374",
+      "section": "Section 31.5.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.5.14b",
+      "latex": "\\frac{(1-\\tau)wT}{(1-\\tau)w(\\bar n - \\underline{n})T + x} - T v'(\\bar n) = 0",
+      "explanation": "First-order condition for hours n-bar while working.",
+      "page": "1374",
+      "section": "Section 31.5.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.5.15",
+      "latex": "v'(\\bar n) = \\frac{v(\\bar n)}{\\bar n - \\underline{n}}",
+      "explanation": "Dividing the two conditions gives the same hours rule as without taxes: taxes leave the intensive margin untouched and act only on the extensive margin.",
+      "page": "1374",
+      "section": "Section 31.5.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.1",
+      "latex": "h = m^{\\gamma}, \\quad \\gamma \\in (0,1)",
+      "explanation": "Ben-Porath style human capital technology: investing m goods yields human capital m^γ with diminishing returns.",
+      "page": "1376",
+      "section": "Section 31.6: Ben-Porath human capital"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.2",
+      "latex": "\\max_{\\bar{c}, m, T} \\left\\{ \\log(\\bar{c}) - BT \\right\\}",
+      "explanation": "Agent's problem with human capital and career length T: logarithmic utility of constant consumption minus disutility B per unit of time worked.",
+      "page": "1377",
+      "section": "Section 31.6.1: Time averaging"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.3",
+      "latex": "\\bar{c} \\leq (1-\\tau) w m^{\\gamma} T - (1 - \\tau\\epsilon) m",
+      "explanation": "Budget constraint: after-tax earnings from human capital over the career, minus the cost of human capital investment net of the tax deduction rate ε.",
+      "page": "1377",
+      "section": "Section 31.6.1: Time averaging"
+    },
+    {
+      "after": 93,
+      "tag": "",
+      "latex": "\\bar{c} \\geq 0, \\quad m \\geq 0, \\quad T \\in [0,1]",
+      "page": "1377",
+      "section": "Section 31.6.1: Time averaging"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.4a",
+      "latex": "m^{1-\\gamma} = \\frac{\\gamma(1-\\tau) w}{1 - \\tau\\epsilon} T",
+      "explanation": "First-order condition for human capital investment: optimal m rises with career length and the after-tax return.",
+      "page": "1377",
+      "section": "Section 31.6.1: Time averaging"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.4b",
+      "latex": "T = \\frac{1}{B} + \\frac{1 - \\tau\\epsilon}{1 - \\tau} \\cdot \\frac{m^{1-\\gamma}}{w}",
+      "explanation": "First-order condition for career length T: the marginal utility of working longer equals the disutility B.",
+      "page": "1377",
+      "section": "Section 31.6.1: Time averaging"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.5",
+      "latex": "T = \\frac{1}{(1-\\gamma)B}",
+      "explanation": "Equilibrium career length with human capital: it is independent of the tax rate, because taxes reduce both the return to working and the cost of investment.",
+      "page": "1378",
+      "section": "Section 31.6.1: Time averaging"
+    },
+    {
+      "after": 93,
+      "tag": "",
+      "latex": "h = [(1-\\tau)w\\gamma T]^{\\frac{\\gamma}{1-\\gamma}}",
+      "page": "1378",
+      "section": "Section 31.6.1: Time averaging"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.6",
+      "latex": "\\max_{\\bar{c}, m, \\psi} \\left\\{ \\log(\\bar{c}) - B\\psi \\right\\}",
+      "explanation": "Planner's problem with employment lotteries and human capital: choose consumption, investment and the employment fraction ψ.",
+      "page": "1379",
+      "section": "Section 31.6.2: Employment lotteries"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.7",
+      "latex": "\\bar{c} \\leq (1-\\tau) w m^{\\gamma} \\psi - (1 - \\tau\\epsilon) m \\psi",
+      "explanation": "Resource constraint for the lottery economy with human capital: only the fraction ψ sent to work earn and invest.",
+      "page": "1379",
+      "section": "Section 31.6.2: Employment lotteries"
+    },
+    {
+      "after": 93,
+      "tag": "",
+      "latex": "\\bar{c} \\geq 0, \\quad m \\geq 0, \\quad \\psi \\in [0,1]",
+      "page": "1379",
+      "section": "Section 31.6.2: Employment lotteries"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.8a",
+      "latex": "m^{1-\\gamma} = \\frac{\\gamma(1-\\tau) w}{1 - \\tau\\epsilon}",
+      "explanation": "Optimal human capital investment for those sent to work.",
+      "page": "1379",
+      "section": "Section 31.6.2: Employment lotteries"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.8b",
+      "latex": "\\psi = \\frac{1}{B}",
+      "explanation": "Optimal fraction of agents sent to work equals 1/B, independent of the tax rate.",
+      "page": "1379",
+      "section": "Section 31.6.2: Employment lotteries"
+    },
+    {
+      "after": 93,
+      "tag": "",
+      "latex": "h = \\left[\\gamma(1-\\tau)w\\right]^{\\frac{\\gamma}{1-\\gamma}}",
+      "explanation": "Human capital per employed worker in the lotteries economy; its elasticity with respect to (1 - tau) is gamma/(1 - gamma), as under time averaging.",
+      "page": "1380",
+      "section": "Section 31.6.2: Employment lotteries"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.9",
+      "latex": "\\tau w\\,h^{\\star}T^{\\star} - \\tau\\epsilon\\,m^{\\star} = x",
+      "explanation": "Government budget under Prescott taxation with human capital: labor-tax revenue net of tax deductions on human capital investment is rebated lump sum.",
+      "page": "1380",
+      "section": "Section 31.6.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.10",
+      "latex": "\\bar c \\le (1-\\tau)w\\,m^{\\gamma}T - (1-\\tau\\epsilon)m + x",
+      "explanation": "Agent's budget constraint augmented with the lump-sum transfer x.",
+      "page": "1380",
+      "section": "Section 31.6.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.11",
+      "latex": "m^{1-\\gamma} = \\frac{\\gamma(1-\\tau)w}{1-\\tau\\epsilon}\\,T",
+      "explanation": "First-order condition for human capital investment m, unchanged by the transfer; investment rises with career length T.",
+      "page": "1380",
+      "section": "Section 31.6.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.12",
+      "latex": "T = \\frac{1-\\tau}{B} + \\frac{m^{1-\\gamma}}{w}",
+      "explanation": "First-order condition for career length after substituting the government budget: the transfer shortens careers through the first term.",
+      "page": "1381",
+      "section": "Section 31.6.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.13",
+      "latex": "T^{\\star} = \\frac{1-\\tau}{\\left[1 - \\gamma\\,\\frac{1-\\tau}{1-\\tau\\epsilon}\\right]B}",
+      "explanation": "Equilibrium career length with human capital and Prescott taxation; it is shorter than (31.6.5) because tax revenue is handed back lump sum.",
+      "page": "1381",
+      "section": "Section 31.6.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.14",
+      "latex": "T^{\\star}\\Big|_{\\epsilon=1} = \\frac{1-\\tau}{(1-\\gamma)B}",
+      "explanation": "With fully tax-deductible investment, career length still falls one-for-one with the net-of-tax rate because of the lump-sum rebate.",
+      "page": "1381",
+      "section": "Section 31.6.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.15",
+      "latex": "\\psi^{\\star} = \\frac{(1-\\tau)w m^{\\gamma} - (1-\\tau\\epsilon)m}{(w m^{\\gamma} - m)B} < \\frac{1}{B}",
+      "explanation": "Equilibrium employment rate under Prescott taxation in the lotteries economy with human capital: below the no-tax value 1/B.",
+      "page": "1381",
+      "section": "Section 31.6.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.6.16",
+      "latex": "\\psi^{\\star}\\Big|_{\\epsilon=1} = \\frac{1-\\tau}{B}",
+      "explanation": "With full deductibility, employment in the lotteries economy falls in proportion to the net-of-tax rate, matching the time-averaging result.",
+      "page": "1382",
+      "section": "Section 31.6.3: Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.7.1",
+      "latex": "\\bar R = t_0 + \\frac{1}{B}",
+      "explanation": "An agent who starts work at t_0 works a career of length 1/B and plans to retire at this age.",
+      "page": "1382",
+      "section": "Section 31.7: Earnings shocks"
+    },
+    {
+      "after": 93,
+      "tag": "31.7.2",
+      "latex": "A(t) = \\int_0^{t_0} -\\bar c\\,ds + \\int_{t_0}^{t}(w - \\bar c)\\,ds = w(t - t_0) - \\frac{w}{B}t",
+      "explanation": "Asset holdings during the career: debt from early consumption is repaid and then savings for retirement accumulate.",
+      "page": "1382",
+      "section": "Section 31.7: Earnings shocks"
+    },
+    {
+      "after": 93,
+      "tag": "31.7.3",
+      "latex": "A(\\bar t) = w(\\bar t - t_0) - \\frac{w}{B}\\bar t = 0 \\quad\\Longrightarrow\\quad \\bar t = \\frac{B}{B-1}\\,t_0",
+      "explanation": "The date at which the worker has repaid the debt run up before starting work and begins saving for retirement.",
+      "page": "1383",
+      "section": "Section 31.7: Earnings shocks"
+    },
+    {
+      "after": 93,
+      "tag": "31.7.4",
+      "latex": "A(\\hat t) + \\int_{\\hat t}^{R}\\hat w\\,ds = w(\\hat t - t_0) - \\frac{w}{B}\\hat t + \\hat w(R - \\hat t)",
+      "explanation": "After a surprise wage change to w-hat at t-hat, wealth equals assets accumulated so far plus the new value of future earnings up to retirement age R.",
+      "page": "1383",
+      "section": "Section 31.7: Earnings shocks"
+    },
+    {
+      "after": 93,
+      "tag": "31.7.5",
+      "latex": "\\frac{(1-\\hat t)\\hat w}{w(\\hat t - t_0) - \\frac{w}{B}\\hat t + \\hat w(R-\\hat t)} - B \\begin{cases} < 0, & \\text{corner solution } \\hat R = \\hat t;\\\\ = 0, & \\text{interior solution } \\hat R \\in [\\hat t, 1];\\\\ > 0, & \\text{corner solution } \\hat R = 1; \\end{cases}",
+      "explanation": "First-order condition for the new retirement age after the wage shock, comparing the utility value of extra earnings with the disutility B.",
+      "page": "1383",
+      "section": "Section 31.7: Earnings shocks"
+    },
+    {
+      "after": 93,
+      "tag": "31.7.6",
+      "latex": "\\hat R = \\bar R + \\frac{\\hat w - w}{\\hat w}\\left(\\frac{B-1}{B}\\hat t - t_0\\right) = \\bar R + \\frac{\\hat w - w}{\\hat w}\\,(\\hat t - \\bar t)\\,\\frac{B-1}{B}",
+      "explanation": "The revised retirement age: the sign of the response to a wage rise depends on whether the shock hits before or after the debt-repayment date t-bar, reflecting wealth versus substitution effects.",
+      "page": "1384",
+      "section": "Section 31.7: Earnings shocks"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.1",
+      "latex": "E_0\\sum_{t=0}^{\\infty}\\beta^t\\left[\\log(c_t) - B n_t\\right]",
+      "explanation": "Preferences in the Bewley model: infinitely lived agents with log consumption and indivisible labor face idiosyncratic productivity risk.",
+      "page": "1386",
+      "section": "Section 31.8: Time averaging in a Bewley model"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.2",
+      "latex": "V(a,z) = \\max_{n,c,a'}\\left\\{\\log(c) - Bn + \\beta\\int V(a',z')\\,d\\pi(z'|z)\\right\\}",
+      "explanation": "Bellman equation for an agent with assets a and productivity z under incomplete markets.",
+      "page": "1387",
+      "section": "Section 31.8.1: Incomplete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.3",
+      "latex": "a' = (1+r)a + wzn - c",
+      "explanation": "Budget constraint: assets with interest plus earnings from working (wage times productivity) fund consumption and saving.",
+      "page": "1387",
+      "section": "Section 31.8.1: Incomplete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.4",
+      "latex": "\\frac{1}{c(a,z)} = \\beta\\int V_1(a',z')\\,d\\pi(z'|z) = \\beta(1+r)\\int\\frac{1}{c(a',z')}\\,d\\pi(z'|z)",
+      "explanation": "Euler equation for saving, using the Benveniste-Scheinkman formula for the derivative of the value function.",
+      "page": "1387",
+      "section": "Section 31.8.1: Incomplete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.5a",
+      "latex": "w = F_1(L,K) = (1-\\alpha)\\left(\\frac{K}{L}\\right)^{\\alpha}",
+      "explanation": "Competitive wage equals the marginal product of efficiency units of labor.",
+      "page": "1387",
+      "section": "Section 31.8.1: Incomplete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.5b",
+      "latex": "r = F_2(L,K) - \\delta = \\alpha\\left(\\frac{K}{L}\\right)^{\\alpha-1} - \\delta",
+      "explanation": "Interest rate equals the marginal product of capital net of depreciation.",
+      "page": "1387",
+      "section": "Section 31.8.1: Incomplete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.6",
+      "latex": "V(a) = \\max_{z^{\\star},c,a'}\\left\\{\\log(c) - B\\left[1 - G(z^{\\star})\\right] + \\beta V(a')\\right\\}",
+      "explanation": "Complete markets: a representative family pools risk and sends to work only members with productivity above the cutoff z*.",
+      "page": "1388",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.7",
+      "latex": "a' = (1+r)a + w\\int_{z^{\\star}}^{\\infty} z\\,dG(z) - c",
+      "explanation": "Family budget constraint: earnings come from all members above the productivity cutoff.",
+      "page": "1388",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.8a",
+      "latex": "\\frac{1}{c} - \\lambda = 0",
+      "explanation": "First-order condition for consumption: lambda is the marginal utility of wealth.",
+      "page": "1389",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.8b",
+      "latex": "-\\lambda + \\beta V'(a') = 0",
+      "explanation": "First-order condition for saving.",
+      "page": "1389",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.8c",
+      "latex": "BG'(z^{\\star}) + \\lambda w\\left[-z^{\\star}G'(z^{\\star})\\right] = 0",
+      "explanation": "First-order condition for the cutoff: the marginal worker's disutility B equals the utility value of his earnings w z*.",
+      "page": "1389",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.9",
+      "latex": "1 + r = \\frac{1}{\\beta} = 1 - \\delta + \\alpha\\left(\\frac{K}{L}\\right)^{\\alpha-1}",
+      "explanation": "In the complete-markets steady state the interest rate equals the rate of time preference, which pins down the capital-labor ratio.",
+      "page": "1389",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.10",
+      "latex": "c = \\frac{w z^{\\star}}{B}",
+      "explanation": "Optimal consumption is tied to the earnings of the marginal worker.",
+      "page": "1389",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.11",
+      "latex": "K = \\frac{1}{\\beta}K + w\\int_{z^{\\star}}^{\\infty} z\\,dG(z) - \\frac{w z^{\\star}}{B}",
+      "explanation": "Steady-state budget constraint after substituting the interest rate and consumption rule.",
+      "page": "1389",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.12",
+      "latex": "\\frac{K}{L} = \\frac{1}{\\beta}\\frac{K}{L} + w - \\frac{w z^{\\star}}{B\\int_{z^{\\star}}^{\\infty} z\\,dG(z)}",
+      "explanation": "Dividing by efficiency units of labor L gives an equation that determines aggregate labor supply in the complete-markets economy.",
+      "page": "1389",
+      "section": "Section 31.8.2: Complete markets"
+    },
+    {
+      "after": 93,
+      "tag": "31.8.13",
+      "latex": "\\tilde\\pi(z'|z;\\lambda) = (1-\\lambda)\\pi(z'|z) + \\lambda G(z')",
+      "explanation": "Mixture transition law used in the simulations: lambda controls how persistent productivity shocks are, from the original process to i.i.d. draws.",
+      "page": "1395",
+      "section": "Section 31.8.3: Simulations of Prescott taxation"
+    },
+    {
+      "after": 93,
+      "tag": "31.9.1",
+      "latex": "V(a) = \\begin{cases} \\dfrac{\\log\\left[\\frac{1-\\beta}{\\beta}a + w\\right] - B}{1-\\beta} & \\text{if } a \\le \\underline{a};\\\\[2ex] \\dfrac{1}{1-\\beta}\\left(\\log\\left[\\frac{w}{B}\\right] - 1\\right) + \\dfrac{B}{\\beta w}\\,a & \\text{if } a\\in(\\underline{a},\\bar a);\\\\[2ex] \\dfrac{\\log\\left[\\frac{1-\\beta}{\\beta}a\\right]}{1-\\beta} & \\text{if } a \\ge \\bar a. \\end{cases}",
+      "explanation": "Guessed value function without productivity shocks: work forever when poor, never work when rich, and alternate work and leisure (time averaging) in between, where value is linear in assets.",
+      "page": "1396",
+      "section": "Section 31.9.1: Guess the value function"
+    },
+    {
+      "after": 93,
+      "tag": "31.9.2",
+      "latex": "w + \\frac{1-\\beta}{\\beta}\\underline{a} = \\frac{w}{B}, \\qquad \\underline{a} = \\frac{\\beta w}{1-\\beta}\\left[B^{-1} - 1\\right]",
+      "explanation": "The lower asset limit: below it an agent works every period and consumes w + ra, which is less than w/B.",
+      "page": "1397",
+      "section": "Section 31.9.1: Guess the value function"
+    },
+    {
+      "after": 93,
+      "tag": "31.9.3",
+      "latex": "\\frac{1-\\beta}{\\beta}\\bar a = \\frac{w}{B}, \\qquad \\bar a = \\frac{\\beta w}{1-\\beta}B^{-1}",
+      "explanation": "The upper asset limit: above it interest income alone exceeds w/B, so the agent never works.",
+      "page": "1397",
+      "section": "Section 31.9.1: Guess the value function"
+    },
+    {
+      "after": 93,
+      "tag": "31.9.4",
+      "latex": "V(a) = \\max\\left\\{\\max_{a'}\\left\\{\\log\\left[(1+r)a + w - a'\\right] - B + \\beta V(a')\\right\\},\\ \\max_{a'}\\left\\{\\log\\left[(1+r)a - a'\\right] + \\beta V(a')\\right\\}\\right\\}",
+      "explanation": "The Bellman equation without productivity shocks: the agent compares the best value from working this period with the best value from not working.",
+      "page": "1398",
+      "section": "Section 31.9.2: Verify optimality of time averaging"
+    },
+    {
+      "after": 97,
+      "tag": "31.9.7",
+      "latex": "\\frac{1}{(1+r)a - a'} = \\beta V'(a'), \\qquad a' = \\frac{1}{\\beta}a - \\frac{w}{B}",
+      "explanation": "Euler equation and implied saving rule when the agent does not work: assets are run down by w/B per period.",
+      "page": "1400",
+      "section": "Section 31.9.2: Verify optimality of time averaging"
+    },
+    {
+      "after": 102,
+      "tag": "31.9.9",
+      "latex": "\\frac{K}{L} = \\frac{1}{\\beta}\\frac{K}{L} + w - \\frac{w}{BL}",
+      "explanation": "Version of (31.8.12) without productivity shocks, which determines aggregate labor supply; it coincides with the employment-lotteries economy.",
+      "page": "1402",
+      "section": "Section 31.9.3: Equivalence of time averaging and lotteries"
+    },
+    {
+      "after": 110,
+      "tag": "31.11.1",
+      "latex": "v^{\\mathrm{RW}}(n) = \\frac{1}{1-\\frac{1}{\\gamma}}\\left[1 - (1-n)^{1-\\frac{1}{\\gamma}}\\right]",
+      "explanation": "Rogerson-Wallenius disutility of work: constant IES gamma for leisure, implying an IES for labor of gamma(1 - n)/n.",
+      "page": "1404",
+      "section": "Section 31.11: No pillars at intensive margin"
+    },
+    {
+      "after": 110,
+      "tag": "31.11.2",
+      "latex": "v^{\\mathrm{P}}(n) = n^{1+\\frac{1}{\\phi}}",
+      "explanation": "Alternative disutility of work with a constant IES phi for labor, as in Prescott et al. (2009).",
+      "page": "1404",
+      "section": "Section 31.11: No pillars at intensive margin"
+    },
+    {
+      "after": 110,
+      "tag": "31.11.3",
+      "latex": "\\frac{v^{\\mathrm{i}}(\\epsilon^n n_f)}{\\epsilon^n n_f}\\bigg/\\frac{v^{\\mathrm{i}}(n_f)}{n_f} \\ge \\frac{\\epsilon^w w_f}{w_f}",
+      "explanation": "Full-time work beats part-time work if the lower average disutility per hour of part-time work does not compensate for its lower wage.",
+      "page": "1405",
+      "section": "Section 31.11.1: Special example of high elasticity at intensive margin"
+    },
+    {
+      "after": 110,
+      "tag": "31.11.4",
+      "latex": "v^{\\mathrm{LS}}(n) = \\mu_1 v^{\\mathrm{RW}}(n) + \\mu_2 v^{\\mathrm{P}}\\left(\\max\\{0,\\,n-n_p\\}\\right)",
+      "explanation": "A blend of the two disutility functions showing that the Rogerson-Wallenius claim of a high intensive-margin elasticity is fragile: the implied IES can be made arbitrarily low.",
+      "page": "1406",
+      "section": "Section 31.11.2: Fragility of the special example"
+    }
+  ]
+}
