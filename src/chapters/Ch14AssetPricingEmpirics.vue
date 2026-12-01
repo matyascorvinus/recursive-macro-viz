@@ -13,6 +13,10 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ═══════════════════════════════════════════════════════════════
 // SHARED PARAMETERS
@@ -222,6 +226,172 @@ const sigmaStar = computed(() => {
     if (hjData.value[i].cv >= HIST_SHARPE) return hjData.value[i].sig
   }
   return 50
+})
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: LOGNORMAL CONSUMPTION — CRRA vs RISK-SENSITIVE (§14.6–14.9)
+// c_{t+1} − c_t = μ + σ_c ε (14.6.3). CRRA: (14.6.6)–(14.6.7).
+// Tallarini: E m = β exp[−μ + σ_c²(2γ−1)/2] (14.7.19), same σ(m)/E m.
+// Cost of fluctuations (14.9.3): c_0 − c_0^d = β/(1−β) · γσ_c²/2.
+// ═══════════════════════════════════════════════════════════════
+
+const lnMu = ref(0.00495)     // quarterly mean log consumption growth
+const lnSig = ref(0.0050)     // quarterly std of log consumption growth
+const lnBeta = ref(0.995)
+const lnGamma = ref(50)
+const lnSharpe = ref(0.25)    // quarterly Sharpe ratio for the HJ cone
+const LN_GMAX = 250
+
+function crraMoments(g: number) {
+  const Em = lnBeta.value * Math.exp(-g * lnMu.value + (lnSig.value * g) ** 2 / 2)
+  const cv = Math.sqrt(Math.expm1((lnSig.value * g) ** 2))
+  return { Em, sd: Em * cv, cv }
+}
+function tallariniMoments(g: number) {
+  const Em = lnBeta.value * Math.exp(-lnMu.value + (lnSig.value ** 2) * (2 * g - 1) / 2)
+  const cv = Math.sqrt(Math.expm1((lnSig.value * g) ** 2))
+  return { Em, sd: Em * cv, cv }
+}
+const lnCrraNow = computed(() => crraMoments(lnGamma.value))
+const lnTalNow = computed(() => tallariniMoments(lnGamma.value))
+// smallest γ with σ(m)/E m ≥ Sharpe ratio (same for both preference specifications)
+const lnGammaHJ = computed(() => Math.sqrt(Math.log(1 + lnSharpe.value ** 2)) / lnSig.value)
+
+const lnHJSeries = computed((): PlotSeries[] => {
+  const crra: [number, number][] = []
+  const tal: [number, number][] = []
+  for (let i = 0; i <= 200; i++) {
+    const g = 1 + (LN_GMAX - 1) * (i / 200)
+    const a = crraMoments(g), b = tallariniMoments(g)
+    crra.push([a.Em, a.sd])
+    tal.push([b.Em, b.sd])
+  }
+  const cone: [number, number][] = [[0.4, 3], [1.1, 3]]
+  return [
+    { name: 'HJ region: σ(m) ≥ SR·E(m)', points: cone, kind: 'area', base: [0.4 * lnSharpe.value, 1.1 * lnSharpe.value], color: colors.green, opacity: 0.1 },
+    { name: 'CRRA (14.6.6–7)', points: crra, color: colors.cyan },
+    { name: 'Tallarini (14.7.19)', points: tal, color: colors.yellow },
+    { points: [[0.4, 0.4 * lnSharpe.value], [1.1, 1.1 * lnSharpe.value]], color: colors.green, dashed: true, width: 1.5 },
+  ]
+})
+const lnHJMarkers = computed((): PlotMarker[] => [
+  { x: lnCrraNow.value.Em, y: lnCrraNow.value.sd, label: `CRRA γ=${lnGamma.value}`, color: colors.cyan, r: 5 },
+  { x: lnTalNow.value.Em, y: lnTalNow.value.sd, label: `EZ γ=${lnGamma.value}`, color: colors.yellow, r: 5 },
+])
+const lnHJDomain = computed((): [number, number] => {
+  const lo = Math.min(...lnHJSeries.value[1].points.map(p => p[0]))
+  return [Math.max(0.4, Math.floor(lo * 20) / 20 - 0.02), 1.06]
+})
+const lnHJYMax = computed(() => Math.max(lnCrraNow.value.sd, lnTalNow.value.sd, 0.6) * 1.15)
+
+// Cost of aggregate fluctuations (14.9.3), in percent (log points × 100)
+const lnCost = (g: number) => (lnBeta.value / (1 - lnBeta.value)) * g * lnSig.value ** 2 / 2
+const lnCostSeries = computed((): PlotSeries[] => {
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 100; i++) {
+    const g = 1 + (LN_GMAX - 1) * (i / 100)
+    pts.push([g, 100 * lnCost(g)])
+  }
+  return [{ name: '100·(c₀ − c₀ᵈ)', points: pts, color: colors.magenta, kind: 'area', opacity: 0.18 },
+          { points: pts, color: colors.magenta }]
+})
+const lnCostNow = computed(() => lnCost(lnGamma.value))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 4: AFFINE TERM STRUCTURE (§14.11)
+// Scalar state z (deviation of the short rate, μ = 0): z' = φ z + C ε,
+// r = δ0 + δ1 z, λ_t = λ0 + λz z. Recursions (14.11.14)–(14.11.15).
+// Units: one period = one quarter; yields shown annualized in percent.
+// ═══════════════════════════════════════════════════════════════
+
+const tsDelta0 = ref(0.0125)
+const tsPhi = ref(0.95)
+const tsC = ref(0.0025)
+const tsLam0 = ref(-0.15)
+const tsLamZ = ref(4)
+const TS_DELTA1 = 1
+const TS_NMAX = 40
+
+function affineCoefs(lam0: number, lamZ: number) {
+  // returns Abar_n, Bbar_n for n = 0..TS_NMAX
+  const A = [0], B = [0]
+  for (let n = 0; n < TS_NMAX; n++) {
+    A.push(A[n] + B[n] * (0 - tsC.value * lam0) + 0.5 * B[n] ** 2 * tsC.value ** 2 - tsDelta0.value)
+    B.push(B[n] * (tsPhi.value - tsC.value * lamZ) - TS_DELTA1)
+  }
+  return { A, B }
+}
+const tsCoefs = computed(() => affineCoefs(tsLam0.value, tsLamZ.value))
+const tsCoefsRN = computed(() => affineCoefs(0, 0))  // λ = 0: no risk prices
+const tsZsd = computed(() => tsC.value / Math.sqrt(1 - tsPhi.value ** 2))
+const tsYield = (c: { A: number[]; B: number[] }, n: number, z: number) => -(c.A[n] + c.B[n] * z) / n
+
+const tsYieldSeries = computed((): PlotSeries[] => {
+  const sd = tsZsd.value
+  const mk = (z: number, c: { A: number[]; B: number[] }) => {
+    const pts: [number, number][] = []
+    for (let n = 1; n <= TS_NMAX; n++) pts.push([n / 4, 400 * tsYield(c, n, z)])
+    return pts
+  }
+  return [
+    { name: 'z = −1 sd', points: mk(-sd, tsCoefs.value), color: colors.cyan },
+    { name: 'z = 0', points: mk(0, tsCoefs.value), color: colors.accent, width: 2.5 },
+    { name: 'z = +1 sd', points: mk(sd, tsCoefs.value), color: colors.magenta },
+    { name: 'z = 0, λ = 0', points: mk(0, tsCoefsRN.value), color: colors.muted, dashed: true },
+  ]
+})
+const tsLoadSeries = computed((): PlotSeries[] => {
+  const mk = (c: { A: number[]; B: number[] }) => {
+    const pts: [number, number][] = []
+    for (let n = 1; n <= TS_NMAX; n++) pts.push([n / 4, -c.B[n] / n])
+    return pts
+  }
+  return [
+    { name: 'B_n with λ_z', points: mk(tsCoefs.value), color: colors.accent },
+    { name: 'B_n with λ_z = 0', points: mk(tsCoefsRN.value), color: colors.muted, dashed: true },
+  ]
+})
+const tsLoadMax = computed(() => Math.max(1.05, ...tsLoadSeries.value.flatMap(se => se.points.map(p => p[1]))) * 1.02)
+const tsY40 = computed(() => 400 * tsYield(tsCoefs.value, TS_NMAX, 0))
+const tsTermPrem = computed(() => tsY40.value - 400 * tsYield(tsCoefsRN.value, TS_NMAX, 0))
+
+// ── Worked example 1: lognormal SDF moments (uses Section 3 sliders)
+const lnSteps = computed((): ExampleStep[] => {
+  const b = lnBeta.value, mu = lnMu.value, s = lnSig.value, g = lnGamma.value
+  const a = lnCrraNow.value, t = lnTalNow.value
+  const passes = a.cv >= lnSharpe.value
+  return [
+    { title: 'Log SDF is normal', text: 'Substituting (14.6.3) into the CRRA SDF gives (14.6.4), so $\\log m$ is normal with mean $\\log\\beta - \\gamma\\mu$ and variance $\\gamma^2\\sigma_c^2$:',
+      latex: `\\gamma\\mu = ${fmt(g, 0)}\\times ${fmt(mu, 5)} = ${fmt(g * mu, 4)}, \\qquad \\gamma^2\\sigma_c^2 = (${fmt(g, 0)}\\times ${fmt(s, 4)})^2 = ${fmt((g * s) ** 2, 5)}` },
+    { title: 'Mean of m (14.6.6)', text: 'Use $E e^{X} = e^{EX + \\mathrm{var}X/2}$:',
+      latex: `E m = ${fmt(b, 3)}\\exp\\!\\left[-${fmt(g * mu, 4)} + \\tfrac12(${fmt((g * s) ** 2, 5)})\\right]`, result: `E m = ${fmt(a.Em, 4)} \\;\\Rightarrow\\; R_f = 1/Em = ${fmt(1 / a.Em, 4)}` },
+    { title: 'Market price of risk (14.6.7)', latex: `\\frac{\\sigma(m)}{Em} = \\sqrt{e^{${fmt((g * s) ** 2, 5)}} - 1}`, result: `\\sigma(m)/Em = ${fmt(a.cv, 4)} \\;(\\approx \\gamma\\sigma_c = ${fmt(g * s, 4)})` },
+    { title: 'Compare with the HJ bound', text: `The quarterly Sharpe ratio set by the slider is ${fmt(lnSharpe.value, 2)}. ${passes ? 'The CRRA SDF is volatile enough.' : 'The CRRA SDF is **not** volatile enough.'} Clearing the bound needs $\\gamma \\ge \\sqrt{\\ln(1+SR^2)}/\\sigma_c = ${fmt(lnGammaHJ.value, 1)}$.` },
+    { title: 'Tallarini mean (14.7.19)', text: 'Risk-sensitive preferences keep the same $\\sigma(m)/Em$ but change the mean, since $\\gamma$ only enters through $\\sigma_c^2(2\\gamma-1)/2$:',
+      latex: `E m = ${fmt(b, 3)}\\exp\\!\\left[-${fmt(mu, 5)} + \\tfrac{${fmt(s * s, 7)}}{2}(${fmt(2 * g - 1, 0)})\\right]`, result: `E m = ${fmt(t.Em, 4)} \\;\\Rightarrow\\; R_f = ${fmt(1 / t.Em, 4)}` },
+  ]
+})
+
+// ── Worked example 2: two-period yield by hand (uses Section 4 sliders)
+const tsSteps = computed((): ExampleStep[] => {
+  const d0 = tsDelta0.value, phi = tsPhi.value, C = tsC.value, l0 = tsLam0.value, lz = tsLamZ.value
+  const A1 = -d0, B1 = -TS_DELTA1
+  const A2 = A1 + B1 * (-C * l0) + 0.5 * B1 * B1 * C * C - d0
+  const B2 = B1 * (phi - C * lz) - TS_DELTA1
+  const z = tsZsd.value
+  const y2 = -(A2 + B2 * z) / 2
+  return [
+    { title: 'Start the recursion', text: 'A zero-maturity bond pays 1, so $\\bar A_0 = \\bar B_0 = 0$. One step of (14.11.14)–(14.11.15), or directly (14.11.12):',
+      latex: `\\bar A_1 = -\\delta_0 = ${fmt(A1, 4)}, \\qquad \\bar B_1 = -\\delta_1 = ${fmt(B1, 0)}` },
+    { title: 'Second step for the intercept', text: 'With $\\mu = 0$ the risk-adjusted drift is $-C\\lambda_0$:',
+      latex: `\\bar A_2 = \\bar A_1 + \\bar B_1(-C\\lambda_0) + \\tfrac12 \\bar B_1^2 C^2 - \\delta_0 = ${fmt(A1, 4)} ${B1 * (-C * l0) >= 0 ? '+' : '-'} ${fmt(Math.abs(B1 * C * l0), 6)} + ${fmt(0.5 * C * C, 8)} - ${fmt(d0, 4)}`,
+      result: `\\bar A_2 = ${fmt(A2, 6)}` },
+    { title: 'Second step for the loading', latex: `\\bar B_2 = \\bar B_1(\\phi - C\\lambda_z) - \\delta_1 = -(${fmt(phi, 3)} - ${fmt(C * lz, 4)}) - 1`, result: `\\bar B_2 = ${fmt(B2, 4)}` },
+    { title: 'Yield at z = +1 sd', text: `Take $z_t = ${fmt(z, 5)}$ (one unconditional standard deviation $C/\\sqrt{1-\\phi^2}$). By (14.11.16),`,
+      latex: `y_t(2) = -\\frac{\\bar A_2 + \\bar B_2 z_t}{2} = -\\frac{${fmt(A2, 6)} ${B2 * z >= 0 ? '+' : '-'} ${fmt(Math.abs(B2 * z), 6)}}{2}`, result: `y_t(2) = ${fmt(y2, 6)}\\;\\text{per quarter} = ${fmt(400 * y2, 3)}\\%\\;\\text{a year}` },
+    { title: 'Term premium', text: `The one-period yield is $r_t = \\delta_0 + z_t = ${fmt(d0 + z, 5)}$ (${fmt(400 * (d0 + z), 3)}% a year). Setting $\\lambda_0 = \\lambda_z = 0$ in the two steps above shows that risk prices shift the two-period yield by exactly $-C\\lambda_t/2$, where $\\lambda_t = \\lambda_0 + \\lambda_z z_t$:`,
+      latex: `-\\tfrac12 C\\lambda_t = -\\tfrac12 (${fmt(C, 4)})(${fmt(l0 + lz * z, 4)})`, result: `${fmt(-0.5 * C * (l0 + lz * z), 6)}\\;\\text{per quarter} = ${fmt(-200 * C * (l0 + lz * z), 3)}\\%\\;\\text{a year}` },
+  ]
 })
 </script>
 
@@ -622,6 +792,163 @@ const sigmaStar = computed(() => {
       </div>
     </div>
 
+    <!-- SECTION 3: LOGNORMAL SDF — CRRA vs TALLARINI, COST OF FLUCTUATIONS -->
+    <section class="section">
+      <h2 class="section-title">Random-Walk Consumption: CRRA vs. Risk-Sensitive Preferences <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Let log consumption be a random walk with drift, c<sub>t+1</sub> − c<sub>t</sub> = μ + σ<sub>c</sub>ε<sub>t+1</sub> (14.6.3), with
+        quarterly μ ≈ 0.005 and σ<sub>c</sub> ≈ 0.005. Raising γ makes the SDF more volatile under either preference specification,
+        but with time-separable CRRA utility it also drags E(m) down, so the implied risk-free rate explodes. Under Tallarini’s
+        risk-sensitive preferences E(m) hardly moves. In the left panel an admissible SDF must lie in the shaded cone
+        σ(m) ≥ SR·E(m) and, to match a 1% annual risk-free rate, near the dashed vertical line E(m) = 1/R<sub>f</sub>.
+        The right panel shows the welfare cost of the same consumption risk (14.9.3).
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'\\sigma(m) = E(m)\\left\\{\\exp\\left[\\sigma_c^2\\gamma^2\\right]-1\\right\\}^{1/2}'" label="14.6.7 — Volatility of the CRRA SDF" tag="14.6.7"
+          purpose="Gives the standard deviation of the lognormal CRRA SDF, so σ(m)/E(m) can be compared directly with the Hansen-Jagannathan bound."
+          intuition="The ratio σ(m)/E(m) depends only on γσ_c and is roughly equal to it. With σ_c = 0.005 a quarter, a quarterly Sharpe ratio of 0.25 needs γ near 50."
+          notation="σ(m) — standard deviation of the SDF; E(m) — its mean; σ_c — std of log consumption growth; γ — risk aversion" />
+        <EquationCard :latex="'Em = \\beta\\exp\\left[-\\gamma\\mu + \\frac{\\sigma_c^2\\gamma^2}{2}\\right]'" label="14.6.6 — Mean of the CRRA SDF" tag="14.6.6" :color="colors.cyan"
+          purpose="Mean of the SDF, equal to the price of a one-period riskless bond, 1/R_f."
+          intuition="The −γμ term dominates for moderate γ: consumers who dislike unsmooth consumption want to borrow against growth, which needs a high interest rate. Large γ therefore pushes E(m) far below 1 (the risk-free rate puzzle) before the convexity term eventually turns it back."
+          notation="β — discount factor; μ — mean log consumption growth; σ_c — its std; γ — CRRA coefficient" />
+        <EquationCard :latex="'Em = \\beta\\exp\\left[-\\mu + \\frac{\\sigma_c^2}{2}(2\\gamma - 1)\\right]'" label="14.7.19 — Mean of Tallarini’s SDF" tag="14.7.19" :color="colors.yellow"
+          purpose="Mean SDF when the intertemporal elasticity of substitution is fixed at 1 and γ only governs attitudes to risk."
+          intuition="γ now enters only through the small term σ_c²γ, so the riskless rate stays plausible while σ(m)/E(m) ≈ γσ_c rises with γ. The curve in the left panel goes nearly straight up."
+          notation="β — discount factor; μ — mean log consumption growth; σ_c — its std; γ — risk-sensitivity parameter, related to θ by (14.7.5)" />
+        <EquationCard :latex="'c_0 - c_0^d = \\left(\\frac{\\beta}{1-\\beta}\\right)\\frac{\\gamma\\sigma_c^2}{2}'" label="14.9.3 — Cost of aggregate fluctuations" tag="14.9.3" :color="colors.magenta"
+          purpose="How much higher initial log consumption must be on the risky path to make the consumer indifferent to a deterministic path with the same mean growth (14.9.1)."
+          intuition="The per-period penalty γσ_c²/2 is tiny, but under risk-sensitive preferences it is capitalized by β/(1−β) ≈ 200 for quarterly β = 0.995. The γ that Tallarini needs to fit the market price of risk therefore implies large welfare costs."
+          notation="c_0 — log initial consumption on the risky path; c_0^d — on the deterministic path; β — discount factor; γ — risk sensitivity; σ_c — std of log consumption growth" />
+      </div>
+      <div class="chart-row">
+        <div class="slider-grid">
+          <SliderControl v-model="lnGamma" :min="1" :max="250" :step="1" label="\gamma" />
+          <SliderControl v-model="lnBeta" :min="0.98" :max="0.999" :step="0.001" label="\beta" />
+          <SliderControl v-model="lnMu" :min="0" :max="0.01" :step="0.0005" label="\mu" />
+          <SliderControl v-model="lnSig" :min="0.002" :max="0.01" :step="0.0005" label="\sigma_c" />
+          <SliderControl v-model="lnSharpe" :min="0.1" :max="0.5" :step="0.01" label="\text{Sharpe ratio (HJ)}" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">σ(m)/E(m) (both)</div><div class="stat-val" :style="{ color: lnCrraNow.cv >= lnSharpe ? colors.green : colors.accent }">{{ fmt(lnCrraNow.cv, 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">γ needed for HJ bound</div><div class="stat-val" :style="{ color: colors.green }">{{ fmt(lnGammaHJ, 1) }}</div></div>
+          <div class="stat-card"><div class="stat-label">R_f − 1, CRRA (per quarter)</div><div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(100 * (1 / lnCrraNow.Em - 1), 2) }}%</div></div>
+          <div class="stat-card"><div class="stat-label">R_f − 1, Tallarini (per quarter)</div><div class="stat-val" :style="{ color: colors.yellow }">{{ fmt(100 * (1 / lnTalNow.Em - 1), 2) }}%</div></div>
+          <div class="stat-card"><div class="stat-label">cost c₀ − c₀ᵈ (14.9.3)</div><div class="stat-val" :style="{ color: colors.magenta }">{{ fmt(100 * lnCostNow, 2) }}%</div></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="lnHJSeries" :markers="lnHJMarkers" :x-domain="lnHJDomain" :y-domain="[0, lnHJYMax]"
+          :vlines="[{ value: 1 / 1.0025, label: '1/R_f', color: colors.muted, dashed: true }]"
+          x-label="E(m)" y-label="σ(m)" title="SDF mean and volatility as γ runs from 1 to 250" legend="bottom-left" />
+        <PlotXY :series="lnCostSeries" :vlines="[{ value: lnGamma, label: 'γ', color: colors.accent }]"
+          :markers="[{ x: lnGamma, y: 100 * lnCostNow, label: fmt(100 * lnCostNow, 1) + '%', color: colors.magenta }]"
+          x-label="γ" y-label="100·(c₀ − c₀ᵈ), percent" title="Cost of consumption fluctuations (14.9.3)" legend="none" :x-domain="[1, 250]" />
+      </div>
+    </section>
+
+    <!-- SECTION 4: AFFINE TERM STRUCTURE -->
+    <section class="section">
+      <h2 class="section-title">Affine Term Structure of Yields <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Section 14.11 prices zero-coupon bonds with an exponential-affine SDF. With one state variable z<sub>t</sub> (the short rate’s
+        deviation from δ<sub>0</sub>, so δ<sub>1</sub> = 1 and μ = 0) and risk prices λ<sub>t</sub> = λ<sub>0</sub> + λ<sub>z</sub>z<sub>t</sub>, the
+        recursions (14.11.14)–(14.11.15) deliver log bond prices for every maturity. A period is a quarter; yields are annualized.
+        The dashed curve sets λ = 0, so the gap between it and the solid z = 0 curve is the term premium.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'\\log m_{t+1} = -r_t - \\tfrac12\\lambda_t^{\\prime}\\lambda_t - \\lambda_t^{\\prime}\\varepsilon_{t+1}'" label="14.11.4 — Exponential-affine SDF" tag="14.11.4"
+          purpose="Specifies an SDF whose conditional mean is exp(−r_t) and whose loadings on the shocks are the risk prices λ_t."
+          intuition="An asset whose return loads α on ε earns an expected excess log return α′λ_t (14.11.10). Bonds load negatively on shocks that raise the short rate, so λ_0 < 0 here makes long bonds earn a premium."
+          notation="m_{t+1} — SDF; r_t — short rate δ_0 + δ_1′z_t; λ_t — vector of risk prices; ε_{t+1} — standard normal shocks" />
+        <EquationCard :latex="'\\bar A_{n+1} = \\bar A_n + \\bar B_n^{\\prime}(\\mu - C\\lambda_0) + \\tfrac12 \\bar B_n^{\\prime}CC^{\\prime}\\bar B_n - \\delta_0'" label="14.11.14 — Intercept recursion" tag="14.11.14" :color="colors.yellow"
+          purpose="Builds the constant in log p_t(n+1) from the n-period bond, the risk-adjusted drift, a convexity term and the short-rate constant."
+          intuition="Pricing under the SDF is the same as discounting at r_t under a risk-neutral law in which z drifts by μ − Cλ_0 rather than μ (14.12.2)."
+          notation="Ā_n — intercept of log p_t(n); B̄_n — slope; μ, C — drift and shock loading of z; λ_0 — constant risk price; δ_0 — short-rate constant" />
+        <EquationCard :latex="'\\bar B_{n+1}^{\\prime} = \\bar B_n^{\\prime}(\\phi - C\\lambda_z) - \\delta_1^{\\prime}'" label="14.11.15 — Slope recursion" tag="14.11.15" :color="colors.cyan"
+          purpose="Gives the loading of log bond prices on the state; B_n = −B̄_n/n is then the loading of the n-period yield."
+          intuition="With λ_z = 0, B_n = (1 − φⁿ)/(n(1 − φ)): long yields respond less than one-for-one to the short rate because z mean-reverts. λ_z changes the persistence that bond prices use, φ − Cλ_z."
+          notation="φ — autoregressive coefficient of z; λ_z — state-dependent part of the risk price; δ_1 — loading of r_t on z" />
+        <EquationCard :latex="'y_t(n) = -\\frac{\\log p_t(n)}{n} = A_n + B_n^{\\prime}z_t'" label="14.11.16–17 — Yields are affine" tag="14.11.17" :color="colors.magenta"
+          purpose="Turns log bond prices into yields to maturity, linear in the state."
+          intuition="A_n = −Ā_n/n and B_n = −B̄_n/n. Shifting z moves the whole curve, more at the short end than at the long end."
+          notation="y_t(n) — yield on an n-period zero-coupon bond; p_t(n) — its price; A_n, B_n — yield intercept and loading" />
+      </div>
+      <div class="chart-row">
+        <div class="slider-grid">
+          <SliderControl v-model="tsDelta0" :min="0.0025" :max="0.02" :step="0.00025" label="\delta_0" />
+          <SliderControl v-model="tsPhi" :min="0.5" :max="0.98" :step="0.01" label="\phi" />
+          <SliderControl v-model="tsC" :min="0.0005" :max="0.005" :step="0.0001" label="C" />
+          <SliderControl v-model="tsLam0" :min="-0.5" :max="0.3" :step="0.01" label="\lambda_0" />
+          <SliderControl v-model="tsLamZ" :min="-15" :max="15" :step="0.5" label="\lambda_z" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">short rate at z = 0 (annual)</div><div class="stat-val" :style="{ color: colors.accent }">{{ fmt(400 * tsDelta0, 2) }}%</div></div>
+          <div class="stat-card"><div class="stat-label">10-year yield at z = 0</div><div class="stat-val" :style="{ color: colors.accent }">{{ fmt(tsY40, 2) }}%</div></div>
+          <div class="stat-card"><div class="stat-label">10-year term premium</div><div class="stat-val" :style="{ color: tsTermPrem >= 0 ? colors.green : colors.magenta }">{{ fmt(tsTermPrem, 2) }}%</div></div>
+          <div class="stat-card"><div class="stat-label">sd of z (annual)</div><div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(400 * tsZsd, 2) }}%</div></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="tsYieldSeries" x-label="maturity (years)" y-label="yield (% a year)" title="Yield curves y_t(n) = A_n + B_n z_t" legend="bottom-right" :x-domain="[0.25, 10]" />
+        <PlotXY :series="tsLoadSeries" x-label="maturity (years)" y-label="B_n" title="Yield loading on the short-rate factor" :y-domain="[0, tsLoadMax]" :x-domain="[0.25, 10]" legend="top-right" />
+      </div>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Lognormal SDF: risk-free rate and market price of risk" reference="§14.6–14.7"
+        problem="Log consumption is a random walk with drift $\mu$ and innovation std $\sigma_c$ (14.6.3). For a given $\gamma$, compute $E m$, the implied risk-free rate and $\sigma(m)/E m$ under CRRA utility, check the Hansen-Jagannathan bound, then recompute $E m$ under Tallarini’s preferences. The sliders are shared with the section above."
+        :steps="lnSteps"
+        conclusion="Both specifications give the same market price of risk, about $\gamma\sigma_c$. They differ in the mean of the SDF: with CRRA the $\gamma$ that clears the bound implies an implausibly high risk-free rate, with Tallarini’s preferences it does not.">
+        <SliderControl v-model="lnGamma" :min="1" :max="250" :step="1" label="\gamma" />
+        <SliderControl v-model="lnSig" :min="0.002" :max="0.01" :step="0.0005" label="\sigma_c" />
+      </WorkedExample>
+      <WorkedExample title="Pricing a two-period bond in the affine model" reference="§14.11.2"
+        problem="Use the one-factor model of the term-structure section (one period = one quarter, $\delta_1 = 1$, $\mu = 0$). Run the recursions (14.11.14)–(14.11.15) twice and compute the two-period yield when the state is one standard deviation above its mean."
+        :steps="tsSteps"
+        conclusion="Each pass of the recursion adds one maturity. The only place risk prices enter is the risk-adjusted drift $-C\lambda_0$ and persistence $\phi - C\lambda_z$, which is why the model can be read as risk-neutral pricing under a distorted law of motion (14.12.2).">
+        <SliderControl v-model="tsLam0" :min="-0.5" :max="0.3" :step="0.01" label="\lambda_0" />
+        <SliderControl v-model="tsLamZ" :min="-15" :max="15" :step="0.5" label="\lambda_z" />
+      </WorkedExample>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="14.A" title="Paying to avoid a coin flip" difficulty="easy" reference="§14.2"
+        prompt="A consumer with $u(C) = -C^{-1}$ (CRRA, $\gamma = 2$) has $C = 100$ and faces a fair gamble of $\pm 10$. Find the exact premium $\Delta_c$ solving (14.2.1), $u(C - \Delta_c) = .5u(C + y) + .5u(C - y)$, and compare with the approximation (14.2.5)."
+        :answer="1" answer-label="$\Delta_c =$"
+        :hints="['Write the condition as $1/(C - \\Delta_c) = \\tfrac12(1/110 + 1/90)$.', 'The approximation is $\\Delta_c \\approx \\tfrac12\\gamma y^2/C$.']"
+        :solution="['$\\tfrac12(1/110 + 1/90) = \\tfrac12 \\cdot 200/9900 = 1/99$, so $C - \\Delta_c = 99$ and $\\Delta_c = 1$.', 'The approximation (14.2.5) gives $\\Delta_c \\approx \\tfrac12 \\cdot 2 \\cdot 10^2/100 = 1$ as well. With $\\gamma = 2$ the consumer pays 10% of the bet to avoid it; solving (14.2.1) exactly with $\\gamma = 50$ gives $\\Delta_c \\approx 8.7$, i.e. 87% of the bet, which is why such values of $\\gamma$ look implausible.']" />
+      <ExerciseCard number="14.B" title="The risk-free rate puzzle" difficulty="medium" reference="eq. 14.6.6"
+        prompt="Annual data: $\mu = 0.018$, $\sigma_c = 0.036$, $\beta = 0.99$. With CRRA utility and $\gamma = 10$, compute the net risk-free rate $R_f - 1 = 1/Em - 1$ in percent."
+        :answer="(1 / (0.99 * Math.exp(-10 * 0.018 + 0.036 * 0.036 * 100 / 2)) - 1) * 100" answer-label="$R_f - 1$ (%) $=$"
+        :hints="['$\\gamma\\mu = 0.18$ and $\\gamma^2\\sigma_c^2/2 = 0.0648$.', '$Em = 0.99\\,e^{-0.1152}$.']"
+        :solution="['$Em = 0.99\\exp(-0.18 + 0.0648) = 0.99 \\times 0.8912 = 0.8823$.', '$R_f = 1/0.8823 = 1.1334$, a net rate of about $13.3\\%$ a year, against roughly 1% in the data. Raising $\\gamma$ to fit the equity premium makes this worse.']" />
+      <ExerciseCard number="14.C" title="Risk aversion needed to reach the HJ bound" difficulty="medium" reference="eqs. 14.6.7, 14.7.20"
+        prompt="With annual $\sigma_c = 0.036$, find the smallest $\gamma$ for which the CRRA SDF satisfies $\sigma(m)/E(m) \ge 0.5$, using the exact formula (14.6.7)."
+        :answer="Math.sqrt(Math.log(1.25)) / 0.036" answer-label="$\gamma =$"
+        :hints="['Set $\\exp(\\sigma_c^2\\gamma^2) - 1 = 0.5^2$.', '$\\gamma = \\sqrt{\\ln 1.25}/\\sigma_c$.']"
+        :solution="['$\\exp(\\sigma_c^2\\gamma^2) = 1.25$ gives $\\sigma_c\\gamma = \\sqrt{\\ln 1.25} = \\sqrt{0.22314} = 0.47238$.', '$\\gamma = 0.47238/0.036 \\approx 13.12$. The linear approximation $\\gamma\\sigma_c = 0.5$ gives 13.9. Either way this is far above the values of $\\gamma$ that the coin-flip calculation of exercise 14.A makes plausible.']" />
+      <ExerciseCard number="14.D" title="Tallarini’s cost of business cycles" difficulty="hard" reference="eq. 14.9.3"
+        prompt="Quarterly data: $\beta = 0.995$, $\sigma_c = 0.005$. With risk-sensitive preferences and $\gamma = 50$, compute $c_0 - c_0^d$ from (14.9.3). Then give the fraction of consumption $1 - e^{-(c_0 - c_0^d)}$ the consumer would give up, every period, to remove all consumption risk."
+        :answer="1 - Math.exp(-(0.995 / 0.005) * 50 * 0.005 * 0.005 / 2)" answer-label="fraction given up $=$"
+        :hints="['$\\beta/(1-\\beta) = 199$.', '$\\gamma\\sigma_c^2/2 = 50 \\times 0.000025/2 = 0.000625$.']"
+        :solution="['$c_0 - c_0^d = 199 \\times 0.000625 = 0.124375$.', 'The deterministic path starting at $C_0^d = C_0 e^{-0.1244}$ is as good as the risky one, so the consumer would accept consumption lower by $1 - e^{-0.1244} \\approx 0.117$, about 11.7% in every period. The per-period penalty $\\gamma\\sigma_c^2/2 = 0.000625$ is small; the factor $\\beta/(1-\\beta) = 199$ capitalizes it, because shocks to a random walk are permanent.']" />
+      <ExerciseCard number="14.E" title="Why risk-sensitive preferences avoid the risk-free rate puzzle" difficulty="easy" reference="§14.7.2"
+        prompt="Comparing (14.6.6) with (14.7.19), why does Tallarini’s model fit a low risk-free rate even with $\gamma$ around 50–200?"
+        :choices="['Because his SDF is less volatile than the CRRA SDF.', 'Because with the intertemporal elasticity fixed at 1, $\\gamma$ only enters $E(m)$ through the small term $\\sigma_c^2\\gamma$, not through $-\\gamma\\mu$.', 'Because he assumes consumption growth is deterministic.', 'Because β is set above 1.']"
+        :correct-choice="1"
+        :solution="['Both SDFs have $\\sigma(m)/E(m) = \\{\\exp(\\sigma_c^2\\gamma^2) - 1\\}^{1/2}$, so option A is wrong.', 'In (14.6.6) the term $-\\gamma\\mu$ makes E(m) fall quickly as $\\gamma$ rises, because $\\gamma$ also sets the aversion to intertemporal substitution. In (14.7.19) that role is played by the unit elasticity, giving $-\\mu$, and $\\gamma$ only appears in $\\sigma_c^2(2\\gamma - 1)/2$, which is small when $\\sigma_c^2 = 0.000025$.']" />
+      <ExerciseCard number="14.F" title="A two-period yield" difficulty="hard" reference="eqs. 14.11.14–16"
+        prompt="One-factor affine model with $\mu = 0$, $\delta_0 = 0.01$, $\delta_1 = 1$, $\phi = 0.9$, $C = 0.005$, $\lambda_0 = -0.2$, $\lambda_z = 0$. Compute the two-period yield $y_t(2)$ at $z_t = 0$ (per period, as a decimal)."
+        :answer="-(-0.02 - 0.005 * 0.2 + 0.5 * 0.005 * 0.005) / 2" answer-label="$y_t(2) =$" :answer-decimals="6" :rel-tol="0.002" :abs-tol="0.000005"
+        :hints="['$\\bar A_1 = -\\delta_0$, $\\bar B_1 = -1$.', '$\\bar A_2 = \\bar A_1 + \\bar B_1(-C\\lambda_0) + \\tfrac12\\bar B_1^2C^2 - \\delta_0$.']"
+        :solution="['$\\bar A_2 = -0.01 + (-1)(0.001) + \\tfrac12(0.000025) - 0.01 = -0.0209875$.', 'At $z_t = 0$ the slope does not matter, so $y_t(2) = -\\bar A_2/2 = 0.01049375$: the 0.0005 term premium $-C\\lambda_0/2$ outweighs the convexity term $-C^2/4 = -0.00000625$.']" />
+    </section>
+
   <EquationDrawer :chapter="14" />
   </div>
 </template>
@@ -657,4 +984,5 @@ const sigmaStar = computed(() => {
 .crosslink-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 .xlink-badge { font-size: 11px; padding: 2px 9px; background: color-mix(in srgb, var(--cyan) 12%, transparent); border: 1px solid var(--cyan); border-radius: 20px; color: var(--cyan); }
 .mono { font-family: var(--font-mono); }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 </style>
