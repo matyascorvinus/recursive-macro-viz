@@ -8,6 +8,10 @@ import { colors } from '@/theme/anthropic'
 import { useSeededRNG } from '@/composables/useSeededRNG'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Shared DMP parameters ─────────────────────────────────────────────────────
 const mu   = ref(0.60)
@@ -221,6 +225,131 @@ const eqStickyW = '\\hat{w} = y - \\dfrac{r+s}{q(\\theta)}\\,c'
 const eqStickyAmp = '\\eta_{\\theta,y} = \\dfrac{1}{\\alpha} \\cdot \\dfrac{y}{y - \\hat{w}} = \\gamma^{\\text{sticky}} \\dfrac{y}{y - \\hat{w}}'
 // Nash bargaining surplus share (30.4.8)
 const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac{\\phi}{1-\\phi}J_i(\\varepsilon)'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: LIFE-CYCLE MATCHING WITH DIRECTED SEARCH (§30.5)
+// Workers live T periods (a period is a year). Age-specific submarkets i = 1..T−1.
+// Backward recursion: S_T = y − z; q(θ_i) = c / (β J_{i+1}) with J = (1−φ)S  (30.5.5, 30.5.7);
+// S_i = y − z − φ/(1−φ)·c·θ_i + β(1−s)S_{i+1}  (30.5.9). Then u_i forward from u_1 = 1 (30.5.16).
+// Matching function M = uv/(u^ι + v^ι)^{1/ι} so that q(θ), θq(θ) ∈ [0, 1] at every age.
+// ═══════════════════════════════════════════════════════════════
+
+const lcT = ref(40)
+const lcZ = ref(0.4)
+const lcC = ref(0.3)
+const lcS = ref(0.1)
+const lcPhi = ref(0.5)
+const LC_R = 0.04
+const LC_IOTA = 1.25
+
+const lcQ = (t: number) => Math.pow(1 + Math.pow(t, LC_IOTA), -1 / LC_IOTA)
+// invert q(θ) = qn for θ (qn < 1)
+const lcThetaFromQ = (qn: number) => (qn < 1 ? Math.pow(Math.pow(qn, -LC_IOTA) - 1, 1 / LC_IOTA) : 0)
+
+const lcModel = computed(() => {
+  const T = lcT.value, z = lcZ.value, c = lcC.value, s = lcS.value, phi = lcPhi.value
+  const y = 1, bet = 1 / (1 + LC_R)
+  const S = new Array(T + 2).fill(0)
+  const th = new Array(T + 1).fill(0)
+  const f = new Array(T + 1).fill(0)
+  S[T] = y - z
+  for (let i = T - 1; i >= 1; i--) {
+    const J = (1 - phi) * S[i + 1]
+    const t = J > 0 ? lcThetaFromQ(c / (bet * J)) : 0
+    th[i] = t
+    f[i] = t * lcQ(t)
+    S[i] = y - z - (phi / (1 - phi)) * c * t + bet * (1 - s) * S[i + 1]
+  }
+  const u = new Array(T + 1).fill(0)
+  u[1] = 1
+  for (let i = 2; i <= T; i++) u[i] = (1 - f[i - 1]) * u[i - 1] + s * (1 - u[i - 1])
+  // Infinite-horizon benchmark (30.2.2): (1−φ)(y−z)/c = (r+s)/q(θ) + φθ
+  const g = (t: number) => (1 - phi) * (y - z) / c - (LC_R + s) / lcQ(t) - phi * t
+  let thInf = 0
+  if (g(1e-9) > 0) {
+    let lo = 1e-9, hi = 1e4
+    for (let k = 0; k < 120; k++) { const m = Math.sqrt(lo * hi); if (g(m) > 0) lo = m; else hi = m }
+    thInf = lo
+  }
+  const fInf = thInf * lcQ(thInf)
+  const uInf = s / (s + fInf)
+  // first age at which f_i falls below 90% of the long-horizon rate
+  let ageDrop = T
+  for (let i = 1; i <= T - 1; i++) { if (fInf > 0 && f[i] < 0.9 * fInf) { ageDrop = i; break } }
+  let uMean = 0
+  for (let i = 1; i <= T; i++) uMean += u[i]
+  uMean /= T
+  return { T, th, f, u, S, fInf, uInf, thInf, ageDrop, uMean }
+})
+
+const lcFSeries = computed((): PlotSeries[] => {
+  const m = lcModel.value
+  const pts: [number, number][] = []
+  for (let i = 1; i <= m.T - 1; i++) pts.push([i, m.f[i]])
+  return [{ name: 'f_i = θ_i q(θ_i)', points: pts, color: colors.accent, kind: 'line' },
+    { points: pts, color: colors.accent, kind: 'scatter', r: 2.2 }]
+})
+const lcUSeries = computed((): PlotSeries[] => {
+  const m = lcModel.value
+  const pts: [number, number][] = []
+  for (let i = 1; i <= m.T; i++) pts.push([i, m.u[i]])
+  return [{ name: 'u_i', points: pts, color: colors.cyan, kind: 'line' },
+    { points: pts, color: colors.cyan, kind: 'scatter', r: 2.2 }]
+})
+
+// ── Worked example 1: fixed matching cost (30.2.13)–(30.2.14)
+const fmZ = ref(0.6)
+const fmH = ref(2)
+const FM = { mu: 0.6, al: 0.5, c: 0.2, phi: 0.5, r: 0.04, s: 0.03 }
+function fmTheta(y: number, z: number, H: number): number {
+  const bet = 1 / (1 + FM.r)
+  const a = bet * (FM.r + FM.s) * H
+  const g = (t: number) => (1 - FM.phi) * (y - z - a) / FM.c - (FM.r + FM.s) * Math.pow(t, FM.al) / FM.mu - FM.phi * t
+  if (g(1e-10) <= 0) return 0
+  let lo = 1e-10, hi = 1e6
+  for (let k = 0; k < 160; k++) { const m = Math.sqrt(lo * hi); if (g(m) > 0) lo = m; else hi = m }
+  return lo
+}
+function fmUps(t: number): number {
+  const f = FM.mu * Math.pow(t, 1 - FM.al)
+  return ((FM.r + FM.s) + FM.phi * f) / (FM.al * (FM.r + FM.s) + FM.phi * f)
+}
+const fmSteps = computed((): ExampleStep[] => {
+  const z = fmZ.value, H = fmH.value
+  const bet = 1 / (1 + FM.r)
+  const a = bet * (FM.r + FM.s) * H
+  const t0 = fmTheta(1, z, 0), tH = fmTheta(1, z, H)
+  const u0 = fmUps(t0), uH = fmUps(tH)
+  const e0 = u0 / (1 - z), eH = uH / (1 - z - a)
+  return [
+    { title: 'Annuitize the matching cost', text: 'A one-time cost $H$ paid when a match forms is equivalent to a flow $a$ paid every period the match survives: $\\sum_t \\beta^t(1-s)^t a = H$.', latex: `a = [1-\\beta(1-s)]H = \\beta(r+s)H = \\frac{${fmt(FM.r + FM.s, 2)}}{${fmt(1 + FM.r, 2)}}\\times ${fmt(H, 2)} = ${fmt(a, 4)}` },
+    { title: 'Fundamental surplus', text: 'The cost comes off the top of what the match can pay out, so the fundamental surplus shrinks:', latex: `y - z - \\beta(r+s)H = 1 - ${fmt(z, 2)} - ${fmt(a, 4)} = ${fmt(1 - z - a, 4)}` },
+    { title: 'Solve (30.2.13) for tightness', text: 'With $q(\\theta) = 0.6\\,\\theta^{-0.5}$, bisect on $\\theta$ until $\\frac{1-\\phi}{c}[y-z-\\beta(r+s)H] = \\frac{r+s}{q(\\theta)} + \\phi\\theta$:', latex: `\\theta_{H} = ${fmt(tH, 4)} \\qquad (\\text{vs. } \\theta_{0} = ${fmt(t0, 4)} \\text{ with } H = 0)` },
+    { title: 'Bounded factor', text: 'The job-finding rate is $\\theta q(\\theta) = 0.6\\,\\theta^{0.5}$; plug into $\\Upsilon^{\\text{Nash}}$ with $\\alpha = 0.5$:', latex: `\\Upsilon^{\\text{Nash}} = \\frac{(r+s) + \\phi\\theta q}{\\alpha(r+s) + \\phi\\theta q} = \\frac{${fmt(FM.r + FM.s, 2)} + ${fmt(FM.phi * FM.mu * Math.sqrt(tH), 4)}}{${fmt(FM.al * (FM.r + FM.s), 3)} + ${fmt(FM.phi * FM.mu * Math.sqrt(tH), 4)}} = ${fmt(uH, 4)}` },
+    { title: 'Elasticity (30.2.14)', text: 'Multiply by the inverse fundamental-surplus fraction:', latex: `\\eta_{\\theta,y} = ${fmt(uH, 4)} \\times \\frac{1}{${fmt(1 - z - a, 4)}} = ${fmt(eH, 3)} \\qquad (\\text{vs. } ${fmt(u0, 4)} \\times \\tfrac{1}{${fmt(1 - z, 2)}} = ${fmt(e0, 3)} \\text{ with } H = 0)`, result: `\\eta_{\\theta,y} = ${fmt(eH, 3)}` },
+  ]
+})
+
+// ── Worked example 2: reservation productivity by age (30.4.14), uniform G on [0, 1]
+const rpZ = ref(0.6)
+const rpF = ref(0.5)
+const rpPhi = ref(0.5)
+const RP_BETA = 0.96
+const rpSteps = computed((): ExampleStep[] => {
+  const z = rpZ.value, f = rpF.value, phi = rpPhi.value
+  const kk = RP_BETA * (1 - f * phi)
+  const R: number[] = [z]
+  for (let j = 0; j < 3; j++) R.push(z - kk * (1 - R[j]) ** 2 / 2)
+  const D = 1 - 2 * kk * (1 - z)
+  const Rinf = D >= 0 ? 1 - (1 - Math.sqrt(D)) / kk : NaN
+  return [
+    { title: 'Integral for uniform G', text: 'With $G(\\epsilon) = \\epsilon$ on $[0,1]$, $\\int_{R}^{1}[1-G(\\epsilon)]\\,d\\epsilon = (1-R)^2/2$, so (30.4.14a) becomes a one-line recursion:', latex: `R_i = z - \\beta[1-\\theta q(\\theta)\\phi]\\,\\frac{(1-R_{i+1})^2}{2}, \\qquad \\beta[1-\\theta q\\phi] = ${fmt(RP_BETA, 2)}\\times(1 - ${fmt(f, 2)}\\times${fmt(phi, 2)}) = ${fmt(kk, 4)}` },
+    { title: 'Last period (30.4.14b)', text: 'A worker of age $T$ has no future, so a match is kept only if it beats leisure:', latex: `R_T = z = ${fmt(z, 4)}` },
+    { title: 'One period before retirement', latex: `R_{T-1} = ${fmt(z, 2)} - ${fmt(kk, 4)}\\times\\frac{(1-${fmt(R[0], 4)})^2}{2} = ${fmt(R[1], 4)}` },
+    { title: 'Two periods before retirement', latex: `R_{T-2} = ${fmt(z, 2)} - ${fmt(kk, 4)}\\times\\frac{(1-${fmt(R[1], 4)})^2}{2} = ${fmt(R[2], 4)}`, result: `R_{T-2} = ${fmt(R[2], 4)} < R_{T-1} < R_T` },
+    { title: 'Long horizon', text: 'Far from retirement $R_i$ converges to the fixed point of the recursion, the larger root of $\\tfrac{k}{2}(1-R)^2 + R - z = 0$ with $k = ' + fmt(kk, 4) + '$:', latex: Number.isFinite(Rinf) ? `R_{\\infty} = 1 - \\frac{1-\\sqrt{1-2k(1-z)}}{k} = ${fmt(Rinf, 4)}` : '\\text{no fixed point with } R \\ge 0' },
+  ]
+})
 </script>
 
 <template>
@@ -536,6 +665,116 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
       </div>
     </section>
 
+    <!-- ══ Section 3: Life-cycle matching (§30.5) ═══════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Job Finding over the Life Cycle (§30.5) <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        In §30.5 workers live for T periods and firms direct their vacancies to age-specific submarkets.
+        The model is block recursive: tightness θ<sub>i</sub> in the submarket for age i depends only on the value of a
+        match with a worker of age i + 1, so it can be computed backward from retirement without knowing the
+        distribution of unemployment. Unemployment by age then follows forward from u<sub>1</sub> = 1.
+        Here a period is a year, y = 1, r = 0.04, and the matching function is
+        M(u, v) = uv/(u<sup>ι</sup> + v<sup>ι</sup>)<sup>1/ι</sup> with ι = 1.25, which keeps both q(θ) and θq(θ) between 0 and 1
+        at every age. The dashed lines show the infinite-horizon benchmark (30.2.2).
+      </p>
+
+      <div class="eq-grid">
+        <EquationCard :latex="'q(\\theta_i) = \\frac{c}{\\beta J_{i+1}}'" label="Free entry by age (30.5.5)" tag="30.5.5"
+          purpose="Zero-profit condition for vacancies aimed at unemployed workers of age i: the vacancy cost equals the discounted value of the job the firm gets if it fills the vacancy."
+          intuition="A match formed this period starts producing next period, when the worker is age i + 1. Close to retirement J_{i+1} is small because the job has few periods left, so free entry requires a high vacancy-filling probability q(θ_i), which means a low θ_i and a low job-finding rate."
+          notation="q(\theta_i) — vacancy-filling probability in the age-i submarket; c — vacancy cost per period; \beta — discount factor 1/(1+r); J_{i+1} — firm value of a job filled by a worker of age i+1" />
+        <EquationCard :latex="'S_i = y - z - \\frac{\\phi}{1-\\phi}c\\,\\theta_i + \\beta(1-s)S_{i+1}'" label="Match surplus by age (30.5.9)" tag="30.5.9" color="yellow"
+          purpose="Backward recursion for the surplus of a match with a worker of age i, starting from S_T = y − z in the last working period."
+          intuition="Each period the match produces y − z over the worker's leisure, minus the worker's search premium φ/(1−φ)·cθ_i that the outside option commands, plus the discounted surplus next period if the match survives. The sum runs only to T, so the surplus falls as retirement approaches. With J = (1 − φ)S this feeds back into (30.5.5)."
+          notation="S_i — total match surplus at age i; y — productivity; z — value of leisure; \phi — worker bargaining weight; c — vacancy cost; \theta_i — tightness in submarket i; s — separation probability" />
+        <EquationCard :latex="'u_i = \\left[1 - \\theta_{i-1}q(\\theta_{i-1})\\right]u_{i-1} + s(1 - u_{i-1})'" label="Unemployment by age (30.5.16)" tag="30.5.16" color="cyan"
+          purpose="Law of motion for the unemployment rate of a cohort as it ages, computed after the tightness profile is known."
+          intuition="Unemployed workers of age i − 1 find jobs with probability θ_{i−1}q(θ_{i−1}); employed workers lose them with probability s. Entrants start unemployed, so u_i falls quickly toward s/(s + f) and rises again when the job-finding rate collapses before retirement."
+          notation="u_i — unemployment rate at age i; \theta_{i-1}q(\theta_{i-1}) — job-finding probability at age i−1; s — separation probability" />
+      </div>
+
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="lcT" :min="10" :max="45" :step="1" label="T \text{ (working years)}" :decimals="0" />
+          <SliderControl v-model="lcZ" :min="0.2" :max="0.8" :step="0.01" label="z" :decimals="2" />
+          <SliderControl v-model="lcC" :min="0.1" :max="1" :step="0.01" label="c" :decimals="2" />
+          <SliderControl v-model="lcS" :min="0.03" :max="0.3" :step="0.01" label="s" :decimals="2" />
+          <SliderControl v-model="lcPhi" :min="0.2" :max="0.8" :step="0.01" label="\phi" :decimals="2" />
+        </div>
+        <div class="hm-card-grid">
+          <div class="hm-card"><div class="hm-label">f* (infinite horizon)</div><div class="hm-val" :style="{ color: colors.accent }">{{ fmt(lcModel.fInf, 3) }}</div></div>
+          <div class="hm-card"><div class="hm-label">u* = s/(s + f*)</div><div class="hm-val" :style="{ color: colors.cyan }">{{ fmt(lcModel.uInf, 3) }}</div></div>
+          <div class="hm-card"><div class="hm-label">f at age T − 1</div><div class="hm-val" :style="{ color: colors.magenta }">{{ fmt(lcModel.f[lcModel.T - 1], 3) }}</div></div>
+          <div class="hm-card"><div class="hm-label">f &lt; 0.9 f* from age</div><div class="hm-val" :style="{ color: colors.yellow }">{{ lcModel.fInf > 0 ? lcModel.ageDrop : '—' }}</div></div>
+          <div class="hm-card"><div class="hm-label">lifetime mean u</div><div class="hm-val" :style="{ color: colors.green }">{{ fmt(lcModel.uMean, 3) }}</div></div>
+        </div>
+      </div>
+
+      <div class="two-charts">
+        <PlotXY :series="lcFSeries" :hlines="[{ value: lcModel.fInf, label: 'f* (T = ∞)', color: colors.muted, dashed: true }]"
+          :x-domain="[1, lcModel.T]" :y-domain="[0, 1]" x-label="age i (years in the labor market)" y-label="job-finding probability"
+          title="Job-finding probability by age" legend="bottom-left" :x-decimals="0" />
+        <PlotXY :series="lcUSeries" :hlines="[{ value: lcModel.uInf, label: 'u* (T = ∞)', color: colors.muted, dashed: true }]"
+          :x-domain="[1, lcModel.T]" :y-domain="[0, 1]" x-label="age i (years in the labor market)" y-label="unemployment rate"
+          title="Unemployment rate by age" legend="top-right" :x-decimals="0" />
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ══════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="A fixed matching cost shrinks the fundamental surplus" reference="§30.2.6"
+        problem="Nash bargaining with $\phi = 0.5$, vacancy cost $c = 0.2$, $r = 0.04$, $s = 0.03$, $\beta = 1/(1+r)$, $y = 1$ and $q(\theta) = 0.6\,\theta^{-0.5}$ (so $\alpha = 0.5$). Firms pay a one-time cost $H$ when a match forms. Solve (30.2.13) for tightness and compute the elasticity (30.2.14). Compare with $H = 0$."
+        :steps="fmSteps"
+        conclusion="The bounded factor $\Upsilon^{\text{Nash}}$ barely moves. The elasticity rises because $\beta(r+s)H$ is subtracted from $y - z$. As Ljungqvist and Sargent stress, the cost has a large effect only when $y - z$ is already small: raise $z$ toward 0.85 and the same $H$ multiplies the elasticity several times over.">
+        <SliderControl v-model="fmZ" :min="0.4" :max="0.85" :step="0.01" label="z" :decimals="2" />
+        <SliderControl v-model="fmH" :min="0" :max="2" :step="0.05" label="H" :decimals="2" />
+      </WorkedExample>
+      <WorkedExample title="Reservation productivity rises with age" reference="§30.4.2"
+        problem="In the overlapping-generations matching model of §30.4, match productivity $\epsilon$ is redrawn each period from $G$. Let $G$ be uniform on $[0, 1]$, $\beta = 0.96$, and take the job-finding probability $\theta q(\theta)$ and bargaining weight $\phi$ as given. Compute the reservation productivities $R_T, R_{T-1}, R_{T-2}$ from (30.4.14) and their long-horizon limit."
+        :steps="rpSteps"
+        conclusion="Young workers accept matches with productivity below $z$: a match keeps the option to draw a better $\epsilon$ next period, and that option is worth more the longer the remaining working life. At age $T$ the option is gone and $R_T = z$. A higher job-finding probability or bargaining weight lowers $\beta[1 - \theta q\phi]$, which makes unemployment relatively more attractive and raises every $R_i$.">
+        <SliderControl v-model="rpZ" :min="0.5" :max="0.95" :step="0.01" label="z" :decimals="2" />
+        <SliderControl v-model="rpF" :min="0.1" :max="0.9" :step="0.01" label="\theta q(\theta)" :decimals="2" />
+        <SliderControl v-model="rpPhi" :min="0.1" :max="0.9" :step="0.01" label="\phi" :decimals="2" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══ Exercises ════════════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="30.A" title="Elasticity of unemployment to tightness" difficulty="easy" reference="§30.2.1"
+        prompt="Steady-state unemployment is $u = s/(s + \theta q(\theta))$. With matching elasticity $\alpha = 0.5$ and $u = 0.05$, compute $\eta_{u,\theta} = \frac{du}{d\theta}\frac{\theta}{u}$."
+        :answer="-(1 - 0.5) * (1 - 0.05)" answer-label="$\eta_{u,\theta} =$"
+        :hints="['Use $\\theta q^{\\prime}(\\theta)/q(\\theta) = -\\alpha$ when differentiating $s/(s+\\theta q(\\theta))$.', 'The result is $\\eta_{u,\\theta} = -(1-\\alpha)(1-u)$.']"
+        :solution="['$\\frac{du}{d\\theta} = -\\frac{s[q + \\theta q^{\\prime}]}{(s+\\theta q)^2} = -(1-\\alpha)\\frac{u\\,q}{s + \\theta q}$.', 'Multiplying by $\\theta/u$ gives $\\eta_{u,\\theta} = -(1-\\alpha)\\frac{\\theta q}{s+\\theta q} = -(1-\\alpha)(1-u) = -0.5 \\times 0.95 = -0.475$.', 'So unemployment moves about half as much (in percent) as tightness. Large swings in $u$ need large swings in $\\theta$.']" />
+      <ExerciseCard number="30.B" title="Sticky-wage amplification" difficulty="easy" reference="eq. 30.2.16"
+        prompt="With a constant wage norm $\hat w = 0.95$, productivity $y = 1$ and matching elasticity $\alpha = 0.5$, compute the elasticity of market tightness $\eta_{\theta,y}$."
+        :answer="(1 / 0.5) * (1 / (1 - 0.95))" answer-label="$\eta_{\theta,y} =$"
+        :hints="['Under sticky wages the bounded factor attains its upper bound $1/\\alpha$.']"
+        :solution="['(30.2.16): $\\eta_{\\theta,y} = \\frac{1}{\\alpha}\\,\\frac{y}{y - \\hat w} = 2 \\times \\frac{1}{0.05} = 40$.', 'The fundamental surplus is now $y - \\hat w = 0.05$, so 1/20 of output. The amplification comes from that small number, not from the factor $1/\\alpha = 2$.']" />
+      <ExerciseCard number="30.C" title="Alternating-offer wage" difficulty="medium" reference="eq. 30.2.24"
+        prompt="In Hall–Milgrom alternating-offer bargaining with breakdown probability $\delta = s$, let $\tilde\beta = \beta(1-s) = 0.9$, $z = 0.4$, $y = 1$ and delay cost $\gamma = 0.1$. Compute the wage $w^f$ the firm offers on first meeting."
+        :answer="(0.4 + 0.9 * 1.1) / 1.9" answer-label="$w^f =$"
+        :hints="['Solve $w^f = (1-\\tilde\\beta)z + \\tilde\\beta w^w$ and $y - w^w = -(1-\\tilde\\beta)\\gamma + \\tilde\\beta(y - w^f)$ together.', 'The solution is $w^f = [z + \\tilde\\beta(y+\\gamma)]/(1+\\tilde\\beta)$.']"
+        :solution="['From (30.2.23), $w^w = (1-\\tilde\\beta)(y+\\gamma) + \\tilde\\beta w^f$. Substituting into (30.2.22): $w^f = (1-\\tilde\\beta)z + \\tilde\\beta(1-\\tilde\\beta)(y+\\gamma) + \\tilde\\beta^2 w^f$.', 'Divide by $1-\\tilde\\beta^2 = (1-\\tilde\\beta)(1+\\tilde\\beta)$: $w^f = \\frac{z + \\tilde\\beta(y+\\gamma)}{1+\\tilde\\beta} = \\frac{0.4 + 0.9 \\times 1.1}{1.9} = \\frac{1.39}{1.9} \\approx 0.7316$.', 'The outside value $U$ does not appear: with $\\delta = s$ it drops out of (30.2.21). By (30.2.26) the fundamental surplus is $y - z - \\tilde\\beta\\gamma = 0.51$.']" />
+      <ExerciseCard number="30.D" title="Elasticity with a fixed matching cost" difficulty="medium" reference="eq. 30.2.14"
+        prompt="Let $y = 1$, $z = 0.6$, $r = 0.04$, $s = 0.03$, $\beta = 1/1.04$ and a fixed matching cost $H = 2$. Take the bounded factor as $\Upsilon^{\text{Nash}} = 1.1$. Compute $\eta_{\theta,y}$ from (30.2.14)."
+        :answer="1.1 / (1 - 0.6 - 0.07 * 2 / 1.04)" answer-label="$\eta_{\theta,y} =$"
+        :hints="['First annuitize: $\\beta(r+s)H = 0.07 \\times 2 / 1.04$.', 'Then $\\eta_{\\theta,y} = \\Upsilon^{\\text{Nash}}\\, y/(y - z - \\beta(r+s)H)$.']"
+        :solution="['$\\beta(r+s)H = 0.14/1.04 = 0.13462$.', 'The fundamental surplus is $1 - 0.6 - 0.13462 = 0.26538$.', '$\\eta_{\\theta,y} = 1.1/0.26538 \\approx 4.145$, compared with $1.1/0.4 = 2.75$ without the cost.']" />
+      <ExerciseCard number="30.E" title="Reservation productivity two years before retirement" difficulty="hard" reference="eq. 30.4.14"
+        prompt="With $G$ uniform on $[0,1]$, $z = 0.6$, $\beta = 0.96$, job-finding probability $\theta q(\theta) = 0.5$ and $\phi = 0.5$, compute $R_{T-2}$ from $R_i = z - \beta[1-\theta q(\theta)\phi]\int_{R_{i+1}}^{1}[1-G(\epsilon)]\,d\epsilon$ and $R_T = z$."
+        :answer="0.6 - 0.72 * Math.pow(1 - (0.6 - 0.72 * 0.16 / 2), 2) / 2" answer-label="$R_{T-2} =$"
+        :hints="['For the uniform distribution, $\\int_R^1 (1-\\epsilon)\\,d\\epsilon = (1-R)^2/2$.', '$\\beta[1-\\theta q\\phi] = 0.96 \\times 0.75 = 0.72$.', 'Compute $R_{T-1}$ first, then use it for $R_{T-2}$.']"
+        :solution="['$k = \\beta[1-\\theta q\\phi] = 0.72$ and $R_T = 0.6$.', '$R_{T-1} = 0.6 - 0.72 \\times 0.4^2/2 = 0.6 - 0.0576 = 0.5424$.', '$R_{T-2} = 0.6 - 0.72 \\times 0.4576^2/2 = 0.6 - 0.72 \\times 0.10470 = 0.6 - 0.07538 \\approx 0.5246$.', 'The sequence $0.5246 < 0.5424 < 0.6$ shows reservation productivity increasing in age.']" />
+      <ExerciseCard number="30.F" title="Why job finding falls near retirement" difficulty="medium" reference="§30.5.2"
+        prompt="In the directed-search life-cycle model of §30.5, productivity $y$ and the separation rate $s$ do not depend on age, yet the job-finding probability $\theta_i q(\theta_i)$ falls as workers approach retirement. Why?"
+        :choices="['Older workers have more bargaining power, so firms earn less from hiring them.', 'The firm value $J_{i+1}$ of a new match shrinks as the remaining working life shortens, so free entry (30.5.5) requires a higher $q(\\theta_i)$, i.e. lower tightness.', 'Older workers separate from jobs more often.', 'Older unemployed workers search less intensively because their value of leisure is higher.']"
+        :correct-choice="1"
+        :solution="['Free entry in submarket $i$ is $c = \\beta q(\\theta_i) J_{i+1}$. Nothing in the model makes $\\phi$, $s$, $y$ or $z$ depend on age.', 'What changes with age is the horizon: $J_{i+1} = (1-\\phi)S_{i+1}$ and (30.5.9) sums surplus flows only up to $T$. As $J_{i+1}$ falls, $q(\\theta_i)$ must rise, which requires lower $\\theta_i$ and therefore a lower job-finding probability. At age $T-1$ a new match lasts a single period.']" />
+    </section>
+
   <EquationDrawer :chapter="30" />
 
   </div>
@@ -599,4 +838,8 @@ const eqNashShare = 'E_i(\\varepsilon) - U_i = \\phi S_i(\\varepsilon) = \\dfrac
 }
 .hm-label { font-size: 10px; color: var(--muted); }
 .hm-val { font-size: 16px; font-weight: 700; font-family: var(--font-mono); }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; vertical-align: middle; }
+.controls-row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 280px; flex: 1; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 </style>

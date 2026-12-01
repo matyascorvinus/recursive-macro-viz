@@ -7,6 +7,10 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Section 1: Employment Lotteries vs Time Averaging ────────────────────────
 // Without lotteries: u(c,h) = log(c) + A·log(1−h), choose h ∈ [0,1]
@@ -235,6 +239,119 @@ const eqBenPorath2 = 'h = m^{\\gamma},\\quad \\gamma \\in (0,1)'
 const eqCareerLen = 'T = \\dfrac{1}{(1-\\gamma)B}'
 // Ben-Porath budget + FOCs (31.6.3–4a)
 const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilon)m,\\quad m^{1-\\gamma} = \\dfrac{\\gamma(1-\\tau)w}{1-\\tau\\varepsilon}T'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: CAREER LENGTH UNDER TAXES, SOCIAL SECURITY AND HUMAN CAPITAL (§31.3, §31.6)
+// Time averaging, log utility, lifetime of length 1, no discounting.
+//   No rebate: T = 1/B (31.2.11).  Prescott tax-and-transfer: T* = (1−τ)/B (31.3.5).
+//   Social security with official retirement age R:
+//     T⁺(τ) = (1−τ)/B (31.3.10) if workers retire before R; T⁻(τ) = smaller root of (31.3.13) if after R;
+//     T̃ = T⁺ when T⁺ ≤ R, T̃ = T⁻ when T⁻ ≥ R, and T̃ = R (everyone retires at the official age) in between.
+//   Human capital with Prescott taxation (31.6.13): T* = (1−τ) / ([1 − γ(1−τ)/(1−τε)] B).
+// ═══════════════════════════════════════════════════════════════
+
+const ctB = ref(2.0)
+const ctR = ref(0.45)
+const ctTau = ref(0.3)
+const ctGamma = ref(0.4)
+const ctEps = ref(0.5)
+
+const ctPrescott = (tauV: number, B: number) => (1 - tauV) / B
+const ctTminus = (tauV: number, B: number) => (1 + B - Math.sqrt((1 + B) ** 2 - 4 * B * (1 - tauV))) / (2 * B)
+function ctSocialSecurity(tauV: number, B: number, R: number): { T: number; regime: 'before R' | 'after R' | 'at R'; rho: number } {
+  const Tp = ctPrescott(tauV, B), Tm = ctTminus(tauV, B)
+  let T: number, regime: 'before R' | 'after R' | 'at R'
+  if (Tp <= R) { T = Tp; regime = 'before R' }
+  else if (Tm >= R) { T = Tm; regime = 'after R' }
+  else { T = R; regime = 'at R' }
+  const rho = tauV * T / (1 - Math.max(R, T))   // (31.3.7)
+  return { T, regime, rho }
+}
+const ctHC = (tauV: number, B: number, g: number, eps: number) =>
+  Math.min(1, (1 - tauV) / ((1 - g * (1 - tauV) / (1 - tauV * eps)) * B))
+
+const CT_TAUS = Array.from({ length: 91 }, (_, i) => i * 0.01)
+
+const ctCareerSeries = computed((): PlotSeries[] => {
+  const B = ctB.value, R = ctR.value
+  return [
+    { name: 'no rebate: 1/B', points: CT_TAUS.map((t): [number, number] => [t, 1 / B]), color: colors.muted, dashed: true },
+    { name: 'Prescott: (1−τ)/B', points: CT_TAUS.map((t): [number, number] => [t, ctPrescott(t, B)]), color: colors.accent, width: 2.4 },
+    { name: 'T⁻(τ) (31.3.14)', points: CT_TAUS.map((t): [number, number] => [t, ctTminus(t, B)]), color: colors.magenta, dashed: true, width: 1.4 },
+    { name: 'social security T̃', points: CT_TAUS.map((t): [number, number] => [t, ctSocialSecurity(t, B, R).T]), color: colors.cyan, width: 2.4 },
+  ]
+})
+const ctCareerMarkers = computed((): PlotMarker[] => {
+  const t = ctTau.value, B = ctB.value
+  return [
+    { x: t, y: ctPrescott(t, B), color: colors.accent, r: 5 },
+    { x: t, y: ctSocialSecurity(t, B, ctR.value).T, color: colors.cyan, r: 5 },
+  ]
+})
+
+const ctHCSeries = computed((): PlotSeries[] => {
+  const B = ctB.value, g = ctGamma.value
+  return [
+    { name: 'no rebate: 1/((1−γ)B)', points: CT_TAUS.map((t): [number, number] => [t, Math.min(1, 1 / ((1 - g) * B))]), color: colors.muted, dashed: true },
+    { name: 'ε = 0', points: CT_TAUS.map((t): [number, number] => [t, ctHC(t, B, g, 0)]), color: colors.magenta },
+    { name: `ε = ${ctEps.value.toFixed(2)}`, points: CT_TAUS.map((t): [number, number] => [t, ctHC(t, B, g, ctEps.value)]), color: colors.yellow, width: 2.4 },
+    { name: 'ε = 1', points: CT_TAUS.map((t): [number, number] => [t, ctHC(t, B, g, 1)]), color: colors.green },
+  ]
+})
+
+const ctNow = computed(() => {
+  const t = ctTau.value, B = ctB.value
+  return {
+    prescott: ctPrescott(t, B),
+    ss: ctSocialSecurity(t, B, ctR.value),
+    hc: ctHC(t, B, ctGamma.value, ctEps.value),
+    hc0: Math.min(1, 1 / ((1 - ctGamma.value) * B)),
+  }
+})
+
+// ── Worked example 1: social security equilibrium (31.3.6)–(31.3.14)
+const ssB = ref(2.0)
+const ssTau = ref(0.2)
+const ssR = ref(0.3)
+const ssSteps = computed((): ExampleStep[] => {
+  const B = ssB.value, t = ssTau.value, R = ssR.value
+  const Tp = ctPrescott(t, B), Tm = ctTminus(t, B)
+  const disc = (1 + B) ** 2 - 4 * B * (1 - t)
+  const eq = ctSocialSecurity(t, B, R)
+  const verdict = eq.regime === 'before R'
+    ? `$T^{+} = ${fmt(Tp, 4)} \\le R = ${fmt(R, 2)}$: workers retire **before** the official age, so the benefit $\\rho w(1-R)$ does not depend on their own choice and $\\tilde T = T^{+}$.`
+    : eq.regime === 'after R'
+      ? `$T^{-} = ${fmt(Tm, 4)} \\ge R = ${fmt(R, 2)}$: workers keep working **past** the official age, every extra year of work costs a year of benefits, and $\\tilde T = T^{-}$.`
+      : `$T^{-} = ${fmt(Tm, 4)} < R = ${fmt(R, 2)} < T^{+} = ${fmt(Tp, 4)}$: retiring earlier than $R$ is not worth it, working past $R$ is not worth it either, so everyone retires **at** the official age, $\\tilde T = R$.`
+  return [
+    { title: 'Retiring before R (31.3.10)', text: 'If $\\tilde T \\le R$, budget balance gives $\\rho w(1-R) = \\tau w\\tilde T$ and the first-order condition (31.3.9) collapses to the Prescott case:', latex: `T^{+}(\\tau) = \\frac{1-\\tau}{B} = \\frac{${fmt(1 - t, 2)}}{${fmt(B, 2)}} = ${fmt(Tp, 4)}` },
+    { title: 'Retiring after R (31.3.13)', text: 'If $\\tilde T \\ge R$, then $\\rho = \\tau\\tilde T/(1-\\tilde T)$ and $\\tilde T = (1-\\tau-\\rho)/B$, which rearranges into a quadratic:', latex: `${fmt(B, 2)}\\,\\tilde T^2 - ${fmt(1 + B, 2)}\\,\\tilde T + ${fmt(1 - t, 2)} = 0` },
+    { title: 'Smaller root (31.3.14)', latex: `T^{-}(\\tau) = \\frac{${fmt(1 + B, 2)} - \\sqrt{${fmt(disc, 4)}}}{${fmt(2 * B, 2)}} = ${fmt(Tm, 4)}` },
+    { title: 'Which regime?', text: verdict, result: `\\tilde T = ${fmt(eq.T, 4)}` },
+    { title: 'Replacement rate (31.3.7)', text: 'Benefits are paid from $\\max\\{R, \\tilde T\\}$ until the end of life and are financed by the payroll tax:', latex: `\\rho = \\frac{\\tau\\tilde T}{1-\\max\\{R,\\tilde T\\}} = \\frac{${fmt(t, 2)}\\times ${fmt(eq.T, 4)}}{${fmt(1 - Math.max(R, eq.T), 4)}} = ${fmt(eq.rho, 4)}` },
+  ]
+})
+
+// ── Worked example 2: a surprise wage change and the retirement date (§31.7)
+const shThat = ref(0.6)
+const shRatio = ref(1.5)
+const SH_T0 = 0.2, SH_B = 2, SH_W = 1
+const shSteps = computed((): ExampleStep[] => {
+  const th = shThat.value, wh = shRatio.value * SH_W
+  const Rbar = SH_T0 + 1 / SH_B
+  const tbar = SH_B / (SH_B - 1) * SH_T0
+  const A = SH_W * (th - SH_T0) - (SH_W / SH_B) * th
+  const Rint = Rbar + (wh - SH_W) / wh * ((SH_B - 1) / SH_B * th - SH_T0)
+  const Rhat = Math.min(1, Math.max(th, Rint))
+  const corner = Rint !== Rhat
+  return [
+    { title: 'Original plan (31.7.1)', text: 'Consumption is constant at $\\bar c = w/B$ over the whole life of length 1, and the career lasts $1/B$:', latex: `\\bar c = \\frac{${fmt(SH_W, 0)}}{${fmt(SH_B, 0)}} = ${fmt(SH_W / SH_B, 2)}, \\qquad \\bar R = t_0 + \\frac1B = ${fmt(SH_T0, 2)} + ${fmt(1 / SH_B, 2)} = ${fmt(Rbar, 2)}` },
+    { title: 'Debt-repayment date (31.7.3)', text: 'Before $t_0$ the agent borrows to consume; assets turn positive at', latex: `\\bar t = \\frac{B}{B-1}\\,t_0 = ${fmt(tbar, 2)}` },
+    { title: 'Assets when the shock hits (31.7.2)', latex: `A(\\hat t) = w(\\hat t - t_0) - \\frac{w}{B}\\hat t = ${fmt(th - SH_T0, 2)} - ${fmt(th / SH_B, 3)} = ${fmt(A, 4)}`, text: `The wage changes to $\\hat w = ${fmt(wh, 2)}$ at $\\hat t = ${fmt(th, 2)}$. The agent is ${A < 0 ? '**still in debt**' : '**already saving** for retirement'}.` },
+    { title: 'New retirement age (31.7.6)', latex: `\\hat R = \\bar R + \\frac{\\hat w - w}{\\hat w}\\left(\\frac{B-1}{B}\\hat t - t_0\\right) = ${fmt(Rbar, 2)} + ${fmt((wh - SH_W) / wh, 4)}\\times(${fmt((SH_B - 1) / SH_B * th - SH_T0, 3)}) = ${fmt(Rint, 4)}`, result: corner ? `\\hat R = ${fmt(Rhat, 4)}\\ (\\text{corner})` : `\\hat R = ${fmt(Rhat, 4)}` },
+    { title: 'Wealth versus substitution', text: Math.abs(wh - SH_W) < 1e-9 ? 'No change in the wage, so no change in the plan.' : `A ${wh > SH_W ? 'raise' : 'pay cut'} changes the value of the remaining career (a wealth effect) and the reward for each extra year of work (a substitution effect); they push the retirement date in opposite directions. By (31.7.6) the sign of $\\hat R - \\bar R$ is the sign of $(\\hat w - w)(\\hat t - \\bar t)$. ${Math.abs(th - tbar) < 1e-9 ? `The shock hits exactly at $\\bar t = ${fmt(tbar, 2)}$, where the two effects cancel, and the career gets` : `The shock hits ${th < tbar ? 'before' : 'after'} $\\bar t = ${fmt(tbar, 2)}$, so the ${th < tbar ? 'wealth' : 'substitution'} effect dominates and the career gets`} **${Rhat > Rbar ? 'longer' : Rhat < Rbar ? 'shorter' : 'neither longer nor shorter'}**${corner ? ' (the agent retires at once: the corner $\\hat R = \\hat t$)' : ''}.` },
+  ]
+})
 </script>
 
 <template>
@@ -569,6 +686,118 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
       </div>
     </section>
 
+    <!-- ══ Section 3: Career length, taxes and social security ══════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Career Length: Taxes, Social Security and Human Capital (§31.3, §31.6) <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        With indivisible labor and time averaging, an agent with log utility and disutility of work B chooses a career
+        length T, the fraction of a unit-length life spent working. Without taxes T = 1/B (31.2.11), and a labor tax whose
+        revenue is thrown away leaves T unchanged because income and substitution effects cancel. When the revenue is
+        handed back lump sum (Prescott’s tax-and-transfer scheme) only the substitution effect remains and T falls to
+        (1 − τ)/B. A payroll tax that finances social security benefits from an official retirement age R behaves
+        like Prescott’s scheme for workers who retire before R, but past R each extra year of work also forfeits a year
+        of benefits, which gives the steeper branch T⁻(τ). The right panel adds human capital h = m<sup>γ</sup>, where a share ε of the investment m is
+        tax deductible. With ε = 1 the deduction makes investment tax neutral and careers shrink in proportion to 1 − τ;
+        with ε &lt; 1 the tax falls on the return to investment but not on all of its cost, people invest less, and careers shrink more.
+      </p>
+
+      <div class="eq-grid">
+        <EquationCard :latex="'T^{\\star}(\\tau) \\equiv \\frac{1-\\tau}{B}'" label="Prescott career length (31.3.5)" tag="31.3.5"
+          purpose="Equilibrium career length when labor-tax revenue is rebated lump sum, τwT* = x (31.3.1)."
+          intuition="The first-order condition (31.3.4) is (1 − τ)w / [(1 − τ)wT + x] = B. In equilibrium the transfer x equals the tax paid, so the denominator is just wT and T = (1 − τ)/B. The elasticity of career length with respect to the net-of-tax rate 1 − τ is exactly one."
+          notation="T — career length (fraction of life spent working); \tau — labor tax rate; B — disutility of work per unit of time; w — wage; x — lump-sum transfer" />
+        <EquationCard :latex="'\\tilde{T} = \\frac{1 + B - \\sqrt{(1 + B)^2 - 4B(1 - \\tau)}}{2B} \\equiv T^{-}(\\tau)'" label="Social security, retiring after R (31.3.14)" tag="31.3.14" color="magenta"
+          purpose="Career length when workers retire after the official retirement age R, so that benefits ρw are paid only from their own retirement date."
+          intuition="Each year worked past R earns (1 − τ)w but forfeits the benefit ρw, so the net reward (1 − τ − ρ)w is lower than under Prescott’s scheme. With ρ = τT̃/(1 − T̃) from the budget (31.3.7) this gives the quadratic (31.3.13); its smaller root equals 1/B at τ = 0 and falls toward zero as τ → 1, faster than (1 − τ)/B."
+          notation="\tilde{T} — equilibrium career length; B — disutility of work; \tau — payroll tax rate; \rho — replacement rate; R — official retirement age" />
+        <EquationCard :latex="'T^{\\star} = \\frac{1-\\tau}{\\left[1 - \\gamma\\,\\frac{1-\\tau}{1-\\tau\\epsilon}\\right]B}'" label="Career length with human capital (31.6.13)" tag="31.6.13" color="yellow"
+          purpose="Equilibrium career length under Prescott taxation when workers first invest m goods in human capital h = m^γ, with a fraction ε of the investment tax deductible."
+          intuition="Without the rebate the career would be 1/((1 − γ)B) whatever τ and ε (31.6.5). With the rebate a higher tax shortens the career. With ε = 1 the deduction makes investment tax neutral and T* = (1 − τ)/((1 − γ)B), proportional to 1 − τ (31.6.14). With ε &lt; 1 the tax hits the return to investment but not all of its cost, so workers invest less, a long career is worth less (31.6.12), and T* falls more than in proportion to 1 − τ."
+          notation="T^{\star} — equilibrium career length; \tau — labor tax rate; \gamma — curvature of human capital technology; \epsilon — tax-deductible share of investment; B — disutility of work" />
+      </div>
+
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="ctTau" :min="0" :max="0.9" :step="0.01" label="\tau" :decimals="2" />
+          <SliderControl v-model="ctB" :min="1.2" :max="4" :step="0.05" label="B" :decimals="2" />
+          <SliderControl v-model="ctR" :min="0.1" :max="0.9" :step="0.01" label="R \text{ (official retirement age)}" :decimals="2" />
+          <SliderControl v-model="ctGamma" :min="0" :max="0.6" :step="0.01" label="\gamma" :decimals="2" />
+          <SliderControl v-model="ctEps" :min="0" :max="1" :step="0.05" label="\epsilon" :decimals="2" />
+        </div>
+        <div class="compare-grid">
+          <div class="cmp-card"><div class="cmp-tag" :style="{ color: colors.accent }">Prescott T*</div><div class="cmp-stat">{{ fmt(ctNow.prescott, 4) }}</div><div class="cmp-ref">vs 1/B = {{ fmt(1 / ctB, 4) }}</div></div>
+          <div class="cmp-card"><div class="cmp-tag" :style="{ color: colors.cyan }">Social security T̃</div><div class="cmp-stat">{{ fmt(ctNow.ss.T, 4) }}</div><div class="cmp-ref">retire {{ ctNow.ss.regime }}</div></div>
+          <div class="cmp-card"><div class="cmp-tag" :style="{ color: colors.cyan }">Replacement rate ρ</div><div class="cmp-stat">{{ fmt(ctNow.ss.rho, 4) }}</div><div class="cmp-ref">(31.3.7)</div></div>
+          <div class="cmp-card"><div class="cmp-tag" :style="{ color: colors.yellow }">Human capital T*</div><div class="cmp-stat">{{ fmt(ctNow.hc, 4) }}</div><div class="cmp-ref">vs {{ fmt(ctNow.hc0, 4) }} without rebate</div></div>
+        </div>
+      </div>
+
+      <div class="two-charts">
+        <PlotXY :series="ctCareerSeries" :markers="ctCareerMarkers"
+          :hlines="[{ value: ctR, label: 'R', color: colors.cyan, dashed: true }]" :vlines="[{ value: ctTau, color: colors.dim }]"
+          :x-domain="[0, 0.9]" :y-domain="[0, Math.min(1, Math.max(1 / ctB, ctR) + 0.08)]" x-label="tax rate τ" y-label="career length T"
+          title="Taxes and social security (§31.3)" legend="bottom-left" />
+        <PlotXY :series="ctHCSeries" :vlines="[{ value: ctTau, color: colors.dim }]"
+          :x-domain="[0, 0.9]" :y-domain="[0, 1.02]" x-label="tax rate τ" y-label="career length T*"
+          title="Human capital and deductibility (31.6.13)" legend="bottom-left" />
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ══════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Career length with a payroll-financed pension" reference="§31.3.2"
+        problem="Agents live on $[0,1]$ with log utility, disutility of work $B$ and no discounting. A payroll tax $\tau$ finances a pension $\rho w$ paid from the later of the official retirement age $R$ and the agent’s own retirement date. Find the equilibrium career length $\tilde T$ and the replacement rate $\rho$."
+        :steps="ssSteps"
+        conclusion="Social security acts like Prescott’s tax-and-transfer scheme as long as people retire before $R$. Once they would work past $R$, the pension adds an implicit tax on continued work and careers shorten faster. For a range of tax rates the official age is binding and everyone retires exactly at $R$.">
+        <SliderControl v-model="ssB" :min="1.2" :max="4" :step="0.05" label="B" :decimals="2" />
+        <SliderControl v-model="ssTau" :min="0" :max="0.8" :step="0.01" label="\tau" :decimals="2" />
+        <SliderControl v-model="ssR" :min="0.1" :max="0.9" :step="0.01" label="R" :decimals="2" />
+      </WorkedExample>
+      <WorkedExample title="A surprise wage change and the retirement date" reference="§31.7"
+        problem="An agent with log utility, $B = 2$, wage $w = 1$ and no discounting starts working at $t_0 = 0.2$. At date $\hat t$ the wage changes permanently and unexpectedly to $\hat w$. When does the agent now retire?"
+        :steps="shSteps"
+        conclusion="The same raise can lengthen or shorten a career, depending on when it arrives. What matters is the agent’s position in the life cycle: before $\bar t$ the remaining planned career is long and the change in lifetime wealth dominates; after $\bar t$ the change in the reward for working longer dominates.">
+        <SliderControl v-model="shThat" :min="0.2" :max="0.7" :step="0.01" label="\hat t" :decimals="2" />
+        <SliderControl v-model="shRatio" :min="0.5" :max="2" :step="0.05" label="\hat w / w" :decimals="2" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══ Exercises ════════════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="31.A" title="Prescott tax and transfer" difficulty="easy" reference="eq. 31.3.5"
+        prompt="Log utility, disutility of work $B = 2$, flat wage $w$. A labor tax $\tau = 0.4$ is rebated lump sum. What is the equilibrium career length $T^{\star}$?"
+        :answer="(1 - 0.4) / 2" answer-label="$T^{\star} =$"
+        :hints="['The first-order condition is $(1-\\tau)w/[(1-\\tau)wT + x] = B$, and in equilibrium $x = \\tau w T$.']"
+        :solution="['Substituting $x = \\tau wT$ makes the denominator $wT$, so $(1-\\tau)/T = B$.', '$T^{\\star} = (1-\\tau)/B = 0.6/2 = 0.3$, compared with $1/B = 0.5$ without the tax. If the revenue were not rebated, the career would stay at $0.5$.']" />
+      <ExerciseCard number="31.B" title="Hours of those who work" difficulty="easy" reference="eq. 31.5.6"
+        prompt="In the lottery economy with an intensive margin, each worker loses a fixed time cost $\underline n = 0.1$ and has disutility $v(n) = n^2$. Find the hours $\bar n$ of those sent to work."
+        :answer="0.2" answer-label="$\bar n =$"
+        :hints="['Divide the two first-order conditions: $v^{\\prime}(\\bar n) = v(\\bar n)/(\\bar n - \\underline n)$.']"
+        :solution="['(31.5.6) reads $2\\bar n = \\bar n^2/(\\bar n - 0.1)$.', 'So $2(\\bar n - 0.1) = \\bar n$, giving $\\bar n = 0.2$. Marginal disutility $2\\bar n = 0.4$ equals average disutility per effective hour $0.04/0.1 = 0.4$.', 'The rule does not involve $w$, $u$ or the tax rate, which is why (31.5.15) says Prescott taxation leaves hours per worker unchanged.']" />
+      <ExerciseCard number="31.C" title="Working past the official retirement age" difficulty="medium" reference="eq. 31.3.14"
+        prompt="With $B = 2$, payroll tax $\tau = 0.2$ and official retirement age $R = 0.3$, workers retire after $R$. Compute the equilibrium career length $\tilde T = T^{-}(\tau)$."
+        :answer="(3 - Math.sqrt(9 - 8 * 0.8)) / 4" answer-label="$\tilde T =$"
+        :hints="['The quadratic is $B\\tilde T^2 - (1+B)\\tilde T + 1 - \\tau = 0$.', 'Take the smaller root, then check that it is at least $R$.']"
+        :solution="['$2\\tilde T^2 - 3\\tilde T + 0.8 = 0$ has discriminant $9 - 6.4 = 2.6$.', '$\\tilde T = (3 - \\sqrt{2.6})/4 = (3 - 1.6125)/4 \\approx 0.3469 \\ge R = 0.3$, so the regime is consistent.', 'The replacement rate is $\\rho = \\tau\\tilde T/(1-\\tilde T) = 0.2 \\times 0.3469/0.6531 \\approx 0.106$. Under Prescott’s scheme the career would be $0.8/2 = 0.4$.']" />
+      <ExerciseCard number="31.D" title="Human capital and Prescott taxation" difficulty="medium" reference="eq. 31.6.13"
+        prompt="Human capital $h = m^{\gamma}$ with $\gamma = 0.5$, $B = 2.5$, labor tax $\tau = 0.4$ rebated lump sum, and investment not deductible ($\epsilon = 0$). Compute the equilibrium career length $T^{\star}$."
+        :answer="0.6 / ((1 - 0.5 * 0.6) * 2.5)" answer-label="$T^{\star} =$"
+        :hints="['With $\\epsilon = 0$, $T^{\\star} = (1-\\tau)/\\{[1 - \\gamma(1-\\tau)]B\\}$.']"
+        :solution="['$1 - \\gamma(1-\\tau)/(1 - \\tau\\epsilon) = 1 - 0.5 \\times 0.6 = 0.7$.', '$T^{\\star} = 0.6/(0.7 \\times 2.5) = 0.6/1.75 \\approx 0.3429$.', 'Without the rebate the career would be $1/((1-\\gamma)B) = 0.8$; with $\\epsilon = 1$ it would be $0.6/(0.5 \\times 2.5) = 0.48$.']" />
+      <ExerciseCard number="31.E" title="Retirement after a raise" difficulty="hard" reference="eq. 31.7.6"
+        prompt="An agent with $B = 2$ and $w = 1$ starts working at $t_0 = 0.2$ and plans to retire at $\bar R = t_0 + 1/B$. At $\hat t = 0.6$ the wage rises unexpectedly to $\hat w = 1.5$. Compute the new retirement age $\hat R$."
+        :answer="0.7 + (0.5 / 1.5) * (0.5 * 0.6 - 0.2)" answer-label="$\hat R =$"
+        :hints="['$\\bar R = 0.7$ and the debt-repayment date is $\\bar t = B t_0/(B-1) = 0.4$.', 'Use $\\hat R = \\bar R + \\frac{\\hat w - w}{\\hat w}\\left(\\frac{B-1}{B}\\hat t - t_0\\right)$.']"
+        :solution="['$(\\hat w - w)/\\hat w = 0.5/1.5 = 1/3$ and $\\frac{B-1}{B}\\hat t - t_0 = 0.3 - 0.2 = 0.1$.', '$\\hat R = 0.7 + 0.1/3 \\approx 0.7333$.', 'The raise comes after $\\bar t = 0.4$, when the agent is already saving, so the career gets longer. The same raise at $\\hat t = 0.3$ would give $\\hat R = 0.7 + (0.15 - 0.2)/3 \\approx 0.683$.']" />
+      <ExerciseCard number="31.F" title="Which margin do taxes move?" difficulty="medium" reference="§31.5.3"
+        prompt="In the model with both an intensive margin (hours $\bar n$ while working, fixed time cost $\underline n$) and an extensive margin (career length $T$), a labor tax is rebated lump sum. What does the tax change?"
+        :choices="['Both hours per worker and career length fall in proportion to $1-\\tau$.', 'Only hours per worker fall; career length is unchanged.', 'Only career length falls; hours per worker still satisfy $v^{\\prime}(\\bar n) = v(\\bar n)/(\\bar n - \\underline n)$.', 'Neither changes, because income and substitution effects cancel under log utility.']"
+        :correct-choice="2"
+        :solution="['Dividing the two first-order conditions (31.5.14a) and (31.5.14b) eliminates $\\tau$, $w$ and $x$ and gives (31.5.15), $v^{\\prime}(\\bar n) = v(\\bar n)/(\\bar n - \\underline n)$: hours while working are pinned down by preferences and the fixed cost alone.', 'The tax and transfer therefore act only on the extensive margin, $T$. Income and substitution effects would cancel only if the revenue were not handed back (option D describes that case).']" />
+    </section>
+
   <EquationDrawer :chapter="31" />
 
   </div>
@@ -631,4 +860,8 @@ const eqBenPBudget = '\\bar{c} \\leq (1-\\tau)m^{\\gamma}T - (1-\\tau\\varepsilo
 .cmp-tag { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
 .cmp-stat { font-size: 12px; color: var(--text); font-family: var(--font-mono); }
 .cmp-ref { font-size: 10px; color: var(--dim); font-style: italic; }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; vertical-align: middle; }
+.controls-row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 280px; flex: 1; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 </style>

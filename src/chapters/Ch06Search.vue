@@ -18,7 +18,10 @@ import ConvergenceMonitor from '@/components/ConvergenceMonitor.vue'
 import { useAnimation } from '@/composables/useAnimation'
 import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
-import { renderMath } from '@/composables/useMath'
+import { renderMath, fmt } from '@/composables/useMath'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
 
@@ -414,6 +417,115 @@ const jovBandPath = computed(() => {
   const lower = muHats.map((m, i) => `${jovXSc.value(i)},${jovYSc.value(m - Math.sqrt(sigmas[i]))}`)
   return `M${upper.join(' L')} L${lower.reverse().join(' L')} Z`
 })
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 6: RISK, FIRING AND THE LAKE MODEL (§6.3.1, §6.3.5, §6.4)
+// Offers w ~ Uniform[1 − s, 1 + s] (mean 1, so s is a mean-preserving spread).
+// With layoff probability α the reservation wage solves
+//   w̄ − c = β/(1 − β + βα) · ∫_{w̄}^{B} (w' − w̄) dF(w')   (α = 0 gives 6.3.3)
+// ═══════════════════════════════════════════════════════════════
+
+const lk_beta = ref(0.95)
+const lk_c = ref(0.5)
+const lk_s = ref(0.5)
+const lk_alpha = ref(0.05)
+
+/** ∫_w^{hi} (w' − w) dF(w') for F uniform on [lo, hi] */
+function lkOption(w: number, lo: number, hi: number): number {
+  if (w <= lo) return (lo + hi) / 2 - w
+  if (w >= hi) return 0
+  return (hi - w) ** 2 / (2 * (hi - lo))
+}
+/** Reservation wage with layoffs, uniform offers on [1 − s, 1 + s] (bisection; LHS rises, RHS falls in w̄) */
+function lkWbar(beta: number, c: number, s: number, alpha: number): number {
+  const lo = 1 - s, hi = 1 + s
+  const k = beta / (1 - beta + beta * alpha)
+  let a = Math.min(c, lo) - 1, b = Math.max(c, hi)
+  for (let i = 0; i < 60; i++) {
+    const mid = (a + b) / 2
+    if (mid - c - k * lkOption(mid, lo, hi) > 0) b = mid
+    else a = mid
+  }
+  return (a + b) / 2
+}
+const lkCdf = (w: number, s: number) => Math.min(1, Math.max(0, (w - (1 - s)) / (2 * s)))
+/** Steady-state unemployment (6.4.1): U = α / (α + 1 − F(w̄)) */
+const lkU = (alpha: number, Fw: number) => alpha / (alpha + 1 - Fw)
+
+const lkW = computed(() => lkWbar(lk_beta.value, lk_c.value, lk_s.value, lk_alpha.value))
+const lkW0 = computed(() => lkWbar(lk_beta.value, lk_c.value, lk_s.value, 0))
+const lkF = computed(() => lkCdf(lkW.value, lk_s.value))
+const lkUstar = computed(() => lkU(lk_alpha.value, lkF.value))
+const lkDur = computed(() => 1 / (1 - lkF.value))
+
+const lkSpreadSeries = computed((): PlotSeries[] => {
+  const withA: [number, number][] = []
+  const noA: [number, number][] = []
+  for (let i = 0; i <= 80; i++) {
+    const s = 0.02 + (0.98 * i) / 80
+    withA.push([s, lkWbar(lk_beta.value, lk_c.value, s, lk_alpha.value)])
+    noA.push([s, lkWbar(lk_beta.value, lk_c.value, s, 0)])
+  }
+  return [
+    { name: `w̄ with layoffs (α = ${fmt(lk_alpha.value, 3)})`, points: withA, color: colors.accent },
+    { name: 'w̄ without layoffs (α = 0)', points: noA, color: colors.cyan, dashed: true },
+  ]
+})
+const lkSpreadMarkers = computed((): PlotMarker[] => [
+  { x: lk_s.value, y: lkW.value, label: 'w̄', color: colors.accent, r: 5 },
+  { x: lk_s.value, y: lkW0.value, color: colors.cyan, r: 4 },
+])
+
+const lkUSeries = computed((): PlotSeries[] => {
+  const pts: [number, number][] = []
+  const fin: [number, number][] = []
+  for (let i = 0; i <= 80; i++) {
+    const a = 0.005 + (0.295 * i) / 80
+    const w = lkWbar(lk_beta.value, lk_c.value, lk_s.value, a)
+    const F = lkCdf(w, lk_s.value)
+    pts.push([a, lkU(a, F)])
+    fin.push([a, 1 - F])
+  }
+  return [
+    { name: 'steady-state U (6.4.1)', points: pts, color: colors.yellow },
+    { name: 'job-finding rate 1 − F(w̄)', points: fin, color: colors.green, dashed: true },
+  ]
+})
+
+// ── Worked example 1: McCall with uniform offers on [0, B], no layoffs
+const ex6_beta = ref(0.9)
+const ex6_c = ref(0.2)
+const ex6_B = ref(1.0)
+
+const ex6McCallSteps = computed((): ExampleStep[] => {
+  const be = ex6_beta.value, B = ex6_B.value, c = Math.min(ex6_c.value, 0.99 * B)
+  const k = be / (1 - be)
+  const x = (B * (-1 + Math.sqrt(1 + (2 * k * (B - c)) / B))) / k
+  const w = B - x
+  const p = 1 - w / B
+  return [
+    { title: 'Reservation-wage equation (6.3.3)', text: 'The worker is indifferent at $\\bar w$ between accepting and searching once more:', latex: `\\bar w - c = \\frac{\\beta}{1-\\beta}\\int_{\\bar w}^{B} (w' - \\bar w)\\, dF(w')` },
+    { title: 'Evaluate the integral', text: 'With $F$ uniform on $[0, B]$, $dF(w\') = dw\'/B$, so the expected gain from a better offer is a triangle:', latex: `\\int_{\\bar w}^{B} (w' - \\bar w)\\,\\frac{dw'}{B} = \\frac{(B - \\bar w)^2}{2B}, \\qquad \\frac{\\beta}{1-\\beta} = ${fmt(k, 4)}` },
+    { title: 'Solve the quadratic', text: `Let $x = B - \\bar w$. Then $B - x - c = \\frac{\\beta}{1-\\beta}\\frac{x^2}{2B}$, i.e. $${fmt(k / (2 * B), 4)}\\,x^2 + x - ${fmt(B - c, 3)} = 0$. Take the positive root:`, latex: `x = \\frac{-1 + \\sqrt{1 + 2(${fmt(k, 4)})(${fmt(B - c, 3)})/${fmt(B, 2)}}}{${fmt(k / B, 4)}} = ${fmt(x, 4)}`, result: `\\bar w = B - x = ${fmt(w, 4)}` },
+    { title: 'Acceptance probability and duration (§6.3.4)', text: 'Each period the offer is accepted with probability $1 - F(\\bar w)$, so the spell length is geometric:', latex: `1 - F(\\bar w) = 1 - \\frac{${fmt(w, 4)}}{${fmt(B, 2)}} = ${fmt(p, 4)}, \\qquad \\bar N = \\frac{1}{1 - F(\\bar w)} = ${fmt(1 / p, 3)}`, result: `\\bar N = ${fmt(1 / p, 3)} \\text{ periods}` },
+  ]
+})
+
+// ── Worked example 2: lake model with layoffs (uses the section-6 sliders)
+const ex6_U0 = ref(0.3)
+const ex6LakeSteps = computed((): ExampleStep[] => {
+  const be = lk_beta.value, s = lk_s.value, al = lk_alpha.value
+  const k = be / (1 - be + be * al)
+  const w = lkW.value, F = lkF.value, U = lkUstar.value
+  const path = [ex6_U0.value]
+  for (let t = 0; t < 3; t++) path.push(al * (1 - path[t]) + F * path[t])
+  return [
+    { title: 'Reservation wage with layoffs (§6.3.5)', text: 'A job ends each period with probability $\\alpha$. Combining $\\hat v(\\bar w) = c + \\beta E\\hat v$ with (6.3.8) gives the same form as (6.3.3) with a smaller weight on the option value:', latex: `\\bar w - c = \\frac{\\beta}{1-\\beta+\\beta\\alpha}\\int_{\\bar w}^{B}(w'-\\bar w)\\,dF(w'), \\qquad \\frac{\\beta}{1-\\beta+\\beta\\alpha} = ${fmt(k, 4)}` },
+    { title: 'Solve for the reservation wage', text: `Offers are uniform on $[${fmt(1 - s, 2)}, ${fmt(1 + s, 2)}]$. Solving numerically:`, latex: `\\bar w = ${fmt(w, 4)} \\quad (\\text{vs. } ${fmt(lkW0.value, 4)} \\text{ with } \\alpha = 0), \\qquad F(\\bar w) = ${fmt(F, 4)}`, result: `\\bar w = ${fmt(w, 4)}` },
+    { title: 'Law of motion for unemployment', text: 'Employed workers lose their job with probability $\\alpha$; unemployed workers stay unemployed with probability $F(\\bar w)$:', latex: `U_{t+1} = ${fmt(al, 3)}(1 - U_t) + ${fmt(F, 4)}\\,U_t:\\quad U_0 = ${fmt(path[0], 3)} \\to ${fmt(path[1], 4)} \\to ${fmt(path[2], 4)} \\to ${fmt(path[3], 4)}` },
+    { title: 'Steady state (6.4.1)', text: `Set $U_{t+1} = U_t$. The gap to the steady state shrinks by the factor $F(\\bar w) - \\alpha = ${fmt(F - al, 4)}$ each period.`, latex: `U = \\frac{\\alpha}{\\alpha + 1 - F(\\bar w)} = \\frac{${fmt(al, 3)}}{${fmt(al, 3)} + ${fmt(1 - F, 4)}}`, result: `U = ${fmt(U, 4)}` },
+  ]
+})
 </script>
 
 <template>
@@ -455,7 +567,7 @@ const jovBandPath = computed(() => {
         <EquationCard
           latex="V(w) = \max\!\left\{\frac{w}{1-\beta},\; c + \beta \sum_j V(w_j)\,f(w_j)\right\}"
           label="McCall Bellman Equation"
-          tag="6.2.1"
+          tag="6.3.1"
           description="Two options: accept (get w/(1-β) forever) or reject (get c + discounted expected value)."
           :highlight="true"
           purpose="Defines the reservation value of unemployment as the fixed point between accepting the best available wage and continuing to search."
@@ -465,7 +577,7 @@ const jovBandPath = computed(() => {
         <EquationCard
           latex="w^* : \;\frac{w^*}{1-\beta} = c + \beta \sum_j V(w_j)\, f(w_j)"
           label="Reservation Wage"
-          tag="6.2.4"
+          tag="6.3.2"
           description="Accept iff w ≥ w*. Increasing in β (patient workers wait longer) and c (higher benefits raise option value)."
           color="var(--cyan)"
           purpose="Pins down w* as the wage that makes you indifferent between accepting and continuing to search."
@@ -668,11 +780,10 @@ const jovBandPath = computed(() => {
       <EquationCard
         latex="\Pr(T = t) = (1-p)^{t-1} p, \quad p = \Pr(w \geq w^*), \quad \mathbb{E}[T] = 1/p"
         label="Geometric Search Duration"
-        tag="6.3.2"
         description="With i.i.d. offers, no duration dependence — the hazard rate p is constant. Duration dependence requires non-stationary search or declining reservation wages."
         :highlight="true"
-        purpose="Defines the reservation value of unemployment as the fixed point between accepting the best available wage and continuing to search."
-        intuition="The unemployed worker faces a stopping problem: accept wage w (and receive w/(1-β) forever) or search again. The reservation wage w* equates these two options — accept anything above w*, reject anything below."
+        purpose="Gives the distribution of the length of an unemployment spell when each period's offer is accepted with the same probability p (§6.3.4)."
+        intuition="The spell ends in period t only if the first t − 1 offers were rejected and the t-th accepted. Because offers are i.i.d. and w* does not change, the exit hazard is the constant p and the mean spell is 1/p."
         notation="T — unemployment duration; p — acceptance probability P(w ≥ w*); w* — reservation wage; 𝔼[T] = 1/p — expected duration"
       />
 
@@ -750,12 +861,12 @@ const jovBandPath = computed(() => {
       <EquationCard
         latex="\hat\mu_{t+1} = \hat\mu_t + K_t(y_t - \hat\mu_t), \quad K_t = \frac{\Sigma_t}{\Sigma_t + \sigma_\varepsilon^2}"
         label="Bayesian Belief Update (Jovanovic)"
-        tag="6.5.3"
+        tag="6.9.1a"
         description="The posterior mean follows the Kalman filter update. Variance Σ_t shrinks monotonically — workers become increasingly certain about match quality over time."
         color="var(--yellow)"
         :highlight="true"
-        purpose="Pins down w* as the wage that makes you indifferent between accepting and continuing to search."
-        intuition="Raising b, increasing patience (β↑), or shifting F rightward all raise w*. Workers become pickier when search is less costly. The reservation wage also rises with the variance of the offer distribution (option value of search)."
+        purpose="Updates the worker's estimate of match quality after observing a noisy output signal (the Kalman filter of §6.9, eq. 6.9.1a–c)."
+        intuition="The new estimate moves toward the signal by the gain K_t. The gain is large when the prior is uncertain relative to the signal noise and shrinks as Σ_t falls, so early observations matter most."
         notation="μ̂_t — posterior mean of match quality; K_t — Kalman gain; y_t — noisy output signal; Σ_t — posterior variance; σ_ε — signal noise standard deviation"
       />
 
@@ -917,6 +1028,132 @@ const jovBandPath = computed(() => {
       </div>
     </section>
 
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 6: RISK, FIRING AND THE LAKE MODEL                 -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Risk, Layoffs and the Lake Model
+        <span class="section-badge">NEW</span>
+      </h2>
+      <p class="section-desc">
+        Wage offers here are uniform on [1 − s, 1 + s], so the mean offer is always 1 and a larger s is a mean-preserving spread.
+        Because the worker can turn down bad offers, only the upper tail matters to her, and a riskier offer distribution raises
+        the reservation wage (§6.3.1). If a job ends each period with probability α (§6.3.5), a good offer is worth less and the
+        worker becomes less choosy. The lake model (§6.4) turns the reservation wage into an unemployment rate.
+      </p>
+
+      <div class="eq-grid">
+        <EquationCard
+          :latex="'\\bar w - c = \\beta(Ew - c) + \\beta \\int_0^{\\bar w} F(w\')\\, dw\''"
+          label="Reservation wage and risk"
+          tag="6.3.5"
+          color="var(--cyan)"
+          purpose="Rewrites the reservation-wage equation (6.3.3) so that the offer distribution enters only through its mean Ew and the integral of its CDF below the reservation wage."
+          intuition="A mean-preserving spread leaves Ew unchanged and raises ∫₀^y F(w′)dw′ for every y. The right side goes up, so w̄ goes up: more dispersion means a fatter upper tail, and the worker can always reject the lower tail."
+          notation="w̄ — reservation wage; c — unemployment compensation; β — discount factor; Ew — mean offer; F — CDF of wage offers"
+        />
+        <EquationCard
+          :latex="'\\frac{\\bar w}{1-\\beta} = c + \\beta \\int \\hat v(w\')\\, dF(w\') \\;\\Rightarrow\\; \\bar w - c = \\frac{\\beta}{1-\\beta+\\beta\\alpha}\\int_{\\bar w}^{B}(w\'-\\bar w)\\, dF(w\')'"
+          label="Reservation wage with layoffs"
+          tag="6.3.8"
+          color="var(--accent)"
+          purpose="Characterises the reservation wage when an employed worker is fired with probability α each period."
+          intuition="The value of unemployment still equals w̄/(1−β). Substituting the value of a job, v̂(w) = (w + βα[c + βEv̂])/(1 − β(1−α)), shows that the gain from waiting for a better offer is discounted at the effective rate β/(1 − β + βα). That weight falls as α rises, so w̄ falls. With α = 0 it is (6.3.3)."
+          notation="v̂ — value of a worker with wage offer w when jobs end with probability α; α — layoff probability; B — top of the offer support"
+        />
+        <EquationCard
+          :latex="'U_{t+1} = \\alpha(1 - U_t) + F(\\bar w)\\,U_t, \\qquad U = \\frac{\\alpha}{\\alpha + 1 - F(\\bar w)}'"
+          label="Lake model"
+          tag="6.4.1"
+          color="var(--yellow)"
+          purpose="Tracks the unemployment rate when employed workers are laid off at rate α and unemployed workers find jobs at rate 1 − F(w̄)."
+          intuition="Inflows into unemployment are α(1 − U), outflows are (1 − F(w̄))U. The steady state balances them. Dividing numerator and denominator by α(1 − F) shows U is mean unemployment duration divided by the sum of mean unemployment and mean employment durations."
+          notation="U_t — unemployment rate; α — job-separation probability; F(w̄) — probability an offer is rejected; 1 − F(w̄) — job-finding probability"
+        />
+      </div>
+
+      <div class="params-grid">
+        <SliderControl v-model="lk_beta" :min="0.8" :max="0.99" :step="0.01" label="\beta" />
+        <SliderControl v-model="lk_c" :min="0" :max="0.9" :step="0.05" label="c \text{ (benefit)}" />
+        <SliderControl v-model="lk_s" :min="0.05" :max="1" :step="0.05" label="s \text{ (offer spread)}" />
+        <SliderControl v-model="lk_alpha" :min="0.005" :max="0.3" :step="0.005" label="\alpha \text{ (layoff prob.)}" />
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">w̄ with layoffs</div><div class="stat-val" :style="{ color: colors.accent }">{{ fmt(lkW, 4) }}</div></div>
+        <div class="stat-card"><div class="stat-label">w̄ if α = 0</div><div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(lkW0, 4) }}</div></div>
+        <div class="stat-card"><div class="stat-label">job-finding prob. 1 − F(w̄)</div><div class="stat-val" :style="{ color: colors.green }">{{ fmt(1 - lkF, 4) }}</div></div>
+        <div class="stat-card"><div class="stat-label">mean spell 1/(1 − F)</div><div class="stat-val" :style="{ color: colors.muted }">{{ fmt(lkDur, 2) }}</div></div>
+        <div class="stat-card"><div class="stat-label">steady-state U</div><div class="stat-val" :style="{ color: colors.yellow }">{{ fmt(lkUstar * 100, 2) }}%</div></div>
+      </div>
+
+      <div class="two-charts">
+        <PlotXY :series="lkSpreadSeries" :markers="lkSpreadMarkers"
+          :vlines="[{ value: lk_s, color: colors.dim, dashed: true }]"
+          :hlines="[{ value: 1, label: 'Ew = 1', color: colors.muted, dashed: true }]"
+          x-label="offer spread s (mean held at 1)" y-label="reservation wage w̄"
+          title="Mean-preserving spreads raise w̄" legend="top-left" />
+        <PlotXY :series="lkUSeries" :markers="[{ x: lk_alpha, y: lkUstar, label: 'U', color: colors.yellow, r: 5 }]"
+          :x-domain="[0, 0.3]"
+          x-label="layoff probability α" y-label="rate"
+          title="Steady-state unemployment (6.4.1)" legend="top-left" />
+      </div>
+      <p class="section-desc">
+        In the right chart a higher α raises unemployment directly, through more separations, while the lower reservation wage
+        raises the job-finding rate and works in the other direction. Over the slider ranges here the first effect always dominates.
+      </p>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="McCall reservation wage with uniform offers" reference="§6.3"
+        problem="Offers are drawn each period from a uniform distribution on $[0, B]$, unemployment compensation is $c$, and accepted jobs last forever. Find the reservation wage $\bar w$ and the mean duration of unemployment."
+        :steps="ex6McCallSteps"
+        conclusion="Raising $c$ or $\beta$ raises $\bar w$ and lengthens unemployment spells. With a uniform distribution the option value is a quadratic in $\bar w$, so the reservation wage has a closed form.">
+        <SliderControl v-model="ex6_beta" :min="0.5" :max="0.99" :step="0.01" label="\beta" />
+        <SliderControl v-model="ex6_c" :min="0" :max="0.9" :step="0.05" label="c" />
+        <SliderControl v-model="ex6_B" :min="0.5" :max="3" :step="0.1" label="B" />
+      </WorkedExample>
+      <WorkedExample title="Unemployment rate in the lake model" reference="§6.3.5, §6.4"
+        problem="Using $\beta$, $c$, the offer spread $s$ and the layoff probability $\alpha$ set by the sliders in the section above, find the reservation wage, iterate the law of motion for unemployment from $U_0$, and compute the steady state."
+        :steps="ex6LakeSteps"
+        conclusion="The steady-state unemployment rate depends on the worker's choice through $F(\bar w)$. Policies that raise $\bar w$, such as more generous compensation $c$, lower the job-finding rate and raise $U$.">
+        <SliderControl v-model="ex6_U0" :min="0" :max="0.6" :step="0.01" label="U_0" />
+      </WorkedExample>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="6.A" title="Expected best of three offers" difficulty="easy" reference="eq. 6.2.4"
+        prompt="Prices $p_1, p_2, p_3$ are drawn independently from a uniform distribution on $[0, 1]$. Use $M_n = B - \int_0^B F(p)^n\, dp$ to compute $E\max(p_1, p_2, p_3)$."
+        :answer="0.75" answer-label="$M_3 =$"
+        :hints="['For the uniform distribution on $[0,1]$, $F(p) = p$.', '$\\int_0^1 p^3\\, dp = 1/4$.']"
+        :solution="['$M_3 = 1 - \\int_0^1 p^3\\, dp = 1 - 1/4 = 0.75$.', 'In general $M_n = n/(n+1)$ for this distribution, so each extra draw adds less: $0.5, 0.667, 0.75, 0.8, \\ldots$']" />
+      <ExerciseCard number="6.B" title="Reservation wage with uniform offers" difficulty="medium" reference="eq. 6.3.3"
+        prompt="Offers are uniform on $[0, 1]$, $\beta = 0.9$ and $c = 0.2$. Jobs last forever. Compute the reservation wage $\bar w$."
+        :answer="1 - (-1 + Math.sqrt(1 + 2 * 9 * 0.8)) / 9" answer-label="$\bar w =$"
+        :hints="['The integral in (6.3.3) is $(1 - \\bar w)^2/2$, and $\\beta/(1-\\beta) = 9$.', 'With $x = 1 - \\bar w$: $4.5x^2 + x - 0.8 = 0$.']"
+        :solution="['Equation (6.3.3) becomes $\\bar w - 0.2 = 9 \\cdot (1 - \\bar w)^2/2$.', 'With $x = 1 - \\bar w$: $4.5x^2 + x - 0.8 = 0$, so $x = (-1 + \\sqrt{1 + 14.4})/9 = (-1 + 3.9243)/9 = 0.3249$.', '$\\bar w = 1 - 0.3249 \\approx 0.6751$. Check with (6.3.5): $\\beta(Ew - c) + \\beta\\int_0^{\\bar w} F = 0.9(0.3) + 0.9(0.6751^2/2) = 0.4751 = \\bar w - c$.']" />
+      <ExerciseCard number="6.C" title="Steady-state unemployment" difficulty="easy" reference="eq. 6.4.1"
+        prompt="Workers are laid off with probability $\alpha = 0.02$ per period and an unemployed worker rejects an offer with probability $F(\bar w) = 0.7$. What is the steady-state unemployment rate $U$?"
+        :answer="0.02 / (0.02 + 0.3)" answer-label="$U =$"
+        :hints="['Set inflows $\\alpha(1-U)$ equal to outflows $(1 - F(\\bar w))U$.']"
+        :solution="['$\\alpha(1 - U) = (1 - F)U$ gives $U = \\alpha/(\\alpha + 1 - F) = 0.02/(0.02 + 0.3) = 0.0625$.', 'Equivalently, mean unemployment duration is $1/0.3 = 3.33$ periods and mean job duration is $1/0.02 = 50$ periods, so $U = 3.33/(3.33 + 50) = 6.25\\%$.']" />
+      <ExerciseCard number="6.D" title="Reservation wage with layoffs" difficulty="hard" reference="§6.3.5"
+        prompt="Same as Exercise 6.B (offers uniform on $[0,1]$, $\beta = 0.9$, $c = 0.2$), but now a job ends with probability $\alpha = 0.1$ each period and the worker returns to unemployment. Compute the new reservation wage."
+        :answer="1 - (-1 + Math.sqrt(1 + 2 * (0.9 / 0.19) * 0.8)) / (0.9 / 0.19)" answer-label="$\bar w =$"
+        :hints="['The value of a job at wage $w$ is $\\hat v(w) = (w + \\beta\\alpha Q)/(1 - \\beta(1-\\alpha))$ with $Q = c + \\beta E\\hat v$; at $\\bar w$ it equals $Q$, which gives $Q = \\bar w/(1-\\beta)$.', 'This leads to $\\bar w - c = \\frac{\\beta}{1-\\beta+\\beta\\alpha}\\int_{\\bar w}^1 (w\' - \\bar w)\\, dw\'$, with weight $0.9/0.19 = 4.7368$.']"
+        :solution="['Setting $\\hat v(\\bar w) = Q$ gives $\\bar w + \\beta\\alpha Q = Q(1 - \\beta + \\beta\\alpha)$, so $Q = \\bar w/(1-\\beta)$, which is (6.3.8).', 'Then $Q = c + \\beta[Q + \\int_{\\bar w}^1 (\\hat v(w\') - Q)\\, dw\']$ and $\\hat v(w) - Q = (w - \\bar w)/(1 - \\beta + \\beta\\alpha)$, so $\\bar w - c = 4.7368 \\cdot (1 - \\bar w)^2/2$.', 'With $x = 1 - \\bar w$: $2.3684x^2 + x - 0.8 = 0$, $x = (-1 + \\sqrt{1 + 7.5789})/4.7368 = 0.4072$, so $\\bar w \\approx 0.5928$, lower than $0.6751$ without layoffs.']" />
+      <ExerciseCard number="6.E" title="What does a mean-preserving spread do?" difficulty="medium" reference="§6.3.1"
+        prompt="In McCall's model without layoffs, the offer distribution $F$ is replaced by a mean-preserving spread of $F$. What happens to the reservation wage?"
+        :choices="['It falls, because the worker dislikes risk.', 'It is unchanged, because the mean offer is unchanged.', 'It rises, because the worker can reject low offers, so extra dispersion only adds to the value of searching.', 'It rises only if $c > Ew$.']"
+        :correct-choice="2"
+        :hints="['Look at (6.3.5): $\\bar w - c = \\beta(Ew - c) + \\beta\\int_0^{\\bar w} F(w\')\\, dw\'$. Which terms change under a mean-preserving spread?']"
+        :solution="['A mean-preserving spread leaves $Ew$ unchanged and raises $\\int_0^y F(w\')\\, dw\'$ for every $y$ (this is how a spread is defined in §6.2.2).', 'So the right side of (6.3.5) rises at every $\\bar w$, while the left side is unchanged; the solution $\\bar w$ must rise. The worker is risk neutral and holds an option: she keeps the upper tail and throws away the lower tail.']" />
+    </section>
+
   <EquationDrawer :chapter="6" />
   </div>
 </template>
@@ -1022,4 +1259,13 @@ const jovBandPath = computed(() => {
 
 .mt-8 { margin-top: 8px; }
 .text-accent { color: var(--accent); }
+
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
+.stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 8px 14px; flex: 1; min-width: 150px;
+}
+.stat-label { font-size: 10px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.stat-val { font-size: 15px; font-family: var(--font-mono, monospace); font-weight: 600; }
 </style>
