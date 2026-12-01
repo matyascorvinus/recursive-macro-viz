@@ -15,6 +15,10 @@ import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ═══════════════════════════════════════════════════════════════
 // PARAMETERS
@@ -171,6 +175,115 @@ const inefPath = computed(() => {
     bot.unshift(`${grXSc.value(k)},${grYSc.value(0)}`)
   }
   return top.join(' ') + ' L' + bot.join(' L') + ' Z'
+})
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: FIAT MONEY & THE SEIGNIORAGE LAFFER CURVE (§9.5)
+// Log utility u = ln c, endowment (w1, w2) ⇒ saving f(R) = ½(w1 − w2/R)
+// ═══════════════════════════════════════════════════════════════
+
+const w1 = ref(1.0)
+const w2 = ref(0.2)
+const deficit = ref(0.05)
+const R0 = ref(0.6)
+
+const fSave = (R: number) => 0.5 * (w1.value - w2.value / R)
+const Rmin = computed(() => w2.value / w1.value)
+const Rpeak = computed(() => Math.sqrt(w2.value / w1.value))
+const dMax = computed(() => 0.5 * (Math.sqrt(w1.value) - Math.sqrt(w2.value)) ** 2)
+
+// f(R)(1−R) = d  ⇔  w1 R² − (w1 + w2 − 2d) R + w2 = 0
+const stationaryR = computed(() => {
+  const b = w1.value + w2.value - 2 * deficit.value
+  const disc = b * b - 4 * w1.value * w2.value
+  if (disc < 0) return null
+  const sq = Math.sqrt(disc)
+  return { lo: (b - sq) / (2 * w1.value), hi: (b + sq) / (2 * w1.value), b, disc }
+})
+
+const lafferSeries = computed(() => {
+  const pts: [number, number][] = []
+  const lo = Rmin.value, N = 160
+  for (let i = 0; i <= N; i++) {
+    const R = lo + (1 - lo) * (i / N)
+    pts.push([R, fSave(R) * (1 - R)])
+  }
+  return [{ name: 'seigniorage f(R)(1−R)', points: pts, color: colors.accent }]
+})
+const lafferMarkers = computed(() => {
+  const s = stationaryR.value
+  const out: PlotMarker[] = [{ x: Rpeak.value, y: dMax.value, label: 'max', color: colors.muted, r: 4 }]
+  if (s) {
+    out.push({ x: s.lo, y: deficit.value, label: 'R_lo', color: colors.magenta, r: 5.5 })
+    out.push({ x: s.hi, y: deficit.value, label: 'R_hi', color: colors.green, r: 5.5 })
+  }
+  return out
+})
+
+// Law of motion (9.5.4a): f(R_t) = f(R_{t−1}) R_{t−1} + d  ⇒  R_t = w2 / (w1 − 2[f(R_{t−1})R_{t−1} + d])
+function nextR(Rprev: number): number {
+  const x = fSave(Rprev) * Rprev + deficit.value
+  const den = w1.value - 2 * x
+  return den > 0 ? w2.value / den : NaN
+}
+const rMapSeries = computed(() => {
+  const pts: [number, number][] = []
+  const lo = Rmin.value, N = 160
+  for (let i = 0; i <= N; i++) {
+    const R = lo + (1 - lo) * (i / N)
+    const n = nextR(R)
+    pts.push([R, n >= lo && n <= 1.05 ? n : NaN])
+  }
+  const path: [number, number][] = []
+  let R = R0.value
+  for (let t = 0; t < 25 && Number.isFinite(R) && R > lo && R < 1.05; t++) {
+    const n = nextR(R)
+    if (!Number.isFinite(n)) break
+    path.push([R, R], [R, n])
+    R = n
+  }
+  return [
+    { name: 'R_t = φ(R_{t−1})', points: pts, color: colors.accent },
+    { name: 'path from R_0', points: path, color: colors.cyan, width: 1.4 },
+  ]
+})
+
+// ── Worked example 1: Diamond steady state with log utility
+const exAlpha = ref(0.3)
+const exBeta = ref(0.9)
+const exDelta = ref(0.1)
+const diamondSteps = computed((): ExampleStep[] => {
+  const a = exAlpha.value, b = exBeta.value, d = exDelta.value
+  const sRate = b / (1 + b)
+  const kss = Math.pow(sRate * (1 - a), 1 / (1 - a))
+  const kgr = Math.pow(a / d, 1 / (1 - a))
+  const rss = a * Math.pow(kss, a - 1) - d
+  return [
+    { title: 'Saving rule', text: 'With $\\sigma = 1$ (log utility) the young save a constant share of the wage, whatever the return:', latex: `s_t = \\frac{\\beta}{1+\\beta}\\,w_t = \\frac{${fmt(b, 2)}}{${fmt(1 + b, 2)}}\\,w_t = ${fmt(sRate, 4)}\\,w_t` },
+    { title: 'Law of motion', text: 'Substitute the competitive wage $w_t = (1-\\alpha)k_t^{\\alpha}$ into $k_{t+1} = s_t$:', latex: `k_{t+1} = ${fmt(sRate, 4)} \\times ${fmt(1 - a, 2)}\\, k_t^{${fmt(a, 2)}} = ${fmt(sRate * (1 - a), 4)}\\, k_t^{${fmt(a, 2)}}` },
+    { title: 'Steady state', text: 'Set $k_{t+1} = k_t = k^*$ and solve:', latex: `k^* = \\left[\\frac{\\beta(1-\\alpha)}{1+\\beta}\\right]^{1/(1-\\alpha)} = ${fmt(sRate * (1 - a), 4)}^{\\,${fmt(1 / (1 - a), 3)}}`, result: `k^* = ${fmt(kss, 4)}` },
+    { title: 'Golden Rule', text: 'Compare with the consumption-maximising capital stock:', latex: `k_{GR} = \\left(\\frac{\\alpha}{\\delta}\\right)^{1/(1-\\alpha)} = ${fmt(a / d, 3)}^{\\,${fmt(1 / (1 - a), 3)}}`, result: `k_{GR} = ${fmt(kgr, 4)}` },
+    { title: 'Verdict', text: `The net return at the steady state is $r(k^*) = \\alpha k^{*\\,\\alpha-1} - \\delta = ${fmt(rss, 4)}$. ${kss > kgr ? 'It is **negative**: $k^* > k_{GR}$, so this economy over-accumulates capital and is **dynamically inefficient**.' : 'It is **positive**: $k^* < k_{GR}$, so this economy is **dynamically efficient**.'}` },
+  ]
+})
+
+// ── Worked example 2: solving the Laffer quadratic
+const lafferSteps = computed((): ExampleStep[] => {
+  const W1 = w1.value, W2 = w2.value, d = deficit.value
+  const s = stationaryR.value
+  const steps: ExampleStep[] = [
+    { title: 'Saving function', text: 'With $u = \\ln c$, the young choose $s$ to maximise $\\ln(w_1 - s) + \\ln(w_2 + Rs)$. The first-order condition gives', latex: `f(R) = \\tfrac12\\left(w_1 - \\frac{w_2}{R}\\right) = \\tfrac12\\left(${fmt(W1, 2)} - \\frac{${fmt(W2, 2)}}{R}\\right)` },
+    { title: 'Stationary condition (9.5.5a)', text: 'Substitute into $f(R)(1-R) = d$ and multiply through by $2R$:', latex: `w_1R^2 - (w_1 + w_2 - 2d)R + w_2 = 0 \\;\\Longrightarrow\\; ${fmt(W1, 2)}R^2 - ${fmt(W1 + W2 - 2 * d, 3)}R + ${fmt(W2, 2)} = 0` },
+  ]
+  if (!s) {
+    steps.push({ title: 'No stationary equilibrium', text: `The discriminant is negative: the deficit $d = ${fmt(d, 3)}$ exceeds the top of the Laffer curve $d_{\\max} = \\tfrac12(\\sqrt{w_1}-\\sqrt{w_2})^2 = ${fmt(dMax.value, 4)}$. No constant inflation rate can finance it.` })
+    return steps
+  }
+  steps.push(
+    { title: 'Quadratic formula', text: 'Discriminant and roots:', latex: `\\Delta = ${fmt(s.b, 3)}^2 - 4(${fmt(W1, 2)})(${fmt(W2, 2)}) = ${fmt(s.disc, 4)}, \\qquad R = \\frac{${fmt(s.b, 3)} \\pm ${fmt(Math.sqrt(s.disc), 4)}}{${fmt(2 * W1, 2)}}` },
+    { title: 'Two equilibria', text: `Gross inflation is $p_{t+1}/p_t = 1/R$.`, latex: `R_{hi} = ${fmt(s.hi, 4)}\\;(\\pi = ${fmt((1 / s.hi - 1) * 100, 1)}\\%), \\qquad R_{lo} = ${fmt(s.lo, 4)}\\;(\\pi = ${fmt((1 / s.lo - 1) * 100, 1)}\\%)` },
+  )
+  return steps
 })
 </script>
 
@@ -446,6 +559,95 @@ const inefPath = computed(() => {
       </div>
     </section>
 
+
+    <!-- SECTION 3: SEIGNIORAGE LAFFER CURVE -->
+    <section class="section">
+      <h2 class="section-title">Fiat Money &amp; the Seigniorage Laffer Curve <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        In the Samuelson economy of §9.5 the government finances a real deficit d by printing money. With log utility the young
+        save f(R) = ½(w<sub>1</sub> − w<sub>2</sub>/R) in currency, where R = p<sub>t</sub>/p<sub>t+1</sub> is the return on money.
+        Stationary equilibria solve f(R)(1 − R) = d, so there are two of them; the law of motion (9.5.4a) shows which one is stable.
+      </p>
+      <div class="eq-row">
+        <EquationCard :latex="'f(R_t) = f(R_{t-1})R_{t-1} + d'" label="9.5.4a — Law of motion for real balances" tag="9.5.4a"
+          purpose="Real saving today equals last period's real balances times their return, plus newly printed money that finances the deficit."
+          intuition="Solve it for R_t given R_{t−1} and you get a one-dimensional map φ. Its fixed points are the stationary equilibria. Near R_hi the map is steeper than 45°, so paths starting close to R_hi drift away from it toward the high-inflation R_lo."
+          notation="f(R) — real money demand (saving); R_t — gross return on currency p_t/p_{t+1}; d — real deficit" />
+        <EquationCard :latex="'d_{\\max} = \\tfrac12\\bigl(\\sqrt{w_1}-\\sqrt{w_2}\\bigr)^2 \\;\\text{at}\\; R = \\sqrt{w_2/w_1}'" label="Peak of the Laffer curve (log utility)" :color="colors.yellow"
+          purpose="The largest deficit that any stationary inflation rate can finance."
+          intuition="Differentiate ½(w₁ − w₂/R)(1 − R) with respect to R and set the result to zero. If the deficit is above the peak, no constant inflation rate can finance it."
+          notation="w_1, w_2 — endowments when young and old; R — return on currency" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="w1" :min="0.5" :max="2" :step="0.05" label="w_1" />
+          <SliderControl v-model="w2" :min="0.02" :max="0.45" :step="0.01" label="w_2" />
+          <SliderControl v-model="deficit" :min="0" :max="0.3" :step="0.005" label="d" />
+          <SliderControl v-model="R0" :min="0.05" :max="1" :step="0.01" label="R_0" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">d_max (peak seigniorage)</div><div class="stat-val" :style="{ color: colors.yellow }">{{ fmt(dMax, 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">R_hi (low inflation)</div><div class="stat-val" :style="{ color: colors.green }">{{ stationaryR ? fmt(stationaryR.hi, 4) : 'none' }}</div></div>
+          <div class="stat-card"><div class="stat-label">R_lo (high inflation)</div><div class="stat-val" :style="{ color: colors.magenta }">{{ stationaryR ? fmt(stationaryR.lo, 4) : 'none' }}</div></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="lafferSeries" :markers="lafferMarkers" :hlines="[{ value: deficit, label: 'd', color: colors.cyan }]"
+          x-label="R = p_t / p_{t+1} (return on money)" y-label="real seigniorage"
+          title="Laffer curve f(R)(1 − R)" :x-domain="[Rmin, 1]" legend="none" />
+        <PlotXY :series="rMapSeries" diagonal :x-domain="[Rmin, 1]" :y-domain="[Rmin, 1]"
+          :markers="stationaryR ? [{ x: stationaryR.lo, y: stationaryR.lo, label: 'R_lo (stable)', color: colors.magenta }, { x: stationaryR.hi, y: stationaryR.hi, label: 'R_hi (unstable)', color: colors.green }] : []"
+          x-label="R_{t−1}" y-label="R_t" title="Dynamics (9.5.4a)" legend="bottom-right" />
+      </div>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Diamond steady state with log utility" reference="§9.1–9.3"
+        problem="Young agents have $u(c) = \ln c$, technology is Cobb-Douglas $f(k) = k^{\alpha}$, and capital depreciates at rate $\delta$. Find the competitive steady state $k^*$, compare it with the Golden Rule, and decide whether the economy is dynamically efficient. Move the sliders to redo the calculation."
+        :steps="diamondSteps"
+        conclusion="Preferences ($\beta$) move $k^*$, but the Golden Rule depends only on technology ($\alpha, \delta$). A model period is a whole generation (about 30 years), so depreciation is nearly complete. Set $\delta = 1$: then $k_{GR} = \alpha^{1/(1-\alpha)}$ and the economy is inefficient exactly when $\beta(1-\alpha)/(1+\beta) > \alpha$, i.e. $\beta > \alpha/(1-2\alpha)$. For $\alpha = 0.3$ that threshold is $\beta > 0.75$.">
+        <SliderControl v-model="exAlpha" :min="0.2" :max="0.5" :step="0.01" label="\alpha" />
+        <SliderControl v-model="exBeta" :min="0.5" :max="0.99" :step="0.01" label="\beta" />
+        <SliderControl v-model="exDelta" :min="0.02" :max="1" :step="0.01" label="\delta" />
+      </WorkedExample>
+      <WorkedExample title="Which inflation rates finance the deficit?" reference="§9.5"
+        problem="Using the endowments and deficit set by the sliders in the Laffer-curve section above, find the stationary returns on currency that solve $f(R)(1-R) = d$."
+        :steps="lafferSteps"
+        conclusion="The same deficit can be financed at a low inflation rate or a high one. Only $R_{lo}$ is stable under the law of motion (9.5.4a). Most initial price levels lead the economy to the high-inflation, low-real-balance equilibrium, which is the 'wrong side' of the Laffer curve." />
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="9.A" title="Steady-state capital" difficulty="easy"
+        prompt="In the Diamond model with log utility, $\alpha = 0.3$ and $\beta = 0.9$, compute the steady-state capital stock $k^* = [\beta(1-\alpha)/(1+\beta)]^{1/(1-\alpha)}$."
+        :answer="Math.pow(0.9 * 0.7 / 1.9, 1 / 0.7)" answer-label="$k^* =$"
+        :hints="['First compute $\\beta(1-\\alpha)/(1+\\beta) = 0.63/1.9$.', 'Raise the result to the power $1/0.7 \\approx 1.4286$.']"
+        :solution="['$\\beta(1-\\alpha)/(1+\\beta) = 0.63/1.9 = 0.33158$.', '$k^* = 0.33158^{1.4286} = e^{1.4286 \\ln 0.33158} = e^{-1.5774} \\approx 0.2065$.']" />
+      <ExerciseCard number="9.B" title="Golden Rule capital" difficulty="easy"
+        prompt="With $\alpha = 1/3$ and $\delta = 0.1$ and no population growth, compute the Golden Rule capital stock $k_{GR}$ that maximises $c = k^{\alpha} - \delta k$."
+        :answer="Math.pow((1 / 3) / 0.1, 1.5)" answer-label="$k_{GR} =$"
+        :hints="['Set $dc/dk = \\alpha k^{\\alpha-1} - \\delta = 0$.', '$k_{GR} = (\\alpha/\\delta)^{1/(1-\\alpha)} = (10/3)^{3/2}$.']"
+        :solution="['The first-order condition $\\alpha k^{\\alpha - 1} = \\delta$ gives $k_{GR} = (\\alpha/\\delta)^{1/(1-\\alpha)}$.', '$(1/3)/0.1 = 3.3333$ and $1/(1-1/3) = 1.5$, so $k_{GR} = 3.3333^{1.5} \\approx 6.086$.']" />
+      <ExerciseCard number="9.C" title="The low-inflation equilibrium" difficulty="medium" reference="eq. 9.5.5a"
+        prompt="Log utility, endowments $w_1 = 1$, $w_2 = 0.2$, deficit $d = 0.05$. Compute the **larger** stationary return on currency $R_{hi}$ solving $f(R)(1 - R) = d$ with $f(R) = \tfrac12(w_1 - w_2/R)$."
+        :answer="(1.1 + Math.sqrt(0.41)) / 2" answer-label="$R_{hi} =$"
+        :hints="['Multiply by $2R$: $w_1R^2 - (w_1 + w_2 - 2d)R + w_2 = 0$.', 'That is $R^2 - 1.1R + 0.2 = 0$.']"
+        :solution="['The quadratic is $R^2 - 1.1R + 0.2 = 0$, with discriminant $1.21 - 0.8 = 0.41$.', '$R_{hi} = (1.1 + \\sqrt{0.41})/2 = (1.1 + 0.6403)/2 \\approx 0.8702$, which is an inflation rate of $1/0.8702 - 1 \\approx 14.9\\%$. The other root is $R_{lo} \\approx 0.2298$.']" />
+      <ExerciseCard number="9.D" title="Maximum seigniorage" difficulty="medium"
+        prompt="Same economy ($w_1 = 1$, $w_2 = 0.2$). What is the largest deficit $d_{\max}$ that a stationary inflation rate can finance?"
+        :answer="0.5 * Math.pow(1 - Math.sqrt(0.2), 2)" answer-label="$d_{\max} =$"
+        :hints="['Maximise $\\tfrac12(w_1 - w_2/R)(1-R)$ over $R$. The derivative vanishes at $R^2 = w_2/w_1$.']"
+        :solution="['$\\frac{d}{dR}\\,\\tfrac12(w_1 - w_1R - w_2/R + w_2) = \\tfrac12(-w_1 + w_2/R^2) = 0$ gives $R^* = \\sqrt{w_2/w_1} = 0.4472$.', 'Then $d_{\\max} = \\tfrac12(\\sqrt{w_1} - \\sqrt{w_2})^2 = \\tfrac12(1 - 0.4472)^2 \\approx 0.1528$.']" />
+      <ExerciseCard number="9.E" title="Diagnosing dynamic inefficiency" difficulty="easy"
+        prompt="A competitive OLG steady state with zero population growth has net marginal product of capital $f'(k^*) - \delta = -0.01$. Which statement is correct?"
+        :choices="['The economy is dynamically efficient because consumption is positive.', 'Lowering the capital stock permanently can raise consumption at every date, so the allocation is Pareto-inefficient.', 'Only the initial old can gain from reducing capital.', 'Fiat money can never be valued in this economy.']"
+        :correct-choice="1"
+        :solution="['A negative net return means $k^* > k_{GR}$: the economy sits on the downward-sloping part of $c = f(k) - \\delta k$.', 'Cutting $k$ toward $k_{GR}$ frees resources at the transition date and raises steady-state consumption afterwards, so every generation can gain. This is also the situation in which valued fiat money or unbacked debt can exist (option D is wrong).']" />
+    </section>
+
   <EquationDrawer :chapter="9" />
   </div>
 </template>
@@ -469,4 +671,5 @@ const inefPath = computed(() => {
 .stat-val { font-size: 18px; font-family: monospace; font-weight: 600; }
 .chart-center { display: flex; justify-content: center; margin-top: 16px; }
 .mono { font-family: monospace; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 </style>
