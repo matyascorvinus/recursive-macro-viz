@@ -9,6 +9,10 @@ import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── DMP Model Parameters ─────────────────────────────────────────────────────
 const mu    = ref(0.60)   // matching efficiency
@@ -212,6 +216,89 @@ const eqUnempValue = 'U = z + \\beta[\\theta q(\\theta)E + (1-\\theta q(\\theta)
 const eqNashBarg = 'E - U = \\phi S \\quad \\text{and} \\quad J = (1-\\phi)S'
 // Nash wage with outside value (29.3.11)
 const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\\right)'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: EFFICIENCY, LAYOFF TAXES AND MONEY (§29.3.2, §29.7.1, §29.8.2)
+// (a) Hosios: θ(φ) from the job-creation condition (29.3.14); the planner's θ solves the same
+//     equation with φ = α (29.3.19). In this file η plays the role of the book's α.
+// (b) Employment lotteries with layoff taxes, p ~ U[0, 1], p0 = 1, u = ln c (29.7.5, 29.7.11–29.7.15):
+//     p̄(τ) = 1 − (1 − βξ)τ,  w(τ) = 1 − β(1 − ξ)τ[1 − (1 − βξ)τ/2],
+//     average productivity X(p̄) = p̄ + (1 − p̄²)/2,  employment N = w/(A X),  so N(τ)/N(0) = w/X
+// (c) Kiyotaki–Wright welfare (29.8.6): W ∝ (1 − M̄)x[M̄ + (1 − M̄)x], maximised at M̄ = (1/2 − x)/(1 − x)
+// ═══════════════════════════════════════════════════════════════
+
+const hosiosSeries = computed((): PlotSeries[] => {
+  const th: [number, number][] = []
+  for (let i = 0; i <= 80; i++) {
+    const phi = 0.05 + 0.9 * i / 80
+    th.push([phi, 100 * equilibrium(y.value, k.value, b.value, phi, mu.value, eta.value, s.value, r.value).u])
+  }
+  return [{ name: 'u(φ) (%)', points: th, color: colors.accent }]
+})
+const eqEff = computed(() => equilibrium(y.value, k.value, b.value, eta.value, mu.value, eta.value, s.value, r.value))
+
+const loBeta = ref(0.95)   // β
+const loXi   = ref(0.9)    // ξ: probability that productivity p stays the same next period
+const loTau  = ref(1.0)    // τ: layoff tax (used by the stats and worked example)
+
+const loTauMax = computed(() => 1 / (1 - loBeta.value * loXi.value))   // p̄ hits 0
+function layoffOutcome(tau: number, beta0: number, xi: number) {
+  const pbar = 1 - (1 - beta0 * xi) * tau
+  const w = 1 - beta0 * (1 - xi) * tau * (1 - (1 - beta0 * xi) * tau / 2)
+  const X = pbar + (1 - pbar * pbar) / 2
+  return { pbar, w, X, emp: w / X }
+}
+const loNow = computed(() => layoffOutcome(Math.min(loTau.value, loTauMax.value), loBeta.value, loXi.value))
+const layoffSeries = computed((): PlotSeries[] => {
+  const P: [number, number][] = [], W: [number, number][] = [], X: [number, number][] = [], N: [number, number][] = []
+  const tMax = loTauMax.value
+  for (let i = 0; i <= 100; i++) {
+    const t = tMax * i / 100, o = layoffOutcome(t, loBeta.value, loXi.value)
+    P.push([t, o.pbar]); W.push([t, o.w]); X.push([t, o.X]); N.push([t, o.emp])
+  }
+  return [
+    { name: 'layoff threshold p̄(τ)', points: P, color: colors.magenta },
+    { name: 'wage w(τ)', points: W, color: colors.yellow },
+    { name: 'avg productivity X(τ)', points: X, color: colors.cyan },
+    { name: 'employment N(τ)/N(0)', points: N, color: colors.green, width: 3 },
+  ]
+})
+
+const kwX = ref(0.2)   // x: probability that a randomly met agent's good is one you want
+const kwMstar = computed(() => kwX.value < 0.5 ? (0.5 - kwX.value) / (1 - kwX.value) : 0)
+const kwW = (M: number, x: number) => (1 - M) * x * (M + (1 - M) * x)
+const kwSeries = computed((): PlotSeries[] => {
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 100; i++) { const M = i / 100; pts.push([M, kwW(M, kwX.value)]) }
+  return [{ name: 'W(M̄) / [θ(U − ε)/(1 − β)]', points: pts, color: colors.accent }]
+})
+
+// ── Worked example 1: the steady state of §29.3.1 with the Section 1 parameters
+const dmpSteps = computed((): ExampleStep[] => {
+  const e = eq.value, A = mu.value, al = eta.value, phi = beta.value
+  const q = qTheta(e.theta, A, al)
+  const surplus = (r.value + s.value) * k.value / q
+  const eff = eqEff.value
+  return [
+    { title: 'Job creation (29.3.14)', text: `Free entry and Nash bargaining combine into one equation in $\\theta$ alone, with $q(\\theta) = A\\theta^{-\\alpha}$, $A = ${fmt(A, 2)}$, $\\alpha = ${fmt(al, 2)}$:`, latex: `${fmt(y.value - b.value, 2)} = \\frac{${fmt(r.value + s.value, 3)} + ${fmt(phi, 2)}\\,\\theta q(\\theta)}{${fmt(1 - phi, 2)}\\,q(\\theta)}\\times ${fmt(k.value, 2)}`, result: `\\theta = ${fmt(e.theta, 4)}` },
+    { title: 'Matching probabilities', latex: `q(\\theta) = ${fmt(A, 2)}\\times ${fmt(e.theta, 4)}^{-${fmt(al, 2)}} = ${fmt(q, 4)}, \\qquad \\theta q(\\theta) = ${fmt(e.f, 4)}` },
+    { title: 'Unemployment (29.3.2)', latex: `u = \\frac{s}{s + \\theta q(\\theta)} = \\frac{${fmt(s.value, 3)}}{${fmt(s.value, 3)} + ${fmt(e.f, 4)}} = ${fmt(e.u, 4)}` },
+    { title: 'Wage (29.3.13) and check (29.3.6)', latex: `w = z + \\phi(y - z + \\theta c) = ${fmt(e.w, 4)}, \\qquad y - \\frac{r+s}{q(\\theta)}c = ${fmt(y.value - surplus, 4)}` },
+    { title: 'Size of the match surplus (29.3.21)', text: `The firm’s per-period surplus $\\epsilon = (r+s)c/q(\\theta) = ${fmt(surplus, 4)}$ is only ${fmt(100 * surplus / y.value, 1)}% of output. A small surplus makes $\\theta$ very sensitive to $y$, the point of §29.3.3.` },
+    { title: 'Efficiency (29.3.19)', text: `The planner’s condition is (29.3.14) with $\\phi$ replaced by $\\alpha$. At $\\phi = \\alpha = ${fmt(al, 2)}$, $\\theta^{eff} = ${fmt(eff.theta, 4)}$ and $u^{eff} = ${fmt(100 * eff.u, 2)}\\%$. ${Math.abs(phi - al) < 1e-9 ? 'The equilibrium is efficient.' : phi > al ? 'Workers’ share exceeds $\\alpha$, so there are too few vacancies and too much unemployment.' : 'Workers’ share is below $\\alpha$, so firms post too many vacancies.'}` },
+  ]
+})
+
+// ── Worked example 2: layoff taxes in the lottery model (29.7.5, 29.7.15)
+const layoffSteps = computed((): ExampleStep[] => {
+  const bb = loBeta.value, xi = loXi.value, t = Math.min(loTau.value, loTauMax.value), o = loNow.value
+  return [
+    { title: 'Firing threshold (29.7.5)', text: 'A firm fires when $V(p) = (p - p_0)/(1 - \\beta\\xi)$ falls below $-\\tau$. With $p_0 = 1$:', latex: `\\bar p = 1 - (1 - \\beta\\xi)\\tau = 1 - ${fmt(1 - bb * xi, 4)}\\times ${fmt(t, 2)} = ${fmt(o.pbar, 4)}` },
+    { title: 'Wage (29.7.15)', text: 'Free entry makes a new job worth zero, so the wage absorbs the expected future layoff costs:', latex: `w = 1 - \\beta(1-\\xi)\\tau\\Bigl[1 - \\frac{(1-\\beta\\xi)\\tau}{2}\\Bigr] = 1 - ${fmt(bb * (1 - xi) * t, 4)}\\times ${fmt(1 - (1 - bb * xi) * t / 2, 4)} = ${fmt(o.w, 4)}` },
+    { title: 'Output per worker (29.7.11)', text: 'With $G$ uniform on $[0, 1]$, the bracket in (29.7.11) is', latex: `X = \\bar p + \\int_{\\bar p}^{1} p\\,dp = ${fmt(o.pbar, 4)} + \\frac{1 - ${fmt(o.pbar, 4)}^2}{2} = ${fmt(o.X, 4)}` },
+    { title: 'Employment (29.7.12)', text: 'With $u = \\ln c$, households choose $c = w/A$; consumption equals output $NX$, so $N = w/(AX)$:', latex: `\\frac{N(\\tau)}{N(0)} = \\frac{w}{X} = \\frac{${fmt(o.w, 4)}}{${fmt(o.X, 4)}}`, result: `N(\\tau)/N(0) = ${fmt(o.emp, 4)}` },
+  ]
+})
 </script>
 
 <template>
@@ -268,7 +355,7 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
         <EquationCard label="Nash wage (29.3.11)" :latex="eqNashWage2" tag="29.3.11" color="cyan" description="Nash wage equals the annuity value of unemployment plus φ share of the total match surplus."
           purpose="The equilibrium wage from Nash bargaining: worker gets unemployment value plus their share of match surplus."
           intuition="The wage splits the surplus between worker and firm. Higher worker bargaining power φ raises wages but reduces firm profit, decreasing vacancy creation and raising unemployment. The Hosios condition φ = α (matching elasticity) is the sweet spot for efficiency."
-          notation="w — Nash wage; z — value of non-employment; φ — worker bargaining share; J — firm value of match; W — worker value of employment; U — worker value of unemployment"
+          notation="w — Nash wage; y — output per match; φ — worker bargaining share; U — worker value of unemployment; r — interest rate, with β = 1/(1 + r)"
         />
         <EquationCard label="Free entry (29.3.5)" :latex="eqFreeEntryJ" tag="29.3.5" color="yellow" description="Free-entry condition: vacancy creation cost equals the discounted value of a filled job."
           purpose="The equilibrium condition for vacancy creation: expected profit from opening a vacancy equals the vacancy posting cost."
@@ -282,18 +369,18 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
         />
         <EquationCard label="Employment value (29.3.7)" :latex="eqEmpValue" tag="29.3.7" description="Worker value of employment: wage plus continuation probability-weighted continuation values."
           purpose="The Bellman equation for a matched worker: wage income plus the probability-weighted continuation value."
-          intuition="A matched worker earns w each period but faces separation rate s. With probability s they become unemployed (value U); with probability 1-s they remain employed (value W). This recursive equation, combined with the free-entry condition, determines equilibrium wages and unemployment."
-          notation="W — worker value of employment; w — wage; r — discount rate; s — separation rate; U — value of unemployment"
+          intuition="A matched worker earns w this period. Next period, with probability s the match ends and she is unemployed (value U); with probability 1 − s she is still employed (value E). Future values are discounted by β = 1/(1 + r). This recursive equation, combined with the free-entry condition, determines equilibrium wages and unemployment."
+          notation="E — worker value of employment; w — wage; \beta — discount factor, 1/(1+r); s — separation probability; U — value of unemployment"
         />
         <EquationCard label="Unemployment value (29.3.8)" :latex="eqUnempValue" tag="29.3.8" color="magenta" description="Worker value of unemployment: flow benefit z plus probability of finding a job."
           purpose="The Bellman equation for an unemployed worker: flow value of unemployment plus option value of job search."
-          intuition="Unemployment has value z (home production, leisure, benefits) plus the expected gain from finding a job. The option value θ·q(θ)·(W-U) is increasing in market tightness θ — in tight labor markets, unemployment is brief and the option value is high."
-          notation="U — value of unemployment; z — flow value of non-employment; r — discount rate; θ — market tightness; q(θ) — job-finding rate; W — employment value"
+          intuition="Unemployment yields z (home production, leisure, benefits) plus the expected gain from finding a job. The job-finding probability θq(θ) rises with market tightness θ, so in tight labor markets unemployment spells are short and U is high."
+          notation="U — value of unemployment; z — flow value of non-employment; \beta — discount factor; \theta — market tightness; \theta q(\theta) — job-finding probability; E — employment value"
         />
         <EquationCard label="Nash bargaining (29.3.10)" :latex="eqNashBarg" tag="29.3.10" description="Match surplus is split: worker gets φS, firm gets (1−φ)S."
           purpose="States how the match surplus is split between worker and firm according to Nash bargaining."
-          intuition="Total match surplus is S = J + W - U (firm value plus worker gain from employment). Nash bargaining gives the worker fraction φ and the firm fraction (1-φ). The Hosios condition ensures the decentralized equilibrium is efficient: φ = α (the matching elasticity)."
-          notation="φ — worker bargaining power; S — total match surplus; J — firm surplus; W-U — worker surplus; α — matching function elasticity"
+          intuition="Total match surplus is S = J + E − U (firm value plus worker gain from employment). Nash bargaining gives the worker fraction φ and the firm fraction (1-φ). The Hosios condition ensures the decentralized equilibrium is efficient: φ = α (the matching elasticity)."
+          notation="φ — worker bargaining power; S — total match surplus; J — firm surplus; E-U — worker surplus; α — matching function elasticity"
         />
       </div>
 
@@ -519,6 +606,116 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
       </div>
     </section>
 
+    <!-- ══ Section 3: Efficiency, layoff taxes and money (NEW) ══════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Efficiency, Layoff Taxes and Money in Search Models <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Three results from later in the chapter. Left: equilibrium unemployment as a function of workers' bargaining share φ, computed from tightness θ(φ),
+        using the Section 1 parameters (η here is the book's α). The planner's condition (29.3.19) is the job-creation
+        condition (29.3.14) with φ replaced by α, so the efficient point is φ = α (Hosios). Middle: Ljungqvist's
+        employment-lottery model with layoff taxes (§29.7.1), with productivity p uniform on [0, 1], new jobs at
+        p<sub>0</sub> = 1, and u = ln c. Right: welfare in the Kiyotaki–Wright model as a function of the fraction M̄ of agents
+        holding money (29.8.6).
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'y - z = \\frac{r + s + \\alpha\\theta q(\\theta)}{(1-\\alpha)q(\\theta)}\\,c'"
+          label="Planner's job creation (29.3.19)" tag="29.3.19" :color="colors.green"
+          purpose="Gives the tightness a planner would choose; compare it with the equilibrium condition (29.3.14), which has φ in place of α."
+          intuition="An extra vacancy raises the chance that unemployed workers find jobs but lowers the chance that other vacancies are filled. The planner weighs both effects using the matching elasticity α. In equilibrium the wage gives workers the share φ of the surplus. If φ = α, firms’ private gain from posting a vacancy equals its social value (the Hosios condition). If φ > α, wages are too high and there are too few vacancies."
+          notation="y — output per match; z — value of not working; c — cost of a vacancy per period; q(\theta) — vacancy-filling probability; \alpha — elasticity of matches with respect to unemployment; \phi — worker bargaining share" />
+        <EquationCard :latex="'\\bar p = p_0 - (1-\\beta\\xi)\\tau, \\qquad w(\\tau) = 1 - \\beta(1-\\xi)\\tau\\Bigl[1 - \\frac{(1-\\beta\\xi)\\tau}{2}\\Bigr]'"
+          label="Layoff threshold and wage (29.7.5, 29.7.15)" tag="29.7.15" :color="colors.magenta"
+          purpose="Shows how a layoff tax τ changes which jobs are destroyed and what wage firms can pay under free entry."
+          intuition="A firm keeps a job as long as its value (p − p₀)/(1 − βξ) is above −τ, so a higher tax lowers the firing threshold p̄: fewer layoffs, and more low-productivity jobs survive. A new job must break even, so the expected future layoff costs come out of the wage. The second formula uses G uniform on [0, 1] and p₀ = 1."
+          notation="p — job productivity; \bar p — layoff threshold; p_0 — productivity of a new job; \xi — probability that p stays unchanged; \tau — layoff tax; \beta — discount factor; w — wage" />
+        <EquationCard :latex="'W = \\frac{\\theta(1-\\bar M)x(U-\\epsilon)}{1-\\beta}\\bigl[\\bar M + (1-\\bar M)x\\bigr]'"
+          label="Welfare with fiat money (29.8.6)" tag="29.8.6" :color="colors.accent"
+          purpose="Average lifetime utility in the Kiyotaki–Wright economy when a fraction M̄ of agents holds money instead of a commodity."
+          intuition="Only commodity holders can produce and consume, which accounts for the factor 1 − M̄. A commodity holder trades if the partner holds money (probability M̄) or has a good she wants (probability (1 − M̄)x). More money makes trade easier but leaves fewer producers. By (29.8.7) welfare peaks where M̄ + (1 − M̄)x = 1/2, so money helps only when x < 1/2."
+          notation="\bar M — fraction of agents holding money; x — probability that a partner's good is one you want; \theta — meeting probability; U - \epsilon — net gain from consumption; \beta — discount factor" />
+      </div>
+      <div class="s1-layout">
+        <div class="controls-col">
+          <SliderControl v-model="loBeta" :min="0.8" :max="0.99" :step="0.01" label="\beta \text{ (lottery model)}" :decimals="2" />
+          <SliderControl v-model="loXi" :min="0.3" :max="0.98" :step="0.01" label="\xi \text{ (persistence of } p)" :decimals="2" />
+          <SliderControl v-model="loTau" :min="0" :max="5" :step="0.05" label="\tau \text{ (layoff tax)}" :decimals="2" />
+          <SliderControl v-model="kwX" :min="0.02" :max="0.9" :step="0.01" label="x \text{ (KW coincidence)}" :decimals="2" />
+        </div>
+        <div class="stat-grid stat-grid-3">
+          <div class="stat-card"><span class="stat-label">θ at current φ</span><span class="stat-value" :style="{ color: colors.cyan }">{{ fmt(eq.theta, 3) }}</span></div>
+          <div class="stat-card"><span class="stat-label">efficient θ (φ = η)</span><span class="stat-value" :style="{ color: colors.green }">{{ fmt(eqEff.theta, 3) }}</span></div>
+          <div class="stat-card"><span class="stat-label">u vs efficient u</span><span class="stat-value" :style="{ color: colors.accent }">{{ fmt(100 * eq.u, 2) }}% / {{ fmt(100 * eqEff.u, 2) }}%</span></div>
+          <div class="stat-card"><span class="stat-label">p̄(τ), w(τ)</span><span class="stat-value" :style="{ color: colors.magenta }">{{ fmt(loNow.pbar, 3) }}, {{ fmt(loNow.w, 3) }}</span></div>
+          <div class="stat-card"><span class="stat-label">employment N(τ)/N(0)</span><span class="stat-value" :style="{ color: colors.green }">{{ fmt(loNow.emp, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">KW optimal M̄*</span><span class="stat-value" :style="{ color: colors.yellow }">{{ fmt(kwMstar, 3) }}</span></div>
+        </div>
+      </div>
+      <div class="three-charts">
+        <PlotXY :series="hosiosSeries"
+          :vlines="[{ value: eta, label: 'α', color: colors.green, dashed: true }, { value: beta, label: 'φ', color: colors.muted }]"
+          :markers="[{ x: eta, y: 100 * eqEff.u, label: 'efficient', color: colors.green }]"
+          :x-domain="[0.05, 0.95]" x-label="worker bargaining share φ" y-label="unemployment u (%)" title="Hosios: unemployment vs φ (29.3.14, 29.3.2)" legend="none" />
+        <PlotXY :series="layoffSeries" :vlines="loTau <= loTauMax ? [{ value: loTau, label: 'τ', color: colors.muted, dashed: true }] : []"
+          :x-domain="[0, loTauMax]" :y-domain="[0, 1.4]" x-label="layoff tax τ" y-label="level (τ = 0 → 1)" title="Layoff taxes in the lottery model (§29.7.1)" legend="bottom-left" />
+        <PlotXY :series="kwSeries" :markers="[{ x: kwMstar, y: kwW(kwMstar, kwX), label: 'M̄*', color: colors.yellow }]"
+          :x-domain="[0, 1]" x-label="fraction holding money M̄" y-label="scaled welfare" title="Kiyotaki–Wright welfare (29.8.6)" legend="none" />
+      </div>
+      <p class="section-desc">
+        In the middle chart a moderate layoff tax lowers both the wage and employment: fewer layoffs keep low-productivity jobs
+        alive, and the expected tax is passed on to workers. For taxes close to the level where nobody is laid off
+        (p̄ = 0), employment rises again in this example, because the wage falls more slowly than output per worker.
+      </p>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="viz-section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Steady state of the matching model" reference="§29.3.1–29.3.3"
+        problem="Use the parameters set by the Section 1 sliders ($\mu$ is the book's $A$, $\eta$ its $\alpha$, $b$ its $z$, $k$ its $c$, $\beta$ its $\phi$). Solve the job-creation condition for $\theta$, then compute unemployment, the wage and the match surplus, and compare with the efficient allocation."
+        :steps="dmpSteps"
+        conclusion="Everything follows from one equation in $\theta$. Unemployment comes from the flow balance (29.3.2), the wage from (29.3.13), and the welfare comparison from replacing $\phi$ by $\alpha$." />
+      <WorkedExample title="A layoff tax in the lottery model" reference="§29.7.1"
+        problem="Productivity $p$ is uniform on $[0, 1]$, new jobs start at $p_0 = 1$, and $p$ is redrawn with probability $1-\xi$ each period. Using $\beta$, $\xi$ and $\tau$ from the sliders in the section above, compute the layoff threshold, the wage, output per worker and employment relative to $\tau = 0$."
+        :steps="layoffSteps"
+        conclusion="The layoff tax works through two channels: it lowers the wage (the expected tax is paid by workers) and it lowers average productivity (bad jobs are kept). Employment depends on the ratio of the two." />
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="viz-section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="29.A" title="Steady-state unemployment" difficulty="easy" reference="eq. 29.3.2"
+        prompt="The separation probability is $s = 0.03$ and the job-finding probability is $\theta q(\theta) = 0.45$. What is the steady-state unemployment rate?"
+        :answer="0.03 / 0.48" answer-label="$u =$"
+        :hints="['Inflows $s(1-u)$ equal outflows $\\theta q(\\theta) u$.']"
+        :solution="['$u = s/(s + \\theta q(\\theta)) = 0.03/0.48 = 0.0625$, i.e. $6.25\\%$.']" />
+      <ExerciseCard number="29.B" title="Nash wage" difficulty="easy" reference="eq. 29.3.13"
+        prompt="With $z = 0.4$, $y = 1$, $\phi = 0.5$, vacancy cost $c = 0.3$ and tightness $\theta = 0.8$, compute the wage $w = z + \phi(y - z + \theta c)$."
+        :answer="0.82" answer-label="$w =$"
+        :hints="['$\\theta c = 0.24$ is the average hiring cost per unemployed worker, which the worker shares in.']"
+        :solution="['$y - z + \\theta c = 0.6 + 0.24 = 0.84$.', '$w = 0.4 + 0.5 \\times 0.84 = 0.82$.']" />
+      <ExerciseCard number="29.C" title="Solving for tightness" difficulty="hard" reference="eq. 29.3.14"
+        prompt="Let $q(\theta) = 0.3\,\theta^{-1/2}$ (so $A = 0.3$, $\alpha = 1/2$), $\phi = 0.5$, $y - z = 0.6$, $c = 0.2$ and $r + s = 0.05$. Solve (29.3.14) for $\theta$."
+        :answer="Math.pow((-1 + Math.sqrt(109)) / 6, 2)" answer-label="$\theta =$"
+        :hints="['Let $x = \\theta^{1/2}$, so $q = 0.3/x$ and $\\theta q = 0.3x$.', 'Multiply (29.3.14) through by $(1-\\phi)q$: $0.5 \\cdot 0.6 \\cdot 0.3/x = (0.05 + 0.15x)\\,0.2$.']"
+        :solution="['The equation becomes $0.09/x = 0.01 + 0.03x$, i.e. $3x^2 + x - 9 = 0$.', '$x = (-1 + \\sqrt{109})/6 = 1.5734$, so $\\theta = x^2 = 2.4755$.', 'Then $q(\\theta) = 0.1907$ and the job-finding probability is $\\theta q(\\theta) = 0.472$.']" />
+      <ExerciseCard number="29.D" title="The Hosios condition" difficulty="medium" reference="eqs. 29.3.14, 29.3.19"
+        prompt="The matching function has elasticity $\alpha = 0.5$ with respect to unemployment, and workers' bargaining share is $\phi = 0.7$. Compared with the efficient allocation, the equilibrium has"
+        :choices="['too many vacancies and too little unemployment', 'too few vacancies and too much unemployment', 'the efficient allocation, because wages are set by Nash bargaining', 'efficient vacancies but too much unemployment']"
+        :correct-choice="1"
+        :hints="['The right side of (29.3.14) increases in $\\phi$ for a given $\\theta$. What must happen to $\\theta$ to restore equality?']"
+        :solution="['For given $\\theta$, the right side of (29.3.14) increases in $\\phi$. To keep it equal to $y - z$, $\\theta$ must fall, because the right side increases in $\\theta$.', 'The planner’s condition (29.3.19) is the same equation with $\\phi = \\alpha = 0.5$. With $\\phi = 0.7 > \\alpha$ the equilibrium $\\theta$ is below the efficient one: too few vacancies and, by (29.3.2), too much unemployment.']" />
+      <ExerciseCard number="29.E" title="Wage under a layoff tax" difficulty="medium" reference="eq. 29.7.15"
+        prompt="In the lottery model of §29.7.1 ($p$ uniform on $[0,1]$, $p_0 = 1$), let $\beta = 0.95$, $\xi = 0.9$ and $\tau = 1$. Compute the wage $w(\tau)$."
+        :answer="1 - 0.95 * 0.1 * (1 - 0.145 / 2)" answer-label="$w =$"
+        :hints="['$1 - \\beta\\xi = 0.145$ and $\\beta(1-\\xi) = 0.095$.']"
+        :solution="['$1 - (1-\\beta\\xi)\\tau/2 = 1 - 0.0725 = 0.9275$.', '$w = 1 - 0.095 \\times 0.9275 = 0.9119$. The layoff threshold is $\\bar p = 1 - 0.145 = 0.855$.']" />
+      <ExerciseCard number="29.F" title="How much money is optimal?" difficulty="medium" reference="eqs. 29.8.6–29.8.7"
+        prompt="In the Kiyotaki–Wright model the probability that a partner's commodity is one you want is $x = 0.2$. What fraction $\bar M$ of agents holding money maximises welfare (29.8.6)?"
+        :answer="0.375" answer-label="$\bar M^* =$"
+        :hints="['Set (29.8.7) to zero: $\\bar M + (1-\\bar M)x = 1/2$.']"
+        :solution="['$\\bar M + 0.2(1 - \\bar M) = 0.5$ gives $0.8\\bar M = 0.3$, so $\\bar M^* = 0.375$.', 'The second derivative (29.8.8) is negative, so this is a maximum. If $x \\ge 1/2$ the derivative is negative at $\\bar M = 0$ and the best fraction is zero: barter works well enough without money.']" />
+    </section>
+
   <EquationDrawer :chapter="29" />
 
   </div>
@@ -579,4 +776,8 @@ const eqNashWage2 = 'w = \\dfrac{r}{1+r}U + \\phi\\!\\left(y - \\dfrac{r}{1+r}U\
 }
 .regime-tag { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
 .regime-stat { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; vertical-align: middle; margin-left: 8px; }
+.stat-grid-3 { grid-template-columns: repeat(3, 1fr); flex: 1 1 380px; align-self: flex-start; }
+.three-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin: 12px 0; }
+.viz-section :deep(.worked), .viz-section :deep(.exercise) { margin-bottom: 1rem; }
 </style>

@@ -205,7 +205,7 @@ const lsBeta = ref(0.9)
 const lsSigma = ref(2)
 const lsGamma = ref(2)
 const lsGL = ref(0.1)
-const lsGH = ref(0.2)
+const lsGH = ref(0.25)
 const lsP = ref(0.8)
 const lsB0 = ref(0.5)
 const LS_T = 40
@@ -296,6 +296,12 @@ const lsTaxSeries = computed((): PlotSeries[] => {
     { name: 'τ_t  balanced budget, no debt', points: s.map((st, t) => [t, R.tauBB[st]] as [number, number]), color: colors.accent, kind: 'step', dashed: true, width: 1.8 },
   ]
 })
+const lsTaxDomain = computed((): [number, number] => {
+  const R = lsRes.value
+  const vals = [lsGL.value, lsGH.value, R.tau, R.tau0, ...R.tauBB]
+  const lo = Math.min(...vals), hi = Math.max(...vals)
+  return [Math.max(0, lo - 0.03), hi + 0.45 * (hi - lo) + 0.03]       // headroom for the legend
+})
 const lsDebtSeries = computed((): PlotSeries[] => {
   const R = lsRes.value, s = lsStates.value
   return [
@@ -311,7 +317,7 @@ const lsSteps = computed((): ExampleStep[] => {
     { title: 'Derivatives', text: `With $u = c^{1-\\sigma}/(1-\\sigma) - n^{1+\\gamma}/(1+\\gamma)$: $u_c = c^{-\\sigma}$, $u_{cc} = -\\sigma c^{-\\sigma-1}$, $u_\\ell = n^{\\gamma}$, $u_{\\ell\\ell} = -\\gamma n^{\\gamma-1}$, $u_{c\\ell} = 0$. Substituting into (20.2.16) and using $c = n - g$:`, latex: `(1+\\Phi(1-\\sigma))\\,c^{-\\sigma} = (1+\\Phi(1+\\gamma))\\,n^{\\gamma}` },
     { title: 'A constant tax rate for t ≥ 1', text: 'The household condition (20.2.5) is $1-\\tau = u_\\ell/u_c = n^{\\gamma}c^{\\sigma}$, so', latex: `\\tau = \\frac{\\Phi(\\sigma+\\gamma)}{1+\\Phi(1+\\gamma)} = \\frac{${fmt(R.Phi, 4)}\\times ${fmt(sg + gm, 2)}}{1 + ${fmt(R.Phi, 4)}\\times ${fmt(1 + gm, 2)}}`, result: `\\tau = ${fmt(R.tau, 4)}` },
     { title: 'Labour and consumption by state', text: 'Solving the FOC state by state:', latex: `n(s_L) = ${fmt(R.n[0], 4)},\\; c(s_L) = ${fmt(R.c[0], 4)} \\qquad n(s_H) = ${fmt(R.n[1], 4)},\\; c(s_H) = ${fmt(R.c[1], 4)}` },
-    { title: 'Debt from implementability (20.2.10)', text: 'For $t \\ge 1$ the allocation depends on $s$ only, so $x = (I - \\beta\\Pi)^{-1}z$ with $z(s) = u_c c - u_\\ell n$\\; then $b(s) = x(s)/u_c(s)$:', latex: `x = (${fmt(R.x[0], 4)},\\; ${fmt(R.x[1], 4)}),\\qquad b(s_L) = ${fmt(R.b[0], 4)},\\; b(s_H) = ${fmt(R.b[1], 4)}` },
+    { title: 'Debt from implementability (20.2.10)', text: 'For $t \\ge 1$ the allocation depends on $s$ only, so $x = (I - \\beta\\Pi)^{-1}z$ with $z(s) = u_c c - u_\\ell n$; then $b(s) = x(s)/u_c(s)$:', latex: `x = (${fmt(R.x[0], 4)},\\; ${fmt(R.x[1], 4)}),\\qquad b(s_L) = ${fmt(R.b[0], 4)},\\; b(s_H) = ${fmt(R.b[1], 4)}` },
     { title: 'Date 0 and Φ (20.2.13, 20.2.19)', text: `The date-0 FOC carries the extra term $\\Phi\\,\\sigma c_0^{-\\sigma-1}b_0$, so $n_0$ differs. The multiplier is the root of the date-0 implementability condition with $b_0 = ${fmt(lsB0.value, 2)}$ and $\\beta = ${fmt(b, 3)}$:`, result: `\\Phi = ${fmt(R.Phi, 4)},\\quad \\tau_0 = ${fmt(R.tau0, 4)}` },
     { title: 'Reading the result', text: `The government owes ${R.b[1] < R.b[0] ? 'less' : 'more'} when spending is high ($${fmt(R.b[1], 3)}$ vs $${fmt(R.b[0], 3)}$). State-contingent debt works as insurance: the value of its liabilities falls exactly when it needs resources, so the tax rate does not have to move.` },
   ]
@@ -650,7 +656,7 @@ const lsBudgetSteps = computed((): ExampleStep[] => {
           intuition="Claims paying in the high-spending state are expensive when consumption is low there. The government sells fewer of them, so its debt is lower in that state."
           notation="p_{t+1} — Arrow security price; β — discount factor; Π — transition probabilities; u_c — marginal utility of consumption" />
       </div>
-      <div class="controls-row">
+      <div class="controls-row ls-controls">
         <div class="slider-grid">
           <SliderControl v-model="lsBeta" :min="0.9" :max="0.98" :step="0.005" label="\beta" />
           <SliderControl v-model="lsSigma" :min="1" :max="3" :step="0.1" label="\sigma" />
@@ -668,7 +674,7 @@ const lsBudgetSteps = computed((): ExampleStep[] => {
         </div>
       </div>
       <div class="two-charts">
-        <PlotXY :series="lsTaxSeries" x-label="t" y-label="rate / level" title="Tax rate: Ramsey vs balanced budget" :x-decimals="0" legend="top-right" />
+        <PlotXY :series="lsTaxSeries" x-label="t" y-label="rate / level" title="Tax rate: Ramsey vs balanced budget" :x-decimals="0" legend="top-right" :y-domain="lsTaxDomain" />
         <PlotXY :series="lsDebtSeries" :hlines="[{ value: 0, color: colors.muted }]" x-label="t" y-label="b_t" title="State-contingent debt due at t" :x-decimals="0" legend="top-right" />
       </div>
       <div class="insight-box">
@@ -830,7 +836,7 @@ const lsBudgetSteps = computed((): ExampleStep[] => {
 .crosslink-icon { font-size: 1.4rem; color: v-bind('colors.accent'); flex-shrink: 0; }
 .crosslink-sep { width: 1px; background: #333; align-self: stretch; flex-shrink: 0; }
 .section-badge { font-size: 10px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid var(--accent); border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: middle; }
-.controls-row { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; margin: 1rem 0; }
+.ls-controls { gap: 1.5rem; align-items: flex-start; margin: 1rem 0; }
 .slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1.25rem; flex: 2; min-width: 300px; }
 .ls-stats { flex: 1; min-width: 240px; flex-direction: column; }
 .two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin: 12px 0; }
