@@ -638,7 +638,7 @@ const howardSteps = computed((): ExampleStep[] => {
       <EquationCard
         latex="u'(c_t) = \beta R_{t+1} u'(c_{t+1}) \implies \frac{c_{t+1}}{c_t} = \beta \alpha A k_{t+1}^{\alpha-1}"
         label="Euler Equation (log utility)"
-        tag="3.1.6"
+        tag="3.1 (Euler)"
         description="With log utility, u'(c)=1/c. The residual plotted below is βαAk'^{α-1}(c/c') - 1, with c' computed from the current policy at k'."
         purpose="States that the discounted expected return on any asset, weighted by marginal utility, must equal 1 at an optimum."
         intuition="If βE[R·u'(c')/u'(c)] < 1, you could increase welfare by consuming more today. Equality at the optimum means you are indifferent between consuming now and saving."

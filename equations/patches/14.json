@@ -757,5 +757,31 @@
   "234": {
     "orig": "\\lambda_t = \\lambda_0 + \\",
     "explanation": "Affine market prices of risk with loading matrix Λ₁, as specified in the affine term structure exercise."
-  }
+  },
+  "add": [
+    {
+      "after": 76,
+      "tag": "14.8.1",
+      "latex": "F_{t+1}(s^{t+1}) = f_{t+1}(s_{t+1}|s^t) F_t(s^t)",
+      "page": "615",
+      "section": "Section 14.8.2: Recursive representation of probability distortions",
+      "explanation": "The joint density of the history s^{t+1} factors recursively into the conditional density of s_{t+1} times the joint density of s^t."
+    },
+    {
+      "after": 77,
+      "tag": "14.8.3",
+      "latex": "G_{t+1}(s^{t+1}) = g_{t+1}(s_{t+1}|s^t) G_t(s^t)",
+      "page": "615",
+      "section": "Section 14.8.2: Recursive representation of probability distortions",
+      "explanation": "The likelihood ratio G between the distorted and baseline joint densities factors the same way, as a product of one-period likelihood ratios g_{t+1}, which makes the probability distortion recursive."
+    },
+    {
+      "after": 77,
+      "tag": "14.8.4",
+      "latex": "\\operatorname{ent}(g_{t+1}) = \\int \\log\\left( g_{t+1}(s_{t+1}|s^t) \\right) \\hat{f}_{t+1}(s_{t+1}|s^t)\\, ds_{t+1}",
+      "page": "615",
+      "section": "Section 14.8.2: Recursive representation of probability distortions",
+      "explanation": "Conditional relative entropy of the distortion: the expected log likelihood ratio under the distorted density f̂ = g f. It is zero only when there is no distortion and measures how far the distorted model strays from the baseline."
+    }
+  ]
 }

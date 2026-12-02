@@ -41,12 +41,14 @@
  },
  "10": {
   "orig": "C(V^u) = \\theta \\left[ \\f",
-  "latex": "C(V^u) = \\theta \\left[ \\frac{1}{\\beta p'(a)} - (V^e - V^u) \\right] - \\eta \\frac{p''(a)}{p'(a)} (V^e - V^u)",
-  "explanation": "First-order condition for effort with hidden action: the continuation cost now carries an extra term weighted by η, the multiplier on the worker's incentive constraint."
+  "latex": "C(V^u) = \\theta \\left[ \\frac{1}{\\beta p'(a)} - (V^e - V^u) \\right] - \\eta \\frac{p''(a)}{p'(a)} (V^e - V^u) = -\\eta \\frac{p''(a)}{p'(a)} (V^e - V^u)",
+  "explanation": "First-order condition for effort when effort is hidden. The extra term carries η, the multiplier on the worker's incentive constraint. Because that constraint binds when a > 0, βp'(a)(V^e − V^u) = 1, the θ term vanishes and the continuation cost equals −η(p''/p')(V^e − V^u), which is positive when η > 0.",
+  "tag": "23.2.8b"
  },
  "11": {
   "orig": "= -\\eta \\frac{p''(a)}{p'(",
-  "explanation": "Using the binding incentive constraint, the effort condition collapses to a term proportional to η and the curvature ratio p''/p', implying η > 0 whenever insurance is costly."
+  "explanation": "Using the binding incentive constraint, the effort condition collapses to a term proportional to η and the curvature ratio p''/p', implying η > 0 whenever insurance is costly.",
+  "hide": true
  },
  "12": {
   "orig": "C'(V^u) = \\theta - \\frac{",
@@ -117,12 +119,15 @@
  },
  "31": {
   "orig": "\\Psi(v, s, a) = \\min_{c(z",
-  "latex": "\\begin{aligned} \\Psi(v, s, a) = \\min_{c(z), w(z,s')} \\Bigg\\{ & \\sum_z \\pi_z(z; s, a) \\Big( -z + c(z) \\\\ & + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) C(w(z, s'), s') \\Big) \\Bigg\\} \\end{aligned}"
+  "latex": "\\begin{aligned} \\Psi(v, s, a) = \\min_{c(z), w(z,s')} \\Bigg\\{ & \\sum_z \\pi_z(z; s, a) \\Big( -z + c(z) \\\\ & + \\beta \\sum_{s'} \\pi_s(s'; z, s, a) C(w(z, s'), s') \\Big) \\Bigg\\} \\end{aligned}",
+  "tag": "23.3.6a",
+  "explanation": "First stage of the planner's problem: Ψ(v, s, a) is the least expected cost of delivering promised value v to a worker in state s while inducing effort a. Cost is consumption net of output plus the discounted cost of the continuation promises."
  },
  "32": {
   "orig": "\\left. \\left. + \\beta \\su",
   "latex": "+ \\beta \\sum_{s'} \\pi_s(s'; z, s, a) C(w(z, s'), s') \\Big) \\Bigg\\}",
-  "explanation": "Second line of the planner's cost function Ψ: the discounted expected cost of continuation values, weighted by next-state probabilities, completing the minimization over c(z) and w(z,s')."
+  "explanation": "Second line of the planner's cost function Ψ: the discounted expected cost of continuation values, weighted by next-state probabilities, completing the minimization over c(z) and w(z,s').",
+  "hide": true
  },
  "33": {
   "orig": "C(v, s) = \\min_{a \\in [a_",
@@ -150,10 +155,17 @@
   "latex": "\\frac{1}{u'(c(z))} = \\lambda(v, s, a) + \\nu(v, s, a) \\left( 1 - \\frac{\\pi_z(z; s, \\tilde{a})}{\\pi_z(z; s, a)} \\right)",
   "explanation": "First-order condition for consumption: inverse marginal utility equals the promise-keeping multiplier plus an incentive term weighted by the likelihood ratio of outcome z under deviation versus recommended effort."
  },
+ "39": {
+  "orig": "C_v(w(z, s'), s') = \\lamb",
+  "tag": "23.3.7b",
+  "latex": "C_v(w(z, s'), s') = \\lambda(v, s, a) + \\nu(v, s, a) \\left[ 1 - \\frac{\\pi_z(z; s, \\tilde{a})}{\\pi_z(z; s, a)} \\, \\frac{\\pi_s(s'; z, s, \\tilde{a})}{\\pi_s(s'; z, s, a)} \\right]",
+  "explanation": "First-order condition for continuation values: the marginal cost of a promise equals the promise-keeping multiplier plus the incentive multiplier times one minus the joint likelihood ratio of output and next employment state. Outcomes more likely under shirking get lower promises."
+ },
  "40": {
   "orig": "+ \\nu(v, s, a) \\left[ 1 -",
   "latex": "+ \\nu(v, s, a) \\left[ 1 - \\frac{\\pi_z(z; s, \\tilde{a})}{\\pi_z(z; s, a)} \\, \\frac{\\pi_s(s'; s, z, \\tilde{a})}{\\pi_s(s'; z, s, a)} \\right]",
-  "explanation": "Completes the first-order condition for continuation values: the incentive term multiplies the joint likelihood ratio of output and next employment state, so rewards load on informative outcomes."
+  "explanation": "Completes the first-order condition for continuation values: the incentive term multiplies the joint likelihood ratio of output and next employment state, so rewards load on informative outcomes.",
+  "hide": true
  },
  "41": {
   "orig": "\\Psi_v(v, s, a) = \\lambda",

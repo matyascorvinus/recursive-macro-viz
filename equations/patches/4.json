@@ -13,6 +13,18 @@
   "latex": "v(k) = (1-\\beta)^{-1}\\left\\{\\ln\\left[A(1-\\beta\\alpha)\\right] + \\frac{\\beta\\alpha}{1-\\beta\\alpha}\\ln(A\\beta\\alpha)\\right\\} + \\frac{\\alpha}{1-\\beta\\alpha}\\ln k",
   "hide": true
  },
+ "3": {
+  "orig": "r_2(x_t, u_t) + r_1(x_{t+",
+  "hide": true
+ },
+ "4": {
+  "orig": "r_2(x, u) + \\beta V'(g(x,",
+  "hide": true
+ },
+ "5": {
+  "orig": "V'(x) = r_1[f(k) - k', k'",
+  "hide": true
+ },
  "7": {
   "orig": "v_P = \\max_{P \\in \\mathca",
   "explanation": "Bellman equation for a finite-state Markov decision problem: the optimal value maximizes the one-period payoff plus discounted expected value over feasible transition matrices P."
@@ -37,16 +49,207 @@
   "orig": "v_{P_{n+1}} = v_{P_n} + (",
   "explanation": "Howard's update recast as a Newton step on B v = 0, which explains why policy iteration converges quickly, typically in a few iterations."
  },
+ "16": {
+  "orig": "J_0(k_0, \\theta_0) = E_0 ",
+  "hide": true
+ },
+ "17": {
+  "orig": "J_1(k_0, \\theta_0) = E_0 ",
+  "hide": true
+ },
+ "18": {
+  "orig": "c_t + a_{t+1} = (r+1)a_t ",
+  "hide": true
+ },
+ "19": {
+  "orig": "a_t \\ \\geq 0",
+  "hide": true
+ },
+ "20": {
+  "orig": "c_t + a_{t+1} = (r+1)a_t ",
+  "hide": true
+ },
+ "21": {
+  "orig": "a_{t+1} \\geq 0",
+  "hide": true
+ },
+ "22": {
+  "orig": "T(v_1, v_2)(i, h) = \\max ",
+  "hide": true
+ },
+ "23": {
+  "orig": "tv_1 = \\max\\{R_1 + \\beta ",
+  "hide": true
+ },
+ "24": {
+  "orig": "tv_2 = \\max\\{R_2 + \\beta ",
+  "hide": true
+ },
  "25": {
   "orig": "\\begin{bmatrix} tv_1 \\\\ t",
-  "latex": "\\begin{bmatrix} tv_1 \\\\ tv_2 \\end{bmatrix} = \\max \\left\\{ \\begin{bmatrix} R_1 \\\\ R_2 \\end{bmatrix} + \\beta \\left(\\mathcal{P} \\otimes \\mathbf{1}\\right) \\begin{bmatrix} v_1' \\\\ v_2' \\end{bmatrix} \\right\\}",
-  "tag": "4.3.2",
-  "explanation": "Bellman operator for the discretized two-state problem: each state's value is its current return plus the discounted expected continuation value under the Markov matrix 𝒫. Iterating this map to a fixed point gives the value vectors v₁, v₂."
+  "hide": true
+ },
+ "26": {
+  "orig": "v_P = \\max_{P \\in \\mathca",
+  "hide": true
+ },
+ "27": {
+  "orig": "\\left(I - \\beta P_n\\right",
+  "tag": "4.7.4",
+  "section": "Section 4.7.2: Chebyshev polynomials",
+  "latex": "T_n(x) = \\cos\\left(n \\cos^{-1} x\\right)",
+  "explanation": "The nth Chebyshev polynomial on [−1, 1], for a nonnegative integer n."
+ },
+ "28": {
+  "orig": "J_j(a, s) = \\begin{cases}",
+  "tag": "4.7.5",
+  "latex": "C_n(x) = c_0 + \\sum_{j=1}^{n} c_j T_j(x)",
+  "explanation": "The nth-order Chebyshev approximator: a linear combination of Chebyshev polynomials with coefficients c_j, so the whole approximation is stored as n + 1 numbers."
+ },
+ "29": {
+  "orig": "r_j(a, a') = u[(r+1)a + w",
+  "hide": true
  },
  "30": {
   "orig": "\\begin{bmatrix} v_1 \\\\ v_",
-  "latex": "\\begin{bmatrix} v_1 \\\\ v_2 \\end{bmatrix} = \\left[ I - \\beta \\begin{pmatrix} \\mathcal{P}_{11} J_1 & \\mathcal{P}_{12} J_1 \\\\ \\mathcal{P}_{21} J_2 & \\mathcal{P}_{22} J_2 \\end{pmatrix} \\right]^{-1} \\begin{bmatrix} r_1 \\\\ r_2 \\end{bmatrix}",
-  "tag": "4.5.2",
-  "explanation": "Policy-evaluation step of Howard's improvement algorithm: with the policy fixed by the selection matrices J₁, J₂, values solve the linear system v = r + β𝒫_J v, so v = (I − β𝒫_J)⁻¹ r."
- }
+  "tag": "4.7.6",
+  "latex": "x_k = \\cos\\left(\\frac{(2k-1)\\pi}{2m}\\right), \\quad k = 1, \\ldots, m",
+  "explanation": "The m zeros of the mth Chebyshev polynomial on [−1, 1], with m ≥ n + 1. These are the nodes at which the function is evaluated."
+ },
+ "31": {
+  "orig": "J_1(k_0, \\theta_0) = E_0 ",
+  "tag": "4.7.7",
+  "latex": "c_j = \\frac{\\sum_{k=1}^{m} f(x_k) \\, T_j(x_k)}{\\sum_{k=1}^{m} T_j(x_k)^2}, \\quad j = 0, \\ldots, n",
+  "explanation": "Least-squares Chebyshev coefficients. The Chebyshev polynomials are orthogonal over the m nodes, so each coefficient is a simple ratio of sums."
+ },
+ "add": [
+  {
+   "after": 2,
+   "tag": "",
+   "page": "155",
+   "section": "Section 4.2: Discrete-state dynamic programming",
+   "latex": "c_t + a_{t+1} = (r+1) a_t + w s_t, \\quad a_{t+1} \\geq 0",
+   "explanation": "Budget constraint of the savings problem used throughout the chapter: assets earn the fixed rate r, labor income is the wage times the Markov endowment s_t, and borrowing is ruled out."
+  },
+  {
+   "after": 2,
+   "tag": "",
+   "page": "155",
+   "section": "Section 4.2: Discrete-state dynamic programming",
+   "latex": "v(a, s) = \\max_{a'} \\left\\{ u\\left[(r+1)a + ws - a'\\right] + \\beta \\sum_{s'} v(a', s') \\, \\mathcal{P}(s' \\mid s) \\right\\}",
+   "explanation": "Bellman equation of the savings problem, with current assets a and endowment s as the state and next period's assets a′ as the choice."
+  },
+  {
+   "after": 2,
+   "tag": "",
+   "page": "155",
+   "section": "Section 4.2: Discrete-state dynamic programming",
+   "latex": "v(a_i, \\bar{s}_j) = \\max_{a' \\in \\mathcal{A}} \\left\\{ u\\left[(r+1)a_i + w\\bar{s}_j - a'\\right] + \\beta \\sum_{h=1}^{m} \\mathcal{P}_{jh} \\, v(a', \\bar{s}_h) \\right\\}",
+   "explanation": "Discretized Bellman equation: assets are restricted to the grid 𝒜 = [a₁ < ⋯ < a_n], so the maximization is a finite search and the Bellman operator becomes a matrix operation."
+  },
+  {
+   "after": 5,
+   "tag": "4.3.1",
+   "page": "156",
+   "section": "Section 4.3: Bookkeeping",
+   "latex": "\\begin{aligned} tv_1 &= \\max\\left\\{ R_1 + \\beta \\mathcal{P}_{11} \\mathbf{1} v_1' + \\beta \\mathcal{P}_{12} \\mathbf{1} v_2' \\right\\} \\\\ tv_2 &= \\max\\left\\{ R_2 + \\beta \\mathcal{P}_{21} \\mathbf{1} v_1' + \\beta \\mathcal{P}_{22} \\mathbf{1} v_2' \\right\\} \\end{aligned}",
+   "explanation": "The Bellman operator T for two endowment states. R_j is the n × n matrix of current returns from moving from asset a_i to a_k in state j, 1 is an n × 1 vector of ones, and max of a matrix returns the vector of its row maxima."
+  },
+  {
+   "after": 5,
+   "tag": "4.3.2",
+   "page": "156",
+   "section": "Section 4.3: Bookkeeping",
+   "latex": "\\begin{bmatrix} tv_1 \\\\ tv_2 \\end{bmatrix} = \\max \\left\\{ \\begin{bmatrix} R_1 \\\\ R_2 \\end{bmatrix} + \\beta \\left(\\mathcal{P} \\otimes \\mathbf{1}\\right) \\begin{bmatrix} v_1' \\\\ v_2' \\end{bmatrix} \\right\\}",
+   "explanation": "Bellman operator for the discretized two-state problem: each state's value is its current return plus the discounted expected continuation value under the Markov matrix 𝒫. Iterating this map to a fixed point gives the value vectors v₁, v₂."
+  },
+  {
+   "after": 15,
+   "tag": "",
+   "page": "159",
+   "section": "Section 4.5: Numerical implementation",
+   "latex": "J_j(a, a') = \\begin{cases} 1 & \\text{if } g(a, \\bar{s}_j) = a' \\\\ 0 & \\text{otherwise} \\end{cases}",
+   "explanation": "Selection matrices for a feasible policy a′ = g(a, s): row a of J_j has a one in the column of the asset level the policy chooses in endowment state j."
+  },
+  {
+   "after": 15,
+   "tag": "4.5.1",
+   "page": "159",
+   "section": "Section 4.5: Numerical implementation",
+   "latex": "r_j(a) = u\\left[(r+1)a + w\\bar{s}_j - g(a, \\bar{s}_j)\\right], \\quad j = 1, \\ldots, m",
+   "explanation": "One-period returns under the policy g in endowment state j, stacked over the asset grid into an n × 1 vector r_j."
+  },
+  {
+   "after": 15,
+   "tag": "4.5.2",
+   "page": "159",
+   "section": "Section 4.5: Numerical implementation",
+   "latex": "\\begin{bmatrix} v_1 \\\\ v_2 \\end{bmatrix} = \\left[ I - \\beta \\begin{pmatrix} \\mathcal{P}_{11} J_1 & \\mathcal{P}_{12} J_1 \\\\ \\mathcal{P}_{21} J_2 & \\mathcal{P}_{22} J_2 \\end{pmatrix} \\right]^{-1} \\begin{bmatrix} r_1 \\\\ r_2 \\end{bmatrix}",
+   "explanation": "Policy-evaluation step of Howard's improvement algorithm: with the policy fixed by the selection matrices J₁, J₂, values solve the linear system v = r + β𝒫_J v, so v = (I − β𝒫_J)⁻¹ r."
+  },
+  {
+   "after": 17,
+   "tag": "4.6.1",
+   "page": "160",
+   "section": "Section 4.6.1: Example 1: calculating expected utility",
+   "latex": "E_0 \\sum_{t=0}^{\\infty} \\beta^t u(c_t)",
+   "explanation": "Expected discounted utility to be evaluated, with u(c) = c^{1−γ}/(1 − γ) and consumption growing as c_{t+1} = λ_{t+1} c_t, where λ_t is a Markov chain."
+  },
+  {
+   "after": 17,
+   "tag": "4.6.2",
+   "page": "160",
+   "section": "Section 4.6.1: Example 1: calculating expected utility",
+   "latex": "V(c_t, \\lambda_t) = u(c_t) + \\beta E_t V(c_{t+1}, \\lambda_{t+1})",
+   "explanation": "The same object written recursively: today's utility plus the discounted expected value of tomorrow."
+  },
+  {
+   "after": 17,
+   "tag": "4.6.3",
+   "page": "160",
+   "section": "Section 4.6.1: Example 1: calculating expected utility",
+   "latex": "w_i = 1 + \\beta \\sum_{j=1}^{n} P_{ij} \\, \\bar{\\lambda}_j^{1-\\gamma} w_j",
+   "explanation": "Guessing V(c_t, λ_t) = u(c_t) w(λ_t) and using u(λc) = λ^{1−γ} u(c) turns (4.6.2) into this linear system in w_i = w(λ̄_i)."
+  },
+  {
+   "after": 17,
+   "tag": "",
+   "page": "160",
+   "section": "Section 4.6.1: Example 1: calculating expected utility",
+   "latex": "w = \\left[ I - \\beta P \\, \\text{diag}\\left(\\bar{\\lambda}_1^{1-\\gamma}, \\ldots, \\bar{\\lambda}_n^{1-\\gamma}\\right) \\right]^{-1} \\mathbf{1}",
+   "explanation": "Solution of the linear system (4.6.3). No optimization is involved: evaluating utility is one matrix inversion."
+  },
+  {
+   "after": 21,
+   "tag": "",
+   "page": "162",
+   "section": "Section 4.6.3: Example 3: costs of business cycles",
+   "latex": "E_0 \\sum_{t=0}^{\\infty} \\beta^t u\\left[(1+\\Omega) c_t\\right] = \\sum_{t=0}^{\\infty} \\beta^t u\\left(E_0 c_t\\right)",
+   "explanation": "Lucas's cost of business cycles: Ω is the proportional increase in consumption in every date and state that makes the consumer indifferent between the risky consumption process and a sure process with the same mean."
+  },
+  {
+   "after": 25,
+   "tag": "4.7.1",
+   "page": "163",
+   "section": "Section 4.7: Polynomial approximations",
+   "latex": "C(V) = \\min_{V^u} \\left\\{ c + \\beta \\left[1 - p(a)\\right] C(V^u) \\right\\}",
+   "explanation": "Hopenhayn-Nicolini planner's Bellman equation: the minimum cost of delivering promised value V to an unemployed worker, choosing the continuation promise V^u if the worker stays unemployed."
+  },
+  {
+   "after": 25,
+   "tag": "4.7.2",
+   "page": "163",
+   "section": "Section 4.7: Polynomial approximations",
+   "latex": "c = u^{-1}\\left[ \\max\\left\\{ 0, \\; V + a - \\beta\\left[ p(a) V^e + \\left(1 - p(a)\\right) V^u \\right] \\right\\} \\right]",
+   "explanation": "Consumption implied by promise keeping: V = u(c) − a + β[p(a)V^e + (1 − p(a))V^u], solved for c."
+  },
+  {
+   "after": 25,
+   "tag": "4.7.3",
+   "page": "163",
+   "section": "Section 4.7: Polynomial approximations",
+   "latex": "a = \\max\\left\\{ 0, \\; \\frac{\\log\\left[ r\\beta \\left(V^e - V^u\\right) \\right]}{r} \\right\\}",
+   "explanation": "Search effort from the worker's first-order condition βp′(a)(V^e − V^u) = 1 with p(a) = 1 − exp(−ra)."
+  }
+ ]
 }

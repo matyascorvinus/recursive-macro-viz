@@ -111,7 +111,8 @@
  },
  "45": {
   "orig": "\\pi_j = \\frac{\\pi_{t-1} f",
-  "explanation": "Bayes' law for a worker unsure whether wage offers come from distribution f or g: the posterior on f rises with the likelihood ratio of the observed offer."
+  "explanation": "Bayes' law for a worker unsure whether wage offers come from distribution f or g: the posterior on f rises with the likelihood ratio of the observed offer.",
+  "latex": "\\pi_t = \\frac{\\pi_{t-1} f(w_t) / g(w_t)}{\\pi_{t-1} f(w_t) / g(w_t) + (1-\\pi_{t-1})}"
  },
  "46": {
   "orig": "h(w_{t+1} \\mid \\pi_t) = \\",
@@ -269,6 +270,78 @@
   "page": "241"
  },
  "add": [
+  {
+   "after": 58,
+   "tag": "6.8.2",
+   "page": "229",
+   "section": "Section 6.8: Jovanovic's matching model",
+   "latex": "\\begin{aligned} m_0 &= E(\\theta \\mid y) = E(\\theta) + \\frac{\\text{cov}(\\theta, y)}{\\text{var}(y)} \\left[y - E(y)\\right] \\\\ &= \\mu + \\frac{\\sigma_\\theta^2}{\\sigma_\\theta^2 + \\sigma_u^2} (y - \\mu) \\equiv \\mu + K_0 (y - \\mu) \\end{aligned}",
+   "explanation": "After observing the noisy signal y = θ + u, the pair's best estimate of match quality is the prior mean plus the Kalman gain K_0 times the surprise in y. With normal variables this linear projection is the exact conditional expectation."
+  },
+  {
+   "after": 61,
+   "tag": "6.8.6",
+   "page": "231",
+   "section": "Section 6.8.1: Recursive formulation and solution",
+   "latex": "V(m_0) = \\max\\left\\{ m_0 + \\beta \\int J(\\theta') \\, dF\\left(\\theta' \\mid m_0, \\sigma_1^2\\right), \\; \\beta Q \\right\\}",
+   "explanation": "Stage-2 Bellman equation: with estimate m_0, the worker either works one period at wage m_0 and then learns θ, or quits now and gets βQ."
+  },
+  {
+   "after": 61,
+   "tag": "6.8.7",
+   "page": "231",
+   "section": "Section 6.8.1: Recursive formulation and solution",
+   "latex": "V(m_0) = \\begin{cases} m_0 + \\beta \\displaystyle\\int J(\\theta') \\, dF\\left(\\theta' \\mid m_0, \\sigma_1^2\\right) & \\text{for } m_0 \\geq \\overline{m}_0 \\\\[4pt] \\beta Q & \\text{for } m_0 \\leq \\overline{m}_0 \\end{cases}",
+   "explanation": "Both m_0 and the continuation term rise with m_0 while βQ is constant, so the policy is a reservation rule: stay if m_0 is at least the cutoff m̄_0, quit otherwise."
+  },
+  {
+   "after": 61,
+   "tag": "6.8.8",
+   "page": "231",
+   "section": "Section 6.8.1: Recursive formulation and solution",
+   "latex": "V(\\overline{m}_0) = \\overline{m}_0 + \\beta \\int J(\\theta') \\, dF\\left(\\theta' \\mid \\overline{m}_0, \\sigma_1^2\\right) = \\beta Q",
+   "explanation": "The reservation estimate m̄_0 makes the worker indifferent between staying one more period and quitting."
+  },
+  {
+   "after": 63,
+   "tag": "6.8.13",
+   "page": "233",
+   "section": "Section 6.8.1: Recursive formulation and solution",
+   "latex": "Q = \\int V(m_0) \\, dG\\left(m_0 \\mid \\mu, K_0 \\sigma_\\theta^2\\right)",
+   "explanation": "Value of an unemployed worker before drawing a match: the expected stage-2 value over the normal distribution of the first estimate m_0."
+  },
+  {
+   "after": 64,
+   "tag": "6.8.15",
+   "page": "233",
+   "section": "Section 6.8.1: Recursive formulation and solution",
+   "latex": "V(m_0) = \\begin{cases} m_0 + \\beta \\displaystyle\\int J(\\theta') \\, dF\\left(\\theta' \\mid m_0, \\sigma_1^2\\right) & \\text{for } m_0 \\geq \\overline{m}_0 \\\\[4pt] \\beta Q & \\text{for } m_0 \\leq \\overline{m}_0 \\end{cases}",
+   "explanation": "Restatement of (6.8.7) in the collected system: the stage-2 value with reservation estimate m̄_0."
+  },
+  {
+   "after": 65,
+   "tag": "6.8.17",
+   "page": "233",
+   "section": "Section 6.8.1: Recursive formulation and solution",
+   "latex": "Q = \\int V(m_0) \\, dG\\left(m_0 \\mid \\mu, K_0 \\sigma_\\theta^2\\right)",
+   "explanation": "Restatement of (6.8.13): Q closes the system, and J, V, θ̄, m̄_0 and Q are found together from (6.8.14)–(6.8.17)."
+  },
+  {
+   "after": 76,
+   "tag": "6.8.18",
+   "page": "234",
+   "section": "Section 6.8.2: Endogenous statistics",
+   "latex": "\\overline{w}_1 = \\frac{\\displaystyle\\int_{\\overline{m}_0}^{\\infty} m_0 \\, dG\\left(m_0 \\mid \\mu, K_0 \\sigma_\\theta^2\\right)}{\\displaystyle\\int_{\\overline{m}_0}^{\\infty} dG\\left(m_0 \\mid \\mu, K_0 \\sigma_\\theta^2\\right)}",
+   "explanation": "Mean wage in the first period among workers who accepted a match: the average estimate m_0 above the cutoff m̄_0."
+  },
+  {
+   "after": 76,
+   "tag": "6.8.19",
+   "page": "234",
+   "section": "Section 6.8.2: Endogenous statistics",
+   "latex": "\\overline{w}_2 = \\frac{\\displaystyle\\int_{\\overline{m}_0}^{\\infty} \\int_{\\overline{\\theta}}^{\\infty} \\theta \\, dF\\left(\\theta \\mid m_0, \\sigma_1^2\\right) dG\\left(m_0 \\mid \\mu, K_0 \\sigma_\\theta^2\\right)}{\\displaystyle\\int_{\\overline{m}_0}^{\\infty} \\int_{\\overline{\\theta}}^{\\infty} dF\\left(\\theta \\mid m_0, \\sigma_1^2\\right) dG\\left(m_0 \\mid \\mu, K_0 \\sigma_\\theta^2\\right)}",
+   "explanation": "Mean wage in the second period among workers still in their match: the average true quality θ over matches with m_0 ≥ m̄_0 and θ ≥ θ̄. Selection makes it exceed w̄_1."
+  },
   {
    "after": 79,
    "tag": "6.9.1a",

@@ -63,7 +63,8 @@
   },
   "17": {
     "orig": "X_t = K_t L, \\quad \\text{",
-    "explanation": "Romer-style externality: the labor input is aggregate capital times labor, so the effective capital ratio is fixed at K/L."
+    "explanation": "Arrow–Romer spillover: each firm's labor productivity is proportional to the economy-wide average capital per worker K̄ = K/L. Hence X_t = K_t, and the ratio K̂_t = K_t/X_t equals 1 at all times.",
+    "latex": "X_t = \\bar{K}_t L, \\quad \\text{where } \\bar{K}_t = \\frac{K_t}{L}"
   },
   "18": {
     "orig": "\\left(\\frac{c_{t+1}}{c_t}",
@@ -229,7 +230,8 @@
   },
   "64": {
     "orig": "\\frac{C_{t+1}}{C_t} = \\fr",
-    "explanation": "Consumption grows at a rate α times the capital growth rate, measured in value terms."
+    "explanation": "Consumption is proportional to the value of the capital stock p_tK_t, so it grows by the factor (1+ρ)^α. That is slower than capital, because the relative price of capital falls.",
+    "latex": "\\frac{C_{t+1}}{C_t} = \\frac{p_{t+1} K_{t+1}}{p_t K_t} = [1+\\rho(\\phi)]^{\\alpha}"
   },
   "65": {
     "orig": "c_t + p_t k_{t+1} = r_t k",
@@ -241,7 +243,8 @@
   },
   "67": {
     "orig": "[1+\\rho(\\phi)]^{(1-\\alpha",
-    "explanation": "Balanced-growth condition linking capital growth to preferences and the linear technology A."
+    "explanation": "Balanced-growth condition. Substituting c'/c = (1+ρ)^α, p'/p = (1+ρ)^{α−1} and r = pA into the Euler equation (15.7.6) gives the exponent ασ + 1 − α = 1 − α(1−σ). With log utility (σ = 1) it reduces to the AK result 1 + ρ = β(1 − δ + A).",
+    "latex": "[1+\\rho(\\phi)]^{1-\\alpha(1-\\sigma)} = \\beta\\,(1-\\delta+A)"
   },
   "68": {
     "orig": "\\beta\\,(1-\\delta+A) \\geq ",
@@ -249,7 +252,13 @@
   },
   "69": {
     "orig": "\\beta\\,(1-\\delta+A)^{\\sig",
-    "explanation": "Bound ensuring utility is finite along the balanced growth path."
+    "explanation": "Upper bound on the parameters. Given (15.7.7), it is equivalent to φ > 0 (growth below the maximum 1 − δ + A) and to finite lifetime utility, β(1+ρ)^{α(1−σ)} < 1. With log utility it always holds.",
+    "latex": "\\beta\\,(1-\\delta+A)^{\\alpha(1-\\sigma)} < 1"
+  },
+  "71": {
+    "orig": "A_{t+1} - A_t = \\eta \\phi",
+    "latex": "A_{t+1} - A_t = \\eta A_t (1-\\phi_t) L",
+    "explanation": "Research with a knowledge spillover: a researcher's productivity is proportional to the existing range of inputs A_t, so new varieties grow in proportion to A_t and growth can be sustained."
   },
   "72": {
     "orig": "\\frac{A_{t+1}}{A_t} = 1 +",
@@ -263,6 +272,11 @@
     "orig": "\\Omega_{ss}(R_{ss}) = (1-",
     "latex": "\\Omega_{ss}(R_{ss}) = (1-\\alpha)\\, \\alpha^{1/(1-\\alpha)} \\left( \\frac{\\alpha}{1+R_{ss}} \\right)^{\\alpha/(1-\\alpha)} \\phi L",
     "explanation": "Monopoly profit flow with labor in final goods equal to φL, used in the researcher indifference condition."
+  },
+  "75": {
+    "orig": "(1-\\alpha)\\,(\\alpha L)^{\\",
+    "latex": "(1-\\alpha)\\,(\\phi_t L)^{-\\alpha} A_t Z_{ss}^{\\alpha} = \\eta A_t\\,\\frac{\\Omega_{ss}(R_{ss})}{R_{ss}}",
+    "explanation": "Workers are indifferent between sectors: the wage in goods production (the marginal product of the φ_tL production workers) equals the value of a researcher's output, ηA_t new varieties each worth the present value Ω/R of monopoly profits. Combined with (15.7.10) it gives (15.7.11)."
   },
   "76": {
     "orig": "\\phi = \\frac{R_{ss}}{\\alp",

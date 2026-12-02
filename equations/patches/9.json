@@ -146,7 +146,8 @@
  },
  "46": {
   "orig": "q_t^1 B_t^1 + \\sum_{t=1}^",
-  "explanation": "Present-value government budget constraint with time-0 trading: initial debt plus the present value of purchases must sum to zero."
+  "explanation": "Present-value government budget constraint with time-0 trading: initial debt plus the present value of purchases must sum to zero.",
+  "latex": "q_1^1 B_1^1 + \\sum_{t=1}^{\\infty} q_t^1 g_t = 0"
  },
  "47": {
   "orig": "q_{t-1}^1 B_{t-1}^1 = q_t",
@@ -162,7 +163,8 @@
  },
  "54": {
   "orig": "c_{t+1}^t \\leq y_2 + \\fra",
-  "explanation": "Old agent's budget: consumption equals endowment y_2 plus real money balances, plus a per capita lump-sum share of newly created money transferred by the government."
+  "explanation": "Old agent's budget: consumption equals endowment y_2 plus real money balances, plus a per capita lump-sum share of newly created money transferred by the government.",
+  "latex": "c_{t+1}^t \\leq y_2 + \\frac{m_t^t}{p_{t+1}} + \\frac{(z - 1)}{N_t} \\frac{M_t}{p_{t+1}}"
  },
  "55": {
   "orig": "m_t^t \\geq 0",
@@ -179,11 +181,17 @@
  },
  "59": {
   "orig": "\\frac{\\bar{m}_{t+1}}{\\bar",
-  "explanation": "If θ_aut z/n ≥ 1, per capita real balances would have to grow without bound, violating feasibility; this proves θ_aut z < n is necessary for a monetary equilibrium."
+  "explanation": "If θ_aut z/n ≥ 1, per capita real balances would have to grow without bound, violating feasibility; this proves θ_aut z < n is necessary for a monetary equilibrium.",
+  "latex": "\\frac{\\bar{m}_{t+1}}{\\bar{m}_t} > \\frac{z \\theta_{\\text{aut}}}{n} \\geq 1"
+ },
+ "60": {
+  "orig": "\\theta(y_1 - \\bar{m}, y_2",
+  "latex": "\\theta(y_1 - \\bar{m}, y_2 + n\\bar{m}) = \\frac{n}{z} > \\theta_{\\text{aut}}"
  },
  "62": {
   "orig": "\\bar{m}_t^t + \\bar{c}_t^{",
-  "explanation": "Feasibility for an allocation in the growing-population economy: consumption of the young plus the old (per young person) cannot exceed total endowments."
+  "explanation": "Feasibility for a candidate allocation c̄ in the growing-population economy, per old person: n times consumption of the young plus consumption of the old cannot exceed total endowments n y_1 + y_2.",
+  "latex": "n\\bar{c}_t^t + \\bar{c}_t^{t-1} \\leq n y_1 + y_2"
  },
  "63": {
   "orig": "\\epsilon_{t+1} \\equiv y_1",
@@ -224,7 +232,8 @@
  },
  "72": {
   "orig": "\\hat{c}_{t+1}^t = y_2 + \\",
-  "explanation": "Proposed old-age consumption in the Pareto-improving stationary allocation, sufficient to leave every generation at least as well off as in autarky."
+  "explanation": "Proposed old-age consumption in the Pareto-improving stationary allocation, sufficient to leave every generation at least as well off as in autarky.",
+  "latex": "\\hat{c}_{t+1}^t = y_2 + \\epsilon\\left[\\theta_{\\text{aut}} + f(\\epsilon)\\right] \\equiv \\hat{c}_2, \\quad \\forall t \\geq 1"
  },
  "74": {
   "orig": "c_1 + \\frac{c_2}{n} \\leq ",
@@ -232,11 +241,17 @@
  },
  "75": {
   "orig": "c_1 + \\frac{c_2}{n} \\leq ",
-  "explanation": "Stationary monetary equilibrium budget including the lump-sum transfer of new money to the old."
+  "explanation": "Household's consolidated budget in a stationary monetary equilibrium: money returns n/z, so old-age consumption costs z/n units of youth consumption, and the lump-sum transfer of new money adds to resources. It coincides with the feasibility line (9.7.15) only when z = 1.",
+  "latex": "c_1 + \\frac{z}{n} c_2 \\leq y_1 + \\frac{z}{n} y_2 + \\frac{z}{n} \\frac{(z - 1)}{N_t} \\frac{M_t}{p_{t+1}}"
  },
  "76": {
   "orig": "c_1 + \\frac{n\\bar{m}}{n} ",
-  "explanation": "Using the stationary return on money, the equilibrium budget collapses to the feasibility line only when money growth is zero, showing when the monetary equilibrium is optimal."
+  "explanation": "The same budget after substituting the transfer, which equals (z − 1) times real balances in units of the young's goods. With z > 1 the relative price z/n differs from the social rate 1/n, so the monetary allocation is optimal only if z ≤ 1.",
+  "latex": "c_1 + \\frac{z}{n} c_2 \\leq y_1 + \\frac{z}{n} y_2 + (z - 1)\\bar{m}"
+ },
+ "78": {
+  "orig": "\\theta(c_1, c_2) = \\frac{",
+  "latex": "\\theta(c_1, c_2) = \\frac{n}{z} \\geq n"
  },
  "79": {
   "orig": "\\sum_{t=0}^{\\infty} \\prod",

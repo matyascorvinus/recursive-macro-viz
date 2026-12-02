@@ -77,8 +77,8 @@
  },
  "25": {
   "orig": "N_{t+j} = \\delta^{j-3} N_",
-  "latex": "N_{t+j} = \\delta^{j-3} N_{t+1} + \\delta^{j-4} n_t + \\delta^{j-3} n_{t+1} + \\ldots \\delta n_{t+j-5} + n_{t+j-4}",
-  "explanation": "Expresses the future labor stock as a weighted sum of past entrants, used to compute how an extra entrant today raises future labor income."
+  "latex": "N_{t+j} = \\delta^{j-3} N_{t+3} + \\delta^{j-4} n_t + \\delta^{j-5} n_{t+1} + \\cdots + \\delta n_{t+j-5} + n_{t+j-4}, \\quad j \\geq 4",
+  "explanation": "Iterating N_{t+1} = δN_t + n_{t-3} forward writes the labor stock j ≥ 4 periods ahead as the depreciated stock N_{t+3} plus the entrants n_t, …, n_{t+j-4}, each discounted by δ for every period since it finished school. So n_t first adds to the stock at t+4."
  },
  "26": {
   "orig": "\\frac{\\partial \\sum_{j=0}",
@@ -92,7 +92,7 @@
  },
  "29": {
   "orig": "Y_t = f_0 + f_1 \\begin{bm",
-  "latex": "Y_t = f_0 + f_1 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix} - \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix}' f_2 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix}",
+  "latex": "Y_t = f_0 + f_1 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix} - .5 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix}' f_2 \\begin{bmatrix} U_t \\\\ S_t \\end{bmatrix}",
   "explanation": "Production function with skilled and unskilled labor stocks entering through a linear term and a quadratic form."
  },
  "30": {
@@ -233,5 +233,23 @@
  "72": {
   "orig": "\\sum_{t=0}^{\\infty} \\beta",
   "explanation": "Duopolist i's objective in the exercise: the discounted sum of its revenues."
- }
+ },
+ "add": [
+  {
+   "after": 5,
+   "tag": "7.2.5",
+   "page": "266",
+   "section": "Section 7.2: Example: adjustment costs",
+   "latex": "v(y, Y) = \\max_{y'} \\left\\{ A_0 y - A_1 y Y - .5d(y' - y)^2 + \\beta v(y', Y') \\right\\}, \\quad Y' = H(Y)",
+   "explanation": "The price-taking firm's Bellman equation after substituting the demand curve: its state is its own output y and market output Y, and it forecasts Y with the perceived law of motion H."
+  },
+  {
+   "after": 5,
+   "tag": "7.2.6",
+   "page": "266",
+   "section": "Section 7.2: Example: adjustment costs",
+   "latex": "-d(y' - y) + \\beta v_y(y', Y') = 0",
+   "explanation": "First-order condition for next period's output: the marginal adjustment cost today equals the discounted marginal value of extra output tomorrow. The Benveniste–Scheinkman formula gives v_y(y, Y) = A_0 − A_1Y + d(y′ − y)."
+  }
+ ]
 }

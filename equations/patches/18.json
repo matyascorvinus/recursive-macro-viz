@@ -151,7 +151,8 @@
   },
   "69": {
     "orig": "c + k' = \\hat{r}k + wa + ",
-    "explanation": "Household budget in the stochastic growth model with idiosyncratic labor shocks: consumption plus capital equals factor incomes plus undepreciated capital."
+    "explanation": "Household budget in the stochastic growth model with idiosyncratic labor shocks: consumption plus capital equals factor incomes plus undepreciated capital.",
+    "latex": "c + k' = \\hat{r}k + ws + (1-\\delta)k"
   },
   "70": {
     "orig": "\\hat{r} = r(K, N) = \\alph",
@@ -192,5 +193,23 @@
   "79": {
     "orig": "N_t = \\int s \\lambda_t(k,",
     "explanation": "Aggregate labor at date t from the time-varying distribution."
-  }
+  },
+  "add": [
+    {
+      "after": 68,
+      "tag": "18.15.1",
+      "page": "862",
+      "section": "Section 18.15.1: Aiyagari's model again",
+      "latex": "v(k, s) = \\max_{c, k'} \\left\\{ u(c) + \\beta E\\left[ v(k', s') \\mid s \\right] \\right\\}",
+      "explanation": "Household Bellman equation in Aiyagari's model: the state is own capital k and labor endowment s. Prices are constants because there is no aggregate shock."
+    },
+    {
+      "after": 73,
+      "tag": "18.15.6",
+      "page": "863",
+      "section": "Section 18.15.2: Krusell and Smith's extension",
+      "latex": "v(k, s; \\lambda, z) = \\max_{c, k'} \\left\\{ u(c) + \\beta E\\left[ v(k', s'; \\lambda', z') \\mid (s, z, \\lambda) \\right] \\right\\}",
+      "explanation": "Krusell–Smith Bellman equation: with an aggregate productivity shock z, prices depend on the whole wealth distribution λ, so λ and z become state variables of the household's problem."
+    }
+  ]
 }

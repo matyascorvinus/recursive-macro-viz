@@ -1,4 +1,16 @@
 {
+ "0": {
+  "orig": "C(V) = \\min_{c, a} \\left\\",
+  "tag": "5.2.1",
+  "latex": "-\\sum_{t=0}^{\\infty} \\left\\{ x_t' R x_t + u_t' Q u_t \\right\\} \\quad \\text{subject to } x_{t+1} = A x_t + B u_t,\\; x_0 \\text{ given}",
+  "explanation": "The undiscounted optimal linear regulator: maximize minus a sum of quadratic forms in the state and control subject to a linear law of motion."
+ },
+ "1": {
+  "orig": "c, a = \\max\\{0, V + a - \\",
+  "tag": "5.2.2",
+  "latex": "-x'Px = \\max_u \\left\\{ -x'Rx - u'Qu - (Ax + Bu)' P (Ax + Bu) \\right\\}",
+  "explanation": "Bellman equation under the guess that the value function is quadratic, V(x) = −x′Px with P positive semidefinite and symmetric."
+ },
  "2": {
   "orig": "F = (Q + B'PB)^{-1} B'PA",
   "explanation": "Optimal feedback matrix of the undiscounted linear regulator, derived from the first-order condition for the control given the value matrix P."
@@ -6,6 +18,12 @@
  "3": {
   "orig": "P = R + A'PA - A'PB(Q + B",
   "explanation": "Algebraic matrix Riccati equation: the value matrix P is a fixed point of the Bellman operator for the quadratic problem."
+ },
+ "4": {
+  "orig": "a = \\max \\left\\{ 0, \\frac",
+  "tag": "",
+  "latex": "-\\left( x_t' R x_t + u_t' Q u_t + 2 u_t' H x_t \\right)",
+  "explanation": "Return function with a cross-product term between control and state, the variant whose Riccati equation is derived in exercise 5.1."
  },
  "5": {
   "orig": "F_{j+1} = (Q + B'P_jB)^{-",
@@ -19,6 +37,51 @@
   "orig": "P_{j+1} = R + \\beta A'P_j",
   "explanation": "Riccati difference equation for the discounted problem; iterating it to convergence gives the optimal value matrix P."
  },
+ "8": {
+  "orig": "T_n(x) = \\cos\\left(n \\cos",
+  "tag": "5.2.10",
+  "section": "Section 5.2.3: Policy improvement algorithm",
+  "latex": "P_j = R + F_j' Q F_j + \\beta (A - B F_j)' P_j (A - B F_j)",
+  "explanation": "Evaluation step of policy improvement for the discounted regulator: P_j is the value matrix of using the fixed rule u = −F_j x forever. It is a discrete Lyapunov equation."
+ },
+ "9": {
+  "orig": "C_n(x) = c_0 + \\sum_{j=1}",
+  "tag": "",
+  "section": "Section 5.2.3: Policy improvement algorithm",
+  "latex": "F_{j+1} = \\beta (Q + \\beta B' P_j B)^{-1} B' P_j A",
+  "explanation": "Improvement step: the best rule for one period when the rule F_j is used from next period on. Alternating it with the evaluation step converges to the optimal F."
+ },
+ "10": {
+  "orig": "x_k = \\cos\\left(\\frac{2k-",
+  "tag": "",
+  "section": "Section 5.2.3: Policy improvement algorithm",
+  "latex": "P_j = \\sum_{k=0}^{\\infty} \\beta^k \\left[(A - B F_j)'\\right]^k \\left(R + F_j' Q F_j\\right) (A - B F_j)^k",
+  "explanation": "Solution of the Lyapunov equation for P_j as a discounted sum, which converges when √β(A − BF_j) is stable."
+ },
+ "11": {
+  "orig": "\\hat{C}_i(V^u) \\approx c_",
+  "tag": "5.3.1",
+  "latex": "-E_0 \\sum_{t=0}^{\\infty} \\beta^t \\left[ x_t' R x_t + u_t' Q u_t \\right], \\quad 0 < \\beta < 1",
+  "explanation": "Objective of the stochastic discounted optimal linear regulator."
+ },
+ "12": {
+  "orig": "V^u = V^{\\min} = V_{\\min}",
+  "tag": "5.3.2",
+  "latex": "x_{t+1} = A x_t + B u_t + C \\epsilon_{t+1}, \\quad t \\geq 0",
+  "explanation": "Law of motion of the state with additive shocks, x₀ given."
+ },
+ "13": {
+  "orig": "C_i(V^r) = c + \\beta [1 -",
+  "tag": "5.3.3",
+  "latex": "E \\epsilon_t \\epsilon_t' = I",
+  "explanation": "The shocks ε_t are i.i.d. normal with mean zero and identity covariance; C loads them onto the state."
+ },
+ "14": {
+  "orig": "C_{i+1}(V_m^r) = \\min_{V}",
+  "tag": "5.3.4",
+  "latex": "v(x) = -x' P x - d",
+  "explanation": "Value function of the stochastic regulator: the same quadratic form as without shocks, minus a constant d that measures the cost of the noise."
+ },
  "15": {
   "orig": "d = \\beta(1-\\beta)^{-1} \\",
   "explanation": "Constant in the value function of the stochastic regulator. Shocks lower the value by a constant only; they do not change the decision rule (certainty equivalence)."
@@ -31,9 +94,48 @@
   "orig": "v(x) = \\max_u \\left\\{ -x'",
   "latex": "v(x) = \\max_u \\left\\{ -x'Rx - u'Qu - \\beta E\\left[(Ax + Bu + C\\epsilon)' P(Ax + Bu + C\\epsilon)\\right] - \\beta d \\right\\}"
  },
+ "19": {
+  "orig": "E \\epsilon_t \\epsilon_t' ",
+  "tag": "",
+  "latex": "(Q + \\beta B' P B) u = -\\beta B' P A x",
+  "explanation": "First-order condition for u in the stochastic Bellman equation. The shock terms drop out because ε has mean zero, which gives certainty equivalence."
+ },
+ "24": {
+  "orig": "P_{j+1} = R + A' P_j A - ",
+  "hide": true
+ },
+ "25": {
+  "orig": "P_j = R + F_j' Q F_j + \\b",
+  "hide": true
+ },
+ "26": {
+  "orig": "F_{j+1} = \\beta (Q + \\bet",
+  "hide": true
+ },
+ "27": {
+  "orig": "P_j = \\sum_{k=0}^{\\infty}",
+  "hide": true
+ },
  "28": {
   "orig": "P_j = R + F_j' Q F_j + \\b",
-  "explanation": "Lyapunov equation evaluating a fixed rule F_j, the evaluation step of policy iteration for the linear regulator."
+  "explanation": "Lyapunov equation evaluating a fixed rule F_j, the evaluation step of policy iteration for the linear regulator.",
+  "hide": true
+ },
+ "29": {
+  "orig": "-E_0 \\sum_{t=0}^{\\infty} ",
+  "hide": true
+ },
+ "30": {
+  "orig": "x_{t+1} = A x_t + B u_t +",
+  "hide": true
+ },
+ "31": {
+  "orig": "E \\epsilon_t \\epsilon_t' ",
+  "hide": true
+ },
+ "32": {
+  "orig": "v(x) = -x' P x - d",
+  "hide": true
  },
  "34": {
   "orig": "v(x) = \\max_{u} \\left\\{ -",
@@ -50,6 +152,11 @@
  "45": {
   "orig": "2Px_{t+1} - 2\\mu_{t+1} = ",
   "explanation": "First-order condition from the Lagrangian formulation, showing the multiplier μ equals P times the state, so Lagrange multipliers are shadow prices given by the value matrix."
+ },
+ "57": {
+  "orig": "u_t = -(Q + \\beta B'PB)^{",
+  "latex": "u_t = -(Q + \\beta B'PB)^{-1}(\\beta B'PA + H) x_t",
+  "explanation": "Optimal rule when the return includes the cross term 2u′Hx. Differentiating with respect to u gives (Q + βB′PB)u = −(βB′PA + H)x, so H enters untransposed; H′ appears in the Riccati equation."
  },
  "58": {
   "orig": "P = R + \\beta A'PA - (\\be",
@@ -158,5 +265,55 @@
  "93": {
   "orig": "\\begin{aligned} a_{t+1} +",
   "latex": "\\begin{aligned} a_{t+1} + c_t &= R a_t + y_t \\\\ y_{t+1} &= (1 - \\rho_1 - \\rho_2) + \\rho_1 y_t + \\rho_2 y_{t-3} + \\sigma_y \\epsilon_{t+1} \\end{aligned}"
- }
+ },
+ "add": [
+  {
+   "after": 1,
+   "tag": "5.2.3",
+   "page": "169",
+   "section": "Section 5.2: The optimal linear regulator problem",
+   "latex": "(Q + B' P B) u = -B' P A x",
+   "explanation": "First-order condition for u on the right side of the Bellman equation (5.2.2)."
+  },
+  {
+   "after": 1,
+   "tag": "5.2.4",
+   "page": "169",
+   "section": "Section 5.2: The optimal linear regulator problem",
+   "latex": "u = -(Q + B' P B)^{-1} B' P A x",
+   "explanation": "The optimal feedback rule u = −Fx, linear in the state."
+  },
+  {
+   "after": 4,
+   "tag": "5.2.7a",
+   "page": "170",
+   "section": "Section 5.2.1: Value function iteration",
+   "latex": "P_{j+1} = R + A' P_j A - A' P_j B (Q + B' P_j B)^{-1} B' P_j A",
+   "explanation": "Riccati difference equation: value function iteration for the undiscounted regulator, started from P₀ = 0."
+  },
+  {
+   "after": 45,
+   "tag": "5.6.1",
+   "page": "181",
+   "section": "Section 5.6: The Kalman filter again",
+   "latex": "\\begin{aligned} x_{t+1} &= A x_t + C w_{t+1} \\\\ y_t &= G x_t + v_t \\end{aligned}",
+   "explanation": "State-space system for the Kalman filter: a hidden state driven by Gaussian shocks w with identity covariance, observed through y with Gaussian measurement error v of covariance R."
+  },
+  {
+   "after": 45,
+   "tag": "",
+   "page": "181",
+   "section": "Section 5.6: The Kalman filter again",
+   "latex": "K_t = A \\Sigma_t G' (G \\Sigma_t G' + R)^{-1}",
+   "explanation": "Kalman gain: how much of the innovation y_t − Gx̂_t is attributed to the hidden state."
+  },
+  {
+   "after": 45,
+   "tag": "",
+   "page": "181",
+   "section": "Section 5.6: The Kalman filter again",
+   "latex": "\\Sigma_{t+1} = A \\Sigma_t A' + C C' - A \\Sigma_t G' (G \\Sigma_t G' + R)^{-1} G \\Sigma_t A'",
+   "explanation": "Matrix Riccati difference equation for the conditional covariance of the state estimate. It has the same form as the regulator's Riccati equation, which is the duality between filtering and control."
+  }
+ ]
 }

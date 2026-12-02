@@ -529,7 +529,7 @@ const ex5HowardSteps = computed((): ExampleStep[] => {
         <EquationCard
           latex="P_{n+1} = r + \beta a^2 P_n - \frac{(\beta a b P_n)^2}{q + \beta b^2 P_n}"
           label="Riccati Iteration (Scalar)"
-          tag="5.3.4"
+          tag="5.2.9"
           description="Iterating this operator from P₀=0 converges monotonically to P*."
           :highlight="true"
           purpose="The matrix-valued fixed-point equation whose solution P gives the optimal value function V(x) = x'Px."
@@ -539,7 +539,7 @@ const ex5HowardSteps = computed((): ExampleStep[] => {
         <EquationCard
           latex="u_t^* = F x_t, \quad F = -\frac{\beta a b P^*}{q + \beta b^2 P^*}"
           label="Optimal Linear Feedback"
-          tag="5.3.7"
+          tag="5.3.6"
           description="The certainty-equivalent optimal control is linear in the state."
           color="var(--cyan)"
           purpose="The optimal control is a linear feedback rule: control u depends linearly on the current state x."
@@ -549,7 +549,7 @@ const ex5HowardSteps = computed((): ExampleStep[] => {
         <EquationCard
           latex="V(x) = -P^* x^2 - d, \quad d = \frac{\beta c^2 P^*}{1 - \beta}"
           label="Value Function"
-          tag="5.3.8"
+          tag="5.3.4–5.3.5"
           description="Quadratic in x with curvature P*. The constant d captures future noise costs."
           color="var(--yellow)"
           purpose="Defines the quadratic stage return: Q penalizes state deviations, R penalizes control costs."

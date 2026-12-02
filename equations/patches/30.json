@@ -723,8 +723,8 @@
     {
       "after": 9,
       "tag": "30.2.11",
-      "latex": "S_f = (1-\\phi)S = \\frac{y - z - \\beta(r+s)H}{\\beta(r+s+\\theta q(\\theta))}",
-      "explanation": "The firm's match surplus with a fixed matching cost H: productivity net of leisure and of the annuitized matching cost, divided by an effective discount term.",
+      "latex": "S_f = (1-\\phi)S = \\frac{(1-\\phi)\\left[y - z - \\beta(r+s)H\\right]}{\\beta\\left[r+s+\\phi\\,\\theta q(\\theta)\\right]}",
+      "explanation": "The firm's match surplus with a fixed matching cost H: its share 1 − φ of the fundamental surplus net of the annuitized matching cost, divided by an effective discount term. It follows from substituting (30.2.10) into (30.2.8); setting it equal to c/[βq(θ)] from (30.2.12) gives (30.2.13).",
       "page": "1317",
       "section": "Section 30.2.6: Fixed matching cost"
     },

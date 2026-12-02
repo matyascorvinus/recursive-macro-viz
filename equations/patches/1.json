@@ -71,11 +71,13 @@
  },
  "18": {
   "orig": "\\frac{R_f}{E_t m_{t+1,t}}",
-  "explanation": "Hansen-Jagannathan type bound: the price of risk, the ratio of the standard deviation to the mean of the stochastic discount factor, limits how much expected payoff can exceed its risk-free valuation. Data on returns thus restrict the volatility of m."
+  "explanation": "Hansen-Jagannathan bound. Write (1.3.18) as q_t = E_t m E_t a + cov_t(m, a) and use the fact that a correlation is at least −1. The market price of risk σ_t(m)/E_t(m) must cover the gap between an asset's expected payoff and its price grossed up by the risk-free rate, so return data put a lower bound on how volatile m must be.",
+  "latex": "\\frac{q_t}{E_t m_{t+1,t}} \\geq E_t a_{t+1} - \\frac{\\sigma_t (m_{t+1,t})}{E_t (m_{t+1,t})} \\sigma_t (a_{t+1})"
  },
  "19": {
   "orig": "\\beta E_t R_{t+1} \\frac{u",
-  "explanation": "The consumption Euler inequality restated: households at a borrowing limit satisfy it with strict inequality, so only unconstrained households price assets."
+  "explanation": "The Euler inequality for an individual household i rather than for aggregate consumption. Households at the borrowing limit satisfy it with strict inequality, so only unconstrained households price assets.",
+  "latex": "\\beta E_t R_{t+1} \\frac{u'(c^i_{t+1})}{u'(c^i_t)} \\leq 1, \\quad = \\text{ if } A^i_{t+1} > \\underline{A}"
  },
  "20": {
   "orig": "c_t = f(A_t, s_t)",
@@ -108,7 +110,8 @@
  },
  "27": {
   "orig": "v = \\max_{c_{s_0}, w_{s_0",
-  "explanation": "Bellman equation in promised values: the optimal ex ante value maximizes over state-contingent consumption and continuation values, subject to the agent's trading constraints. This is 'dynamic programming squared'."
+  "explanation": "Bellman equation in promised values: the optimal ex ante value maximizes over state-contingent consumption and continuation values, subject to the agent's trading constraints. This is 'dynamic programming squared'.",
+  "latex": "v = \\max_{\\{c_{s_0}, w_{s_0}\\}_{s_0=1}^{n}} \\sum_{s_0} \\left[u\\left(c_{s_0}\\right) + \\beta w_{s_0}\\right] \\Pi_{s_0}"
  },
  "28": {
   "orig": "c_s = f(v, s)",
@@ -120,7 +123,8 @@
  },
  "30": {
   "orig": "P(v) = \\max_{c_s, w_s} \\l",
-  "explanation": "Principal's Bellman equation: the planner's value of delivering promised value v equals expected endowment minus consumption plus the discounted value of continuation promises."
+  "explanation": "Principal's Bellman equation: the value to the planner of delivering promised value v is the expected value, over states s, of endowment minus consumption plus the discounted value of the continuation promise w_s. The maximization is subject to promise keeping (1.4.7) and incentive constraints.",
+  "latex": "P(v) = \\max_{\\{c_s, w_s\\}} \\sum_{s} \\left[\\overline{y}_s - c_s + \\beta P(w_s)\\right] \\Pi_s"
  },
  "31": {
   "orig": "u(c_s) + \\beta w_s \\geq u",
@@ -128,7 +132,8 @@
  },
  "32": {
   "orig": "u(c_s) + \\beta w_s \\geq u",
-  "explanation": "Truth-telling constraint: a household in state s must prefer reporting s to claiming any other state r, so the contract is incentive compatible under private information."
+  "explanation": "Truth-telling constraint: a household whose true endowment is ȳ_s and who reports r hands over ȳ_r, receives c_r, and so consumes ȳ_s − ȳ_r + c_r. Reporting the truth must be at least as good as every such lie.",
+  "latex": "u(c_s) + \\beta w_s \\geq u(\\overline{y}_s - \\overline{y}_r + c_r) + \\beta w_r, \\quad \\forall (s, r)"
  },
  "add": [
   {
