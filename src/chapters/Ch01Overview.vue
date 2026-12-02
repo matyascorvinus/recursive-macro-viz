@@ -587,7 +587,7 @@ const hjSteps = computed((): ExampleStep[] => {
           notation="V(A,s) — value function: lifetime utility given assets A and income state s; β — discount factor; A' — next-period assets; s' — next-period income state"
         />
         <EquationCard
-          latex="P(v) = \max_{c_s, w_s} \left[\bar{y}_s - c_s + \beta P(w_s)\right] \Pi_s"
+          latex="P(v) = \max_{\{c_s, w_s\}} \sum_s \left[\bar{y}_s - c_s + \beta P(w_s)\right] \Pi_s"
           label="Principal's Problem (DP²)"
           tag="1.4.10"
           description="Dynamic contracting: the principal's profit function with promised utility v as the state. Previews Ch. 19–21 recursive contracts."

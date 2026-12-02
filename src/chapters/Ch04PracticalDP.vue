@@ -663,7 +663,7 @@ const euSteps = computed((): ExampleStep[] => {
         <EquationCard
           latex="(T_\sigma^k V)(i) = r(i,\sigma(i)) + \beta V(\sigma(i)), \quad k\text{ times}"
           label="Policy Evaluation Step (Modified PI)"
-          tag="4.3.2"
+          tag="§4.5"
           description="After improving the policy, evaluate it k times before the next improvement. k=1 recovers VFI, k=∞ gives full PI."
           color="var(--cyan)"
           purpose="Updates the value estimate by repeatedly applying the current policy without changing it, trading off evaluation cost against iteration count."
@@ -673,7 +673,7 @@ const euSteps = computed((): ExampleStep[] => {
         <EquationCard
           latex="V_\sigma = (I - \beta P_\sigma)^{-1} r_\sigma"
           label="Full Policy Evaluation (Howard PI)"
-          tag="4.3.5"
+          tag="4.4.5"
           description="Solve the linear system exactly after each policy improvement. 5–8 outer iterations typically suffice."
           color="var(--yellow)"
           purpose="Computes the exact value of a fixed policy by solving a linear system, enabling the next policy improvement to start from the true value."
@@ -854,7 +854,7 @@ const euSteps = computed((): ExampleStep[] => {
         <EquationCard
           latex="x_i^{\text{Cheb}} = \frac{a+b}{2} + \frac{b-a}{2} \cos\!\left(\frac{(2i-1)\pi}{2N}\right), \quad i = 1,\ldots,N"
           label="Chebyshev Nodes"
-          tag="4.5.2"
+          tag="4.7.6"
           description="Zeros of the N-th Chebyshev polynomial, mapped to [a,b]. Dense near endpoints, sparse in middle — opposite of intuition, but optimal for smooth functions."
           color="var(--cyan)"
           purpose="Places grid nodes at locations that minimize the maximum interpolation error for smooth functions on [a,b]."
@@ -864,7 +864,7 @@ const euSteps = computed((): ExampleStep[] => {
         <EquationCard
           latex="\|V_N - V^*\|_\infty \sim \mathcal{O}(N^{-2}) \text{ (uniform)}, \quad e^{-cN} \text{ (Chebyshev)}"
           label="Decay Rates"
-          tag="4.5.5"
+          tag="§4.7"
           description="Algebraic decay for uniform grids, exponential for Chebyshev — visible as the steeper slope on the log-log chart."
           purpose="Bounds the discretization error as a function of grid size N, showing how quickly the numerical solution converges to the true value function."
           intuition="Algebraic O(N^{-2}) decay for uniform grids means doubling N halves the error twice. Exponential e^{-cN} decay for Chebyshev means each added node provides a constant multiplicative improvement — far superior for smooth value functions."

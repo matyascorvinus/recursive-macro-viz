@@ -607,7 +607,7 @@ const pihSteps = computed((): ExampleStep[] => {
         <EquationCard
           latex="\pi^* = \pi^* P, \quad \pi^* \mathbf{1} = 1"
           label="Stationary Distribution"
-          tag="2.2.8"
+          tag="2.2.3"
           description="The unique π* satisfying this is the long-run frequency if P is irreducible and aperiodic."
           color="var(--cyan)"
           purpose="Decomposes the variance of a stationary process by frequency, showing where fluctuations are concentrated."

@@ -33,7 +33,8 @@
  },
  "19": {
   "orig": "L = \\text{Prob}(x_{T_0}, ",
-  "explanation": "Likelihood of an observed sample path: the product of the initial probability and the successive one-step transition probabilities. It is the basis for estimating P by maximum likelihood."
+  "explanation": "Likelihood of an observed sample path: the product of the initial probability and the successive one-step transition probabilities. It is the basis for estimating P by maximum likelihood.",
+  "latex": "L = \\text{Prob}(x_T, x_{T-1}, \\ldots, x_1, x_0) = P_{x_0, x_1} P_{x_1, x_2} \\cdots P_{x_{T-1}, x_T} \\pi_{0, x_0}"
  },
  "21": {
   "orig": "x_{t+1} = Ax_t + Cw_{t+1}",
@@ -66,8 +67,8 @@
  },
  "31": {
   "orig": "\\begin{bmatrix} x_{1,t+1}",
-  "latex": "\\begin{bmatrix} x_{1,t+1} \\\\ x_{2,t+1} \\end{bmatrix} = \\begin{bmatrix} 1 & 0 \\\\ 0 & \\tilde{A} \\end{bmatrix} \\begin{bmatrix} x_{1,t} \\\\ x_{2t} \\end{bmatrix} + \\begin{bmatrix} 0 \\\\ \\tilde{C} \\end{bmatrix} w_{t+1}",
-  "explanation": "Partitioned system with a constant: the last state component is identically one, which lets the first-order system carry nonzero means."
+  "latex": "\\begin{bmatrix} x_{1,t+1} \\\\ 1 \\end{bmatrix} = \\begin{bmatrix} \\tilde{A} & \\tilde{\\mu} \\\\ 0 & 1 \\end{bmatrix} \\begin{bmatrix} x_{1,t} \\\\ 1 \\end{bmatrix} + \\begin{bmatrix} C \\\\ 0 \\end{bmatrix} w_{t+1}",
+  "explanation": "Partitioned system with a constant: the last state component is identically one, so the column μ̃ carries an intercept into the law of motion of x₁ and the first-order system can have nonzero means. The constant contributes one unit eigenvalue to the full transition matrix."
  },
  "32": {
   "orig": "\\mu_{t+1} = A\\mu_t",
@@ -91,7 +92,8 @@
  },
  "39": {
   "orig": "\\Sigma_{x,t,j} \\equiv E\\l",
-  "explanation": "Autocovariance of the state at lag j equals A to the power j times the contemporaneous covariance, so the dynamics of A shape the whole autocovariance function."
+  "explanation": "Autocovariance of the state at lag j equals A to the power j times the contemporaneous covariance, so the dynamics of A shape the whole autocovariance function.",
+  "latex": "\\Sigma_{x,t+j,t} \\equiv E\\left(x_{t+j} - \\mu_{t+j}\\right)\\left(x_t - \\mu_t\\right)' = A^j \\Sigma_t"
  },
  "40": {
   "orig": "E\\left(y_{t+j} - \\mu_{y,t",
@@ -119,7 +121,8 @@
  },
  "46": {
   "orig": "a_t = x_t' \\nu x_t + \\sig",
-  "explanation": "Guess that a discounted expected sum of quadratic forms in the state is itself a quadratic form plus a constant, the setup for evaluating quadratic objectives."
+  "explanation": "Guess that a discounted expected sum of quadratic forms in the state is itself a quadratic form plus a constant, the setup for evaluating quadratic objectives.",
+  "latex": "\\alpha_t = x_t' \\nu x_t + \\sigma"
  },
  "47": {
   "orig": "a_t = x_t' Y x_t + \\beta ",
@@ -135,7 +138,8 @@
  },
  "50": {
   "orig": "a_t = E_t \\sum_{j=0}^{\\in",
-  "explanation": "Defines α_t as an expected discounted sum of cross products of two linear functions of the state, a quantity evaluated with the same quadratic-form formulas."
+  "explanation": "Price of a claim to the payout stream y_t = Gx_t when β^t z_t, with z_t = Hx_t, is a stochastic discount factor. It is a geometric sum of quadratic forms, evaluated by setting Y = H′G in (2.4.19)-(2.4.20); σ is then the risk premium.",
+  "latex": "\\alpha_t = E_t \\sum_{j=0}^{\\infty} \\beta^j z_{t+j} \\, y_{t+j}"
  },
  "51": {
   "orig": "x_{t+1} = Ax_t + Bu_t + C",
@@ -443,6 +447,14 @@
   "orig": "b_t = \\sum_{j=0}^{\\infty}",
   "explanation": "Debt equals expected discounted income minus the capitalized value of consumption, closing the optimal decision rule."
  },
+ "140": {
+  "orig": "(1 - .8L^4)y_t = w_t",
+  "hide": true
+ },
+ "141": {
+  "orig": "(1 - .98L)y_t = (1 - .7L)",
+  "hide": true
+ },
  "142": {
   "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
   "explanation": "The consumer's objective repeated in the discussion of impulse responses, which show that consumption moves once and permanently after a shock.",
@@ -504,6 +516,11 @@
   "explanation": "Consumption change as the annuitized revision in expected income, restated in the invariant-subspace discussion.",
   "hide": true
  },
+ "154": {
+  "orig": "h_{t+1} = h_t + U_y \\left",
+  "page": "120",
+  "section": "Section 2.12.5: Invariant subspace approach"
+ },
  "155": {
   "orig": "y_{t+j} = d(L) w_{t+j}",
   "explanation": "Moving-average representation of income, restated.",
@@ -513,6 +530,11 @@
   "orig": "E_{t+1} y_{t+j} - E_t y_{",
   "explanation": "Forecast revision formula for future income, restated.",
   "hide": true
+ },
+ "157": {
+  "orig": "E_0 \\sum_{j=0}^{\\infty} \\",
+  "page": "116",
+  "section": "Section 2.12.1: Another representation"
  },
  "158": {
   "orig": "c_{t+1} = c_t + (1-\\beta)",
@@ -563,6 +585,11 @@
   "page": "120",
   "section": "Section 2.12.5: Invariant subspace approach",
   "explanation": "Stacks debt, the exogenous state z and consumption into one first-order system for the LQ permanent income model. The invariant-subspace method solves it by keeping the initial (b, z, c) on the system's stable subspace, which rules out explosive debt."
+ },
+ "166": {
+  "orig": "\\tilde{A} = V \\Lambda V^{",
+  "page": "120",
+  "section": "Section 2.12.5: Invariant subspace approach"
  },
  "167": {
   "orig": "(1 - \\lambda L) y_t = u_t",
@@ -635,6 +662,11 @@
   "orig": "(1 - \\lambda_1 L)(1 - \\la",
   "explanation": "Factored second-order difference equation, restated.",
   "hide": true
+ },
+ "181": {
+  "orig": "-\\frac{\\lambda_2^{-1}}{1 ",
+  "page": "122",
+  "section": "Appendix 2.A.2: A second-order difference equation"
  },
  "182": {
   "orig": "p_t = \\sum_{j=0}^{\\infty}",
@@ -732,32 +764,54 @@
   "orig": "U(x) = r(x, -Gx) + \\delta",
   "explanation": "Value of the improved rule u = −Gx in the exercise comparing policy-improvement steps."
  },
- "140": {
-  "orig": "(1 - .8L^4)y_t = w_t",
-  "hide": true
- },
- "141": {
-  "orig": "(1 - .98L)y_t = (1 - .7L)",
-  "hide": true
- },
- "154": {
-  "orig": "h_{t+1} = h_t + U_y \\left",
-  "page": "120",
-  "section": "Section 2.12.5: Invariant subspace approach"
- },
- "157": {
-  "orig": "E_0 \\sum_{j=0}^{\\infty} \\",
-  "page": "116",
-  "section": "Section 2.12.1: Another representation"
- },
- "166": {
-  "orig": "\\tilde{A} = V \\Lambda V^{",
-  "page": "120",
-  "section": "Section 2.12.5: Invariant subspace approach"
- },
- "181": {
-  "orig": "-\\frac{\\lambda_2^{-1}}{1 ",
-  "page": "122",
-  "section": "Appendix 2.A.2: A second-order difference equation"
- }
+ "add": [
+  {
+   "after": 11,
+   "tag": "2.2.5",
+   "page": "72",
+   "section": "Section 2.2.3: Forecasting the state",
+   "latex": "E\\left[x_{t+1} \\mid x_t = e_i\\right] = \\begin{bmatrix} P_{i1} \\\\ P_{i2} \\\\ \\vdots \\\\ P_{in} \\end{bmatrix} = P' e_i",
+   "explanation": "Best forecast of next period's state when the current state is e_i: the transpose of row i of P. Because the state is a unit vector, the conditional expectation is the conditional distribution."
+  },
+  {
+   "after": 14,
+   "tag": "2.2.10",
+   "page": "74",
+   "section": "Section 2.2.5: Forecasting functions",
+   "latex": "E\\left[y_{t+k} \\mid x_t\\right] = P^k \\overline{y}",
+   "explanation": "Stacked k-step forecasts of y_t = ȳ′x_t: row i of P^k ȳ is the forecast when the current state is e_i. Functions of the state are forecast by applying P to the column vector ȳ."
+  },
+  {
+   "after": 14,
+   "tag": "2.2.12",
+   "page": "76",
+   "section": "Section 2.2.7: Invariant functions and ergodicity",
+   "latex": "E\\left[y_{t+1} \\mid x_t\\right] = y_t",
+   "explanation": "Definition of an invariant function: y_t = ȳ′x_t is a martingale under the chain. Equation (2.2.13) restates this as (P − I)ȳ = 0."
+  },
+  {
+   "after": 20,
+   "tag": "2.3.1",
+   "page": "80",
+   "section": "Section 2.3: Continuous-state Markov chain",
+   "latex": "\\pi_t(s^t) = \\pi(s_t \\mid s_{t-1}) \\cdots \\pi(s_1 \\mid s_0) \\, \\pi_0(s_0)",
+   "explanation": "Density of a history s^t of a continuous-state Markov chain: the initial density times the product of one-step transition densities. It is the continuous counterpart of the sample-path likelihood (2.2.15)."
+  },
+  {
+   "after": 68,
+   "tag": "2.6.2",
+   "page": "95",
+   "section": "Section 2.6: Estimation of model parameters",
+   "latex": "f(x_T, \\ldots, x_0) = f(x_T \\mid x_{T-1}) \\, f(x_{T-1} \\mid x_{T-2}) \\cdots f(x_1 \\mid x_0) \\, f(x_0)",
+   "explanation": "Because (2.4.1) is first-order Markov, the likelihood of a sample factors into one-step-ahead conditional densities times the density of the initial state."
+  },
+  {
+   "after": 68,
+   "tag": "2.6.3",
+   "page": "95",
+   "section": "Section 2.6: Estimation of model parameters",
+   "latex": "\\log f(x_{t+1} \\mid x_t) = -.5\\, n \\log(2\\pi) - .5 \\log \\det(CC') - .5 (x_{t+1} - Ax_t)' (CC')^{-1} (x_{t+1} - Ax_t)",
+   "explanation": "With Gaussian shocks, x_{t+1} given x_t is normal with mean Ax_t and covariance CC′, so each term of the log likelihood is a quadratic form in the one-step-ahead forecast error."
+  }
+ ]
 }

@@ -11,6 +11,60 @@
   "orig": "V(x_0) = \\max_{\\{u_t\\}_{t",
   "explanation": "Defines the value function as the maximized discounted return attainable from initial state x_0. The Bellman equation characterizes it."
  },
+ "3": {
+  "orig": "c_t^i + b_t^i = R^{-1} b_",
+  "tag": "3.1.5",
+  "latex": "V(x) = \\max_u \\left\\{ r(x, u) + \\beta V[g(x, u)] \\right\\}",
+  "explanation": "The Bellman equation: the value of state x is the best current return plus the discounted value of the state that the control leads to. V and the policy h are solved for jointly."
+ },
+ "4": {
+  "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
+  "tag": "3.1.6",
+  "latex": "V(x) = r[x, h(x)] + \\beta V\\{g[x, h(x)]\\}",
+  "explanation": "The Bellman equation with the maximizing policy u = h(x) substituted in, so the max operator disappears."
+ },
+ "5": {
+  "orig": "b_{t+1}^1(s_t = 0) = b_t^",
+  "tag": "",
+  "latex": "V_{j+1}(x) = \\max_u \\left\\{ r(x, u) + \\beta V_j(\\tilde{x}) \\right\\} \\quad \\text{subject to } \\tilde{x} = g(x, u),\\; x \\text{ given}",
+  "explanation": "Value function iteration: iterating the Bellman operator from any bounded continuous V₀ converges to the solution V of the Bellman equation."
+ },
+ "6": {
+  "orig": "b_{t+1}^1(s_t = 1) = b_t^",
+  "tag": "",
+  "latex": "r_2(x, u) + \\beta V'[g(x, u)] \\, g_2(x, u) = 0",
+  "explanation": "First-order condition for the one-period problem (3.1.4): the marginal return of the control today plus its discounted marginal effect on next period's value through the transition law is zero."
+ },
+ "7": {
+  "orig": "b_{t+1}^2(s_t = 0) = b_t^",
+  "tag": "",
+  "latex": "V'(x) = r_1[x, h(x)] + r_2[x, h(x)] h'(x) + \\beta V'\\{g[x, h(x)]\\} \\left\\{ g_1[x, h(x)] + g_2[x, h(x)] h'(x) \\right\\}",
+  "explanation": "Derivative of the value function, from differentiating (3.1.6) when the policy h is differentiable. It collects the direct effect of x on the return and on next period's state and the indirect effects through h."
+ },
+ "8": {
+  "orig": "b_{t+1}^2(s_t = 1) = b_t^",
+  "tag": "",
+  "latex": "V'(x) = r_1[x, h(x)]",
+  "explanation": "Benveniste-Scheinkman formula: when only u enters the transition (x̃ = g(u), so g₁ = 0), the first-order condition cancels every term involving h′(x), and the slope of V is the partial derivative of the return with respect to the state."
+ },
+ "9": {
+  "orig": "y_t = \\varepsilon_t - \\ma",
+  "tag": "",
+  "latex": "V_{j+1}(x) = \\max_u \\left\\{ r(x, u) + \\beta V_j(\\tilde{x}) \\right\\} \\quad \\text{subject to } \\tilde{x} = g(x, u),\\; x \\text{ given}",
+  "explanation": "Value function iteration as a computational method: start from V₀ = 0 and iterate until V_j converges."
+ },
+ "10": {
+  "orig": "y_t = a_t - \\tilde{Z}a_{t",
+  "tag": "",
+  "latex": "V_{h_j}(x) = \\sum_{t=0}^{\\infty} \\beta^t r[x_t, h_j(x_t)], \\quad x_{t+1} = g[x_t, h_j(x_t)],\\; x_0 = x",
+  "explanation": "Step 1 of Howard's improvement algorithm: the value of using the feasible policy h_j forever, starting from x."
+ },
+ "11": {
+  "orig": "y_t = \\sum_{j=1}^{\\infty}",
+  "tag": "",
+  "latex": "\\max_u \\left\\{ r(x, u) + \\beta V_{h_j}[g(x, u)] \\right\\}",
+  "explanation": "Step 2 of Howard's improvement algorithm: the new policy h_{j+1}(x) solves this two-period problem for each x, with V_{h_j} as the terminal value. Steps 1 and 2 are iterated to convergence."
+ },
  "13": {
   "orig": "k_{t+1} + c_t = Ak_t^\\alp",
   "explanation": "Feasibility constraint of the Brock-Mirman growth model with full depreciation: next period's capital plus consumption equals Cobb-Douglas output."
@@ -35,6 +89,32 @@
   "orig": "x_{t+1} = g(x_t, u_t, \\ep",
   "explanation": "Stochastic transition law: next period's state depends on today's state, the control, and a shock realized after the control is chosen."
  },
+ "23": {
+  "orig": "V_{j+1}(\\bar{x}) = \\max\\{",
+  "tag": "3.2.3",
+  "latex": "V(x) = \\max_u \\left\\{ r(x, u) + \\beta E\\left[ V[g(x, u, \\epsilon)] \\mid x \\right] \\right\\}, \\quad E\\{V[g(x, u, \\epsilon)] \\mid x\\} = \\int V[g(x, u, \\epsilon)] \\, dF(\\epsilon)",
+  "explanation": "Stochastic Bellman equation: the continuation value is replaced by its expectation over the shock ε, which has c.d.f. F."
+ },
+ "24": {
+  "orig": "V'(x) = r_1[x, h(x)] + r_",
+  "tag": "",
+  "latex": "V'(x) = r_1[x, h(x)] + r_2[x, h(x)] h'(x) + \\beta E\\left\\{ V'[g(x, h(x), \\epsilon)] \\left( g_1[x, h(x), \\epsilon] + g_2[x, h(x), \\epsilon] h'(x) \\right) \\mid x \\right\\}",
+  "explanation": "Derivative of the stochastic value function, obtained by differentiating the right side of (3.2.3) at u = h(x) and passing the derivative under the expectation."
+ },
+ "25": {
+  "orig": "+ \\beta V'\\{g[x, h(x)]\\} ",
+  "hide": true
+ },
+ "26": {
+  "orig": "V'(x) = r_1[x, h(x)]",
+  "explanation": "Benveniste-Scheinkman formula for the stochastic problem: when the state does not enter the transition law (g₁ = 0), the first-order condition removes every h′(x) term and V′(x) equals the partial derivative of the return."
+ },
+ "27": {
+  "orig": "V_{j+1}(\\bar{x}) = \\max\\{",
+  "tag": "",
+  "latex": "r_2(x, u) + \\beta E\\left\\{ r_1(\\tilde{x}, \\tilde{u}) \\, g_2(x, u, \\epsilon) \\mid x \\right\\} = 0",
+  "explanation": "Stochastic Euler equation, from substituting the Benveniste-Scheinkman formula into the first-order condition; tildes denote next period's state and control. The value function no longer appears."
+ },
  "add": [
   {
    "after": 13,
@@ -51,6 +131,30 @@
    "section": "Section 3.1.2: Cobb-Douglas transition, logarithmic preferences",
    "latex": "v(k) = (1-\\beta)^{-1}\\left\\{\\ln\\left[A(1-\\beta\\alpha)\\right] + \\frac{\\beta\\alpha}{1-\\beta\\alpha}\\ln(A\\beta\\alpha)\\right\\} + \\frac{\\alpha}{1-\\beta\\alpha}\\ln k",
    "explanation": "Limiting value function from value iteration: affine in ln k with slope α/(1 − βα), which motivates the guess v(k) = E + F ln k used next."
+  },
+  {
+   "after": 2,
+   "tag": "3.1.4",
+   "page": "145",
+   "section": "Section 3.1: Sequential problems",
+   "latex": "\\max_u \\left\\{ r(x, u) + \\beta V(\\tilde{x}) \\right\\} \\quad \\text{subject to } \\tilde{x} = g(x, u),\\; x \\text{ given}",
+   "explanation": "If V were known, the policy could be found by solving this one-period problem separately for each state x, where x̃ is next period's state."
+  },
+  {
+   "after": 16,
+   "tag": "",
+   "page": "150",
+   "section": "Section 3.1.3: Euler equations",
+   "latex": "r_2(x_t, u_t) + \\beta r_1(x_{t+1}, u_{t+1}) \\, g'(u_t) = 0, \\quad x_{t+1} = g(u_t)",
+   "explanation": "Euler equation: combining the first-order condition with the Benveniste-Scheinkman formula when only u enters the transition law. It involves only the return function along the optimal path, not V."
+  },
+  {
+   "after": 23,
+   "tag": "",
+   "page": "152",
+   "section": "Section 3.2: Stochastic control problems",
+   "latex": "r_2(x, u) + \\beta E\\left\\{ V'[g(x, u, \\epsilon)] \\, g_2(x, u, \\epsilon) \\mid x \\right\\} = 0",
+   "explanation": "First-order condition of the stochastic problem, from differentiating the right side of (3.2.3) with respect to u under the expectation."
   }
  ]
 }
