@@ -10,6 +10,10 @@ import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Section 1 Parameters ─────────────────────────────────────────────────────
 const sigma = ref(2.0)   // CRRA coefficient
@@ -272,6 +276,133 @@ const eqPKConst  = '\\sum_{s=1}^S \\Pi_s[u(c_s)+\\beta w_s] \\geq v'
 const eqSEBind   = 'u(c_s)+\\beta w_s \\geq u(\\bar{y}_s)+\\beta v_{\\text{aut}}, \\quad s=1,\\ldots,S'
 const eqFOCcw    = 'u^\\prime(c_s) = -P^\\prime(w_s)^{-1}'
 const eqMemoAmn  = 'c = \\max\\{g_1(y),\\, g_0(v)\\}, \\quad w = \\max\\{\\ell_1(y),\\, v\\}'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: THE EXACT SELF-ENFORCING CONTRACT WITH I.I.D. ENDOWMENTS (§21.3.3–21.3.6)
+// S equally likely endowments ȳ_1 < … < ȳ_S, CRRA utility. With A_j = u(ȳ_j) + βv_aut:
+//   w̄_j = F_j A_j + Σ_{k>j} Π_k A_k   (21.3.22b with 21.3.22a substituted), F_j = Σ_{k≤j} Π_k
+//   u(c̄_j) = A_j − β w̄_j                (21.3.25)
+// Contract: c_t = max{c̃, c̄_{s(t)}} (21.3.27a), s(t) = highest endowment so far.
+// c̃ is set so that the planner breaks even: E Σ β^t (y_t − c_t) = 0, using Prob{s(t) ≤ j} = F_j^{t+1}.
+// ═══════════════════════════════════════════════════════════════
+
+const twBeta = ref(0.6)
+const twSigma = ref(1)
+const twD = ref(0.6)
+const TW_S = 5
+const TW_T = 30
+
+const twU = (c: number, s: number) => (s === 1 ? Math.log(c) : Math.pow(c, 1 - s) / (1 - s))
+const twUinv = (v: number, s: number) => (s === 1 ? Math.exp(v) : Math.pow(v * (1 - s), 1 / (1 - s)))
+
+interface TWContract {
+  y: number[]; P: number[]; F: number[]; A: number[]
+  vaut: number; vpool: number; Ey: number
+  wbar: number[]; cbar: number[]; ctil: number; k: number   // k = number of states that get the floor c̃
+  fullInsurance: boolean
+}
+
+function solveTW(beta: number, sig: number, d: number): TWContract {
+  const y: number[] = [], P: number[] = [], F: number[] = []
+  let cum = 0
+  for (let j = 0; j < TW_S; j++) { y.push(1 - d + 2 * d * j / (TW_S - 1)); P.push(1 / TW_S); cum += 1 / TW_S; F.push(Math.min(1, cum)) }
+  const Ey = y.reduce((a, v, j) => a + P[j] * v, 0)
+  const vaut = y.reduce((a, v, j) => a + P[j] * twU(v, sig), 0) / (1 - beta)        // (21.3.2)
+  const vpool = twU(Ey, sig) / (1 - beta)                                             // (21.2.2)
+  const A = y.map((v) => twU(v, sig) + beta * vaut)
+  const wbar: number[] = [], cbar: number[] = []
+  for (let j = 0; j < TW_S; j++) {
+    let w = F[j] * A[j]
+    for (let kk = j + 1; kk < TW_S; kk++) w += P[kk] * A[kk]
+    wbar.push(w)
+    cbar.push(twUinv(A[j] - beta * w, sig))
+  }
+  // Expected PV of consumption for a floor c̃: Σ_j max(c̃, c̄_j)[F_j/(1−βF_j) − F_{j−1}/(1−βF_{j−1})]
+  const pvC = (ct: number) => {
+    let s = 0
+    for (let j = 0; j < TW_S; j++) {
+      const Fj = F[j], Fm = j ? F[j - 1] : 0
+      s += Math.max(ct, cbar[j]) * (Fj / (1 - beta * Fj) - Fm / (1 - beta * Fm))
+    }
+    return s
+  }
+  let lo = 0, hi = y[TW_S - 1] + 1
+  for (let i = 0; i < 80; i++) { const m = 0.5 * (lo + hi); if (Ey / (1 - beta) - pvC(m) > 0) lo = m; else hi = m }
+  const ctil = 0.5 * (lo + hi)
+  let k = cbar.findIndex((c) => c > ctil + 1e-10)
+  if (k < 0) k = TW_S
+  return { y, P, F, A, vaut, vpool, Ey, wbar, cbar, ctil, k, fullInsurance: k === TW_S }
+}
+
+const twRes = computed(() => solveTW(twBeta.value, twSigma.value, twD.value))
+
+const twStateSeries = computed((): PlotSeries[] => {
+  const R = twRes.value
+  const js = R.y.map((_, j) => j + 1)
+  return [
+    { name: 'endowment ȳ_j', points: js.map((j, i) => [j, R.y[i]] as [number, number]), color: colors.muted, kind: 'bar', opacity: 0.45 },
+    { name: 'c̄_j (constraint binds)', points: js.map((j, i) => [j, R.cbar[i]] as [number, number]), color: colors.cyan, width: 2.2 },
+    { name: 'c_j = max{c̃, c̄_j}', points: js.map((j, i) => [j, Math.max(R.ctil, R.cbar[i])] as [number, number]), color: colors.yellow, kind: 'scatter', r: 5 },
+  ]
+})
+const twPathSeries = computed((): PlotSeries[] => {
+  const R = twRes.value
+  const cols = [colors.accent, colors.cyan, colors.magenta]
+  const out: PlotSeries[] = []
+  for (let h = 0; h < 3; h++) {
+    const rng = makeMulberry32(211 + 17 * h)
+    let mx = -1
+    const pts: [number, number][] = [], ys: [number, number][] = []
+    for (let t = 0; t < TW_T; t++) {
+      const j = Math.min(TW_S - 1, Math.floor(rng() * TW_S))
+      mx = Math.max(mx, j)
+      pts.push([t, Math.max(R.ctil, R.cbar[mx])])                                   // (21.3.27a)
+      ys.push([t, R.y[j]])
+    }
+    out.push({ name: `c_t household ${h + 1}`, points: pts, color: cols[h], kind: 'step', width: 2.2 })
+    if (h === 0) out.push({ name: 'y_t household 1', points: ys, color: cols[h], kind: 'step', dashed: true, width: 1, opacity: 0.6 })
+  }
+  return out
+})
+const twShareAtFloor = computed(() => {
+  const R = twRes.value
+  return R.k === 0 ? 0 : Math.pow(R.F[R.k - 1], 11)                                  // (21.3.38a) at t = 10
+})
+
+// ── Worked example 1: computing c̄_j and c̃
+const twSteps = computed((): ExampleStep[] => {
+  const R = twRes.value, b = twBeta.value, sg = twSigma.value
+  const S = TW_S - 1
+  const jm = Math.max(1, Math.min(S - 1, R.k))   // a middle state to display
+  return [
+    { title: 'Autarky value (21.3.2)', text: `Five equally likely endowments from $${fmt(R.y[0], 2)}$ to $${fmt(R.y[S], 2)}$; $u$ is CRRA with $\\sigma = ${fmt(sg, 1)}$.`, latex: `v_{\\text{aut}} = \\frac{1}{1-\\beta}\\sum_s \\Pi_s u(\\bar y_s) = ${fmt(R.vaut, 4)}, \\qquad v_{\\text{pool}} = \\frac{u(E y)}{1-\\beta} = ${fmt(R.vpool, 4)}` },
+    { title: 'Top state (21.3.21)', text: 'After the highest endowment, consumption is constant forever and the participation constraint binds:', latex: `u(\\bar c_S) = (1-\\beta)\\left[u(\\bar y_S) + \\beta v_{\\text{aut}}\\right] = (1-${fmt(b, 2)})\\times ${fmt(R.A[S], 4)}`, result: `\\bar c_S = ${fmt(R.cbar[S], 4)}` },
+    { title: `A middle state, j = ${jm + 1} (21.3.25)`, text: 'Consumption stays at $\\bar c_j$ until a higher endowment arrives. With $A_j = u(\\bar y_j) + \\beta v_{\\text{aut}}$:', latex: `u(\\bar c_j) = \\Bigl[1 - \\beta\\sum_{k\\le j}\\Pi_k\\Bigr]A_j - \\beta\\sum_{k>j}\\Pi_k A_k = ${fmt(twU(R.cbar[jm], sg), 4)}`, result: `\\bar c_{${jm + 1}} = ${fmt(R.cbar[jm], 4)}` },
+    { title: 'All states', text: `Repeating for every $j$ gives the increasing schedule $\\bar c = (${R.cbar.map((c) => fmt(c, 3)).join(',\\ ')})$, with $\\bar c_1 = \\bar y_1$.` },
+    { title: 'Break-even floor', text: 'The planner breaks even when $E\\sum_t\\beta^t c_t = E y/(1-\\beta)$. Since $\\text{Prob}\\{s(t) \\le j\\} = F_j^{t+1}$, the left side equals $\\sum_j \\max(\\tilde c, \\bar c_j)\\left[\\frac{F_j}{1-\\beta F_j} - \\frac{F_{j-1}}{1-\\beta F_{j-1}}\\right]$. Bisection gives', result: `\\tilde c = ${fmt(R.ctil, 4)}` },
+    { title: 'Interpretation', text: R.fullInsurance ? 'Every $\\bar c_j$ is below $\\tilde c = E y$: the participation constraints never bind and full insurance is self-enforcing.' : `States 1 to ${R.k} receive the floor $\\tilde c$; from state ${R.k + 1} up the constraint binds and the household gets $\\bar c_j$. Consumption ratchets up each time a new record endowment arrives and never falls.` },
+  ]
+})
+
+// ── Worked example 2: the cross-section over time (21.3.37–21.3.38)
+const twCrossSteps = computed((): ExampleStep[] => {
+  const R = twRes.value, b = twBeta.value
+  if (R.fullInsurance) return [{ title: 'Full insurance', text: 'With these parameters everyone consumes $E y$ forever, so the cross-section does not change. Lower $\\beta$ or raise the dispersion to see partial insurance.' }]
+  const Fk = R.F[R.k - 1]
+  const Ec = (t: number) => {
+    let s = 0
+    for (let j = 0; j < TW_S; j++) {
+      const Fj = R.F[j], Fm = j ? R.F[j - 1] : 0
+      s += Math.max(R.ctil, R.cbar[j]) * (Math.pow(Fj, t + 1) - Math.pow(Fm, t + 1))
+    }
+    return s
+  }
+  return [
+    { title: 'Mass at the floor (21.3.38a)', text: `A household is still at $\\tilde c$ at date $t$ only if all its endowments so far were in states 1 to ${R.k}:`, latex: `\\text{Prob}\\{c_t = \\tilde c\\} = \\Bigl(\\sum_{s<k}\\Pi_s\\Bigr)^{t+1} = ${fmt(Fk, 2)}^{t+1}: \\quad t=0: ${fmt(Fk, 4)},\\quad t=5: ${fmt(Math.pow(Fk, 6), 4)},\\quad t=20: ${fmt(Math.pow(Fk, 21), 4)}` },
+    { title: 'Average consumption', text: 'Using $\\text{Prob}\\{c_t \\le \\bar c_j\\} = F_j^{t+1}$ (21.3.38b):', latex: `E c_0 = ${fmt(Ec(0), 4)},\\quad E c_5 = ${fmt(Ec(5), 4)},\\quad E c_{\\infty} = \\bar c_S = ${fmt(R.cbar[TW_S - 1], 4)},\\qquad E y = ${fmt(R.Ey, 4)}` },
+    { title: 'Profits over time', text: `Average consumption starts below $E y$ and ends above it, so the planner earns profits early and loses money later. Discounted at $\\beta = ${fmt(b, 2)}$ the two cancel by construction of $\\tilde c$. Equations (21.3.40)–(21.3.42) track the assets the planner accumulates early to pay for the later losses.` },
+  ]
+})
 </script>
 
 <template>
