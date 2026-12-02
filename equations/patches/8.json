@@ -89,6 +89,11 @@
   "explanation": "Consumer 2's endowment path (0, 1, 0, …) starts one period later, so his constant consumption is β/(1+β); the two consumptions sum to the constant aggregate endowment of one.",
   "latex": "\\bar{c}^2 = (1 - \\beta) \\beta \\sum_{j=0}^{\\infty} \\beta^{2j} = \\frac{\\beta}{1 + \\beta}"
  },
+ "28": {
+  "orig": "c^i = \\left(\\frac{1}{1 - ",
+  "latex": "\\bar{c}^i = \\frac{r}{1+r} \\sum_{t=0}^{\\infty} \\sum_{s^t} (1+r)^{-t} \\pi_t(s^t) y_t^i(s^t), \\quad \\beta = (1+r)^{-1}",
+  "explanation": "With β = 1/(1+r), (8.6.4) says constant consumption is the annuity value r/(1+r) of the expected present value of the endowment: a version of the permanent income model."
+ },
  "29": {
   "orig": "p_0^0(s_0) = \\sum_{t=0}^{",
   "explanation": "Time-0 price of a redundant asset: the value of its dividend stream computed with Arrow-Debreu state prices. Once complete-market prices are known, any asset can be priced this way."
@@ -127,7 +132,8 @@
  },
  "40": {
   "orig": "-\\hat{a}_{t+1}^i(s^{t+1})",
-  "explanation": "State-by-state borrowing constraint: debt due in any next-period state cannot exceed the natural debt limit, the most the consumer could repay from future endowments. It rules out Ponzi schemes."
+  "explanation": "State-by-state borrowing constraint: debt due in any next-period state cannot exceed the natural debt limit, the most the consumer could repay from future endowments. It rules out Ponzi schemes.",
+  "latex": "-\\tilde{a}_{t+1}^i(s^{t+1}) \\leq A_{t+1}^i(s^{t+1})"
  },
  "41": {
   "orig": "L^i = \\sum_{t=0}^{\\infty}",
@@ -135,7 +141,8 @@
  },
  "42": {
   "orig": "\\beta^t u_i'(\\hat{c}_t^i(",
-  "explanation": "First-order condition for consumption under sequential trading: discounted, probability-weighted marginal utility equals the multiplier on the period budget constraint."
+  "explanation": "First-order condition for consumption under sequential trading: discounted, probability-weighted marginal utility equals the multiplier on the period budget constraint.",
+  "latex": "\\beta^t u_i'(\\tilde{c}_t^i(s^t)) \\pi_t(s^t) - \\eta_t^i(s^t) = 0"
  },
  "43": {
   "orig": "-\\eta_t^i(s^t) \\hat{Q}_t(",
@@ -150,6 +157,10 @@
  "45": {
   "orig": "\\hat{c}_t^i(s_0) + \\sum_{",
   "latex": "\\tilde{c}_0^i(s_0) + \\sum_{t=1}^{\\infty} \\sum_{s^t} q_t^0(s^t) \\left[c_t^i(s^t) - y_t^i(s^t)\\right] = y_t^i(s_0) + 0"
+ },
+ "47": {
+  "orig": "c^i = \\left(\\frac{1}{1-\\b",
+  "hide": true
  },
  "48": {
   "orig": "c_t^i(s^t) = c^i(s_t)",
@@ -179,6 +190,11 @@
   "orig": "\\hat{a}(s') = g^i(a, s, s",
   "explanation": "Optimal portfolio policy: holdings of the Arrow security for each next-period state s' depend on current wealth, the current state, and s'."
  },
+ "55": {
+  "orig": "\\rho_\\tau(s_t) = \\exp(-\\t",
+  "latex": "p_\\tau(s_t) = \\exp(-\\tau \\rho_\\tau(s_t))",
+  "explanation": "The yield ρ_τ is the constant per-period continuously compounded rate that discounts one unit τ periods ahead to the bond price p_τ."
+ },
  "56": {
   "orig": "\\rho_\\tau(s_t) = \\frac{-\\",
   "explanation": "Yield to maturity on a risk-free τ-period claim: minus the log of its price divided by the horizon. Plotting it against τ gives the term structure."
@@ -195,17 +211,32 @@
   "orig": "\\hat{P}_t = D_t'(D_t D_t'",
   "explanation": "Minimum-norm formula for zero-coupon prices when there are fewer bonds than maturities (T > I), using a generalized inverse of the payoff matrix."
  },
+ "64": {
+  "orig": "v = \\sum_{s=1}^{S} [u_1(\\",
+  "latex": "v = \\sum_{s=1}^{S} [u_1(\\bar{c}_s) + \\beta w_s] \\Pi_s"
+ },
+ "65": {
+  "orig": "P(v) = \\sum_{s=1}^{S} [u_",
+  "latex": "P(v) = \\sum_{s=1}^{S} [u_2(1 - c_s) + \\beta P(w_s)] \\Pi_s"
+ },
  "66": {
   "orig": "P(v) = \\max_{\\{e_s, w_s\\}",
-  "explanation": "Bellman equation of the recursive Pareto problem: maximize type 2's expected utility of current consumption plus discounted continuation value, choosing state-contingent consumption e_s and promised values w_s for type 1."
+  "explanation": "Bellman equation of the recursive Pareto problem: maximize type 2's expected utility of current consumption plus discounted continuation value, choosing state-contingent consumption c_s and promised values w_s for type 1.",
+  "latex": "P(v) = \\max_{\\{c_s, w_s\\}_{s=1}^S} \\sum_{s=1}^{S} [u_2(1 - c_s) + \\beta P(w_s)] \\Pi_s"
  },
  "67": {
   "orig": "\\sum_{s=1}^{S} [u_1(e_s) ",
-  "explanation": "Promise-keeping constraint: the allocation must deliver type 1 expected utility from current consumption plus continuation values of at least the promised v."
+  "explanation": "Promise-keeping constraint: the allocation must deliver type 1 expected utility from current consumption plus continuation values of at least the promised v.",
+  "latex": "\\sum_{s=1}^{S} [u_1(c_s) + \\beta w_s] \\Pi_s \\geq v"
+ },
+ "68": {
+  "orig": "L = \\sum_{s=1}^{S} \\Pi_s ",
+  "latex": "L = \\sum_{s=1}^{S} \\Pi_s [u_2(1 - c_s) + \\beta P(w_s) + \\theta(u_1(c_s) + \\beta w_s)] - \\theta v"
  },
  "69": {
   "orig": "-u_2'(1 - e_s) + \\theta u",
-  "explanation": "First-order condition for type 1's consumption in each state: the planner equates the marginal utility cost to type 2 with θ times the marginal utility gain to type 1."
+  "explanation": "First-order condition for type 1's consumption in each state: the planner equates the marginal utility cost to type 2 with θ times the marginal utility gain to type 1.",
+  "latex": "-u_2'(1 - c_s) + \\theta u_1'(c_s) = 0"
  },
  "70": {
   "orig": "P'(w_s) + \\theta = 0",
@@ -213,7 +244,8 @@
  },
  "71": {
   "orig": "\\frac{u_2'(1 - e_s)}{u_1'",
-  "explanation": "Envelope result: the marginal-utility ratio equals minus the slope of the Pareto frontier at v, constant across states and time, reproducing complete-markets risk sharing recursively."
+  "explanation": "Envelope result: the marginal-utility ratio equals minus the slope of the Pareto frontier at v, constant across states and time, reproducing complete-markets risk sharing recursively.",
+  "latex": "\\frac{u_2'(1 - c_s)}{u_1'(c_s)} = -P'(v)"
  },
  "72": {
   "orig": "\\left(\\frac{\\beta_i}{\\bet",
@@ -382,6 +414,182 @@
    "section": "Section 8.8.6: Equivalence of allocations",
    "latex": "\\sum_{s_{t+1}} \\tilde{a}_{t+1}^i(s_{t+1}, s^t) \\tilde{Q}_t(s_{t+1}|s^t) = \\Upsilon_t^i(s^t) - \\left[c_t^i(s^t) - y_t^i(s^t)\\right]",
    "explanation": "The portfolio's value equals wealth needed at s^t minus current net consumption, so substituting it into the sequential budget constraint gives the Arrow-Debreu consumption in every period and history."
+  },
+  {
+   "after": 31,
+   "tag": "8.7.3",
+   "page": "303",
+   "section": "Section 8.7.4: Tail assets",
+   "latex": "p_0^\\tau(s^\\tau) = \\sum_{t=\\tau}^{\\infty} \\sum_{s^t \\mid s^\\tau} q_t^0(s^t) d_t(s^t)",
+   "explanation": "Time-0 price of a tail asset: a claim to the dividends d_t from date τ onward, delivered only along histories that pass through s^τ."
+  },
+  {
+   "after": 31,
+   "tag": "8.7.4",
+   "page": "303",
+   "section": "Section 8.7.4: Tail assets",
+   "latex": "p_\\tau^\\tau(s^\\tau) = \\frac{p_0^\\tau(s^\\tau)}{q_\\tau^0(s^\\tau)} = \\sum_{t=\\tau}^{\\infty} \\sum_{s^t \\mid s^\\tau} \\frac{q_t^0(s^t)}{q_\\tau^0(s^\\tau)} d_t(s^t)",
+   "explanation": "Dividing by the time-0 price of date-τ consumption at s^τ re-expresses the tail asset's price in units of date-τ, history-s^τ consumption."
+  },
+  {
+   "after": 32,
+   "tag": "8.7.6",
+   "page": "304",
+   "section": "Section 8.7.4: Tail assets",
+   "latex": "p_\\tau^\\tau(s^\\tau) = \\sum_{t=\\tau}^{\\infty} \\sum_{s^t \\mid s^\\tau} q_t^\\tau(s^t) d_t(s^t)",
+   "explanation": "The tail asset's date-τ price is the sum of its future dividends weighted by the date-τ Arrow-Debreu prices (8.7.5). It gives a time series of equity prices."
+  },
+  {
+   "after": 37,
+   "tag": "8.8.1",
+   "page": "307",
+   "section": "Section 8.8.2: Financial wealth as an endogenous state variable",
+   "latex": "\\Upsilon_t^i(s^t) = \\sum_{\\tau=t}^{\\infty} \\sum_{s^\\tau \\mid s^t} q_\\tau^t(s^\\tau) \\left[c_\\tau^i(s^\\tau) - y_\\tau^i(s^\\tau)\\right]",
+   "explanation": "Financial wealth at history s^t: the value, in date-t consumption, of the consumer's planned consumption in excess of endowment from t onward. The time-0 budget constraint makes it zero at t = 0."
+  },
+  {
+   "after": 38,
+   "tag": "8.8.2",
+   "page": "308",
+   "section": "Section 8.8.4: Debt limits",
+   "latex": "A_t^i(s^t) = \\sum_{\\tau=t}^{\\infty} \\sum_{s^\\tau \\mid s^t} q_\\tau^t(s^\\tau) y_\\tau^i(s^\\tau)",
+   "explanation": "Natural debt limit: the value of the consumer's endowment from t onward, the most he could repay if his consumption were zero forever."
+  },
+  {
+   "after": 43,
+   "tag": "8.8.6",
+   "page": "310",
+   "section": "Section 8.8.5: Sequential trading",
+   "latex": "\\tilde{Q}_t(s_{t+1} \\mid s^t) = \\frac{\\beta u_i'(\\tilde{c}_{t+1}^i(s^{t+1}))}{u_i'(\\tilde{c}_t^i(s^t))} \\pi(s^{t+1} \\mid s^t)",
+   "explanation": "Combining the first-order conditions with nonbinding debt limits (ν = 0): the price of an Arrow security is the discounted ratio of marginal utilities times the conditional probability of the state."
+  },
+  {
+   "after": 43,
+   "tag": "8.8.7",
+   "page": "311",
+   "section": "Section 8.8.6: Equivalence of allocations",
+   "latex": "\\tilde{Q}_t(s_{t+1} \\mid s^t) = q_{t+1}^t(s^{t+1})",
+   "explanation": "If the Arrow-security prices equal the Arrow-Debreu prices for one-period-ahead claims, sequential trading and time-0 trading support the same equilibrium allocation."
+  },
+  {
+   "after": 47,
+   "tag": "8.9.1",
+   "page": "314",
+   "section": "Section 8.9.1: Endowments governed by a Markov process",
+   "latex": "\\pi_t(s^t) = \\pi(s_t \\mid s_{t-1}) \\pi(s_{t-1} \\mid s_{t-2}) \\cdots \\pi(s_1 \\mid s_0) \\pi_0(s_0)",
+   "explanation": "With a Markov chain, the probability of a history is the initial probability times the product of one-step transition probabilities."
+  },
+  {
+   "after": 47,
+   "tag": "8.9.2",
+   "page": "314",
+   "section": "Section 8.9.1: Endowments governed by a Markov process",
+   "latex": "\\pi_\\tau(s^\\tau \\mid s^t) = \\pi(s_\\tau \\mid s_{\\tau-1}) \\pi(s_{\\tau-1} \\mid s_{\\tau-2}) \\cdots \\pi(s_{t+1} \\mid s_t)",
+   "explanation": "The probability of reaching history s^τ from s^t depends on the past only through the current state s_t."
+  },
+  {
+   "after": 48,
+   "tag": "8.9.4",
+   "page": "315",
+   "section": "Section 8.9.2: Equilibrium outcomes inherit the Markov property",
+   "latex": "\\tilde{Q}_t(s_{t+1} \\mid s^t) = \\frac{\\beta u_i'(c^i(s_{t+1}))}{u_i'(c^i(s_t))} \\pi(s_{t+1} \\mid s_t) \\equiv Q(s_{t+1} \\mid s_t)",
+   "explanation": "Because consumption depends only on the current state, the Arrow-security price depends only on today's and tomorrow's states: a time-invariant pricing kernel Q."
+  },
+  {
+   "after": 50,
+   "tag": "8.9.7a",
+   "page": "316",
+   "section": "Section 8.9.3: Recursive formulation of optimization and equilibrium",
+   "latex": "c_t^i = h^i(a_t^i, s_t)",
+   "explanation": "Consumption decision rule: a time-invariant function of the consumer's financial wealth and the current Markov state."
+  },
+  {
+   "after": 50,
+   "tag": "8.9.7b",
+   "page": "316",
+   "section": "Section 8.9.3: Recursive formulation of optimization and equilibrium",
+   "latex": "a_{t+1}^i(s_{t+1}) = g^i(a_t^i, s_t, s_{t+1})",
+   "explanation": "Portfolio decision rule: next period's wealth in each state s_{t+1} depends on current wealth, the current state and that next state."
+  },
+  {
+   "after": 50,
+   "tag": "8.9.8",
+   "page": "316",
+   "section": "Section 8.9.3: Recursive formulation of optimization and equilibrium",
+   "latex": "v^i(a, s) = \\max_{c, \\hat{a}(s')} \\left\\{ u_i(c) + \\beta \\sum_{s'} v^i[\\hat{a}(s'), s'] \\pi(s' \\mid s) \\right\\}",
+   "explanation": "Bellman equation for a consumer trading Arrow securities: the state is just wealth a and the Markov state s."
+  },
+  {
+   "after": 50,
+   "tag": "8.9.9",
+   "page": "317",
+   "section": "Section 8.9.3: Recursive formulation of optimization and equilibrium",
+   "latex": "c + \\sum_{s'} \\hat{a}(s') Q(s' \\mid s) \\leq y^i(s) + a",
+   "explanation": "Recursive budget constraint: consumption plus the cost of Arrow securities for every next state cannot exceed endowment plus wealth."
+  },
+  {
+   "after": 54,
+   "tag": "8.9.12",
+   "page": "317",
+   "section": "Section 8.9.3: Recursive formulation of optimization and equilibrium",
+   "latex": "Q(s_{t+1} \\mid s_t) = \\frac{\\beta u_i'(c_{t+1}^i) \\pi(s_{t+1} \\mid s_t)}{u_i'(c_t^i)}",
+   "explanation": "First-order and Benveniste-Scheinkman conditions give the pricing kernel as the discounted marginal-utility ratio times the transition probability."
+  },
+  {
+   "after": 54,
+   "tag": "8.9.13",
+   "page": "317",
+   "section": "Section 8.9.3: Recursive formulation of optimization and equilibrium",
+   "latex": "\\bar{A}^i(s) = y^i(s) + \\sum_{s'} Q(s' \\mid s) \\bar{A}^i(s')",
+   "explanation": "Natural debt limits in recursive form: today's limit is today's endowment plus the value of tomorrow's limits."
+  },
+  {
+   "after": 54,
+   "tag": "8.10.1",
+   "page": "319",
+   "section": "Section 8.10: j-step pricing kernel",
+   "latex": "c_t^i + \\sum_{j=1}^{\\infty} \\sum_{s_{t+j}} Q_j(s_{t+j} \\mid s_t) z_{t,j}^i(s_{t+j}) \\leq y^i(s_t) + a_t^i",
+   "explanation": "Budget constraint when claims at every horizon j are traded: z_{t,j} pays one unit in state s_{t+j} and costs Q_j today."
+  },
+  {
+   "after": 54,
+   "tag": "8.10.2",
+   "page": "319",
+   "section": "Section 8.10: j-step pricing kernel",
+   "latex": "Q_j(s_{t+j} \\mid s_t) = \\sum_{s_{t+1}} \\frac{\\beta u_i'(c_{t+1}^i) \\pi(s_{t+1} \\mid s_t)}{u_i'(c_t^i)} Q_{j-1}(s_{t+j} \\mid s_{t+1})",
+   "explanation": "First-order condition for a j-step claim: its price is the one-period kernel applied to next period's (j−1)-step price."
+  },
+  {
+   "after": 54,
+   "tag": "8.10.3",
+   "page": "320",
+   "section": "Section 8.10: j-step pricing kernel",
+   "latex": "Q_j(s_{t+j} \\mid s_t) = \\sum_{s_{t+1}} Q_1(s_{t+1} \\mid s_t) Q_{j-1}(s_{t+j} \\mid s_{t+1})",
+   "explanation": "The j-step kernels are built recursively from the one-step kernel Q_1 = Q, like multi-step transition probabilities of a Markov chain."
+  },
+  {
+   "after": 54,
+   "tag": "8.10.6a",
+   "page": "321",
+   "section": "Section 8.10.1: Arbitrage-free pricing",
+   "latex": "p(s_t) = \\sum_{s_{t+1}} Q_1(s_{t+1} \\mid s_t) \\left[p(s_{t+1}) + d(s_{t+1})\\right]",
+   "explanation": "No arbitrage: an asset's price equals the value of next period's price plus dividend, priced with the one-step kernel. Otherwise a consumer could get unbounded consumption."
+  },
+  {
+   "after": 54,
+   "tag": "8.10.6b",
+   "page": "321",
+   "section": "Section 8.10.1: Arbitrage-free pricing",
+   "latex": "Q_j(s_{t+j} \\mid s_t) = \\sum_{s_{t+1}} Q_{j-1}(s_{t+j} \\mid s_{t+1}) Q_1(s_{t+1} \\mid s_t)",
+   "explanation": "No arbitrage between multi-period and one-period claims: a j-step claim costs the same as a one-step claim on a (j−1)-step claim."
+  },
+  {
+   "after": 54,
+   "tag": "8.11.0",
+   "page": "322",
+   "section": "Section 8.11: Term structure of yields on risk-free claims",
+   "latex": "p_\\tau(s_t) = \\sum_{s_{t+\\tau}} Q_\\tau(s_{t+\\tau} \\mid s_t)",
+   "explanation": "Price of a risk-free claim to one unit of consumption τ periods ahead: the sum of τ-step state prices over all terminal states."
   }
  ]
 }

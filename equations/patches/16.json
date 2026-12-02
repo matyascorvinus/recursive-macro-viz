@@ -897,5 +897,79 @@
   "orig": "\\sum_{t=0}^{\\infty} \\sum_",
   "latex": "\\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, g_t(s^t) + q_0^0(s^0)\\, b_0 = \\sum_{t=0}^{\\infty} \\sum_{s^t} q_t^0(s^t)\\, \\tau_t^n(s^t)\\, w_t(s^t)\\, n_t(s^t)",
   "explanation": "Government present-value budget when it uses a labor tax: purchases plus initial debt are financed by the value of labor-tax revenue."
- }
+ },
+ "add": [
+  {
+   "after": 10,
+   "tag": "16.2.11b",
+   "page": "704",
+   "section": "Section 16.2.2: Household",
+   "latex": "u_c(t) = \\beta u_c(t+1) \\left[ (1 - \\tau_{t+1}^k) r_{t+1} + 1 - \\delta \\right]",
+   "explanation": "Household Euler equation for capital, from (16.2.7) and (16.2.9): the marginal utility given up today equals the discounted marginal utility of tomorrow's after-tax gross return on capital."
+  },
+  {
+   "after": 58,
+   "tag": "16.8.5b",
+   "page": "718",
+   "section": "Section 16.8.2: Household",
+   "latex": "p_t(s_{t+1}|s^t) = \\beta \\frac{\\pi_{t+1}(s^{t+1})}{\\pi_t(s^t)} \\frac{u_c(s^{t+1})}{u_c(s^t)}",
+   "explanation": "Price of a one-period Arrow security paying in history s^{t+1}: the discount factor times the conditional probability times the ratio of marginal utilities."
+  },
+  {
+   "after": 59,
+   "tag": "16.8.6",
+   "page": "718",
+   "section": "Section 16.8.2: Household",
+   "latex": "1 = \\sum_{s_{t+1}} p_t(s_{t+1}|s^t) \\left\\{ \\left[ 1 - \\tau_{t+1}^k(s^{t+1}) \\right] r_{t+1}(s^{t+1}) + 1 - \\delta \\right\\}",
+   "explanation": "No-arbitrage condition between capital and Arrow securities, the stochastic counterpart of (16.2.12). It follows from (16.8.5b) and (16.8.5c) and restricts capital taxes only through their value across states."
+  },
+  {
+   "after": 67,
+   "tag": "16.9.3",
+   "page": "721",
+   "section": "Section 16.9: Indeterminacy of debt and capital taxes",
+   "latex": "\\hat{b}_{t+1}(s^t) = \\frac{E_t\\, u_c(s^{t+1})\\, b_{t+1}(s_{t+1}|s^t)}{E_t\\, u_c(s^{t+1})}",
+   "explanation": "Risk-free debt with the same market value as the state-contingent debt it replaces: the marginal-utility-weighted average of the state-contingent promises."
+  },
+  {
+   "after": 80,
+   "tag": "16.11.6",
+   "page": "726",
+   "section": "Section 16.11.1: Sketch of the proof of Proposition 2",
+   "latex": "H(s,k) \\geq (\\leq)\\; \\frac{\\sum_{s'} \\pi(s'|s)\\, \\omega(s', k'(s,k))\\, H(s', k'(s,k))}{\\sum_{s'} \\pi(s'|s)\\, \\omega(s', k'(s,k))} \\equiv \\Gamma H(s,k)",
+   "explanation": "Condition (16.11.5) in a stationary Ramsey equilibrium, where allocations are functions of (s, k). The right side ΓH is a weighted average of next period's H with weights ω = u_c(F_k + 1 − δ), so ΓH* = H* for any constant H*."
+  },
+  {
+   "after": 102,
+   "tag": "16.12.10b",
+   "page": "733",
+   "section": "Section 16.12.1: Computational strategy",
+   "latex": "p_t(s_{t+1}|s^t) = \\beta\\, \\pi_{t+1}(s_{t+1}|s^t)\\, \\frac{u_c(s^{t+1})}{u_c(s^t)}",
+   "explanation": "Arrow-security prices implied by the Ramsey allocation, read off the household's first-order condition."
+  },
+  {
+   "after": 102,
+   "tag": "16.12.12",
+   "page": "734",
+   "section": "Section 16.12.2: More specialized computations",
+   "latex": "u_c(s)\\left[n(s) - g(s)\\right] - u_\\ell(s)\\, n(s) + \\beta \\sum_{s'} \\Pi(s'|s)\\, x'(s') = x(s)",
+   "explanation": "Government budget constraint for t ≥ 1 with a Markov state, in terms of marginal-utility-scaled debt x = u_c b: scaled debt equals the scaled primary surplus plus the discounted expected value of next period's x."
+  },
+  {
+   "after": 104,
+   "tag": "16.12.15",
+   "page": "734",
+   "section": "Section 16.12.2: More specialized computations",
+   "latex": "\\vec{b} = \\frac{\\vec{x}}{\\vec{u}_c}",
+   "explanation": "State-contingent debt recovered from scaled debt by element-by-element division."
+  },
+  {
+   "after": 104,
+   "tag": "16.12.16",
+   "page": "735",
+   "section": "Section 16.12.2: More specialized computations",
+   "latex": "u_c(s_0)\\, b_0 = u_c(s_0)\\left(n_0 - g_0\\right) - u_\\ell(s_0)\\, n_0 + \\beta \\sum_{s=1}^{S} \\Pi(s|s_0)\\, x(s)",
+   "explanation": "Time-0 budget constraint, which pins down the multiplier Φ: guess Φ, compute the allocation and x from (16.12.14), and adjust Φ until initial debt b₀ is exactly financed."
+  }
+ ]
 }

@@ -34,12 +34,14 @@
  "12": {
   "orig": "u_n(s^t) = u_c(s^t) A_t(s",
   "latex": "u_\\ell(s^t) = u_c(s^t) A_t(s^t) F_n(s^t)",
-  "explanation": "Planner's labor-leisure condition: the marginal utility of leisure equals the marginal utility of consumption times the marginal product of labor."
+  "explanation": "Planner's labor-leisure condition: the marginal utility of leisure equals the marginal utility of consumption times the marginal product of labor.",
+  "section": "Section 12.3: Lagrangian formulation of the planning problem"
  },
  "13": {
   "orig": "u_c(s^t) \\pi_t(s^t) = \\be",
   "latex": "u_c(s^t) \\pi_t(s^t) = \\beta \\sum_{s^{t+1}|s^t} u_c(s^{t+1}) \\pi_{t+1}(s^{t+1}) \\left[ A_{t+1}(s^{t+1}) F_k(s^{t+1}) + (1 - \\delta) \\right]",
-  "explanation": "Planner's stochastic Euler equation: the marginal utility of consumption today equals the discounted expected marginal utility tomorrow times the gross return on capital."
+  "explanation": "Planner's stochastic Euler equation: the marginal utility of consumption today equals the discounted expected marginal utility tomorrow times the gross return on capital.",
+  "section": "Section 12.3: Lagrangian formulation of the planning problem"
  },
  "14": {
   "orig": "\\sum_{t=0}^{\\infty} \\sum_",
@@ -85,7 +87,8 @@
  },
  "24": {
   "orig": "-p_{k0} k_t^{II} + \\sum_{",
-  "explanation": "Type II firm's objective: buy initial capital, rent capital to type I firms, and pay for investment goods."
+  "explanation": "Type II firm's objective: buy initial capital, rent capital to type I firms, and pay for investment goods.",
+  "latex": "-p_{k0} k_0^{II} + \\sum_{t=0}^{\\infty} \\sum_{s^t} \\left[ r_t^0(s^t) k_t^{II}(s^{t-1}) - q_t^0(s^t) x_t(s^t) \\right]"
  },
  "25": {
   "orig": "k_{t+1}^{II}(s^t) = (1 - ",
@@ -136,7 +139,8 @@
  },
  "35": {
   "orig": "-\\beta^t u_c(\\hat{c}_t(s^",
-  "explanation": "First-order condition for consumption under sequential trading: discounted marginal utility equals the period budget multiplier."
+  "explanation": "First-order condition for consumption under sequential trading: discounted marginal utility equals the period budget multiplier.",
+  "latex": "\\beta^t u_c(\\hat{c}_t(s^t), 1 - \\hat{n}_t(s^t)) \\pi_t(s^t) - \\eta_t(s^t) = 0"
  },
  "36": {
   "orig": "-\\beta^t u_\\ell(\\hat{c}_t",
@@ -164,11 +168,13 @@
  },
  "42": {
   "orig": "\\hat{w}_t(s^t) = w_t^0(s^",
-  "explanation": "Sequential-trading wages coincide with Arrow-Debreu wages expressed in current goods, so both market structures support the same allocation."
+  "explanation": "The sequential-trading wage equals the Arrow-Debreu wage expressed in date-t, history-s^t consumption, w_t^t(s^t) = w_t^0(s^t)/q_t^0(s^t), so both market structures support the same allocation.",
+  "latex": "\\hat{w}_t(s^t) = w_t^t(s^t)"
  },
  "43": {
   "orig": "\\hat{r}_t(s^t) = r_t^0(s^",
-  "explanation": "Sequential-trading rental rates likewise coincide with their Arrow-Debreu counterparts."
+  "explanation": "Likewise the sequential-trading rental rate equals the Arrow-Debreu rental rate in date-t consumption units, r_t^t(s^t) = r_t^0(s^t)/q_t^0(s^t).",
+  "latex": "\\hat{r}_t(s^t) = r_t^t(s^t)"
  },
  "46": {
   "orig": "K' + C \\leq A s F(K, N) +",
@@ -339,5 +345,79 @@
  "87": {
   "orig": "\\alpha + (1 - \\delta) = R",
   "explanation": "Parameter restriction linking α and depreciation to the gross risk-free rate R, making the capital economy equivalent to the bond-based permanent income model."
- }
+ },
+ "add": [
+  {
+   "after": 11,
+   "tag": "12.3.1a",
+   "latex": "u_c(s^t) = \\mu_t(s^t)",
+   "page": "514",
+   "section": "Section 12.3: Lagrangian formulation of the planning problem",
+   "explanation": "Planner's first-order condition for consumption: the marginal utility of consumption equals the multiplier μ_t(s^t) on the resource constraint at that date and history."
+  },
+  {
+   "after": 33,
+   "tag": "12.5.1",
+   "latex": "\\hat{c}_t(s^t) + \\sum_{s_{t+1}} \\hat{a}_{t+1}(s_{t+1}, s^t) \\hat{Q}_t(s_{t+1}|s^t) \\leq \\hat{w}_t(s^t) \\hat{n}_t(s^t) + \\hat{a}_t(s^t)",
+   "page": "521",
+   "section": "Section 12.5.1: Household",
+   "explanation": "Household's budget constraint under sequential trading: consumption plus purchases of one-period Arrow securities for each next-period state cannot exceed labor income plus the household's current holdings of the security for the realized state."
+  },
+  {
+   "after": 37,
+   "tag": "12.5.3b",
+   "latex": "\\hat{Q}_t(s_{t+1}|s^t) = \\beta \\frac{u_c(s^{t+1})}{u_c(s^t)} \\pi_{t+1}(s^{t+1}|s^t)",
+   "page": "522",
+   "section": "Section 12.5.1: Household",
+   "explanation": "Arrow-security price: the price of one unit of consumption delivered next period in state s_{t+1} equals the discounted marginal rate of substitution times the conditional probability of that state."
+  },
+  {
+   "after": 41,
+   "tag": "12.5.8",
+   "latex": "1 = \\sum_{s_{t+1}} \\hat{Q}_t(s_{t+1}|s^t) \\left[ \\hat{r}_{t+1}(s^{t+1}) + (1 - \\delta) \\right]",
+   "page": "522",
+   "section": "Section 12.5.3: Firm of type II",
+   "explanation": "Zero-profit condition of the type II (investment) firm: one unit of consumption invested in capital today costs one and returns next period's rental plus undepreciated capital, valued at Arrow-security prices."
+  },
+  {
+   "after": 41,
+   "tag": "12.5.9a",
+   "latex": "\\hat{Q}_t(s_{t+1}|s^t) = q_{t+1}^t(s^{t+1})",
+   "page": "524",
+   "section": "Section 12.5.4: Equilibrium prices and quantities",
+   "explanation": "Arrow-security prices in the sequential economy equal the Arrow-Debreu prices expressed in date-t, history-s^t consumption, q_{t+1}^t(s^{t+1}) = q_{t+1}^0(s^{t+1})/q_t^0(s^t)."
+  },
+  {
+   "after": 45,
+   "tag": "12.7.1",
+   "latex": "v(K, A, s) = \\max_{C, N, K'} \\left\\{ u(C, 1 - N) + \\beta \\sum_{s'} \\pi(s'|s)\\, v(K', A', s') \\right\\}",
+   "page": "527",
+   "section": "Section 12.7: Recursive formulation of the planning problem",
+   "explanation": "Bellman equation of the planning problem with state X = (K, A, s): choose consumption, labor and next period's capital to maximize current utility plus the discounted expected continuation value."
+  },
+  {
+   "after": 55,
+   "tag": "12.7.5b",
+   "latex": "1 = \\beta \\sum_{s'} \\Pi(X'|X) \\frac{U_c(X')}{U_c(X)} \\left[ A' s' F_k(X') + (1 - \\delta) \\right]",
+   "page": "528",
+   "section": "Section 12.7: Recursive formulation of the planning problem",
+   "explanation": "Planner's Euler equation in recursive form: the expected discounted marginal rate of substitution times the gross return on capital equals one, with expectations taken under the transition density Π(X′|X) induced on the aggregate state."
+  },
+  {
+   "after": 57,
+   "tag": "12.8.3",
+   "latex": "\\begin{aligned} J(a, X) = \\max_{c, n, \\vec{a}'} \\Big\\{ & u(c, 1 - n) + \\beta \\sum_{X'} J(\\vec{a}'(X'), X')\\, \\hat{\\Pi}(X'|X) \\Big\\} \\\\ \\text{s.t. } & c + \\sum_{X'} Q(X'|X)\\, \\vec{a}'(X') \\le w(X) n + a \\end{aligned}",
+   "page": "530",
+   "section": "Section 12.8.3: Household problem",
+   "explanation": "Household's Bellman equation in the recursive competitive equilibrium: its own wealth a and the aggregate state X are the state variables; it buys Arrow securities a′(X′) at prices Q(X′|X) and forms expectations with the perceived transition density Π̂."
+  },
+  {
+   "after": 63,
+   "tag": "12.8.6b",
+   "latex": "Q(X'|X) = \\beta \\frac{\\mathbb{U}_c(\\sigma^a(a, X, X'), X')}{\\mathbb{U}_c(a, X)} \\hat{\\Pi}(X'|X)",
+   "page": "530",
+   "section": "Section 12.8.3: Household problem",
+   "explanation": "Household's first-order condition for Arrow securities: the price of a claim paying in aggregate state X′ equals the discounted ratio of marginal utilities, evaluated at the household's own policy, times the perceived transition probability."
+  }
+ ]
 }

@@ -21,7 +21,8 @@
   },
   "5": {
     "orig": "\\lim_{T \\to \\infty} E_t \\",
-    "explanation": "Transversality condition for bond holdings: the discounted marginal-utility value of bonds held far in the future must vanish, ruling out Ponzi-style accumulation or decumulation of debt."
+    "explanation": "Transversality condition for bond holdings: the discounted marginal-utility value of bonds held far in the future must vanish, ruling out Ponzi-style accumulation or decumulation of debt.",
+    "latex": "\\lim_{T \\to \\infty} E_t \\beta^T u'(c_{t+T}) R_{t+T}^{-1} L_{t+T} = 0"
   },
   "6": {
     "orig": "\\lim_{T \\to \\infty} E_t \\",
@@ -80,8 +81,8 @@
   },
   "20": {
     "orig": "Y_t = \\hat{E}_t \\left[ \\f",
-    "latex": "Y_t = \\tilde{E}_t \\left[ \\frac{(a_T - K)^+}{R_t R_{t+1} \\cdots R_{t+T-1}} \\right]",
-    "explanation": "Price of a European call option: the twisted expectation of the terminal payoff (a_T − K)+ discounted at risk-free rates. With a continuous-time specification this yields the Black-Scholes formula."
+    "latex": "Y_t = \\tilde{E}_t \\left[ \\frac{(a_T - K)^+}{R_t R_{t+1} \\cdots R_{T-1}} \\right]",
+    "explanation": "Price of a European call option expiring at T: the twisted expectation of the terminal payoff (a_T − K)+, discounted by the one-period risk-free rates from t to T. With a continuous-time specification this yields the Black-Scholes formula."
   },
   "21": {
     "orig": "\\tilde{a}_{t,t+j} = \\frac",
@@ -185,11 +186,13 @@
   },
   "48": {
     "orig": "q_\\alpha(s) = \\beta \\int ",
-    "explanation": "Price of a sure claim to one unit of consumption next period, an integral of the marginal rate of substitution against the transition density. It equals the inverse one-period risk-free return."
+    "explanation": "Price of a claim that pays one unit of consumption next period only if the state s′ falls at or below α (crop insurance against a bad harvest): the marginal rate of substitution integrated against the transition density over the states up to α.",
+    "latex": "q_\\alpha(s) = \\beta \\int_0^{\\alpha} \\frac{u'(s')}{u'(s)} f(s', s)\\, ds'"
   },
   "49": {
     "orig": "H_t(s) = \\begin{cases} 0 ",
-    "explanation": "Payoff of an insurance contract that pays 1/q_α(sₜ) units if the state next period falls at or below α and nothing otherwise, used to analyze the insurance premium."
+    "explanation": "Payoff of an insurance contract that pays 1/q_α(sₜ) units if the state next period falls at or below α and nothing otherwise, used to analyze the insurance premium.",
+    "tag": "13.9.4"
   },
   "50": {
     "orig": "q_L(s) = \\beta \\int \\int ",
@@ -363,5 +366,79 @@
     "orig": "\\mu = S_d' S_c + \\beta A'",
     "latex": "\\begin{aligned} \\mu &= S_f' S_d + \\beta A' \\mu A \\\\ \\sigma &= \\beta \\sigma + \\beta \\operatorname{trace}(\\mu C C') \\end{aligned}",
     "explanation": "The matrix μ solves a discrete Lyapunov equation and the constant σ collects the contribution of shock variance. Solving them gives the asset price in closed form."
-  }
+  },
+  "add": [
+    {
+      "after": 13,
+      "tag": "13.4.1",
+      "latex": "a(s_t) = d(s_t) + \\beta \\sum_{s_{t+1}} \\frac{u'[c_{t+1}^i(s_{t+1})]}{u'[c_t^i(s_t)]} a(s_{t+1}) \\pi(s_{t+1}|s_t)",
+      "page": "547",
+      "section": "Section 13.4: Equivalent martingale measure",
+      "explanation": "Cum-dividend price of an asset: today's dividend plus next period's price weighted by the marginal rate of substitution and the transition probabilities."
+    },
+    {
+      "after": 13,
+      "tag": "",
+      "latex": "R_t^{-1}(s_t) \\equiv \\beta \\sum_{s_{t+1}} \\frac{u'[c_{t+1}^i(s_{t+1})]}{u'[c_t^i(s_t)]} \\pi(s_{t+1}|s_t)",
+      "page": "547",
+      "section": "Section 13.4: Equivalent martingale measure",
+      "explanation": "The one-period risk-free gross rate: its inverse is the conditional expectation of the marginal rate of substitution."
+    },
+    {
+      "after": 13,
+      "tag": "",
+      "latex": "\\tilde{\\pi}(s_{t+1}|s_t) \\equiv R_t \\beta \\frac{u'[c_{t+1}^i(s_{t+1})]}{u'[c_t^i(s_t)]} \\pi(s_{t+1}|s_t)",
+      "page": "547",
+      "section": "Section 13.4: Equivalent martingale measure",
+      "explanation": "Twisted (risk-neutral) transition density: it sums to one because R_t^{-1} is the expected marginal rate of substitution, and it absorbs all risk adjustment so that prices are discounted at the risk-free rate."
+    },
+    {
+      "after": 19,
+      "tag": "13.4.9",
+      "latex": "\\tilde{E}\\left[a(s_{t+1}) \\mid s_t\\right] = R_t \\left[ a(s_t) - d(s_t) \\right]",
+      "page": "549",
+      "section": "Section 13.4: Equivalent martingale measure",
+      "explanation": "Under the twisted measure the expected next-period price equals the ex-dividend price a(s_t) − d(s_t) grown at the risk-free rate, which is (13.4.3) rearranged."
+    },
+    {
+      "after": 46,
+      "tag": "13.9.1",
+      "latex": "Q_j(s_j|s) = \\beta^j \\frac{u'(s_j)}{u'(s)} f^j(s_j, s)",
+      "page": "558",
+      "section": "Section 13.9: State-contingent prices",
+      "explanation": "Price today, in state s, of one unit of consumption delivered j periods ahead in state s_j: the j-period marginal rate of substitution times the j-step transition density."
+    },
+    {
+      "after": 49,
+      "tag": "13.9.5",
+      "latex": "q_\\alpha(s) = \\frac{\\beta}{u'(s)} \\operatorname{prob}\\{s_{t+1} \\le \\alpha \\mid s_t = s\\}\\, E\\left\\{ u'(s_{t+1}) \\mid s_{t+1} \\le \\alpha,\\ s_t = s \\right\\}",
+      "page": "559",
+      "section": "Section 13.9.1: Insurance premium",
+      "explanation": "The crop-insurance price factored into the probability of a bad state times the expected marginal utility in bad states: insurance is dear because it pays when marginal utility is high."
+    },
+    {
+      "after": 51,
+      "tag": "13.9.8",
+      "latex": "p_t^B = \\sum_{j=1}^{\\infty} \\int r\\, Q_j(s_{t+j}|s_t)\\, ds_{t+j}",
+      "page": "561",
+      "section": "Section 13.9.3: The Modigliani-Miller theorem",
+      "explanation": "Price of one of the firm's bonds, which pays the coupon r every period, valued with the state-contingent prices Q_j."
+    },
+    {
+      "after": 51,
+      "tag": "13.9.9",
+      "latex": "p_t^N = \\sum_{j=1}^{\\infty} \\int \\frac{y_{t+j} - rB}{N}\\, Q_j(s_{t+j}|s_t)\\, ds_{t+j}",
+      "page": "561",
+      "section": "Section 13.9.3: The Modigliani-Miller theorem",
+      "explanation": "Price of one of the N equity shares, each entitled to the residual dividend (y − rB)/N after bondholders are paid."
+    },
+    {
+      "after": 51,
+      "tag": "13.9.10",
+      "latex": "p_t^B B + p_t^N N = \\sum_{j=1}^{\\infty} \\int y_{t+j}\\, Q_j(s_{t+j}|s_t)\\, ds_{t+j} = p_t",
+      "page": "561",
+      "section": "Section 13.9.3: The Modigliani-Miller theorem",
+      "explanation": "Modigliani-Miller: the total value of bonds plus shares equals the value of the underlying tree whatever the capital structure (B, N), because state-contingent prices value the cash flow, not how it is divided."
+    }
+  ]
 }

@@ -64,11 +64,13 @@
  },
  "27": {
   "orig": "\\frac{q_t}{q_{t+1}} = [(1",
-  "explanation": "No-arbitrage condition: the gross return from one period's price ratio must equal the after-tax gross return on capital, otherwise the household could make unbounded profits."
+  "explanation": "No-arbitrage condition: the gross return implied by the price ratio q_t/q_{t+1} must equal the after-tax gross return on capital held from t to t+1, which is taxed at the date-(t+1) rate; otherwise the household could make unbounded profits.",
+  "latex": "\\frac{q_t}{q_{t+1}} = [(1 - \\tau_{k,t+1})(\\eta_{t+1} - \\delta) + 1]"
  },
  "28": {
   "orig": "-\\lim_{T \\to \\infty} \\bet",
-  "explanation": "Transversality condition: the household does not leave capital with positive value at infinity, ensuring the budget constraint binds."
+  "explanation": "Transversality condition: the value of terminal capital, q_T k_{T+1}, must vanish. Substituting μq_T = β^T U_{1T}/(1+τ_{cT}) from the household's first-order condition writes it in terms of the allocation.",
+  "latex": "-\\lim_{T \\to \\infty} \\beta^T \\frac{U_{1T}}{(1 + \\tau_{cT})} k_{T+1} = 0"
  },
  "29": {
   "orig": "\\eta_{t+1} = \\delta + \\fr",
@@ -175,7 +177,8 @@
  },
  "56": {
   "orig": "R_{t+1} = (1 + \\rho)",
-  "explanation": "In a steady state the gross return equals 1+ρ, the inverse discount factor, regardless of tax rates."
+  "explanation": "In a steady state with constant consumption, the tax-adjusted gross return R̄ equals 1+ρ, the inverse discount factor, whatever the tax rates.",
+  "latex": "\\bar{R} = 1 + \\rho"
  },
  "57": {
   "orig": "H_{k_t}(k_t - \\overline{k",
@@ -260,7 +263,8 @@
  },
  "75": {
   "orig": "A = \\begin{bmatrix} 0_{T-",
-  "explanation": "Shift matrix used to represent a foreseen permanent jump at date T in state-space form."
+  "explanation": "Shift matrix for a foreseen permanent jump. Starting from the state [0 ⋯ 0 1]′, each period shifts the vector up one place, and the 1 in the bottom-right corner keeps the last element at one, so the policy variable switches on at date T and stays on.",
+  "latex": "A = \\begin{bmatrix} 0_{T-1 \\times 1} & I_{T-1 \\times T-1} \\\\ 0_{1 \\times T-1} & 1 \\end{bmatrix}"
  },
  "76": {
   "orig": "A = \\begin{bmatrix} 0_{T-",
@@ -354,19 +358,23 @@
  },
  "97": {
   "orig": "Bn = \\frac{(1 - \\tau_n)}{",
-  "explanation": "Labor-leisure condition under Hansen preferences, expressed with the capital-labor ratio."
+  "explanation": "Steady-state labor-leisure condition under U = ln c + B(1−n): the marginal rate of substitution U_2/U_1 = Bc equals the tax-adjusted wage, and the wage is the marginal product of labor f(k̃) − k̃f′(k̃) at the capital-labor ratio.",
+  "latex": "B \\overline{c} = \\frac{(1 - \\tau_n)}{(1 + \\tau_c)} \\left[ f(\\tilde{k}) - \\tilde{k} f'(\\tilde{k}) \\right]"
  },
  "98": {
   "orig": "\\hat{k} + \\frac{\\rho}{(1 ",
-  "explanation": "Steady-state capital-labor ratio condition repeated as part of the system of steady-state equations."
+  "explanation": "Steady-state capital-labor ratio condition, repeated as part of the Hansen–Rogerson steady-state system: the marginal product equals depreciation plus ρ grossed up by the capital tax.",
+  "latex": "\\delta + \\frac{\\rho}{(1 - \\tau_k)} = f'(\\tilde{k})"
  },
  "99": {
   "orig": "Bn = \\frac{(1 - \\tau_n)}{",
-  "explanation": "Steady-state labor condition: B times consumption equals the tax-distorted marginal product of labor."
+  "explanation": "Steady-state labor condition: B times consumption equals the tax-distorted marginal product of labor f(k̃) − k̃f′(k̃).",
+  "latex": "B \\overline{c} = \\frac{(1 - \\tau_n)}{(1 + \\tau_c)} \\left[ f(\\tilde{k}) - \\tilde{k} f'(\\tilde{k}) \\right]"
  },
  "100": {
   "orig": "c = \\overline{n} \\left( f",
-  "explanation": "Steady-state consumption equals per-worker net output times employment minus government purchases."
+  "explanation": "Steady-state consumption equals per-worker net output times employment minus government purchases.",
+  "latex": "\\overline{c} = \\overline{n} \\left( f(\\tilde{k}) - \\delta \\tilde{k} \\right) - \\overline{g}"
  },
  "101": {
   "orig": "c_{t+1} = \\beta \\hat{R}_{",

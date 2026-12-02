@@ -1007,7 +1007,7 @@ const psSteps = computed((): ExampleStep[] => {
         :hints="['Combine the right side: $\\tfrac12 \\cdot \\frac{2s + 2}{(s+0.5)(s+1.5)}$.', 'You get the quadratic $2s^2 + s - 1.25 = 0$.']"
         :solution="['Cross-multiplying gives $(s+0.5)(s+1.5) = (s+1)(2-s)$, i.e. $s^2 + 2s + 0.75 = -s^2 + s + 2$, so $2s^2 + s - 1.25 = 0$.', '$s = (-1 + \\sqrt{1 + 10})/4 = (-1 + 3.3166)/4 \\approx 0.5792$. Without risk $s^{CE} = (2 - 1)/2 = 0.5$, so about 0.079 is precautionary saving.']" />
       <ExerciseCard number="17.D" title="Marginal propensity to consume out of an income shock" difficulty="hard" reference="eq. 17.4.4"
-        prompt="Quadratic preferences, $\beta(1+r) = 1$, $r = 0.04$. Income follows $y_{t+1} - \bar y = \rho(y_t - \bar y) + \varepsilon_{t+1}$ with $\rho = 0.9$. Using (17.4.4) with $N = \infty$, by how much does $c_t$ rise per unit of a surprise $\varepsilon_t$?"
+        prompt="Quadratic preferences, $\beta(1+r) = 1$, $r = 0.04$. Income follows $y_{t+1} - \bar y = \rho(y_t - \bar y) + \varepsilon_{t+1}$ with $\rho = 0.9$. Using (17.4.4), by how much does $c_t$ rise per unit of a surprise $\varepsilon_t$?"
         :answer="0.04 / (1.04 - 0.9)" answer-label="$\partial c_t/\partial \varepsilon_t =$"
         :hints="['A unit shock raises $E_t y_{t+j}$ by $\\rho^j$.', '$\\sum_{j\\ge0}(\\rho/(1+r))^j = (1+r)/(1+r-\\rho)$.']"
         :solution="['From (17.4.4), $\\Delta c_t = \\frac{r}{1+r}\\sum_{j\\ge 0}\\left(\\frac{\\rho}{1+r}\\right)^j = \\frac{r}{1+r}\\cdot\\frac{1+r}{1+r-\\rho} = \\frac{r}{1+r-\\rho}$.', 'With $r = 0.04$, $\\rho = 0.9$: $0.04/0.14 \\approx 0.286$. For a permanent shock ($\\rho = 1$) the response is 1; for an i.i.d. shock ($\\rho = 0$) it is $r/(1+r) \\approx 0.038$.']" />

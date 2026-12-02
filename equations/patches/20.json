@@ -131,7 +131,8 @@
  },
  "32": {
   "orig": "(1 + \\rho(s))(1 - u_l(s))",
-  "explanation": "With quasi-linear utility and nonnegative transfers, the labor first-order condition. As μ(s) = −βV_x converges to zero, u_ℓ → 1 = u_c, so the labor tax rate converges to zero."
+  "explanation": "With quasi-linear utility and nonnegative transfers, the labor first-order condition. As μ(s) = −βV_x converges to zero, u_ℓ → 1 = u_c, so the labor tax rate converges to zero.",
+  "latex": "(1 + \\mu(s))(1 - u_\\ell(s)) + \\mu(s)\\, n(s)\\, u_{\\ell\\ell}(s) = 0"
  },
  "add": [
   {

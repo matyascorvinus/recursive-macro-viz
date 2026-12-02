@@ -63,7 +63,8 @@
   },
   "15": {
     "orig": "x_t \\equiv \\frac{r}{1+r} ",
-    "explanation": "Annuity value of income from date t onward, the constant consumption level that current resources could support."
+    "explanation": "Annuity value of income from date t onward, the constant consumption level that current resources could support.",
+    "latex": "x_t \\equiv \\frac{r}{1+r} \\sum_{j=0}^{\\infty} (1+r)^{-j} y_{t+j}"
   },
   "16": {
     "orig": "\\bar{c} \\equiv \\lim_{t \\t",
@@ -75,7 +76,8 @@
   },
   "22": {
     "orig": "b_0 = \\sum_{j=0}^{N-1} \\b",
-    "explanation": "Initial debt must be repaid by the discounted surplus of income over consumption."
+    "explanation": "Solving the budget constraint (17.3.1) forward under (17.4.1): debt equals the discounted surplus of income over consumption.",
+    "latex": "b_t = \\sum_{j=0}^{\\infty} \\beta^j (y_{t+j} - c_{t+j})"
   },
   "23": {
     "orig": "E_t c_{t+1} = c_t",
@@ -83,7 +85,8 @@
   },
   "24": {
     "orig": "c_t = \\frac{r}{1+r} \\left",
-    "explanation": "Permanent-income consumption rule: consume the annuity value of financial wealth plus expected discounted future income."
+    "explanation": "Permanent-income consumption rule: consume the annuity value of financial wealth plus expected discounted future income.",
+    "latex": "c_t = \\frac{r}{1+r} \\left[ -b_t + E_t \\sum_{j=0}^{\\infty} \\left( \\frac{1}{1+r} \\right)^j y_{t+j} \\right]"
   },
   "25": {
     "orig": "b_{t+1} = b_t + r E_t \\su",
@@ -91,7 +94,8 @@
   },
   "26": {
     "orig": "b_{t+1} = b_t + (1+r)[y_0",
-    "explanation": "With i.i.d. income, debt follows a random walk driven by deviations of income from its initial value."
+    "explanation": "With permanent income y_pt = (r/(1+r)) E_t Σ_j (1+r)^{−j} y_{t+j}, debt rises by (1+r) times the shortfall of current income below permanent income. Debt and consumption both have unit roots.",
+    "latex": "b_{t+1} = b_t + (1+r)\\left[y_{pt} - y_t\\right]"
   },
   "27": {
     "orig": "u'(c) \\geq \\sum_{s=1}^{S}",
@@ -111,7 +115,8 @@
   },
   "31": {
     "orig": "\\epsilon < \\sum_{s=1}^{S}",
-    "explanation": "Condition on expected next-period consumption used in the argument that consumption grows without bound."
+    "explanation": "With convex marginal utility and β(1+r) = 1, the Euler inequality (17.5.4) and Jensen's inequality imply that expected consumption next period strictly exceeds consumption today, so consumption drifts upward.",
+    "latex": "c < \\sum_{s=1}^{S} \\Pi_s c_s'"
   },
   "32": {
     "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
@@ -119,7 +124,8 @@
   },
   "33": {
     "orig": "c_t + h_t e_t w = RA_t + ",
-    "explanation": "Budget constraint with labor supply: consumption plus leisure valued at the effective wage, financed by asset income and the time endowment."
+    "explanation": "Budget constraint with labor supply: consumption plus leisure valued at the effective wage, financed by asset income and the time endowment.",
+    "latex": "c_t + h_t e_t w = RA_t + e_t w - A_{t+1}"
   },
   "34": {
     "orig": "J(Y, e) = \\max_{c, h} u(c",
@@ -151,7 +157,8 @@
   },
   "42": {
     "orig": "V_1(A, h) = RJ_1(A, e) = ",
-    "explanation": "Marginal value of assets equals R times the marginal utility of consumption, used to extend the divergence results with endogenous labor."
+    "explanation": "Marginal value of assets equals R times the marginal utility of consumption, used to extend the divergence results with endogenous labor.",
+    "latex": "V_1(A, e) = RJ_1(Y, e) = Ru_1(c, h)"
   },
   "44": {
     "orig": "E_0 \\sum_{t=0}^{\\infty} \\",
@@ -184,5 +191,39 @@
   "51": {
     "orig": "y_{t+1} = y_t \\exp(\\sigma",
     "explanation": "Log-normal income growth process with drift μ and volatility σ_y used in the exercise."
-  }
+  },
+  "add": [
+    {
+      "after": 20,
+      "tag": "17.3.13a",
+      "page": "806",
+      "section": "Section 17.3.2: Example: periodic endowment process",
+      "latex": "x_t\\big|_{\\text{even}} = \\frac{r}{1+r} \\sum_{j=0}^{\\infty} (1+r)^{-2j} = (1-\\beta) \\sum_{j=0}^{\\infty} \\beta^{2j} = \\frac{1-\\beta}{1-\\beta^2} = \\frac{1}{1+\\beta}",
+      "explanation": "Annuity value in an even period when the endowment is 1 in even periods and 0 in odd ones, using β(1+r) = 1."
+    },
+    {
+      "after": 20,
+      "tag": "17.3.13b",
+      "page": "806",
+      "section": "Section 17.3.2: Example: periodic endowment process",
+      "latex": "x_t\\big|_{\\text{odd}} = \\frac{1}{1+r}\\, x_t\\big|_{\\text{even}} = \\frac{\\beta}{1+\\beta}",
+      "explanation": "In an odd period the next unit of endowment is one period away, so the annuity value is lower. By Proposition 1 consumption converges to sup x_t = 1/(1+β), reached at the first even period."
+    },
+    {
+      "after": 39,
+      "tag": "17.8.9",
+      "page": "814",
+      "section": "Section 17.8: Endogenous labor supply",
+      "latex": "V(A, e) = \\max_{A' \\in \\Gamma(A, e)} \\left\\{ J(RA + ew - A', e) + \\beta E\\left[V(A', e') \\mid e\\right] \\right\\}",
+      "explanation": "Bellman equation of the intertemporal step: once leisure is folded into the indirect utility J, the problem has the one-good structure of the savings problem in section 17.5."
+    },
+    {
+      "after": 42,
+      "tag": "17.8.12",
+      "page": "815",
+      "section": "Section 17.8: Endogenous labor supply",
+      "latex": "V_1(A, e) \\geq \\beta R E\\left[V_1(A', e') \\mid e\\right], \\quad = \\text{ if } A' > 0",
+      "explanation": "Euler inequality for the problem with endogenous labor supply. It has the same form as (17.5.2), so with βR = 1 the divergence argument of section 17.5 carries over."
+    }
+  ]
 }
