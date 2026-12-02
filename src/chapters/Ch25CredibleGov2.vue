@@ -804,7 +804,7 @@ const chWE2 = computed((): ExampleStep[] => {
       <WorkedExample title="Is the Ramsey plan sustainable?" reference="§25.3, §25.7"
         problem="Use the sets computed in the section on Chang’s sets ($m̄ = 30$, $\kappa = 0.4$, $\Pi = [0.9, \min(1/\beta, 2)]$). Find the Ramsey value, follow the Ramsey plan, and check the incentive constraint (25.7.3) along it."
         :steps="apsWE"
-        conclusion="A plan is sustainable when, at every date, following it is worth at least the best deviation followed by the harshest sustainable continuation. Patience raises the weight on continuation values and makes promises cheaper to keep.">
+        conclusion="A plan is sustainable when, at every date, following it is worth at least the best deviation followed by the harshest sustainable continuation. A higher β puts more weight on continuation values, so the threat of losing them deters more: here the Ramsey plan passes the test from β = 0.75 up.">
         <SliderControl v-model="apsBeta" :min="0.3" :max="0.9" :step="0.05" label="\beta" :decimals="2" />
       </WorkedExample>
     </section>
