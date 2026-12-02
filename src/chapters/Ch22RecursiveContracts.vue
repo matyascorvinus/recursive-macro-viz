@@ -8,6 +8,11 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
+import { useSeededRNG } from '@/composables/useSeededRNG'
 
 // ── Section 1 Parameters ─────────────────────────────────────────────────────
 const beta1   = ref(0.90)   // discount factor
@@ -249,6 +254,219 @@ const eqTWBell    = 'Q_s(x) = \\max_{c,\\{\\chi_j\\}}\\left\\{u(1-c)-u(1-\\bar{y
 const eqTWPC      = 'u(c)-u(\\bar{y}_s)+\\beta\\sum_{j=1}^S \\Pi_j \\chi_j \\geq x'
 const eqParetoCon = 'Q^\\prime_s(x) = -\\dfrac{u^\\prime(1-c)}{u^\\prime(c)}'
 const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\underline{c}_j,\\\\ c & \\text{if }c\\in[\\underline{c}_j,\\bar{c}_j],\\\\ \\bar{c}_j & \\text{if }c>\\bar{c}_j\\end{cases}'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: TWO-STATE EXAMPLE — AMNESIA OVERWHELMS MEMORY (§22.10, §22.4, §22.6)
+// Type 1 endowment ȳ or 1 − ȳ with probability ½ each (i.i.d.), type 2 gets the rest.
+// u(c) = (c^{1−σ} − 1)/(1 − σ)  (ln c when σ = 1)
+// ═══════════════════════════════════════════════════════════════
+
+const tsBeta = ref(0.6)
+const tsYbar = ref(0.8)
+const tsSigma = ref(1.0)
+const tsC0 = ref(0.72)
+
+function tsU(c: number, s: number): number {
+  return Math.abs(s - 1) < 1e-9 ? Math.log(c) : (Math.pow(c, 1 - s) - 1) / (1 - s)
+}
+function tsUp(c: number, s: number): number { return Math.pow(c, -s) }
+
+interface TwoStateSol {
+  vAut: number      // ex ante autarky value
+  cBar: number      // consumption of the high-endowment household (0.5 = full insurance)
+  vBar: number      // stationary continuation value (22.10.1)
+  bStar: number     // smallest β at which full insurance is sustainable
+  bAut: number      // below this β autarky is the only sustainable allocation
+  regime: 'autarky' | 'partial' | 'full'
+}
+
+// Solve the stationary problem (22.10.2a–b): smallest c̄ ∈ [½, ȳ] with
+// g(c̄) = u(c̄) + β v̄(c̄) − u(ȳ) − β v_aut ≥ 0. g is concave with g(ȳ) = 0.
+function solveTwoState(b: number, y: number, s: number): TwoStateSol {
+  const u = (c: number) => tsU(c, s)
+  const vAut = 0.5 * (u(y) + u(1 - y)) / (1 - b)
+  const vB = (c: number) => 0.5 * (u(c) + u(1 - c)) / (1 - b)
+  const g = (c: number) => u(c) + b * vB(c) - u(y) - b * vAut
+  const bStar = (u(y) - u(0.5)) / (0.5 * (u(y) - u(1 - y)))
+  const bAut = 2 * tsUp(y, s) / (tsUp(y, s) + tsUp(1 - y, s))
+  let cBar: number
+  if (g(0.5) >= 0) cBar = 0.5
+  else {
+    const N = 300
+    let prev = 0.5, found = NaN
+    for (let i = 1; i < N; i++) {
+      const c = 0.5 + (y - 0.5) * i / N
+      if (g(c) >= 0) { found = c; break }
+      prev = c
+    }
+    if (!Number.isFinite(found)) cBar = y
+    else {
+      let lo = prev, hi = found
+      for (let k = 0; k < 50; k++) { const m = 0.5 * (lo + hi); if (g(m) >= 0) hi = m; else lo = m }
+      cBar = hi
+    }
+  }
+  const regime = cBar <= 0.5 ? 'full' : cBar >= y - 1e-9 ? 'autarky' : 'partial'
+  return { vAut, cBar, vBar: vB(cBar), bStar, bAut, regime }
+}
+
+const tsSol = computed(() => solveTwoState(tsBeta.value, tsYbar.value, tsSigma.value))
+
+// Consumption intervals (22.4.3): type 1 high (state H) and low (state L) endowment.
+// cLoH = consumption at which type 1's participation constraint binds in state H.
+const tsIntervals = computed(() => {
+  const b = tsBeta.value, y = tsYbar.value, s = tsSigma.value, S = tsSol.value
+  let cLoH = S.cBar
+  if (S.regime === 'full') {
+    // lowest constant consumption type 1 accepts with the high endowment: u(c)/(1−β) = u(ȳ) + β v_aut
+    const target = (1 - b) * (tsU(y, s) + b * S.vAut)
+    let lo = 1e-6, hi = y
+    for (let k = 0; k < 60; k++) { const m = 0.5 * (lo + hi); if (tsU(m, s) >= target) hi = m; else lo = m }
+    cLoH = hi
+  }
+  return { H: [cLoH, y] as [number, number], L: [1 - y, 1 - cLoH] as [number, number] }
+})
+
+// Pareto frontier P(v) on [v_aut, v_max]. Upper branch from (22.10.3a–b) with c* ∈ [c̄, ȳ];
+// lower branch by symmetry (swap the households). With full insurance sustainable the middle
+// segment is the constant-consumption first-best u(c)/(1−β), u(1−c)/(1−β).
+const tsFrontier = computed(() => {
+  const b = tsBeta.value, y = tsYbar.value, s = tsSigma.value, S = tsSol.value
+  const u = (c: number) => tsU(c, s)
+  if (S.regime === 'autarky') return { pts: [[S.vAut, S.vAut]] as [number, number][], vMax: S.vAut, kink: null as null | [number, number] }
+  const cLoH = tsIntervals.value.H[0]
+  let WL: number, PL: number, cStart: number
+  const mid: [number, number][] = []
+  if (S.regime === 'partial') {
+    WL = u(1 - cLoH) + b * S.vBar; PL = u(cLoH) + b * S.vBar; cStart = cLoH
+  } else {
+    const cHi = 1 - cLoH
+    WL = u(cHi) / (1 - b); PL = u(1 - cHi) / (1 - b); cStart = cHi
+    for (let i = 0; i <= 30; i++) { const c = cLoH + (cHi - cLoH) * i / 30; mid.push([u(c) / (1 - b), u(1 - c) / (1 - b)]) }
+  }
+  const up: [number, number][] = []
+  for (let i = 0; i <= 60; i++) {
+    const c = cStart + (y - cStart) * i / 60
+    up.push([(0.5 * u(c) + 0.5 * WL) / (1 - 0.5 * b), (0.5 * u(1 - c) + 0.5 * PL) / (1 - 0.5 * b)])
+  }
+  const low = up.map(([v, p]) => [p, v] as [number, number]).reverse()
+  const pts = [...low, ...mid, ...up]
+  return { pts, vMax: up[up.length - 1][0], kink: S.regime === 'partial' ? [S.vBar, S.vBar] as [number, number] : null }
+})
+
+const tsFrontierSeries = computed((): PlotSeries[] => [
+  { name: 'Pareto frontier P(v)', points: tsFrontier.value.pts, color: colors.accent, width: 2.4 },
+])
+const tsFrontierMarkers = computed((): PlotMarker[] => {
+  const F = tsFrontier.value, S = tsSol.value
+  const out: PlotMarker[] = [
+    { x: S.vAut, y: S.vAut, label: 'autarky', color: colors.muted, r: 4 },
+    { x: F.vMax, y: S.vAut, label: 'v_max', color: colors.yellow, r: 4.5 },
+  ]
+  if (F.kink) out.push({ x: F.kink[0], y: F.kink[1], label: 'kink at v̄', color: colors.magenta, r: 5.5 })
+  else if (S.regime === 'full') out.push({ x: S.vBar, y: S.vBar, label: 'full insurance', color: colors.green, r: 5.5 })
+  return out
+})
+
+// c̄ as a function of β (three regimes)
+const tsCbarSeries = computed((): PlotSeries[] => {
+  const y = tsYbar.value, s = tsSigma.value
+  const hi: [number, number][] = [], lo: [number, number][] = []
+  for (let i = 0; i <= 120; i++) {
+    const b = 0.05 + 0.94 * i / 120
+    const c = solveTwoState(b, y, s).cBar
+    hi.push([b, c]); lo.push([b, 1 - c])
+  }
+  return [
+    { name: 'c̄ (high-endowment household)', points: hi, color: colors.accent, width: 2.2 },
+    { name: '1 − c̄ (low-endowment household)', points: lo, color: colors.cyan, width: 2.2 },
+  ]
+})
+const tsCbarVlines = computed(() => {
+  const S = tsSol.value
+  const out: { value: number; label: string; color: string; dashed?: boolean }[] = []
+  if (S.bAut > 0.05 && S.bAut < 0.99) out.push({ value: S.bAut, label: 'β_aut', color: colors.muted, dashed: true })
+  if (S.bStar > 0.05 && S.bStar < 0.99) out.push({ value: S.bStar, label: 'β*', color: colors.green, dashed: true })
+  out.push({ value: tsBeta.value, label: 'β', color: colors.yellow })
+  return out
+})
+
+// Simulated consumption under the updating rule (22.4.3)
+const { seed: tsSeed, uniform: tsUniform } = useSeededRNG(7)
+const tsDraws = computed(() => { void tsSeed.value; return tsUniform(40) })
+function clip(c: number, [a, z]: [number, number]): number { return Math.min(Math.max(c, a), z) }
+const tsPath = computed(() => {
+  const I = tsIntervals.value
+  const c0 = clip(tsC0.value, [1 - tsYbar.value, tsYbar.value])
+  const cons: [number, number][] = [[0, c0]]
+  const endow: [number, number][] = []
+  let c = c0
+  tsDraws.value.forEach((r, t) => {
+    const high = r < 0.5
+    c = clip(c, high ? I.H : I.L)
+    cons.push([t + 1, c])
+    endow.push([t + 1, high ? tsYbar.value : 1 - tsYbar.value])
+  })
+  return { cons, endow }
+})
+const tsPathSeries = computed((): PlotSeries[] => [
+  { name: 'type 1 endowment', points: tsPath.value.endow, color: colors.dim, kind: 'scatter', r: 3 },
+  { name: 'type 1 consumption c_t', points: tsPath.value.cons, color: colors.accent, kind: 'step', width: 2.2 },
+])
+const tsPathBands = computed(() => [
+  { from: tsIntervals.value.H[0], to: tsIntervals.value.H[1], color: colors.yellow, axis: 'y' as const },
+  { from: tsIntervals.value.L[0], to: tsIntervals.value.L[1], color: colors.cyan, axis: 'y' as const },
+])
+
+// ── Worked example 1: solving the two-state example with log utility
+const weBeta = ref(0.6)
+const weY = ref(0.8)
+const weSteps = computed((): ExampleStep[] => {
+  const b = weBeta.value, y = weY.value
+  const S = solveTwoState(b, y, 1)
+  const vAut = S.vAut
+  const lhsFull = Math.log(0.5) / (1 - b), rhsFull = Math.log(y) + b * vAut
+  const steps: ExampleStep[] = [
+    { title: 'Autarky value', text: 'Before the endowment is drawn, each household expects $\\bar y$ or $1-\\bar y$ with probability one half, forever:', latex: `v_{aut} = \\frac{0.5}{1-\\beta}\\left[\\ln\\bar y + \\ln(1-\\bar y)\\right] = \\frac{0.5}{${fmt(1 - b, 2)}}\\left[${fmt(Math.log(y), 4)} ${fmt(Math.log(1 - y), 4)}\\right]`, result: `v_{aut} = ${fmt(vAut, 4)}` },
+    { title: 'Is full insurance sustainable?', text: 'Full insurance gives $c = 0.5$ forever. The household with the high endowment must prefer that to defaulting:', latex: `\\frac{\\ln 0.5}{1-\\beta} = ${fmt(lhsFull, 4)} \\quad\\text{vs}\\quad \\ln\\bar y + \\beta v_{aut} = ${fmt(rhsFull, 4)}`, result: lhsFull >= rhsFull ? '\\text{yes: full insurance is sustainable}' : '\\text{no: the high-endowment household would default}' },
+    { title: 'Critical discount factor', text: 'Rearranging the same inequality gives the threshold for full insurance in closed form (log utility):', latex: `\\beta^* = \\frac{2\\ln(2\\bar y)}{\\ln\\big(\\bar y/(1-\\bar y)\\big)} = \\frac{2 \\times ${fmt(Math.log(2 * y), 4)}}{${fmt(Math.log(y / (1 - y)), 4)}}`, result: `\\beta^* = ${fmt(S.bStar, 4)}` },
+  ]
+  if (S.regime === 'full') {
+    steps.push({ title: 'Allocation', text: `Since $\\beta = ${fmt(b, 2)} \\ge \\beta^*$, the constraint (22.10.2b) is slack at $\\bar c = 0.5$. The planner sets $\\bar c = 0.5$ and both households consume half the endowment in every state.` })
+  } else if (S.regime === 'autarky') {
+    steps.push({ title: 'Allocation', text: `Here $\\beta = ${fmt(b, 2)}$ is below $\\beta_{aut} = 2(1-\\bar y) = ${fmt(S.bAut, 3)}$: even a small transfer away from autarky violates (22.10.2b), so $\\bar c = \\bar y$ and there is no risk sharing.` })
+  } else {
+    steps.push(
+      { title: 'Binding participation constraint', text: 'With $\\beta < \\beta^*$, the planner raises $\\bar c$ until (22.10.2b) holds with equality. Using (22.10.1) for $\\bar v$:', latex: `\\ln\\bar c + \\frac{0.5\\beta}{1-\\beta}\\left[\\ln\\bar c + \\ln(1-\\bar c)\\right] = \\ln\\bar y + \\beta v_{aut} = ${fmt(rhsFull, 4)}`, result: `\\bar c = ${fmt(S.cBar, 4)}` },
+      { title: 'Interpretation', text: `The household with the high endowment keeps $\\bar c = ${fmt(S.cBar, 4)}$ and hands $\\bar y - \\bar c = ${fmt(y - S.cBar, 4)}$ to the other one. The stationary value is $\\bar v = ${fmt(S.vBar, 4)}$, above $v_{aut} = ${fmt(vAut, 4)}$. The frontier slope just above $\\bar v$ is $-u'(1-\\bar c)/u'(\\bar c) = -\\bar c/(1-\\bar c) = ${fmt(-S.cBar / (1 - S.cBar), 4)}$.` },
+    )
+  }
+  return steps
+})
+
+// ── Worked example 2: the updating rule step by step
+const we2Seq = ['H', 'H', 'L', 'H', 'L'] as const
+const we2Steps = computed((): ExampleStep[] => {
+  const I = tsIntervals.value
+  const c0 = clip(tsC0.value, [1 - tsYbar.value, tsYbar.value])
+  const steps: ExampleStep[] = [
+    { title: 'Intervals', text: 'From the sliders in the section above, the consumption intervals of (22.4.3) are', latex: `[\\underline c_H, \\bar c_H] = [${fmt(I.H[0], 4)},\\ ${fmt(I.H[1], 4)}], \\qquad [\\underline c_L, \\bar c_L] = [${fmt(I.L[0], 4)},\\ ${fmt(I.L[1], 4)}]` },
+  ]
+  let c = c0
+  we2Seq.forEach((st, t) => {
+    const iv = st === 'H' ? I.H : I.L
+    const n = clip(c, iv)
+    const why = n > c + 1e-12 ? `$c < \\underline c_${st}$: type 1’s participation constraint binds, consumption rises to the lower bound.`
+      : n < c - 1e-12 ? `$c > \\bar c_${st}$: type 2’s participation constraint binds, consumption falls to the upper bound.`
+      : 'Inside the interval: no constraint binds, consumption is unchanged.'
+    steps.push({ title: `t = ${t + 1}, state ${st}`, text: why, latex: `c_{${t + 1}} = \\min\\{\\max\\{${fmt(c, 4)},\\ ${fmt(iv[0], 4)}\\},\\ ${fmt(iv[1], 4)}\\}`, result: `c_{${t + 1}} = ${fmt(n, 4)}` })
+    c = n
+  })
+  return steps
+})
+
+// ── Exercise answers (log utility)
+const ex22C = solveTwoState(0.6, 0.8, 1).cBar
 </script>
 
 <template>
@@ -575,6 +793,118 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
       </div>
     </section>
 
+    <!-- ══ Section 3: Two-state example (§22.10) ══════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Two-State Example: Amnesia Overwhelms Memory <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        The example of §22.10. Type 1 receives ȳ or 1 − ȳ with probability ½ each (i.i.d.); type 2 receives the rest of a unit
+        endowment. Neither household can commit, so the planner looks for the cheapest stationary allocation (c̄, 1 − c̄) that the
+        household with the high endowment does not walk away from. The left chart is the whole Pareto frontier of sustainable
+        values; the right chart shows how c̄ depends on patience. Utility is u(c) = (c<sup>1−σ</sup> − 1)/(1 − σ), with σ = 1 meaning ln c.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'\\overline{v} = \\frac{.5}{1-\\beta}\\left[u(\\bar c) + u(1-\\bar c)\\right]'" label="Stationary continuation value" tag="22.10.1" color="cyan"
+          purpose="Ex ante value of the stationary allocation in which whoever holds the high endowment consumes c̄ and the other consumes 1 − c̄."
+          intuition="Each period the household is the lucky one with probability one half, so it gets u(c̄) or u(1 − c̄) with equal odds. The promise-keeping constraints make the values of both households identical, so one number v̄ summarises the allocation."
+          notation="\overline{v} — stationary continuation value; \bar c — consumption of the household holding the high endowment; \beta — discount factor; u — period utility" />
+        <EquationCard :latex="'u(\\bar c) + \\beta \\overline{v} - \\left[u(\\bar y) + \\beta v_{aut}\\right] \\geq 0'" label="Participation of the lucky household" tag="22.10.2b" color="yellow"
+          purpose="The household that just drew the high endowment ȳ must prefer c̄ plus the continuation value v̄ to defaulting and living in autarky."
+          intuition="The planner maximises the other household’s value u(1 − c̄) + βv̄ (22.10.2a), which pushes c̄ down toward ½. This constraint stops it. If it is slack at c̄ = ½, full insurance is sustainable; otherwise c̄ is set where it holds with equality."
+          notation="\bar y — high endowment; v_{aut} — ex ante autarky value; \bar c, \overline{v} — stationary allocation and value" />
+        <EquationCard :latex="'\\hat{v} = .5[u(c^*) + \\beta \\hat{v}] + .5[u(1 - \\bar{c}) + \\beta \\overline{v}]'" label="Frontier above v̄" tag="22.10.3a" color="accent"
+          purpose="Delivers a promise v̂ > v̄ to type 1: consume c* ∈ [c̄, ȳ] while the endowment stays high, then return to the stationary allocation at the first low draw."
+          intuition="The first low draw erases the extra promise: from then on the allocation is the same as for anyone else. That is the amnesia of the title. Varying c* from c̄ to ȳ traces the frontier from v̄ up to v_max, where type 2 is pushed down to its autarky value."
+          notation="\hat v — promised value to type 1; c^* — type 1 consumption while its endowment stays high; \bar c, \overline{v} — stationary allocation and value" />
+        <EquationCard :latex="'\\text{if } c \\leq \\underline{c}_{\\max}:\\; c^{\\prime} \\in [c,\\, \\underline{c}_{\\max}] \\quad\\text{and}\\quad \\lim_{t\\to\\infty} c_t = \\underline{c}_{\\max}'" label="Temporary imperfect risk sharing" tag="22.6.3a" color="green"
+          purpose="When a first-best sustainable allocation exists (the consumption intervals overlap), consumption moves monotonically and stops once the extreme state has occurred."
+          intuition="In the simulation below, set β above β*. The intervals for the two states overlap; after one clip, consumption lands in the overlap and never moves again. With β below β* the intervals are disjoint and consumption jumps between c̄ and 1 − c̄ forever (22.6.4)."
+          notation="c — current consumption of type 1; c' — next period consumption; \underline{c}_{\max} — largest lower bound of the consumption intervals" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="tsBeta" :min="0.2" :max="0.95" :step="0.01" label="\beta" />
+          <SliderControl v-model="tsYbar" :min="0.55" :max="0.95" :step="0.01" label="\bar y" />
+          <SliderControl v-model="tsSigma" :min="0.5" :max="4" :step="0.1" label="\sigma" />
+          <SliderControl v-model="tsC0" :min="0.05" :max="0.95" :step="0.01" label="c_0" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><span class="stat-label">c̄ (lucky household)</span><span class="stat-val" :style="{ color: colors.accent }">{{ fmt(tsSol.cBar, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">regime</span><span class="stat-val" :style="{ color: tsSol.regime === 'full' ? colors.green : tsSol.regime === 'partial' ? colors.yellow : colors.red }">{{ tsSol.regime === 'full' ? 'full insurance' : tsSol.regime === 'partial' ? 'partial insurance' : 'autarky only' }}</span></div>
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><span class="stat-label">β* (full insurance if β ≥ β*)</span><span class="stat-val" :style="{ color: colors.green }">{{ tsSol.bStar >= 1 ? 'above 1 (never)' : fmt(tsSol.bStar, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">β_aut (autarky only if β ≤ β_aut)</span><span class="stat-val" :style="{ color: colors.muted }">{{ fmt(tsSol.bAut, 4) }}</span></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="tsFrontierSeries" :markers="tsFrontierMarkers" diagonal
+          x-label="v (type 1 value)" y-label="P(v) (type 2 value)" title="Pareto frontier of sustainable values" legend="none" :x-decimals="2" :y-decimals="2" />
+        <PlotXY :series="tsCbarSeries" :vlines="tsCbarVlines" :y-domain="[0, 1]"
+          x-label="β (discount factor)" y-label="consumption" title="Stationary allocation vs patience (22.10.2)" legend="bottom-right" />
+      </div>
+      <PlotXY :series="tsPathSeries" :bands="tsPathBands" :y-domain="[0, 1.2]" :width="1000" :height="300"
+        x-label="t" y-label="type 1 consumption" title="Updating rule (22.4.3): yellow band = interval in state H, cyan band = interval in state L" legend="top-right" />
+      <div class="insight-box">
+        <strong>Reading the charts:</strong> with the default β = 0.6, ȳ = 0.8 and log utility, the constraint binds (β_aut = 0.4 &lt; β &lt; β* ≈ 0.678).
+        The frontier has a kink at (v̄, v̄): its slope is −u′(c̄)/u′(1 − c̄) &gt; −1 on the left and −u′(1 − c̄)/u′(c̄) &lt; −1 on the right.
+        The simulated path forgets c<sub>0</sub> at the first draw that clips it and then alternates between c̄ and 1 − c̄.
+        Raise β above β* and the frontier becomes smooth, the bands overlap, and consumption settles at a constant.
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ═══════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Solving the two-state example with log utility" reference="§22.10"
+        problem="Let $u(c) = \ln c$. Type 1 gets $\bar y$ or $1 - \bar y$ with probability $0.5$ each, type 2 the rest. Decide whether full insurance is sustainable and, if not, find the stationary consumption $\bar c$ of the household holding the high endowment."
+        :steps="weSteps"
+        conclusion="The threshold $\beta^*$ falls as $\bar y$ rises: more endowment risk makes autarky worse, so more risk sharing can be sustained. Between $\beta_{aut} = 2(1-\bar y)$ and $\beta^*$ the planner offers partial insurance; $\bar c$ is decreasing in $\beta$.">
+        <SliderControl v-model="weBeta" :min="0.2" :max="0.95" :step="0.01" label="\beta" />
+        <SliderControl v-model="weY" :min="0.55" :max="0.95" :step="0.01" label="\bar y" />
+      </WorkedExample>
+      <WorkedExample title="Applying the updating rule (22.4.3)" reference="§22.4.1"
+        problem="Start type 1 at consumption $c_0$ (slider) and feed in the endowment sequence H, H, L, H, L, where H means type 1 holds $\bar y$. At each date, keep consumption unless it lies outside that state’s interval, in which case move it to the nearest endpoint."
+        :steps="we2Steps"
+        conclusion="Once a participation constraint binds, the previous consumption level no longer matters. With disjoint intervals (partial insurance) this happens at every change of state, so the allocation depends only on the current endowment. That is the sense in which amnesia overwhelms memory.">
+        <SliderControl v-model="tsC0" :min="0.05" :max="0.95" :step="0.01" label="c_0" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══ Exercises ═════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="22.A" title="Autarky value" difficulty="easy" reference="§22.10"
+        prompt="In the two-state example with $u(c) = \ln c$, $\beta = 0.9$ and $\bar y = 0.8$, compute the ex ante autarky value $v_{aut} = \frac{0.5}{1-\beta}[u(\bar y) + u(1-\bar y)]$."
+        :answer="0.5 / 0.1 * (Math.log(0.8) + Math.log(0.2))" answer-label="$v_{aut} =$"
+        :hints="['$\\ln 0.8 = -0.2231$ and $\\ln 0.2 = -1.6094$.']"
+        :solution="['$v_{aut} = 5 \\times (-0.2231 - 1.6094) = 5 \\times (-1.8326) \\approx -9.163$.']" />
+      <ExerciseCard number="22.B" title="When is full insurance sustainable?" difficulty="medium" reference="§22.10"
+        prompt="Log utility, $\bar y = 0.75$. Find the smallest discount factor $\beta^*$ at which full insurance ($\bar c = 0.5$) satisfies the participation constraint (22.10.2b)."
+        :answer="2 * Math.log(1.5) / Math.log(3)" answer-label="$\beta^* =$"
+        :hints="['Full insurance gives $\\ln 0.5/(1-\\beta)$. Compare it with $\\ln\\bar y + \\beta v_{aut}$.', 'Multiply by $1-\\beta$: $\\ln 0.5 \\ge (1-\\beta)\\ln\\bar y + 0.5\\beta[\\ln\\bar y + \\ln(1-\\bar y)]$. This is linear in $\\beta$.']"
+        :solution="['Multiplying the constraint by $1-\\beta$ gives $\\ln 0.5 - \\ln\\bar y \\ge 0.5\\beta[\\ln(1-\\bar y) - \\ln\\bar y]$.', 'Both brackets are negative, so $\\beta \\ge \\beta^* = \\dfrac{2\\ln(2\\bar y)}{\\ln(\\bar y/(1-\\bar y))}$.', 'With $\\bar y = 0.75$: $\\beta^* = 2\\ln 1.5/\\ln 3 = 0.8109/1.0986 \\approx 0.7381$.']" />
+      <ExerciseCard number="22.C" title="Partial insurance" difficulty="hard" reference="eq. 22.10.2b"
+        prompt="Log utility, $\beta = 0.6$, $\bar y = 0.8$. Full insurance is not sustainable here. Find $\bar c \in (0.5, 0.8)$ at which (22.10.2b) holds with equality, using $\bar v = \frac{0.5}{1-\beta}[\ln\bar c + \ln(1-\bar c)]$."
+        :answer="ex22C" answer-label="$\bar c =$"
+        :hints="['The right side is $\\ln 0.8 + 0.6\\,v_{aut}$ with $v_{aut} = 1.25(\\ln 0.8 + \\ln 0.2) = -2.2907$.', 'The left side is $\\ln\\bar c + 0.75[\\ln\\bar c + \\ln(1-\\bar c)]$. Solve numerically, e.g. by bisection between 0.5 and 0.7.']"
+        :solution="['Right side: $\\ln 0.8 + 0.6 \\times (-2.2907) = -0.2231 - 1.3744 = -1.5976$.', 'Left side: $f(\\bar c) = 1.75\\ln\\bar c + 0.75\\ln(1-\\bar c)$. At $0.5$: $f = -1.7329$ (too low). At $0.6$: $f = -1.5812$ (too high).', 'Bisection gives $\\bar c \\approx 0.5852$. The lucky household gives up $0.8 - 0.5852 = 0.2148$ of its endowment each time it draws $\\bar y$. The other root of the equation is $\\bar c = \\bar y$ (autarky).']" />
+      <ExerciseCard number="22.D" title="Slope at the kink" difficulty="easy" reference="§22.10.1"
+        prompt="With log utility and $\bar c = 0.6$, compute the slope $dP/dv$ of the Pareto frontier just to the right of the kink at $\bar v$, i.e. $-u'(1-\bar c)/u'(\bar c)$."
+        :answer="-0.6 / 0.4" answer-label="$dP/dv =$"
+        :hints="['With $u = \\ln c$, $u\'(c) = 1/c$.']"
+        :solution="['$-u\'(1-\\bar c)/u\'(\\bar c) = -(1/0.4)/(1/0.6) = -\\bar c/(1-\\bar c) = -1.5$.', 'To the left of $\\bar v$ the slope is the reciprocal, $-0.4/0.6 = -0.667$. The two differ, so the frontier has a kink at $\\bar v$ whenever $\\bar c > 0.5$.']" />
+      <ExerciseCard number="22.E" title="No risk sharing at all" difficulty="medium" reference="§22.4.4"
+        prompt="With log utility, a small transfer away from autarky is sustainable only if $\beta[u'(1-\bar y) + u'(\bar y)] > 2u'(\bar y)$. For $\bar y = 0.7$, find the threshold $\beta_{aut}$ below which autarky is the only sustainable allocation."
+        :answer="2 * (1 - 0.7)" answer-label="$\beta_{aut} =$"
+        :hints="['Transfer $\\varepsilon$ from the lucky household: it loses $u\'(\\bar y)\\varepsilon$ today and gains $\\frac{\\beta}{1-\\beta}\\cdot 0.5[u\'(1-\\bar y) - u\'(\\bar y)]\\varepsilon$ in expectation later.', 'With $u\'(c) = 1/c$ the threshold simplifies to $2(1-\\bar y)$.']"
+        :solution="['The lucky household accepts the transfer if $\\frac{0.5\\beta}{1-\\beta}[u\'(1-\\bar y) - u\'(\\bar y)] > u\'(\\bar y)$, i.e. $\\beta[u\'(1-\\bar y) + u\'(\\bar y)] > 2u\'(\\bar y)$.', 'With log utility: $\\beta_{aut} = \\dfrac{2/\\bar y}{1/\\bar y + 1/(1-\\bar y)} = 2(1-\\bar y) = 0.6$.']" />
+      <ExerciseCard number="22.F" title="What does the past matter for?" difficulty="medium" reference="§22.6"
+        prompt="In the two-state example with $\beta_{aut} < \beta < \beta^*$ (partial insurance), which statement describes type 1’s consumption in the long run?"
+        :choices="['It converges to 0.5 once both endowment states have occurred.', 'It depends only on the current endowment: $\\bar c$ when type 1 holds $\\bar y$ and $1 - \\bar c$ otherwise.', 'It drifts down to zero (immiseration).', 'It stays at its initial level $c_0$ forever.']"
+        :correct-choice="1"
+        :solution="['With partial insurance the intervals $[1-\\bar y, 1-\\bar c]$ and $[\\bar c, \\bar y]$ are disjoint, so every change of state clips consumption to an endpoint.', 'After the first low draw consumption is $1-\\bar c$ in state L and $\\bar c$ in state H, whatever happened before (22.6.4). Option A describes the case $\\beta \\ge \\beta^*$; immiseration belongs to the private-information models of Chapter 21.']" />
+    </section>
+
   <EquationDrawer :chapter="22" />
 
   </div>
@@ -623,5 +953,11 @@ const eqConDyn    = 'c_j = \\begin{cases}\\underline{c}_j & \\text{if }c<\\under
   line-height: 1.5; align-items: flex-start;
 }
 .crosslink-icon { font-size: 1.4rem; color: v-bind('colors.accent'); flex-shrink: 0; }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; margin-left: 8px; vertical-align: middle; }
+.controls-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 280px; flex: 1 1 320px; }
+.stats-col { display: flex; flex-direction: column; gap: 8px; min-width: 190px; }
+.stat-val { font-size: 16px; font-family: monospace; font-weight: 600; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 .crosslink-sep  { width: 1px; background: #333; align-self: stretch; flex-shrink: 0; }
 </style>

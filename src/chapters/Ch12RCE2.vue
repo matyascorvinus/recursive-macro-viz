@@ -14,6 +14,10 @@ import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ═══════════════════════════════════════════════════════════════
 // PARAMETERS
@@ -229,6 +233,123 @@ const shockX = computed(() => irfXScV.value(SHOCK_T))
 const kYTicks = computed(() => kYSc.value.ticks(3))
 const cYTicks = computed(() => cYSc.value.ticks(3))
 const rYTicks = computed(() => rYSc.value.ticks(3))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: PRICING WITH ARROW SECURITIES (§12.4–12.5)
+// Log utility, δ = 1, A_t = z_t two-state symmetric Markov chain.
+//   k' = αβ z k^α,  c = (1−αβ) z k^α
+//   Q(z'|k,z) = β π(z'|z) u_c(c')/u_c(c) = β π(z'|z) z k^α / (z' k'^α)    (one-period Arrow price)
+//   R_k(z') = α z' k'^{α−1}                                               (12.5.6a with δ = 1)
+//   R_f = 1 / Σ_{z'} Q(z'|k,z)
+// ═══════════════════════════════════════════════════════════════
+
+const apAlpha = ref(0.33)
+const apBeta = ref(0.96)
+const apZh = ref(1.10)
+const apZl = ref(0.90)
+const apP = ref(0.80)
+
+const apKStar = computed(() => Math.pow(apAlpha.value * apBeta.value, 1 / (1 - apAlpha.value)))
+
+interface ApPrices { kp: number; qHi: number; qLo: number; Rf: number; ERk: number; ratio: number }
+function apPrices(k: number, zIsHi: boolean): ApPrices {
+  const a = apAlpha.value, b = apBeta.value, zh = apZh.value, zl = apZl.value, p = apP.value
+  const z = zIsHi ? zh : zl
+  const piHi = zIsHi ? p : 1 - p
+  const kp = a * b * z * Math.pow(k, a)
+  const base = b * z * Math.pow(k, a) / Math.pow(kp, a)
+  const qHi = base * piHi / zh
+  const qLo = base * (1 - piHi) / zl
+  const Rf = 1 / (qHi + qLo)
+  const ERk = a * Math.pow(kp, a - 1) * (piHi * zh + (1 - piHi) * zl)
+  return { kp, qHi, qLo, Rf, ERk, ratio: ERk / Rf }
+}
+
+const apCurveSeries = computed((): PlotSeries[] => {
+  const ks = apKStar.value
+  const hiRf: [number, number][] = [], loRf: [number, number][] = [], hiRk: [number, number][] = [], loRk: [number, number][] = []
+  const N = 80
+  for (let i = 0; i <= N; i++) {
+    const k = ks * (0.6 + 1.0 * i / N)
+    const h = apPrices(k, true), l = apPrices(k, false)
+    hiRf.push([k, 100 * (h.Rf - 1)]); loRf.push([k, 100 * (l.Rf - 1)])
+    hiRk.push([k, 100 * (h.ERk - 1)]); loRk.push([k, 100 * (l.ERk - 1)])
+  }
+  return [
+    { name: 'R_f − 1, z = z_hi', points: hiRf, color: colors.green, width: 2.2 },
+    { name: 'E[R_k] − 1, z = z_hi', points: hiRk, color: colors.green, dashed: true },
+    { name: 'R_f − 1, z = z_lo', points: loRf, color: colors.magenta, width: 2.2 },
+    { name: 'E[R_k] − 1, z = z_lo', points: loRk, color: colors.magenta, dashed: true },
+  ]
+})
+
+// Simulation: shocks drawn once (seeded) so the path changes only when parameters change
+const AP_T = 80
+const apDraws = useSeededRNG(2024).uniform(AP_T + 1)
+const apSim = computed(() => {
+  const a = apAlpha.value, p = apP.value
+  let k = apKStar.value, hi = true
+  const rf: [number, number][] = [], rk: [number, number][] = []
+  let sumEx = 0
+  for (let t = 0; t < AP_T; t++) {
+    const pr = apPrices(k, hi)
+    const hiNext: boolean = apDraws[t] < (hi ? p : 1 - p)
+    const zNext = hiNext ? apZh.value : apZl.value
+    const realized = a * zNext * Math.pow(pr.kp, a - 1)
+    rf.push([t, 100 * (pr.Rf - 1)])
+    rk.push([t, 100 * (realized - 1)])
+    sumEx += realized - pr.Rf
+    k = pr.kp; hi = hiNext
+  }
+  return { rf, rk, meanExcess: 100 * sumEx / AP_T }
+})
+const apSimSeries = computed((): PlotSeries[] => [
+  { name: 'realized R_k,t+1 − 1', points: apSim.value.rk, color: colors.accent, width: 1.6 },
+  { name: 'R_f,t − 1 (known at t)', points: apSim.value.rf, color: colors.cyan, width: 2.2 },
+])
+const apAtStar = computed(() => ({ hi: apPrices(apKStar.value, true), lo: apPrices(apKStar.value, false) }))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 4: WORKED EXAMPLES
+// ═══════════════════════════════════════════════════════════════
+
+// Example 1: Arrow prices and the risk-free rate at a given state (uses the Section 3 economy)
+const weKRatio = ref(1.0)
+const arrowSteps = computed((): ExampleStep[] => {
+  const a = apAlpha.value, b = apBeta.value, zh = apZh.value, zl = apZl.value, p = apP.value
+  const k = apKStar.value * weKRatio.value
+  const pr = apPrices(k, true)
+  const c = (1 - a * b) * zh * Math.pow(k, a)
+  const cH = (1 - a * b) * zh * Math.pow(pr.kp, a)
+  const cL = (1 - a * b) * zl * Math.pow(pr.kp, a)
+  return [
+    { title: 'Today’s choices', text: `Current state $z = z_{hi} = ${fmt(zh, 2)}$ and $k = ${fmt(k, 4)}$. With log utility and $\\delta = 1$ the household saves the fraction $\\alpha\\beta$ of output:`, latex: `k^{\\prime} = \\alpha\\beta z k^{\\alpha} = ${fmt(pr.kp, 4)}, \\qquad c = (1-\\alpha\\beta) z k^{\\alpha} = ${fmt(c, 4)}` },
+    { title: 'Consumption tomorrow in each state', latex: `c^{\\prime}(z_{hi}) = (1-\\alpha\\beta)\\,${fmt(zh, 2)}\\,k^{\\prime\\,\\alpha} = ${fmt(cH, 4)}, \\qquad c^{\\prime}(z_{lo}) = ${fmt(cL, 4)}` },
+    { title: 'Arrow prices', text: 'The price today of one unit of consumption delivered only in state $z^{\\prime}$ is the probability-weighted marginal rate of substitution (cf. 12.4.15a for one period):', latex: `Q(z^{\\prime}|z) = \\beta\\,\\pi(z^{\\prime}|z)\\,\\frac{c}{c^{\\prime}(z^{\\prime})}: \\quad Q(z_{hi}) = ${fmt(b, 2)}\\times${fmt(p, 2)}\\times\\frac{${fmt(c, 4)}}{${fmt(cH, 4)}} = ${fmt(pr.qHi, 4)}, \\quad Q(z_{lo}) = ${fmt(pr.qLo, 4)}` },
+    { title: 'Risk-free rate', text: 'A riskless bond pays one unit in both states, so its price is the sum of the Arrow prices:', latex: `\\frac{1}{R_f} = ${fmt(pr.qHi, 4)} + ${fmt(pr.qLo, 4)} = ${fmt(pr.qHi + pr.qLo, 4)}`, result: `R_f = ${fmt(pr.Rf, 4)}` },
+    { title: 'Return on capital', text: 'One unit of capital pays $\\alpha z^{\\prime} k^{\\prime\\,\\alpha-1}$. Pricing it with the Arrow prices gives exactly 1, which is the Euler equation (12.3.1c):', latex: `\\sum_{z^{\\prime}} Q(z^{\\prime})\\,\\alpha z^{\\prime} k^{\\prime\\,\\alpha-1} = 1, \\qquad E[R_k] = ${fmt(pr.ERk, 4)}`, result: `E[R_k]/R_f = ${fmt(pr.ratio, 5)}` },
+  ]
+})
+
+// Example 2: time-0 wealth decomposition (12.4.2, 12.4.13a, 12.4.15a)
+const wdK0 = ref(0.2)
+const wdZ0 = ref(1.0)
+const wealthSteps = computed((): ExampleStep[] => {
+  const a = apAlpha.value, b = apBeta.value, k0 = wdK0.value, z0 = wdZ0.value
+  const y0 = z0 * Math.pow(k0, a)
+  const c0 = (1 - a * b) * y0
+  const pk0 = a * z0 * Math.pow(k0, a - 1)
+  const w0 = (1 - a) * y0
+  const pvC = c0 / (1 - b)
+  const pvW = w0 / (1 - b)
+  return [
+    { title: 'Price of initial capital (12.4.13a)', text: 'With $\\delta = 1$ the undepreciated part is zero, so $p_{k0} = r_0^0 = q_0^0 A_0 F_k$. Normalise $q_0^0 = 1$:', latex: `p_{k0} = \\alpha z_0 k_0^{\\alpha-1} = ${fmt(a, 2)}\\times${fmt(z0, 2)}\\times${fmt(k0, 2)}^{${fmt(a - 1, 2)}} = ${fmt(pk0, 4)}`, result: `p_{k0}k_0 = ${fmt(pk0 * k0, 4)}` },
+    { title: 'Prices in time-0 consumption units (12.4.15a)', text: 'With $u = \\ln c$, $u_c = 1/c$, so', latex: `q_t^{*}(s^t) = \\beta^t \\pi_t(s^t)\\,\\frac{c_0}{c_t(s^t)}` },
+    { title: 'Value of consumption', text: 'Each date contributes $q_t^{*} c_t = \\beta^t \\pi_t c_0$, whatever happens to $z$:', latex: `\\sum_t\\sum_{s^t} q_t^{*} c_t = \\frac{c_0}{1-\\beta} = \\frac{(1-\\alpha\\beta)z_0k_0^{\\alpha}}{1-\\beta} = \\frac{${fmt(c0, 4)}}{${fmt(1 - b, 2)}}`, result: `${fmt(pvC, 4)}` },
+    { title: 'Value of labor income', text: 'Wages are $w_t = (1-\\alpha) z_t k_t^{\\alpha}$ and $c_t = (1-\\alpha\\beta) z_t k_t^{\\alpha}$, so $w_t/c_t$ is constant and', latex: `\\sum_t\\sum_{s^t} q_t^{*} w_t = \\frac{1-\\alpha}{1-\\alpha\\beta}\\cdot\\frac{c_0}{1-\\beta} = \\frac{w_0}{1-\\beta}`, result: `${fmt(pvW, 4)}` },
+    { title: 'Budget constraint (12.4.2) holds', latex: `p_{k0}k_0 + \\text{PV}(w) = ${fmt(pk0 * k0, 4)} + ${fmt(pvW, 4)} = ${fmt(pk0 * k0 + pvW, 4)} = \\text{PV}(c)`, text: 'Almost all of the household’s wealth is human wealth: the initial capital stock is worth only one period of capital income because it fully depreciates.' },
+  ]
+})
 </script>
 
 <template>
@@ -240,12 +361,12 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
     </header>
 
     <ChapterIntro
-      overview="Chapter 12 extends the RCE framework to heterogeneous-agent economies where the distribution of wealth and income is itself a state variable. The Krusell-Smith algorithm shows how to approximate the (infinite-dimensional) wealth distribution with a few moments — making large-scale heterogeneous-agent models computationally tractable."
+      overview="Chapter 12 studies competitive equilibria of the stochastic growth model with complete markets. The same allocation, the solution of a planning problem, can be supported by three market structures: trading of history-contingent Arrow–Debreu claims at time 0, sequential trading of one-period Arrow securities, and a recursive competitive equilibrium in which agents take an aggregate law of motion for capital as given."
       :keyIdeas="[
-        'With heterogeneous agents, the aggregate state is no longer a single number K but the entire distribution Φ of individual asset holdings. The law of motion H maps distributions: Φ_{t+1} = H(Φ_t, z_t).',
-        'Krusell-Smith approximation: replace the infinite-dimensional distribution with its first few moments (mean, variance). Accuracy is checked by how well the approximate law of motion H predicts actual moments — empirically, the mean alone fits remarkably well (\'approximate aggregation\').',
-        'Individual value functions still satisfy V(a, z, Φ) = max u(c) + β E[V(a\', z\', H(Φ, z\'))] — but now the value function and policy rules depend on the aggregate distribution Φ, making the problem high-dimensional.',
-        'Approximate aggregation is not guaranteed by theory but holds in standard calibrations because precautionary saving motives create a distribution concentrated near the borrowing constraint, making higher moments nearly redundant.'
+        'The planning problem gives the stochastic Euler equation u_c(t) = β E_t[u_c(t+1)(A_{t+1}F_k(t+1) + 1 − δ)]. With log utility and full depreciation it has the closed form k′ = αβ z k^α.',
+        'Time-0 trading: the Arrow–Debreu price of consumption at history s^t is proportional to β^t u_c(s^t) π_t(s^t). Firms that rent capital and labor earn zero profits; the initial capital stock is priced at p_k0 = r_0^0 + q_0^0(1 − δ).',
+        'Sequential trading in one-period Arrow securities implements the same allocation. The price of a claim to consumption in state s′ next period is β π(s′|s) u_c(s′)/u_c(s).',
+        'Recursive competitive equilibrium (Big K, little k): an individual with capital k takes the aggregate law of motion K′ = G(X) as given. In equilibrium the individual decision evaluated at k = K must reproduce G.'
       ]"
     />
 
@@ -569,6 +690,123 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
       </div>
     </section>
 
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 3: ARROW PRICES, RISK-FREE RATE, RETURN ON CAPITAL -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Pricing with Arrow Securities <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        The competitive equilibrium of §12.4–12.5 comes with a full set of state-contingent prices. In the closed-form
+        economy (log utility, δ = 1, two-state Markov technology) the price of one unit of consumption next period in state
+        z′ is Q(z′|z) = β π(z′|z) c/c′(z′). Summing the Arrow prices gives the price of a riskless bond, and pricing a unit of
+        capital with them reproduces the stochastic Euler equation. Left: the risk-free rate and the expected return on capital
+        as functions of today's k and z. Right: one simulated history (fixed random draws).
+      </p>
+
+      <div class="eq-row">
+        <EquationCard :latex="'q_t^{*}(s^t) = \\frac{q_t^0(s^t)}{q_0^0(s_0)} = \\beta^t \\frac{u_c(s^t)}{u_c(s_0)}\\, \\pi_t(s^t)'" label="12.4.15a — Date-0 prices in consumption units" tag="12.4.15a" :color="colors.cyan"
+          purpose="The time-0 price of consumption at history s^t, measured in units of date-0 consumption."
+          intuition="It is discounting (β^t) times probability (π_t) times the ratio of marginal utilities. States where consumption is low have high marginal utility, so claims paying there are expensive. The one-period version is the Arrow price Q(z′|z) used in the charts."
+          notation="q_t^0(s^t) — Arrow–Debreu price; u_c — marginal utility of consumption; π_t(s^t) — probability of history s^t; β — discount factor" />
+        <EquationCard :latex="'\\hat r_t(s^t) = A_t(s^t) F_k(s^t), \\qquad 1 = \\sum_{z^{\\prime}} Q(z^{\\prime}|z)\\, \\alpha z^{\\prime} k^{\\prime\\,\\alpha-1}'" label="12.5.6a — Rental rate and the Euler equation" tag="12.5.6a" :color="colors.accent"
+          purpose="Firms rent capital at its marginal product. With δ = 1, one unit of capital installed today pays α z′ k′^{α−1} tomorrow and nothing else."
+          intuition="Valuing that payoff with the Arrow prices must give its cost, 1. The risk-free rate is 1/ΣQ. Here E[R_k]/R_f = E[z′|z]·E[1/z′|z] ≥ 1, independent of k, so the premium for holding capital comes only from technology risk."
+          notation="r̂_t — rental rate of capital; A_t — technology level (here z); F_k — marginal product of capital; Q(z′|z) — one-period Arrow price; k′ — capital chosen today" />
+        <EquationCard :latex="'p_{k0} = r_0^0(s_0) + q_0^0(s_0)(1-\\delta)'" label="12.4.13a — Price of initial capital" tag="12.4.13a" :color="colors.yellow"
+          purpose="A unit of capital owned at time 0 is worth its rental today plus the value of what is left after depreciation."
+          intuition="With δ = 1 nothing is left, so p_k0 = r_0^0 = α z_0 k_0^{α−1} when q_0^0 = 1. The household's initial wealth is p_k0 k_0 plus the present value of wages (12.4.2); the second worked example computes both."
+          notation="p_{k0} — price of initial capital; r_0^0 — date-0 rental price; q_0^0 — date-0 consumption price; δ — depreciation" />
+      </div>
+
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="apAlpha" :min="0.20" :max="0.50" :step="0.01" label="\alpha" />
+          <SliderControl v-model="apBeta" :min="0.90" :max="0.99" :step="0.01" label="\beta" />
+          <SliderControl v-model="apZh" :min="1.01" :max="1.40" :step="0.01" label="z_{hi}" />
+          <SliderControl v-model="apZl" :min="0.60" :max="0.99" :step="0.01" label="z_{lo}" />
+          <SliderControl v-model="apP" :min="0.50" :max="0.99" :step="0.01" label="\pi(z_{hi}|z_{hi}) = \pi(z_{lo}|z_{lo})" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card">
+            <div class="stat-label">R_f − 1 at k* (z_hi / z_lo)</div>
+            <div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(100 * (apAtStar.hi.Rf - 1), 2) }}% / {{ fmt(100 * (apAtStar.lo.Rf - 1), 2) }}%</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">E[R_k]/R_f (z_hi / z_lo)</div>
+            <div class="stat-val" :style="{ color: colors.accent }">{{ fmt(apAtStar.hi.ratio, 5) }} / {{ fmt(apAtStar.lo.ratio, 5) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Mean realized excess return (simulation)</div>
+            <div class="stat-val" :style="{ color: colors.yellow }">{{ fmt(apSim.meanExcess, 3) }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-charts">
+        <PlotXY :series="apCurveSeries" :vlines="[{ value: apKStar, label: 'k* (z = 1)', color: colors.dim, dashed: true }]"
+          x-label="k (capital today)" y-label="net rate, %" title="Risk-free rate and expected return on capital" legend="top-right" />
+        <PlotXY :series="apSimSeries" :hlines="[{ value: 100 * (1 / apBeta - 1), label: '1/β − 1', color: colors.dim, dashed: true }]"
+          x-label="t" y-label="net rate, %" title="A simulated history" legend="bottom-right" :x-decimals="0" />
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- WORKED EXAMPLES                                           -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Arrow prices and the risk-free rate" reference="§12.4–12.5"
+        problem="Use the economy set in the section above (log utility, $\delta = 1$). Today $z = z_{hi}$ and capital is a multiple of $k^{*} = (\alpha\beta)^{1/(1-\alpha)}$. Compute the one-period Arrow prices, the risk-free rate and the expected return on capital."
+        :steps="arrowSteps"
+        conclusion="The ratio $E[R_k]/R_f = E[z^{\prime}|z]\,E[1/z^{\prime}|z]$ depends only on the technology process. With these modest productivity shocks it is barely above 1, an early look at the equity premium puzzle of Chapter 13.">
+        <SliderControl v-model="weKRatio" :min="0.4" :max="2.0" :step="0.05" label="k / k^{*}" />
+      </WorkedExample>
+      <WorkedExample title="The household’s wealth at time 0" reference="eqs. 12.4.2, 12.4.13a, 12.4.15a"
+        problem="Same economy. The household owns the initial capital $k_0$ and its future labor. Value both with the date-0 prices and check that they finance the consumption plan."
+        :steps="wealthSteps"
+        conclusion="Because $c_t$ and $w_t$ are both proportional to output, their present values do not depend on the future path of $z$. That is a special feature of log utility with full depreciation.">
+        <SliderControl v-model="wdK0" :min="0.05" :max="0.5" :step="0.01" label="k_0" />
+        <SliderControl v-model="wdZ0" :min="0.8" :max="1.2" :step="0.01" label="z_0" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- EXERCISES                                                 -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="12.A" title="Deterministic steady state" difficulty="easy" reference="§12.2"
+        prompt="Log utility, $\delta = 1$, $f(k) = k^{\alpha}$ with $\alpha = 0.33$, $\beta = 0.96$ and $z \equiv 1$. Compute the steady state of $k^{\prime} = \alpha\beta k^{\alpha}$."
+        :answer="Math.pow(0.33 * 0.96, 1 / 0.67)" answer-label="$k^{*} =$"
+        :hints="['Set $k = \\alpha\\beta k^{\\alpha}$ and solve for $k$.']"
+        :solution="['$k^{1-\\alpha} = \\alpha\\beta$, so $k^{*} = (\\alpha\\beta)^{1/(1-\\alpha)} = 0.3168^{1/0.67}$.', '$\\ln 0.3168 = -1.1495$; times $1.4925$ gives $-1.7157$; so $k^{*} = e^{-1.7157} \\approx 0.1798$.']" />
+      <ExerciseCard number="12.B" title="Price of initial capital" difficulty="easy" reference="eq. 12.4.13a"
+        prompt="With $\alpha = 0.33$, $\delta = 1$, $z_0 = 1$, $k_0 = 0.2$ and $q_0^0 = 1$, what is the price $p_{k0}$ of a unit of initial capital?"
+        :answer="0.33 * Math.pow(0.2, -0.67)" answer-label="$p_{k0} =$"
+        :hints="['With $\\delta = 1$, $p_{k0} = r_0^0 = z_0 F_k(k_0)$.']"
+        :solution="['$p_{k0} = r_0^0 + q_0^0(1-\\delta) = \\alpha z_0 k_0^{\\alpha-1} + 0$.', '$0.2^{-0.67} = e^{0.67 \\times 1.6094} = e^{1.0783} = 2.9397$, so $p_{k0} = 0.33 \\times 2.9397 \\approx 0.970$.']" />
+      <ExerciseCard number="12.C" title="An Arrow security price" difficulty="medium" reference="eq. 12.4.15a"
+        prompt="Log utility, $\delta = 1$, $\alpha = 0.33$, $\beta = 0.96$, $z \in \{1.1, 0.9\}$ with $\pi(z^{\prime} = z|z) = 0.8$. Today $z = 1.1$ and $k = k^{*} = 0.17985$. Find the price $Q(z_{lo}|z_{hi})$ of a claim to one unit of consumption tomorrow if and only if $z^{\prime} = 0.9$."
+        :answer="0.96 * 0.2 * 1.1 * Math.pow(0.17984701877776363, 0.33) / (0.9 * Math.pow(0.33 * 0.96 * 1.1 * Math.pow(0.17984701877776363, 0.33), 0.33))" answer-label="$Q =$"
+        :hints="['First $k^{\\prime} = \\alpha\\beta z k^{\\alpha}$.', '$Q(z^{\\prime}|z) = \\beta\\,\\pi(z^{\\prime}|z)\\, z k^{\\alpha}/(z^{\\prime} k^{\\prime\\,\\alpha})$ because $c$ is proportional to $z k^{\\alpha}$.']"
+        :solution="['$z k^{\\alpha} = 1.1 \\times 0.17985^{0.33} = 0.62447$ and $k^{\\prime} = 0.3168 \\times 0.62447 = 0.19783$, so $k^{\\prime\\,\\alpha} = 0.58584$.', '$Q = 0.96 \\times 0.2 \\times 0.62447 / (0.9 \\times 0.58584) = 0.11990/0.52725 \\approx 0.2274$.']" />
+      <ExerciseCard number="12.D" title="Risk premium on capital" difficulty="medium" reference="§12.5"
+        prompt="Same model, but now $z^{\prime}$ is i.i.d., equal to 0.9 or 1.1 with probability ½ each. Compute $E[R_k]/R_f$, the expected gross return on capital relative to the risk-free rate."
+        :answer="1 * (0.5 / 0.9 + 0.5 / 1.1)" answer-label="$E[R_k]/R_f =$" :answer-decimals="5" :rel-tol="0.0005"
+        :hints="['$R_f = \\alpha k^{\\prime\\,\\alpha-1}/E[1/z^{\\prime}]$ and $E[R_k] = \\alpha k^{\\prime\\,\\alpha-1}E[z^{\\prime}]$.']"
+        :solution="['$1/R_f = \\sum_{z^{\\prime}} \\beta\\pi(z^{\\prime}) z k^{\\alpha}/(z^{\\prime}k^{\\prime\\,\\alpha})$. Using $\\beta z k^{\\alpha} = k^{\\prime}/\\alpha$ gives $1/R_f = E[1/z^{\\prime}]/(\\alpha k^{\\prime\\,\\alpha-1})$.', 'So $E[R_k]/R_f = E[z^{\\prime}]\\,E[1/z^{\\prime}] = 1 \\times (0.5/0.9 + 0.5/1.1) = 1.0101$: about one percentage point a year, and the same at every $k$.']" />
+      <ExerciseCard number="12.E" title="How saving responds to technology" difficulty="easy" reference="§12.2, closed form"
+        prompt="In the model with $u = \ln c$, $\delta = 1$ and $y = z k^{\alpha}$, what happens to the fraction of output saved when $z$ rises?"
+        :choices="['It rises, because a high $z$ signals high future returns.', 'It falls, because households smooth consumption.', 'It is constant at $\\alpha\\beta$: income and substitution effects of the return cancel with log utility.', 'It depends on the persistence of $z$.']"
+        :correct-choice="2"
+        :solution="['The policy function is $k^{\\prime} = \\alpha\\beta z k^{\\alpha}$, so saving is always the fraction $\\alpha\\beta$ of output, for any Markov process for $z$.', 'With log utility the income effect of a higher expected return exactly offsets the substitution effect, so the saving rate does not depend on expected returns; persistence affects prices (Arrow prices and $R_f$) but not the saving rate.']" />
+      <ExerciseCard number="12.F" title="Human wealth" difficulty="hard" reference="eqs. 12.4.2, 12.4.15a"
+        prompt="With $\alpha = 0.33$, $\beta = 0.96$, $\delta = 1$, log utility, $z_0 = 1$ and $k_0 = 0.2$, compute the present value at time 0 of all future wages, $\sum_t\sum_{s^t} q_t^{*}(s^t)\, w_t(s^t)$, in units of date-0 consumption."
+        :answer="0.67 * Math.pow(0.2, 0.33) / 0.04" answer-label="PV$(w) =$" :answer-decimals="3"
+        :hints="['$q_t^{*} = \\beta^t\\pi_t c_0/c_t$ with log utility.', 'Both $w_t$ and $c_t$ are fixed fractions of $z_t k_t^{\\alpha}$: $(1-\\alpha)$ and $(1-\\alpha\\beta)$.']"
+        :solution="['$q_t^{*} w_t = \\beta^t \\pi_t c_0 \\cdot w_t/c_t = \\beta^t\\pi_t c_0 (1-\\alpha)/(1-\\alpha\\beta)$, and $c_0 = (1-\\alpha\\beta) z_0 k_0^{\\alpha}$.', 'Summing over histories and dates: PV$(w) = (1-\\alpha) z_0 k_0^{\\alpha}/(1-\\beta) = w_0/(1-\\beta)$.', '$0.2^{0.33} = 0.58799$, so $w_0 = 0.67 \\times 0.58799 = 0.39395$ and PV$(w) = 0.39395/0.04 \\approx 9.848$. Adding $p_{k0}k_0 = 0.1940$ gives $10.042 = c_0/(1-\\beta)$, as the budget constraint requires.']" />
+    </section>
+
   <EquationDrawer :chapter="12" />
   </div>
 </template>
@@ -597,4 +835,5 @@ const rYTicks = computed(() => rYSc.value.ticks(3))
 .irf-legend { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
 .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #aaa; }
 .mono { font-family: monospace; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 </style>

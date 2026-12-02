@@ -8,6 +8,11 @@ import EquationCard from '@/components/EquationCard.vue'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
+import { useSeededRNG } from '@/composables/useSeededRNG'
 
 const router = useRouter()
 
@@ -227,6 +232,144 @@ const eulerLatex = computed(
 const paramLatex = computed(
   () => `\\beta = ${beta.value.toFixed(2)},\\; R = ${R.value.toFixed(2)},\\; \\sigma = ${sigma.value.toFixed(1)}`
 )
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 4: PERMANENT INCOME — RESPONSE TO INCOME NEWS (§1.3.1, eqs. 1.3.4–1.3.5)
+// Quadratic utility, βR = 1. Income y_t = μ + z_t, z_t = ρ z_{t−1} + ε_t.
+// c_t = [r/(1+r)] [A_t + E_t Σ_j (1+r)^{−j} y_{t+j}] = r/(1+r) A_t + μ + r/(1+r−ρ) z_t
+// A_{t+1} = (1+r)(A_t + y_t − c_t)  ⇒  Δc_t = r/(1+r−ρ) ε_t (a random walk)
+// ═══════════════════════════════════════════════════════════════
+const pihR = ref(0.04)
+const pihRho = ref(0.9)
+const pihSigma = ref(0.2)
+const pihMu = 1
+const PIH_T = 80
+const pihRng = useSeededRNG(11)
+const pihEps = computed(() => {
+  void pihRng.seed.value
+  return pihRng.normal(PIH_T)
+})
+const pihMpc = computed(() => pihR.value / (1 + pihR.value - pihRho.value))
+
+const pihSim = computed(() => {
+  const r = pihR.value, rho = pihRho.value, sig = pihSigma.value
+  const eps = pihEps.value
+  let A = 0, z = 0
+  const y: [number, number][] = [], c: [number, number][] = []
+  const dc: number[] = [], dy: number[] = []
+  let cPrev = NaN, yPrev = NaN
+  for (let t = 0; t < PIH_T; t++) {
+    z = rho * z + sig * eps[t]
+    const yt = pihMu + z
+    const ct = (r / (1 + r)) * A + pihMu + (r / (1 + r - rho)) * z
+    y.push([t, yt]); c.push([t, ct])
+    if (t > 0) { dc.push(ct - cPrev); dy.push(yt - yPrev) }
+    cPrev = ct; yPrev = yt
+    A = (1 + r) * (A + yt - ct)
+  }
+  const sd = (v: number[]) => {
+    const m = v.reduce((s, x) => s + x, 0) / v.length
+    return Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length)
+  }
+  return { y, c, ratio: sd(dc) / sd(dy) }
+})
+
+const pihPathSeries = computed((): PlotSeries[] => [
+  { name: 'income y_t', points: pihSim.value.y, color: colors.muted, width: 1.3 },
+  { name: 'consumption c_t', points: pihSim.value.c, color: colors.accent, width: 2.2 },
+])
+
+const pihMpcSeries = computed((): PlotSeries[] => {
+  const r = pihR.value
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 100; i++) {
+    const rho = i / 100
+    pts.push([rho, r / (1 + r - rho)])
+  }
+  return [{ name: 'r / (1 + r − ρ)', points: pts, color: colors.accent }]
+})
+const pihMpcMarkers = computed((): PlotMarker[] => [
+  { x: pihRho.value, y: pihMpc.value, label: `ρ = ${fmt(pihRho.value, 2)}`, color: colors.yellow, r: 5 },
+  { x: 0, y: pihR.value / (1 + pihR.value), label: 'i.i.d.', color: colors.muted, r: 4 },
+])
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 5: STOCHASTIC DISCOUNT FACTOR & HANSEN–JAGANNATHAN BOUND (§1.3.8–1.3.9)
+// CRRA u = c^{1−γ}/(1−γ), log consumption growth g ~ N(μ, σ²)
+// m = β e^{−γ g}:  E m = β exp(−γμ + γ²σ²/2),  σ(m)/E(m) = sqrt(exp(γ²σ²) − 1),  R_f = 1/E m
+// ═══════════════════════════════════════════════════════════════
+const hjBeta = ref(0.99)
+const hjMu = ref(0.018)
+const hjSig = ref(0.036)
+const hjSR = ref(0.37)
+const hjGamma = ref(2)
+const GAMMA_MAX = 60
+
+const hjRatio = (g: number) => Math.sqrt(Math.expm1(g * g * hjSig.value ** 2))
+const hjRf = (g: number) => Math.exp(-Math.log(hjBeta.value) + g * hjMu.value - 0.5 * g * g * hjSig.value ** 2) - 1
+const hjGammaMin = computed(() => Math.sqrt(Math.log(1 + hjSR.value ** 2)) / hjSig.value)
+
+// plotted gamma range adapts to the bound so the interesting region stays visible
+const hjXMax = computed(() => Math.min(GAMMA_MAX, Math.max(10, 2 * hjGammaMin.value, hjGamma.value + 2)))
+const hjBoundSeries = computed((): PlotSeries[] => {
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 200; i++) {
+    const g = (hjXMax.value * i) / 200
+    pts.push([g, hjRatio(g)])
+  }
+  return [{ name: 'σ(m)/E(m)', points: pts, color: colors.accent }]
+})
+const hjRfSeries = computed((): PlotSeries[] => {
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 200; i++) {
+    const g = (hjXMax.value * i) / 200
+    pts.push([g, 100 * hjRf(g)])
+  }
+  return [{ name: 'net risk-free rate (%)', points: pts, color: colors.cyan }]
+})
+const hjBoundMarkers = computed((): PlotMarker[] => [
+  { x: hjGamma.value, y: hjRatio(hjGamma.value), label: `γ = ${fmt(hjGamma.value, 1)}`, color: colors.yellow, r: 5 },
+])
+const hjRfMarkers = computed((): PlotMarker[] => {
+  const out: PlotMarker[] = [{ x: hjGamma.value, y: 100 * hjRf(hjGamma.value), label: `γ = ${fmt(hjGamma.value, 1)}`, color: colors.yellow, r: 5 }]
+  if (hjGammaMin.value <= hjXMax.value) out.push({ x: hjGammaMin.value, y: 100 * hjRf(hjGammaMin.value), label: 'γ_min', color: colors.magenta, r: 4.5 })
+  return out
+})
+
+// ── Worked example 1: steady-state capital with a capital tax (1.3.9, 1.3.11)
+const ktAlpha = ref(0.33)
+const ktRho = ref(0.04)
+const ktDelta = ref(0.06)
+const ktTau = ref(0.3)
+const capTaxSteps = computed((): ExampleStep[] => {
+  const a = ktAlpha.value, rho = ktRho.value, d = ktDelta.value, tau = ktTau.value
+  const k0 = Math.pow(a / (rho + d), 1 / (1 - a))
+  const kt = Math.pow((a * (1 - tau)) / (rho + d), 1 / (1 - a))
+  const y0 = Math.pow(k0, a), yt = Math.pow(kt, a)
+  const c0 = y0 - d * k0, ct = yt - d * kt
+  return [
+    { title: 'Steady-state Euler equation (1.3.9)', text: 'With $f(k) = k^{\\alpha}$, the condition $\\rho + \\delta = f\'(k)$ reads $\\alpha k^{\\alpha-1} = \\rho + \\delta$. Solve for $k$:', latex: `k^* = \\left(\\frac{\\alpha}{\\rho+\\delta}\\right)^{1/(1-\\alpha)} = \\left(\\frac{${fmt(a, 2)}}{${fmt(rho + d, 3)}}\\right)^{${fmt(1 / (1 - a), 3)}}`, result: `k^* = ${fmt(k0, 4)}` },
+    { title: 'With a capital tax (1.3.11)', text: 'Now the **after-tax** marginal product must cover $\\rho + \\delta$: $(1-\\tau_k)\\alpha k^{\\alpha-1} = \\rho + \\delta$.', latex: `k_{\\tau} = \\left(\\frac{(1-\\tau_k)\\alpha}{\\rho+\\delta}\\right)^{1/(1-\\alpha)} = \\left(\\frac{${fmt((1 - tau) * a, 4)}}{${fmt(rho + d, 3)}}\\right)^{${fmt(1 / (1 - a), 3)}}`, result: `k_{\\tau} = ${fmt(kt, 4)}` },
+    { title: 'Ratio', text: 'The preference and depreciation terms cancel in the ratio, which depends only on the tax and the capital share:', latex: `\\frac{k_{\\tau}}{k^*} = (1-\\tau_k)^{1/(1-\\alpha)} = ${fmt(1 - tau, 2)}^{${fmt(1 / (1 - a), 3)}}`, result: `\\frac{k_{\\tau}}{k^*} = ${fmt(kt / k0, 4)}` },
+    { title: 'Output and consumption', text: 'Steady-state consumption is $c = k^{\\alpha} - \\delta k$:', latex: `y^* = ${fmt(y0, 4)},\\; c^* = ${fmt(c0, 4)} \\qquad y_{\\tau} = ${fmt(yt, 4)},\\; c_{\\tau} = ${fmt(ct, 4)}` },
+    { title: 'Interpretation', text: `The tax lowers steady-state output by ${fmt(100 * (1 - yt / y0), 1)}% and consumption by ${fmt(100 * (1 - ct / c0), 1)}%. This long-run cost is behind the limiting result of §1.3.7: in the Chamley–Judd setting the optimal capital tax is zero in the long run.` },
+  ]
+})
+
+// ── Worked example 2: how much risk aversion does the HJ bound require? (uses section 5 sliders)
+const hjSteps = computed((): ExampleStep[] => {
+  const b = hjBeta.value, mu = hjMu.value, sg = hjSig.value, sr = hjSR.value
+  const gmin = hjGammaMin.value
+  const rf = hjRf(gmin)
+  return [
+    { title: 'SDF under CRRA (1.3.16)', text: 'With $u(c) = c^{1-\\gamma}/(1-\\gamma)$ and $g_{t+1} = \\ln(c_{t+1}/c_t) \\sim N(\\mu, \\sigma^2)$:', latex: 'm_{t+1,t} = \\beta\\left(\\frac{c_{t+1}}{c_t}\\right)^{-\\gamma} = \\beta e^{-\\gamma g_{t+1}}' },
+    { title: 'Moments of a lognormal', text: '$\\ln m \\sim N(\\ln\\beta - \\gamma\\mu,\\; \\gamma^2\\sigma^2)$, so', latex: 'E m = \\beta e^{-\\gamma\\mu + \\gamma^2\\sigma^2/2}, \\qquad \\frac{\\sigma(m)}{E m} = \\sqrt{e^{\\gamma^2\\sigma^2} - 1} \\approx \\gamma\\sigma' },
+    { title: 'Hansen–Jagannathan bound', text: `For any excess return $R^e$, (1.3.17) gives $E[m R^e] = 0$, so $|E R^e| \\le \\sigma(m)\\,\\sigma(R^e)/E m$. With a Sharpe ratio $|E R^e|/\\sigma(R^e) = ${fmt(sr, 2)}$ this requires`, latex: `\\sqrt{e^{\\gamma^2 (${fmt(sg, 3)})^2} - 1} \\;\\ge\\; ${fmt(sr, 2)}` },
+    { title: 'Smallest admissible γ', text: 'Solve with equality:', latex: `\\gamma_{\\min} = \\frac{\\sqrt{\\ln(1 + ${fmt(sr, 2)}^2)}}{${fmt(sg, 3)}} = \\frac{${fmt(Math.sqrt(Math.log(1 + sr * sr)), 4)}}{${fmt(sg, 3)}}`, result: `\\gamma_{\\min} = ${fmt(gmin, 2)}` },
+    { title: 'Implied risk-free rate', text: 'Plug $\\gamma_{\\min}$ into $R_f = 1/E m$:', latex: `R_f - 1 = \\exp\\!\\left(-\\ln ${fmt(b, 3)} + ${fmt(gmin, 2)}(${fmt(mu, 3)}) - \\tfrac12 (${fmt(gmin, 2)})^2(${fmt(sg, 3)})^2\\right) - 1`, result: `r_f = ${fmt(100 * rf, 2)}\\%` },
+    { title: 'Reading the result', text: `With these moments, matching the Sharpe ratio needs $\\gamma \\ge ${fmt(gmin, 1)}$, and at that $\\gamma$ the model predicts a risk-free rate of ${fmt(100 * rf, 1)}% per period. ${rf > 0.03 ? 'Observed safe real rates have been about 1%, so the γ that fits the Sharpe ratio gives far too high a risk-free rate. This is the equity-premium and risk-free-rate puzzle taken up in Chapter 14.' : 'With these settings the implied risk-free rate is not far from the roughly 1% observed in the data; lower the consumption volatility $\\sigma$ (which raises $\\gamma_{\\min}$) to see the puzzle appear.'}` },
+  ]
+})
 </script>
 
 <template>
@@ -292,8 +435,8 @@ const paramLatex = computed(
 
       <EquationCard
         latex="\beta \mathbb{E}_t R_{t+1} \frac{u'(c_{t+1})}{u'(c_t)} \leq 1"
-        label="Euler Equation (Ch. 1, eq. 1.1)"
-        tag="1.1"
+        label="Euler Equation (eq. 1.3.3)"
+        tag="1.3.3"
         description="The fundamental first-order condition for intertemporal optimization. Equality holds when the budget constraint is not binding."
         :highlight="true"
         purpose="States that the discounted expected return on any asset, weighted by marginal utility, must equal 1 at an optimum."
@@ -404,10 +547,10 @@ const paramLatex = computed(
           notation="A_t — wealth (assets) at time t; R_{t+1} — gross return on assets; y_t — labor income; c_t — consumption"
         />
         <EquationCard
-          latex="c_t = \left[\frac{r}{1+r}\right] E_t \sum_{j=0}^{\infty} \left(\frac{1}{1+r}\right)^j y_{t+j} + A_t"
+          latex="c_t = \left[\frac{r}{1+r}\right] \left[E_t \sum_{j=0}^{\infty} \left(\frac{1}{1+r}\right)^j y_{t+j} + A_t\right]"
           label="Permanent Income (LQ)"
           tag="1.3.5"
-          description="Consumption = annuity value of expected lifetime income plus current wealth. Hall's random-walk result follows."
+          description="Consumption = annuity value of current wealth plus the expected present value of labor income. Hall's random-walk result follows."
           color="var(--cyan)"
           purpose="The optimal consumption level equals the annuity value of all expected future income plus current wealth."
           intuition="Hall's (1978) insight: under quadratic utility, consumption today equals lifetime average income. News about future income causes a permanent shift in consumption — the random-walk result. Temporary windfalls barely move consumption."
@@ -474,6 +617,142 @@ const paramLatex = computed(
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- ── SECTION 4: PERMANENT INCOME ── -->
+    <section class="section">
+      <h2 class="section-title">Permanent Income: How Consumption Responds to Income News <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        In the linear-quadratic savings problem of §1.3.1 with βR = 1, consumption is a martingale (1.3.4) and equals the annuity
+        value of wealth plus expected labor income (1.3.5). Here income is y<sub>t</sub> = 1 + z<sub>t</sub> with
+        z<sub>t</sub> = ρz<sub>t−1</sub> + ε<sub>t</sub>. Plugging the AR(1) forecast E<sub>t</sub>z<sub>t+j</sub> = ρ<sup>j</sup>z<sub>t</sub>
+        into (1.3.5) gives c<sub>t</sub> = rA<sub>t</sub>/(1+r) + 1 + r z<sub>t</sub>/(1+r−ρ). The simulation applies this rule and the budget
+        constraint (1.3.2) period by period, starting from A<sub>0</sub> = 0.
+      </p>
+      <div class="eq-row">
+        <EquationCard :latex="'E_t c_{t+1} = c_t'" label="Consumption is a martingale" tag="1.3.4"
+          purpose="With quadratic utility and βR = 1 the Euler equation (1.3.3) reduces to this: the best forecast of next period's consumption is today's consumption."
+          intuition="Any predictable change in consumption could be smoothed away by borrowing or lending at rate r. So consumption only moves when news arrives."
+          notation="c_t — consumption; E_t — expectation given time-t information" />
+        <EquationCard :latex="'c_{t+1} - c_t = \\frac{r}{1+r-\\rho}\\,\\varepsilon_{t+1}'" label="Consumption response to an AR(1) income shock" :color="colors.cyan"
+          purpose="Applies (1.3.5) to AR(1) income: the change in consumption is a fixed fraction of the income innovation."
+          intuition="A shock raises expected income by ρ^j ε in period t+j. Its present value is ε(1+r)/(1+r−ρ), and consumption rises by the annuity value r/(1+r) of that. Transitory shocks (ρ = 0) move consumption by only r/(1+r); permanent shocks (ρ = 1) move it one for one."
+          notation="r — net interest rate; ρ — persistence of income; ε_{t+1} — income innovation" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="pihR" :min="0.01" :max="0.1" :step="0.005" label="r" />
+          <SliderControl v-model="pihRho" :min="0" :max="1" :step="0.01" label="\rho" :decimals="2" />
+          <SliderControl v-model="pihSigma" :min="0.05" :max="0.4" :step="0.01" label="\sigma_{\varepsilon}" :decimals="2" />
+          <button class="ghost-btn" @click="pihRng.seed.value++">New shock draw</button>
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">Δc per unit shock r/(1+r−ρ)</div><div class="stat-val" :style="{ color: colors.accent }">{{ fmt(pihMpc, 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">sd(Δc) / sd(Δy) in this sample</div><div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(pihSim.ratio, 3) }}</div></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="pihPathSeries" x-label="t" y-label="level" title="Simulated income and consumption" legend="top-left" />
+        <PlotXY :series="pihMpcSeries" :markers="pihMpcMarkers" :x-domain="[0, 1]" :y-domain="[0, 1.05]"
+          x-label="persistence ρ" y-label="Δc per unit ε" title="Consumption response to an income innovation" legend="top-left" />
+      </div>
+    </section>
+
+    <!-- ── SECTION 5: SDF & HANSEN–JAGANNATHAN ── -->
+    <section class="section">
+      <h2 class="section-title">The Stochastic Discount Factor and the Hansen–Jagannathan Bound <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Equation (1.3.17), E<sub>t</sub>m<sub>t+1,t</sub>R<sub>j,t+1</sub> = 1, must hold for every asset. Applied to an excess return it
+        bounds the Sharpe ratio by the volatility of m relative to its mean. With CRRA utility and lognormal consumption growth both sides can be
+        computed in closed form, so you can see how large the risk-aversion coefficient γ must be to price a given Sharpe ratio,
+        and what that γ implies for the risk-free rate.
+      </p>
+      <div class="eq-row">
+        <EquationCard :latex="'E_t\\, m_{t+1,t} R_{j,t+1} = 1, \\qquad m_{t+1,t} = \\beta\\frac{u\'(c_{t+1})}{u\'(c_t)}'" label="Pricing equation for any return" tag="1.3.17"
+          purpose="One discount factor prices every asset: the expected product of m and the gross return equals one."
+          intuition="For an excess return R^e (a zero-cost position) the equation becomes E[mR^e] = 0. Writing the expectation as E m·E R^e + cov(m, R^e) and using |corr| ≤ 1 gives |E R^e|/σ(R^e) ≤ σ(m)/E m."
+          notation="m_{t+1,t} — stochastic discount factor (1.3.16); R_{j,t+1} — gross return on asset j; u′ — marginal utility" />
+        <EquationCard :latex="'\\frac{|E R^e|}{\\sigma(R^e)} \\le \\frac{\\sigma(m)}{E m} = \\sqrt{e^{\\gamma^2\\sigma_c^2}-1}'" label="Hansen–Jagannathan bound, CRRA–lognormal case" :color="colors.yellow"
+          purpose="Turns the bound into a lower bound on risk aversion, given the volatility of consumption growth."
+          intuition="With m = β(c_{t+1}/c_t)^{−γ}, the volatility of m is roughly γσ_c. Consumption growth is smooth (σ_c of a few percent), so a Sharpe ratio near 0.4 needs γ around ten or more."
+          notation="R^e — excess return; γ — coefficient of relative risk aversion; σ_c — std. dev. of log consumption growth" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="hjGamma" :min="0" :max="60" :step="0.5" label="\gamma" :decimals="1" />
+          <SliderControl v-model="hjSR" :min="0.1" :max="0.8" :step="0.01" label="\text{Sharpe ratio}" :decimals="2" />
+          <SliderControl v-model="hjMu" :min="0" :max="0.04" :step="0.001" label="\mu_c" />
+          <SliderControl v-model="hjSig" :min="0.01" :max="0.06" :step="0.001" label="\sigma_c" />
+          <SliderControl v-model="hjBeta" :min="0.9" :max="0.999" :step="0.001" label="\beta" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">σ(m)/E(m) at current γ</div><div class="stat-val" :style="{ color: hjRatio(hjGamma) >= hjSR ? colors.green : colors.red }">{{ fmt(hjRatio(hjGamma), 3) }}</div></div>
+          <div class="stat-card"><div class="stat-label">γ needed to meet the bound</div><div class="stat-val" :style="{ color: colors.magenta }">{{ fmt(hjGammaMin, 2) }}</div></div>
+          <div class="stat-card"><div class="stat-label">risk-free rate at current γ</div><div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(100 * hjRf(hjGamma), 2) }}%</div></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="hjBoundSeries" :markers="hjBoundMarkers" :x-domain="[0, hjXMax]" :y-domain="[0, Math.max(1.6 * hjSR, hjRatio(hjXMax))]"
+          :hlines="[{ value: hjSR, label: 'Sharpe ratio', color: colors.green, dashed: true }]"
+          :vlines="hjGammaMin <= hjXMax ? [{ value: hjGammaMin, label: 'γ_min', color: colors.magenta, dashed: true }] : []"
+          x-label="risk aversion γ" y-label="σ(m) / E(m)" title="Volatility of the SDF vs the Sharpe ratio" legend="none" />
+        <PlotXY :series="hjRfSeries" :markers="hjRfMarkers" :x-domain="[0, hjXMax]"
+          :hlines="[{ value: 1, label: '≈ 1% in data', color: colors.muted, dashed: true }]"
+          x-label="risk aversion γ" y-label="r_f (% per period)" title="Implied risk-free rate R_f − 1 = 1/E m − 1" legend="none" />
+      </div>
+    </section>
+
+    <!-- ── WORKED EXAMPLES ── -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="How a capital tax lowers steady-state capital" reference="§1.3.6"
+        problem="Technology is $f(k) = k^{\alpha}$ per worker, households discount at rate $\rho$, and capital depreciates at rate $\delta$. Use the steady-state Euler equations (1.3.9) and (1.3.11) to compute steady-state capital without a tax and with a flat tax $\tau_k$ on capital income, and the resulting loss in output and consumption."
+        :steps="capTaxSteps"
+        conclusion="The tax works through one margin: it lowers the after-tax return, so households accumulate capital until $f'(k)$ is higher by the factor $1/(1-\tau_k)$. The ratio $k_\tau/k^* = (1-\tau_k)^{1/(1-\alpha)}$ does not depend on $\rho$ or $\delta$.">
+        <SliderControl v-model="ktAlpha" :min="0.2" :max="0.5" :step="0.01" label="\alpha" :decimals="2" />
+        <SliderControl v-model="ktRho" :min="0.01" :max="0.08" :step="0.005" label="\rho" />
+        <SliderControl v-model="ktDelta" :min="0.02" :max="0.12" :step="0.005" label="\delta" />
+        <SliderControl v-model="ktTau" :min="0" :max="0.6" :step="0.01" label="\tau_k" :decimals="2" />
+      </WorkedExample>
+      <WorkedExample title="How much risk aversion does the Sharpe ratio require?" reference="§1.3.9"
+        problem="Use the sliders of the Hansen–Jagannathan section above ($\beta$, $\mu_c$, $\sigma_c$ and the Sharpe ratio). Find the smallest CRRA coefficient $\gamma$ whose stochastic discount factor satisfies the bound, and the risk-free rate it implies."
+        :steps="hjSteps" />
+    </section>
+
+    <!-- ── EXERCISES ── -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="1.A" title="Consumption growth from the Euler equation" difficulty="easy" reference="eq. 1.3.3"
+        prompt="A household has CRRA utility $u(c) = c^{1-\sigma}/(1-\sigma)$ with $\sigma = 2$, discount factor $\beta = 0.96$, and faces a riskless gross return $R = 1.05$. The borrowing constraint does not bind. Compute the net growth rate of consumption $c_{t+1}/c_t - 1$ (as a decimal or a percentage)."
+        :answer="Math.pow(0.96 * 1.05, 0.5) - 1" :abs-tol="0.00005" :rel-tol="0.005" answer-label="$c_{t+1}/c_t - 1 =$" :answer-decimals="5"
+        :hints="['With equality, $\\beta R (c_{t+1}/c_t)^{-\\sigma} = 1$.', 'So $c_{t+1}/c_t = (\\beta R)^{1/\\sigma}$ and $\\beta R = 1.008$.']"
+        :solution="['The Euler equation (1.3.3) holds with equality: $\\beta R\\, u\'(c_{t+1})/u\'(c_t) = 0.96 \\times 1.05 \\times (c_{t+1}/c_t)^{-2} = 1$.', '$c_{t+1}/c_t = 1.008^{1/2} = 1.003992$, so consumption grows by about $0.40\\%$ per period. Growth is positive because $\\beta R > 1$: the market pays more than the household’s impatience requires.']" />
+      <ExerciseCard number="1.B" title="Marginal propensity to consume out of an income shock" difficulty="easy" reference="eq. 1.3.5"
+        prompt="Income follows $y_t = \mu + z_t$, $z_t = 0.9\,z_{t-1} + \varepsilon_t$, and the interest rate is $r = 0.04$ with $\beta(1+r) = 1$ and quadratic utility. By how much does consumption rise when $\varepsilon_t = 1$?"
+        :answer="0.04 / (1.04 - 0.9)" answer-label="$\Delta c_t =$"
+        :hints="['The shock raises $E_t y_{t+j}$ by $0.9^j$.', 'Present value: $\\sum_j (1.04)^{-j} 0.9^j = 1.04/(1.04-0.9)$. Multiply by $r/(1+r)$.']"
+        :solution="['By (1.3.5), $\\Delta c_t = \\frac{r}{1+r}\\sum_{j\\ge 0}\\left(\\frac{0.9}{1.04}\\right)^j = \\frac{r}{1+r}\\cdot\\frac{1.04}{1.04-0.9} = \\frac{r}{1+r-\\rho}$.', '$\\Delta c_t = 0.04/0.14 \\approx 0.2857$. The household consumes about 29 cents of each dollar of the shock now and saves the rest, because 90% of the shock persists into next period but it eventually dies out.']" />
+      <ExerciseCard number="1.C" title="Capital tax and the capital stock" difficulty="medium" reference="eq. 1.3.11"
+        prompt="With $f(k) = k^{1/3}$, steady-state capital satisfies $\rho + \delta = (1-\tau_k) f'(k)$. By what factor $k_\tau/k_0$ does a 30% capital tax shrink the steady-state capital stock relative to no tax?"
+        :answer="Math.pow(0.7, 1.5)" answer-label="$k_\tau/k_0 =$"
+        :hints="['Write $f\'(k) = \\tfrac13 k^{-2/3}$ and solve for $k$ in each case.', 'The ratio is $(1-\\tau_k)^{1/(1-\\alpha)}$.']"
+        :solution="['From $(1-\\tau_k)\\alpha k^{\\alpha-1} = \\rho+\\delta$: $k = [(1-\\tau_k)\\alpha/(\\rho+\\delta)]^{1/(1-\\alpha)}$.', 'Dividing the taxed by the untaxed value, $\\rho$, $\\delta$ and $\\alpha$ in the numerator cancel: $k_\\tau/k_0 = 0.7^{1/(1-1/3)} = 0.7^{1.5} \\approx 0.5857$. The tax cuts capital by about 41%.']" />
+      <ExerciseCard number="1.D" title="Risk aversion implied by the Hansen–Jagannathan bound" difficulty="hard" reference="eq. 1.3.17"
+        prompt="Consumption growth is lognormal with $\sigma_c = 0.02$ and utility is CRRA with coefficient $\gamma$, so $\sigma(m)/E(m) = \sqrt{e^{\gamma^2\sigma_c^2}-1}$. The stock market has a Sharpe ratio of $0.4$. What is the smallest $\gamma$ consistent with the bound?"
+        :answer="Math.sqrt(Math.log(1.16)) / 0.02" answer-label="$\gamma_{\min} =$" :answer-decimals="2"
+        :hints="['Set $\\sqrt{e^{\\gamma^2\\sigma_c^2}-1} = 0.4$ and square both sides.', '$\\gamma^2\\sigma_c^2 = \\ln(1.16)$.']"
+        :solution="['Squaring, $e^{\\gamma^2 \\sigma_c^2} = 1 + 0.4^2 = 1.16$, so $\\gamma^2\\sigma_c^2 = \\ln 1.16 = 0.14842$.', '$\\gamma = \\sqrt{0.14842}/0.02 = 0.38526/0.02 \\approx 19.26$. The approximation $\\sigma(m)/E(m) \\approx \\gamma\\sigma_c$ would give $0.4/0.02 = 20$.']" />
+      <ExerciseCard number="1.E" title="The risk-free rate with high risk aversion" difficulty="medium"
+        prompt="Keep CRRA utility with $\gamma = 10$, $\beta = 0.99$ and lognormal consumption growth with mean $\mu_c = 0.02$ and $\sigma_c = 0.02$. Compute the net risk-free rate $R_f - 1 = 1/E(m) - 1$."
+        :answer="1 / (0.99 * Math.exp(-0.2 + 0.02)) - 1" answer-label="$R_f - 1 =$"
+        :hints="['$E m = \\beta \\exp(-\\gamma\\mu_c + \\gamma^2\\sigma_c^2/2)$.', '$-\\gamma\\mu_c + \\gamma^2\\sigma_c^2/2 = -0.2 + 0.02 = -0.18$.']"
+        :solution="['$E m = 0.99\\, e^{-0.18} = 0.99 \\times 0.83527 = 0.82692$.', '$R_f = 1/0.82692 = 1.2093$, a net rate of about $20.9\\%$. High $\\gamma$ makes households very eager to smooth a growing consumption path, so they need a high interest rate to hold safe assets. The precautionary term $\\gamma^2\\sigma_c^2/2$ offsets only a small part of this.']" />
+      <ExerciseCard number="1.F" title="Complete markets and risk sharing" difficulty="medium" reference="eq. 1.3.6"
+        prompt="With complete markets, every household $i$ satisfies $Q(s_{t+1}|s_t) = \beta\, \dfrac{u'(c^i_{t+1}(s_{t+1}))}{u'(c^i_t(s_t))}\, \pi(s_{t+1}|s_t)$ with common $\beta$ and $\pi$. What does this imply?"
+        :choices="['Every household consumes the same amount in every state.', 'The ratio $u\'(c^i_t)/u\'(c^j_t)$ is the same at every date and in every state, so individual consumption moves only with aggregate resources.', 'Each household consumes its own endowment.', 'State prices $Q$ equal the probabilities $\\pi$.']"
+        :correct-choice="1"
+        :hints="['Write the condition for two households $i$ and $j$ in the same state and divide one by the other.']"
+        :solution="['Divide the first-order condition for household $i$ by the one for household $j$: $Q$, $\\beta$ and $\\pi$ cancel, leaving $u\'(c^i_{t+1})/u\'(c^j_{t+1}) = u\'(c^i_t)/u\'(c^j_t)$ for every $s_{t+1}$. The ratio of marginal utilities is constant.', 'Consumption levels can differ (A is wrong) because they depend on initial wealth. Idiosyncratic endowment risk is fully insured, so consumption does not track own endowment (C is wrong). $Q = \\beta\\pi$ (1.3.7) holds only when there is no aggregate risk, and even then $Q$ includes $\\beta$ (D is wrong).']" />
     </section>
 
   <EquationDrawer :chapter="1" />
@@ -714,4 +993,19 @@ const familyBranches = [
   font-size: 10px;
   color: var(--dim);
 }
+
+/* New sections (visualizations, examples, exercises) */
+.section-title { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; }
+.eq-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.eq-row > * { flex: 1 1 320px; }
+.controls-row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; min-width: 300px; flex: 1 1 380px; }
+.stats-col { display: flex; flex-direction: column; gap: 10px; min-width: 220px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+.stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.stat-val { font-size: 18px; font-family: var(--font-mono); font-weight: 600; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.ghost-btn { align-self: center; justify-self: start; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: var(--radius); padding: 6px 12px; font-size: 12px; cursor: pointer; }
+.ghost-btn:hover { color: var(--text); border-color: var(--accent); }
 </style>

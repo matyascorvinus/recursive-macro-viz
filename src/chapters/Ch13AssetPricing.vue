@@ -13,6 +13,10 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ═══════════════════════════════════════════════════════════════
 // SHARED: 2-STATE MARKOV DIVIDEND GROWTH
@@ -32,26 +36,32 @@ const P = computed(() => [
 ])
 
 // Stochastic discount factor element: M[s][s'] = β * P[s][s'] * g(s')^{-σ}
-// f(s) = P/D ratio satisfies: f = M*(1+f)  →  (I-M)*f = M*1
+// f(s) = P/D ratio satisfies (13.7.4): f = Mpd*(1+f) with Mpd[s][s'] = M[s][s'] * g(s')
+//   →  (I-Mpd)*f = Mpd*1
 // Solve 2×2 linear system analytically
 const ltResult = computed(() => {
   const b = beta.value, s = sigma.value
   const G = [g_hi.value, g_lo.value]
   const Pv = P.value
 
-  // M[i][j] = b * P[i][j] * G[j]^{-s}
+  // SDF kernel M[i][j] = b * P[i][j] * G[j]^{-s}  (prices one unit of consumption next period)
   const M = Pv.map(row =>
     row.map((pij, j) => b * pij * Math.pow(G[j], -s))
   )
+  // P/D kernel (13.7.4): f(i) = Σ_j b P[i][j] G[j]^{1-s} (1 + f(j)); the tree pays y' = G[j]·y,
+  // so the SDF is multiplied by dividend growth.
+  const Mpd = Pv.map(row =>
+    row.map((pij, j) => b * pij * Math.pow(G[j], 1 - s))
+  )
 
-  // RHS: r[i] = sum_j M[i][j]  (M*ones)
-  const rhs = M.map(row => row[0] + row[1])
+  // RHS: r[i] = sum_j Mpd[i][j]  (Mpd*ones)
+  const rhs = Mpd.map(row => row[0] + row[1])
 
-  // (I-M)*f = rhs: solve 2×2
+  // (I-Mpd)*f = rhs: solve 2×2
   // [1-M00, -M01] [f0]   [r0]
   // [-M10, 1-M11] [f1] = [r1]
-  const a00 = 1 - M[0][0], a01 = -M[0][1]
-  const a10 = -M[1][0],    a11 = 1 - M[1][1]
+  const a00 = 1 - Mpd[0][0], a01 = -Mpd[0][1]
+  const a10 = -Mpd[1][0],    a11 = 1 - Mpd[1][1]
   const det = a00 * a11 - a01 * a10
 
   if (Math.abs(det) < 1e-12) return { f: [20, 20], M, G }
@@ -97,7 +107,7 @@ const sigmaRange = computed(() => {
     const G = [g_hi.value, g_lo.value]
     const Pv = P.value
     const b = beta.value
-    const M = Pv.map(row => row.map((pij, j) => b * pij * Math.pow(G[j], -sig)))
+    const M = Pv.map(row => row.map((pij, j) => b * pij * Math.pow(G[j], 1 - sig)))
     const rhs = M.map(row => row[0] + row[1])
     const a00 = 1-M[0][0], a01 = -M[0][1], a10 = -M[1][0], a11 = 1-M[1][1]
     const det = a00*a11 - a01*a10
@@ -188,6 +198,124 @@ function ycPath(arr: number[]): string {
 
 const ycXTicks = computed(() => ycXSc.value.ticks(6))
 const ycYTicks = computed(() => ycYSc.value.ticks(5))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: EQUIVALENT MARTINGALE MEASURE AND OPTION PRICING (§13.4)
+// Uses the two-state growth economy above. y_0 = 1; after j periods y = g_hi^m g_lo^(j−m).
+//   twisted probabilities (13.4.5a): π̃(s'|s) = R(s) β π(s'|s) g(s')^{−σ}
+//   call on the ex-dividend tree price p_T = f(s_T) y_T, strike K (13.4.10):
+//   V_j(s, m) = R(s)^{-1} Σ_s' π̃(s'|s) V_{j+1}(s', m + [s' = boom])
+// ═══════════════════════════════════════════════════════════════
+
+const rnN = ref(5)
+const rnState = ref<0 | 1>(0)   // 0 = boom, 1 = recession
+
+function rnTwisted(sig: number): number[][] {
+  const G = [g_hi.value, g_lo.value]
+  return P.value.map(row => {
+    const w = row.map((pij, j) => pij * Math.pow(G[j], -sig))
+    const tot = w[0] + w[1]
+    return [w[0] / tot, w[1] / tot]
+  })
+}
+
+const rnTwistSeries = computed((): PlotSeries[] => {
+  const boom: [number, number][] = [], rec: [number, number][] = []
+  for (let i = 0; i <= 100; i++) {
+    const sg = 10 * i / 100
+    const pt = rnTwisted(sg)
+    boom.push([sg, pt[0][1]]); rec.push([sg, pt[1][1]])
+  }
+  return [
+    { name: 'π̃(rec | boom)', points: boom, color: colors.cyan, width: 2.2 },
+    { name: 'π̃(rec | rec)', points: rec, color: colors.accent, width: 2.2 },
+  ]
+})
+
+// Backward recursion for a European call; `riskNeutral` false = naive pricing with true probabilities
+function rnCall(K: number, n: number, s0: number, riskNeutral: boolean): number {
+  const G = [g_hi.value, g_lo.value]
+  const f = [fBoom.value, fRec.value]
+  const Rf = [rfBoom.value, rfRec.value]
+  const probs = riskNeutral ? rnTwisted(sigma.value) : P.value
+  // V[s][m] at step j: m = number of boom-growth periods so far
+  let V: number[][] = [0, 1].map(s => Array.from({ length: n + 1 }, (_, m) =>
+    Math.max(f[s] * Math.pow(G[0], m) * Math.pow(G[1], n - m) - K, 0)))
+  for (let j = n - 1; j >= 0; j--) {
+    V = [0, 1].map(s => Array.from({ length: j + 1 }, (_, m) =>
+      (probs[s][0] * V[0][m + 1] + probs[s][1] * V[1][m]) / Rf[s]))
+  }
+  return V[s0][0]
+}
+
+const rnP0 = computed(() => (rnState.value === 0 ? fBoom.value : fRec.value))
+const rnCallSeries = computed((): PlotSeries[] => {
+  const p0 = rnP0.value
+  const rn: [number, number][] = [], nv: [number, number][] = []
+  for (let i = 0; i <= 50; i++) {
+    const kr = 0.6 + 0.8 * i / 50
+    rn.push([kr, rnCall(kr * p0, rnN.value, rnState.value, true) / p0])
+    nv.push([kr, rnCall(kr * p0, rnN.value, rnState.value, false) / p0])
+  }
+  return [
+    { name: 'risk-neutral price (13.4.10)', points: rn, color: colors.yellow, width: 2.4 },
+    { name: 'naive: true π, discounted at R_f', points: nv, color: colors.muted, dashed: true, width: 1.8 },
+  ]
+})
+const rnAtm = computed(() => {
+  const p0 = rnP0.value
+  return {
+    rn: rnCall(p0, rnN.value, rnState.value, true) / p0,
+    naive: rnCall(p0, rnN.value, rnState.value, false) / p0,
+  }
+})
+const rnTw = computed(() => rnTwisted(sigma.value))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 4: WORKED EXAMPLES
+// ═══════════════════════════════════════════════════════════════
+
+const treeSteps = computed((): ExampleStep[] => {
+  const b = beta.value, s = sigma.value, gh = g_hi.value, gl = g_lo.value, pg = p_gg.value, pb = p_bb.value
+  const A = [[b * pg * Math.pow(gh, 1 - s), b * (1 - pg) * Math.pow(gl, 1 - s)], [b * (1 - pb) * Math.pow(gh, 1 - s), b * pb * Math.pow(gl, 1 - s)]]
+  const f0 = fBoom.value, f1 = fRec.value
+  if (!(f0 > 0 && f1 > 0) || !Number.isFinite(f0) || !Number.isFinite(f1)) {
+    return [{ title: 'No finite price', text: 'For these parameters the matrix $A$ in (13.7.4) has spectral radius of at least 1: discounted growth $\\beta E[g^{1-\\sigma}]$ is too high, the sum in (13.6.2) diverges and the tree has no finite price. Lower $\\beta$ or raise $\\sigma$.' }]
+  }
+  return [
+    { title: 'Euler equation in P/D form (13.7.4)', text: 'Divide the tree Euler equation $p_t u^{\\prime}(y_t) = \\beta E_t (p_{t+1} + y_{t+1}) u^{\\prime}(y_{t+1})$ by $y_t u^{\\prime}(y_t)$ and use $u^{\\prime}(y) = y^{-\\sigma}$, $y_{t+1} = g(s_{t+1}) y_t$:', latex: String.raw`f(s) = \beta \sum_{s^{\prime}} \pi(s^{\prime}|s)\, g(s^{\prime})^{1-\sigma}\,[1 + f(s^{\prime})]` },
+    { title: 'Coefficients', text: 'Write the system as $f = A(\\mathbf{1} + f)$ with $A_{ss^{\\prime}} = \\beta\\pi(s^{\\prime}|s)g(s^{\\prime})^{1-\\sigma}$:', latex: String.raw`A = \begin{bmatrix} ${fmt(A[0][0], 4)} & ${fmt(A[0][1], 4)} \\ ${fmt(A[1][0], 4)} & ${fmt(A[1][1], 4)} \end{bmatrix}` },
+    { title: 'Solve the linear system', latex: String.raw`f = (I - A)^{-1} A\,\mathbf{1}`, result: String.raw`f(\text{boom}) = ${fmt(f0, 3)}, \quad f(\text{rec}) = ${fmt(f1, 3)}` },
+    { title: 'Expected return on the tree', text: 'The gross return is $R(s, s^{\\prime}) = g(s^{\\prime})[1 + f(s^{\\prime})]/f(s)$. Averaging with the true probabilities in the boom state:', latex: String.raw`E[R \mid \text{boom}] = \frac{${fmt(pg, 2)}\times ${fmt(gh, 3)}\times ${fmt(1 + f0, 3)} + ${fmt(1 - pg, 2)}\times ${fmt(gl, 3)}\times ${fmt(1 + f1, 3)}}{${fmt(f0, 3)}} = ${fmt(retBoom.value, 4)}` },
+    { title: 'Risk-free rate and premium (13.8.5)', latex: String.raw`R_f(\text{boom}) = \Big[\beta\sum_{s^{\prime}}\pi(s^{\prime}|\text{boom})\,g(s^{\prime})^{-\sigma}\Big]^{-1} = ${fmt(rfBoom.value, 4)}`, result: String.raw`E[R] - R_f = ${fmt(100 * epBoom.value, 2)}\%\ \text{(boom)}, \quad ${fmt(100 * epRec.value, 2)}\%\ \text{(rec)}` },
+  ]
+})
+
+const optK = ref(1.0)
+const optSteps = computed((): ExampleStep[] => {
+  const s0 = rnState.value
+  const G = [g_hi.value, g_lo.value]
+  const f = [fBoom.value, fRec.value]
+  const Rf = s0 === 0 ? rfBoom.value : rfRec.value
+  const pt = rnTw.value[s0]
+  const pr = P.value[s0]
+  const p0 = f[s0]
+  const K = optK.value * p0
+  const pay = [0, 1].map(j => Math.max(f[j] * G[j] - K, 0))
+  const price = (pt[0] * pay[0] + pt[1] * pay[1]) / Rf
+  const naive = (pr[0] * pay[0] + pr[1] * pay[1]) / Rf
+  const stName = s0 === 0 ? String.raw`\text{boom}` : String.raw`\text{rec}`
+  let verdict = 'Here the two methods agree.'
+  if (price < naive - 1e-9) verdict = 'The option pays more in the boom, where marginal utility is low and $\\tilde\\pi$ is below $\\pi$, so its correct price is lower.'
+  else if (price > naive + 1e-9) verdict = 'The option pays more in the recession, where marginal utility is high and $\\tilde\\pi$ is above $\\pi$, so its correct price is higher.'
+  return [
+    { title: 'Today', text: `Current state: ${s0 === 0 ? 'boom' : 'recession'}, dividend $y_0 = 1$, so the ex-dividend tree price is $p_0 = f(s_0) = ${fmt(p0, 3)}$. The option pays $(p_1 - K)^+$ next period, with strike $K = ${fmt(optK.value, 2)}\\,p_0 = ${fmt(K, 3)}$.` },
+    { title: 'Payoffs next period', text: 'Tomorrow $p_1 = f(s_1)\\,g(s_1)$:', latex: String.raw`(p_1 - K)^+ = \begin{cases} (${fmt(f[0] * G[0], 3)} - ${fmt(K, 3)})^+ = ${fmt(pay[0], 4)} & \text{boom} \\ (${fmt(f[1] * G[1], 3)} - ${fmt(K, 3)})^+ = ${fmt(pay[1], 4)} & \text{recession} \end{cases}` },
+    { title: 'Twisted probabilities (13.4.5a)', text: 'Reweight the true probabilities by $g(s^{\\prime})^{-\\sigma}$ and normalise:', latex: String.raw`\tilde\pi(\text{boom}|${stName}) = ${fmt(pt[0], 4)} \;(\text{true } ${fmt(pr[0], 2)}), \qquad \tilde\pi(\text{rec}|${stName}) = ${fmt(pt[1], 4)} \;(\text{true } ${fmt(pr[1], 2)})` },
+    { title: 'Price (13.4.10 with T = t + 1)', latex: String.raw`Y_0 = R_f^{-1}\,\tilde E\,(p_1 - K)^+ = \frac{${fmt(pt[0], 4)}\times ${fmt(pay[0], 4)} + ${fmt(pt[1], 4)}\times ${fmt(pay[1], 4)}}{${fmt(Rf, 4)}}`, result: `Y_0 = ${fmt(price, 4)}` },
+    { title: 'Comparison', text: `Using the true probabilities with the same discount rate would give $${fmt(naive, 4)}$. ${verdict}` },
+  ]
+})
 </script>
 
 <template>
@@ -498,6 +626,118 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
       </div>
     </section>
 
+    <!-- SECTION 3: EQUIVALENT MARTINGALE MEASURE AND OPTION PRICING -->
+    <section class="section">
+      <h2 class="section-title">Risk-Neutral Pricing: Twisted Probabilities and a Call Option <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Section 13.4 rewrites every Euler equation so that assets are priced by discounting at the risk-free rate
+        under a twisted transition density π̃. In the two-state growth economy above, π̃ shifts weight toward
+        the recession state, where marginal utility is high, and the shift grows with σ (left). The right panel prices a European
+        call on the ex-dividend tree price by backward recursion under π̃ (13.4.6), and compares it with the naive price that uses
+        the true probabilities and the same risk-free discounting. The growth and persistence parameters are the ones set in the
+        Lucas-tree section.
+      </p>
+
+      <div class="eq-row">
+        <EquationCard :latex="'a_t(s_t) = R_t^{-1}\\tilde E_t\\, R_{t+1}^{-1} \\cdots R_{T-1}^{-1}\\, a_T(s_T)'" label="13.4.6c — Backward recursion under π̃" tag="13.4.6c" :color="colors.cyan"
+          purpose="The price of a claim to a_T at date T: discount one period at a time at the risk-free rate, taking expectations with the twisted density."
+          intuition="Because the risk-free rate here depends on the state, the discount factors stay inside the expectation. The chart runs this recursion on a recombining grid: the state s and the number of boom periods so far determine the dividend."
+          notation="a_t — asset value at t; R_t — one-period gross risk-free rate at t; Ẽ_t — expectation under the twisted density π̃; T — maturity" />
+        <EquationCard :latex="'Y_t = \\tilde E_t \\left[ \\frac{(a_T - K)^+}{R_t R_{t+1} \\cdots R_{T-1}} \\right]'" label="13.4.10 — European call option" tag="13.4.10" :color="colors.yellow"
+          purpose="Prices an option to buy the asset at strike K on date T."
+          intuition="The payoff is convex in the tree price. The correct price is below the naive one when the option pays off mainly in low-marginal-utility states (booms) and above it when it pays off in recessions. With persistent growth and σ &gt; 1 the price–dividend ratio is higher in the recession state, so the tree can be worth more after a bad draw and the ranking of the two curves can flip."
+          notation="Y_t — option price; a_T — price of the underlying at T (here the ex-dividend tree price f(s_T) y_T); K — strike; (x)^+ = max(x, 0)" />
+        <EquationCard :latex="'R_{1t}^{-1} = \\beta E_t\\left[\\frac{u^{\\prime}(s_{t+1})}{u^{\\prime}(s_t)}\\right] \\equiv R_1(s_t)^{-1}'" label="13.8.5 — One-period risk-free rate" tag="13.8.5" :color="colors.accent"
+          purpose="The price of a one-period riskless bond, which normalises the twisted density so that its probabilities sum to one."
+          intuition="With CRRA utility and growth g(s′), u′(s_{t+1})/u′(s_t) = g(s′)^{−σ}. The rate differs between boom and recession because the expected growth of consumption differs."
+          notation="R_1(s_t) — gross one-period risk-free rate in state s_t; u′ — marginal utility; β — discount factor" />
+      </div>
+
+      <div class="case-row">
+        <button class="case-btn" :class="{ active: rnState === 0 }" @click="rnState = 0">Start in boom</button>
+        <button class="case-btn" :class="{ active: rnState === 1 }" @click="rnState = 1">Start in recession</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="sigma" :min="0.5" :max="10.0" :step="0.1" label="\sigma" />
+          <SliderControl v-model="rnN" :min="1" :max="20" :step="1" label="T - t \text{ (maturity)}" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card">
+            <div class="stat-label">π̃(rec | {{ rnState === 0 ? 'boom' : 'rec' }}) vs true</div>
+            <div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(rnTw[rnState][1], 4) }} vs {{ fmt(P[rnState][1], 2) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">At-the-money call / p₀: risk-neutral vs naive</div>
+            <div class="stat-val" :style="{ color: colors.yellow }">{{ fmt(rnAtm.rn, 4) }} vs {{ fmt(rnAtm.naive, 4) }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-charts">
+        <PlotXY :series="rnTwistSeries" :vlines="[{ value: sigma, label: 'σ', color: colors.yellow, dashed: true }]"
+          :hlines="[{ value: 1 - p_gg, label: 'π(rec|boom)', color: colors.cyan, dashed: true }, { value: p_bb, label: 'π(rec|rec)', color: colors.accent, dashed: true }]"
+          :y-domain="[0, 1]" x-label="σ (risk aversion)" y-label="probability of recession next period"
+          title="Twisted vs true transition probabilities" legend="bottom-right" />
+        <PlotXY :series="rnCallSeries" :vlines="[{ value: 1, label: 'at the money', color: colors.dim, dashed: true }]"
+          x-label="strike K / p₀" y-label="call price / p₀" title="European call on the tree" legend="top-right" />
+      </div>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Pricing the Lucas tree with Markov growth" reference="§13.7.3, eq. 13.7.4"
+        problem="Consumption equals the dividend, $u(c) = c^{1-\sigma}/(1-\sigma)$, and dividend growth follows the two-state Markov chain set in the Lucas-tree section. Find the price–dividend ratio in each state, the expected return on the tree and the equity premium."
+        :steps="treeSteps"
+        conclusion="Setting $\sigma = 1$ makes $A = \beta\Pi$ and gives $f = \beta/(1-\beta)$ in both states, the log-utility result (13.7.1). The premium is tiny for moderate $\sigma$, far below the roughly 6% in U.S. data: the equity premium puzzle. With persistent growth and $\sigma > 1$ it can even be negative, because the price–dividend ratio is then higher in the recession state and the tree earns its highest return when marginal utility is high.">
+        <SliderControl v-model="sigma" :min="0.5" :max="10.0" :step="0.1" label="\sigma" />
+        <SliderControl v-model="beta" :min="0.88" :max="0.99" :step="0.005" label="\beta" />
+      </WorkedExample>
+      <WorkedExample title="A one-period option by risk-neutral pricing" reference="§13.4"
+        problem="Using the same economy and the starting state chosen above, price a claim that pays $(p_1 - K)^+$ next period, where $p_1$ is the ex-dividend tree price and $K$ is a multiple of today's price."
+        :steps="optSteps"
+        conclusion="Risk-neutral pricing and pricing with the stochastic discount factor are the same calculation: $\tilde\pi(s^{\prime}|s)/R_f(s) = \beta\pi(s^{\prime}|s)g(s^{\prime})^{-\sigma}$. The twisted density simply moves the risk adjustment from the discount factor into the probabilities.">
+        <SliderControl v-model="optK" :min="0.8" :max="1.2" :step="0.01" label="K / p_0" />
+      </WorkedExample>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="13.A" title="Log utility price–dividend ratio" difficulty="easy" reference="eq. 13.7.1"
+        prompt="With $u(c) = \ln c$ and $\beta = 0.96$, what is the price–dividend ratio $p_t/y_t$ of the Lucas tree?"
+        :answer="0.96 / 0.04" answer-label="$p_t/y_t =$"
+        :hints="['With log utility $u^{\\prime}(y_{t+j})\\,y_{t+j}/u^{\\prime}(y_t) = y_t$ in every term of (13.6.2).']"
+        :solution="['(13.6.2) becomes $p_t = \\sum_{j\\ge1}\\beta^j y_t = y_t\\,\\beta/(1-\\beta)$.', '$p_t/y_t = 0.96/0.04 = 24$, whatever the dividend process.']" />
+      <ExerciseCard number="13.B" title="Risk-free rate with i.i.d. growth" difficulty="easy" reference="eq. 13.8.5"
+        prompt="Consumption growth is i.i.d., $g = 1.04$ or $0.98$ with probability ½ each, $u(c) = c^{1-\sigma}/(1-\sigma)$ with $\sigma = 2$, and $\beta = 0.96$. Compute the gross risk-free rate $R_1$."
+        :answer="1 / (0.96 * 0.5 * (Math.pow(1.04, -2) + Math.pow(0.98, -2)))" answer-label="$R_1 =$"
+        :hints="['$R_1^{-1} = \\beta E[g^{-\\sigma}]$.']"
+        :solution="['$1.04^{-2} = 0.92456$ and $0.98^{-2} = 1.04123$, so $E[g^{-2}] = 0.98289$.', '$R_1^{-1} = 0.96 \\times 0.98289 = 0.94358$, so $R_1 \\approx 1.0598$, a net rate of about 6%.']" />
+      <ExerciseCard number="13.C" title="A twisted probability" difficulty="medium" reference="eq. 13.4.5a"
+        prompt="Same economy. What probability does the equivalent martingale measure assign to the low-growth outcome $g = 0.98$?"
+        :answer="Math.pow(0.98, -2) / (Math.pow(1.04, -2) + Math.pow(0.98, -2))" answer-label="$\tilde\pi(0.98) =$"
+        :hints="['$\\tilde\\pi(s^{\\prime}) = R_1\\,\\beta\\,\\pi(s^{\\prime})\\,g(s^{\\prime})^{-\\sigma}$.', 'Equivalently, normalise $\\pi(s^{\\prime})g(s^{\\prime})^{-\\sigma}$ so that the two weights sum to one.']"
+        :solution="['Weights: $0.5 \\times 1.04123 = 0.52062$ (low) and $0.5 \\times 0.92456 = 0.46228$ (high).', '$\\tilde\\pi(0.98) = 0.52062/(0.52062 + 0.46228) \\approx 0.5297$, up from the true 0.5.']" />
+      <ExerciseCard number="13.D" title="Price–dividend ratio with i.i.d. growth" difficulty="medium" reference="eq. 13.7.4"
+        prompt="Same economy ($\sigma = 2$, $\beta = 0.96$, i.i.d. growth 1.04 or 0.98). Because growth is i.i.d., the price–dividend ratio $w$ is the same in both states. Compute it."
+        :answer="(0.96 * 0.5 * (1 / 1.04 + 1 / 0.98)) / (1 - 0.96 * 0.5 * (1 / 1.04 + 1 / 0.98))" answer-label="$w =$" :answer-decimals="3"
+        :hints="['(13.7.4) with $w_i = w$: $w = \\beta E[g^{1-\\sigma}](w + 1)$.', 'Let $a = \\beta E[g^{-1}]$; then $w = a/(1-a)$.']"
+        :solution="['$E[g^{-1}] = 0.5(0.96154 + 1.02041) = 0.99097$, so $a = 0.96 \\times 0.99097 = 0.95133$.', '$w = 0.95133/(1 - 0.95133) \\approx 19.55$, below the log-utility value 24 because with $\\sigma > 1$ the tree is worth less when growth is expected to be positive.']" />
+      <ExerciseCard number="13.E" title="Growth and the price of the tree under log utility" difficulty="easy" reference="eqs. 13.7.1, 13.7.4"
+        prompt="With $u(c) = \ln c$ and two-state Markov growth, the boom growth rate $g_{hi}$ increases. What happens to the price–dividend ratio in the boom state?"
+        :choices="['It rises, because future dividends are larger.', 'It falls, because the risk-free rate rises.', 'It does not change: it equals $\\beta/(1-\\beta)$ in every state.', 'It rises in the boom and falls in the recession.']"
+        :correct-choice="2"
+        :solution="['With $\\sigma = 1$, $g^{1-\\sigma} = 1$, so (13.7.4) reads $w_i = \\beta\\sum_j P_{ij}(w_j + 1)$, whose solution is $w_i = \\beta/(1-\\beta)$ for all $i$.', 'Higher expected dividends and a higher discount rate (lower marginal utility of future consumption) cancel exactly. Set $\\sigma = 1$ in the Lucas-tree section and move $g_{hi}$ to see the P/D ratios stay at $\\beta/(1-\\beta)$.']" />
+      <ExerciseCard number="13.F" title="Pricing a one-period call" difficulty="hard" reference="eq. 13.4.10"
+        prompt="In the i.i.d. economy of 13.B–13.D, the current dividend is 1 and the tree trades at $p_0 = w \approx 19.548$. Price a call that pays $(p_1 - p_0)^+$ next period, where $p_1 = w\, g_1$ is the ex-dividend price tomorrow."
+        :answer="0.96 * 0.5 * Math.pow(1.04, -2) * 19.548387096774 * 0.04" answer-label="$Y_0 =$"
+        :hints="['The option pays $w(1.04 - 1) = 0.04w$ in the high-growth state and nothing otherwise.', 'Price it with the SDF: $\\beta\\,\\pi\\,g^{-\\sigma}$ times the payoff, or with $\\tilde\\pi/R_1$.']"
+        :solution="['Payoff in the high state: $19.548 \\times 0.04 = 0.78194$.', 'Price: $Y_0 = \\beta \\times 0.5 \\times 1.04^{-2} \\times 0.78194 = 0.96 \\times 0.5 \\times 0.92456 \\times 0.78194 \\approx 0.3470$.', 'Check with the twisted measure: $\\tilde\\pi(1.04) = 0.4703$ and $R_1 = 1.0598$, so $Y_0 = 0.4703 \\times 0.78194/1.0598 \\approx 0.3470$. The naive price $0.5 \\times 0.78194/1.0598 = 0.3689$ is too high.']" />
+    </section>
+
   <EquationDrawer :chapter="13" />
   </div>
 </template>
@@ -532,4 +772,10 @@ const ycYTicks = computed(() => ycYSc.value.ticks(5))
 .crosslink-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 .xlink-badge { font-size: 11px; padding: 2px 9px; background: color-mix(in srgb, var(--cyan) 12%, transparent); border: 1px solid var(--cyan); border-radius: 20px; color: var(--cyan); }
 .mono { font-family: var(--font-mono); }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
+.controls-row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.stats-col { display: flex; flex-direction: column; gap: 10px; min-width: 220px; }
+.case-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.case-btn { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.case-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 </style>

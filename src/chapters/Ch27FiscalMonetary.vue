@@ -10,6 +10,10 @@ import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Section 1: Seigniorage Laffer Curve ────────────────────────────────────
 // Shopping-time model: money demand M/P = c/(R-1)
@@ -307,6 +311,120 @@ const eqFTPL = '\\frac{M_0}{p_0} = f(R_m) - (g + B_0 - \\tau_0) + \\frac{B}{R}'
 const eqStatEq = 'g - \\tau + B\\frac{R-1}{R} = f(R_m)(1 - R_m)'
 // Open-market neutrality (27.3.1)
 const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau} - \\tau'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: THE BOOK'S SHOPPING-TIME EXAMPLE (§27.2.5–27.2.7, §27.3)
+// u = c^{1−σ}/(1−σ) + ℓ^{1−σ}/(1−σ), H(c, m̂) = c/m̂ (ε = 1 in 27.2.5), y = 1.
+// Money demand f(R_m) solves (27.2.16) in a stationary equilibrium with R = 1/β:
+//   (1 − βR_m)[(ℓ/c)^σ − 1/m̂] = c/m̂²,   ℓ = 1 − c/m̂,  c = y − g
+// Stationary condition (27.2.22): g − τ + B(R − 1)/R = f(R_m)(1 − R_m)
+// ═══════════════════════════════════════════════════════════════
+
+const stG     = ref(0.2)    // g
+const stTau   = ref(0.17)   // τ
+const stB     = ref(1.0)    // B
+const stSigma = ref(2.0)    // σ
+const stBeta  = ref(0.96)   // β
+
+/** Real balances m̂ = f(R_m) from (27.2.16); bisection on log m̂ over (c, ∞). */
+function stMoneyDemand(Rm: number, c: number, sigma: number, beta: number): number {
+  const k = 1 - beta * Rm
+  if (k <= 0) return Infinity                    // at R_m ≥ R money demand is never satiated
+  let lo = Math.log(c), hi = Math.log(c) + 20
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2, m = Math.exp(mid), l = 1 - c / m
+    const G = k * (Math.pow(l / c, sigma) - 1 / m) - c / (m * m)
+    if (G < 0) lo = mid; else hi = mid
+  }
+  return Math.exp((lo + hi) / 2)
+}
+const stSeig = (Rm: number, c: number, s: number, b: number) => stMoneyDemand(Rm, c, s, b) * (1 - Rm)
+/** Stationary R_m solving (27.2.22). Seigniorage is decreasing in R_m here, so the root is unique. */
+function stSolveRm(d: number, c: number, sigma: number, beta: number): number | null {
+  let lo = 1e-6, hi = 1 / beta - 1e-9
+  if (stSeig(lo, c, sigma, beta) <= d) return null
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2
+    if (stSeig(mid, c, sigma, beta) > d) lo = mid; else hi = mid
+  }
+  return (lo + hi) / 2
+}
+
+const stC = computed(() => 1 - stG.value)
+const stR = computed(() => 1 / stBeta.value)
+const stInterest = computed(() => stB.value * (stR.value - 1) / stR.value)
+const stD = computed(() => stG.value - stTau.value + stInterest.value)
+const stRm = computed(() => stSolveRm(stD.value, stC.value, stSigma.value, stBeta.value))
+const stF = computed(() => stRm.value === null ? NaN : stMoneyDemand(stRm.value, stC.value, stSigma.value, stBeta.value))
+const stF0 = computed(() => stMoneyDemand(1e-6, stC.value, stSigma.value, stBeta.value))
+const stInfl = computed(() => stRm.value === null ? NaN : 1 / stRm.value - 1)
+const stRmMax = computed(() => 1 + 0.85 * (stR.value - 1))   // right end of the R_m axis, short of R
+
+function stCurve(fn: (Rm: number) => number): [number, number][] {
+  const pts: [number, number][] = [], lo = 0.6, hi = stRmMax.value, N = 90
+  for (let i = 0; i <= N; i++) {
+    const Rm = lo + (hi - lo) * i / N
+    pts.push([Rm, fn(Rm)])
+  }
+  return pts
+}
+const stDemandSeries = computed((): PlotSeries[] => [
+  { name: 'f(R_m)', points: stCurve(Rm => stMoneyDemand(Rm, stC.value, stSigma.value, stBeta.value)), color: colors.cyan },
+])
+const stSeigSeries = computed((): PlotSeries[] => [
+  { name: 'f(R_m)(1 − R_m)', points: stCurve(Rm => stSeig(Rm, stC.value, stSigma.value, stBeta.value)), color: colors.accent },
+])
+const stUmaSeries = computed((): PlotSeries[] => {
+  const pts: [number, number][] = [], N = 40
+  const c = stC.value, s = stSigma.value, b = stBeta.value, R = stR.value
+  for (let i = 0; i <= N; i++) {
+    const B = 3 * i / N
+    const Rm = stSolveRm(stG.value - stTau.value + B * (R - 1) / R, c, s, b)
+    pts.push([B, Rm === null ? NaN : 100 * (1 / Rm - 1)])
+  }
+  return [
+    { name: 'τ fixed (unpleasant arithmetic)', points: pts, color: colors.magenta },
+    { name: 'τ adjusted by (27.3.1)', points: [[stB.value, 100 * stInfl.value], [3, 100 * stInfl.value]], color: colors.green, dashed: true },
+  ]
+})
+
+// ── Worked example 1: the stationary equilibrium, step by step (uses the Section 3 sliders)
+const stSteps = computed((): ExampleStep[] => {
+  const c = stC.value, R = stR.value, d = stD.value, b = stBeta.value, s = stSigma.value
+  const Rm = stRm.value
+  const steps: ExampleStep[] = [
+    { title: 'Stationary prices', text: 'With constant consumption the bond Euler equation (27.2.14) gives $R = 1/\\beta$, and the resource constraint (27.2.1) with $y = 1$ gives $c = 1 - g$:', latex: `R = 1/${fmt(b, 2)} = ${fmt(R, 4)}, \\qquad c = 1 - ${fmt(stG.value, 2)} = ${fmt(c, 2)}` },
+    { title: 'Deficit to finance', text: 'The left side of (27.2.22) is the net-of-interest deficit plus interest on the stationary debt:', latex: `d = (g - \\tau) + B\\,\\frac{R-1}{R} = ${fmt(stG.value - stTau.value, 3)} + ${fmt(stB.value, 2)}\\times ${fmt((R - 1) / R, 4)} = ${fmt(d, 4)}` },
+    { title: 'Money demand (27.2.16)', text: 'With $H = c/\\hat m$ and $u_c/u_\\ell = (\\ell/c)^{\\sigma}$, real balances $\\hat m = f(R_m)$ solve', latex: `(1 - \\beta R_m)\\Bigl[\\Bigl(\\frac{1 - c/\\hat m}{c}\\Bigr)^{${fmt(s, 2)}} - \\frac{1}{\\hat m}\\Bigr] = \\frac{c}{\\hat m^{2}}` },
+  ]
+  if (Rm === null) {
+    steps.push({ title: 'No stationary equilibrium', text: `Seigniorage can never exceed $f(0^+) = ${fmt(stF0.value, 3)}$, the real balances people hold even as inflation becomes extreme, and $d = ${fmt(d, 4)}$ is above that.` })
+    return steps
+  }
+  const f = stF.value
+  steps.push(
+    { title: 'Solve (27.2.22) for R_m', text: 'Seigniorage $f(R_m)(1-R_m)$ falls as $R_m$ rises in this example, so there is one root. Bisection gives', latex: `f(R_m)(1 - R_m) = ${fmt(f, 4)} \\times ${fmt(1 - Rm, 4)} = ${fmt(f * (1 - Rm), 4)} = d`, result: `R_m = ${fmt(Rm, 4)}` },
+    { title: 'Inflation and shopping time', text: 'Gross inflation is $p_{t+1}/p_t = 1/R_m$, and households spend $s = c/\\hat m$ of their time shopping:', latex: `\\pi = \\frac{1}{${fmt(Rm, 4)}} - 1 = ${fmt(100 * (1 / Rm - 1), 2)}\\%, \\qquad s = \\frac{${fmt(c, 2)}}{${fmt(f, 3)}} = ${fmt(c / f, 4)}` },
+  )
+  return steps
+})
+
+// ── Worked example 2: an open market sale with and without the tax change (27.3.1)
+const exDeltaB = ref(0.5)
+const omoSteps = computed((): ExampleStep[] => {
+  const c = stC.value, s = stSigma.value, b = stBeta.value, R = stR.value
+  const B0 = stB.value, B1 = B0 + exDeltaB.value
+  const d0 = stD.value, d1 = d0 + exDeltaB.value * (R - 1) / R
+  const Rm0 = stRm.value, Rm1 = stSolveRm(d1, c, s, b)
+  const dTau = (1 - 1 / R) * exDeltaB.value
+  const pct = (x: number | null) => x === null ? '\\text{none}' : `${fmt(100 * (1 / x - 1), 2)}\\%`
+  return [
+    { title: 'Before the sale', text: `Start from the equilibrium set by the section sliders: $\\bar B = ${fmt(B0, 2)}$, $d = ${fmt(d0, 4)}$, inflation $${pct(Rm0)}$.` },
+    { title: 'Sell bonds, keep τ fixed', text: `Debt rises to $\\hat B = ${fmt(B1, 2)}$. Interest costs rise by $(1 - 1/R)(\\hat B - \\bar B)$, so the left side of (27.2.22) becomes`, latex: `\\hat d = ${fmt(d0, 4)} + ${fmt((R - 1) / R, 4)}\\times ${fmt(exDeltaB.value, 2)} = ${fmt(d1, 4)}` },
+    { title: 'New stationary inflation', text: 'Solving (27.2.22) again with the same money demand:', latex: `R_m = ${Rm1 === null ? '\\text{none}' : fmt(Rm1, 4)} \\;\\Rightarrow\\; \\pi = ${pct(Rm1)}`, result: `\\Delta\\pi = ${Rm0 === null || Rm1 === null ? '\\text{n/a}' : fmt(100 * (1 / Rm1 - 1 / Rm0), 2) + '\\text{ pp}'}` },
+    { title: 'Sell bonds and raise τ (27.3.1)', text: 'If the tax rises by the extra interest bill, the left side of (27.2.22) is unchanged, so $R_m$ and inflation stay where they were:', latex: `\\hat\\tau - \\bar\\tau = \\Bigl(1 - \\frac{1}{R}\\Bigr)(\\hat B - \\bar B) = ${fmt((R - 1) / R, 4)} \\times ${fmt(exDeltaB.value, 2)} = ${fmt(dTau, 4)}` },
+  ]
+})
 </script>
 
 <template>
@@ -386,7 +504,7 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
             description="Inflation-tax revenue when real balances decay exponentially with inflation: revenue rises, peaks, then falls."
             purpose="Shows that money creation can finance at most a finite deficit S*, and that any smaller deficit is financed at two different inflation rates."
             intuition="Revenue is a tax rate times a tax base. The rate π/(1+π) — which is 1 − Rm in L&amp;S notation, with Rm = 1/(1+π) the gross return on currency — rises with inflation, while the base, real balances proportional to exp(−αm·π), shrinks. At low π the rate effect dominates, at high π the base erodes faster, so revenue is hump-shaped like f(Rm)(1 − Rm) in (27.2.22). A larger αm (more elastic money demand) lowers the peak and shifts it left, so the deficit line in the chart stops intersecting the curve sooner. Setting d ln S/dπ = 1/[π(1+π)] − αm to zero gives the peak π*(1+π*) = 1/αm; since 1/[π(1+π)] falls monotonically, the peak is unique and every deficit below S* is met once on each side of it. (π* = 1/αm would be the peak of the Cagan form π·exp(−αm·π), which uses π rather than π/(1+π) as the tax rate.)"
-            notation="S(\pi) — real seigniorage revenue; \pi — net inflation rate; \frac{\pi}{1+\pi} — inflation-tax rate on real balances; \alpha_m — semi-elasticity of money demand with respect to inflation; \pi^* — revenue-maximizing inflation rate, where S'(\pi^*) = 0"
+            notation="S(\pi) — real seigniorage revenue; \pi — net inflation rate; \frac{\pi}{1+\pi} — inflation-tax rate on real balances; \alpha_m — semi-elasticity of money demand with respect to inflation; \pi^* — revenue-maximizing inflation rate, where S′(π*) = 0"
           />
         </div>
 
@@ -488,32 +606,32 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
           description="Optimal monetary policy: remove the opportunity cost of holding money by deflating at the real interest rate."
           purpose="States the optimum-quantity-of-money prescription: money should earn the same gross real return as bonds, R_m = R = 1/β, so the net nominal interest rate is zero."
           intuition="In the shopping-time model real balances are socially valuable because they save shopping time, yet households economize on them whenever bonds out-earn currency. Equalizing the two returns — R_m = R = 1/β, equivalently i = 0 by (27.2.8) since 1 + i = R/R_m — removes that wedge. Because R_m = p_t/p_{t+1}, this means the price level falls at gross rate β each period: net inflation β − 1 = −r/(1 + r), roughly minus the real rate r. Under the technology (27.2.5) money demand is never satiated, so the rule can only be approached, and the deflation must be backed by fiscal surpluses or government lending to retire currency."
-          notation="R_m — gross real return on currency, p_t/p_{t+1}; R — gross real return on bonds, equal to 1/\beta; \beta — discount factor; i — net nominal interest rate, with 1 + i = R/R_m; p_t — price level; \pi^{\text{opt}} — optimal net inflation rate; r — net real interest rate, R − 1"
+          notation="R_m — gross real return on currency, p_t/p_{t+1}; R — gross real return on bonds, equal to 1/β; \beta — discount factor; i — net nominal interest rate, with 1 + i = R/R_m; p_t — price level; \pi^{\text{opt}} — optimal net inflation rate; r — net real interest rate, R − 1"
         />
         <EquationCard label="Resource constraint (27.2.1)" :latex="eqResourceCon" tag="27.2.1" description="Goods market clearing in the shopping-time endowment economy."
-          purpose="Goods market clearing in the shopping-time economy: endowment equals consumption plus time spent shopping."
-          intuition="Shopping time is the 'real cost' of using money. Higher inflation reduces real balances, forcing households to spend more time shopping and less time producing or enjoying leisure. This is the welfare cost of inflation in the shopping-time model."
-          notation="y — endowment; c — consumption; l_s — shopping time; 1 — total time endowment (normalized)"
+          purpose="Goods market clearing in the shopping-time economy: the constant endowment y is split between private consumption and government purchases."
+          intuition="Output is an endowment, so in a stationary equilibrium with constant g consumption is fixed at c = y − g whatever the inflation rate. Inflation does not reduce goods; it reduces leisure, because lower real balances raise shopping time s = H(c, m̂) in the time constraint (27.2.3). That lost leisure is the welfare cost of inflation in this model."
+          notation="y — constant endowment of the single good; c_t — private consumption; g_t — government purchases"
         />
         <EquationCard label="Shopping-time technology (27.2.3–5)" :latex="eqShoppingTime" tag="27.2.3–5" color="cyan" description="Time budget and the Clower shopping-time constraint: real balances reduce shopping time."
           purpose="Defines how real money balances reduce the time needed for transactions — the micro-foundation for money demand."
-          intuition="More real balances (m) reduce shopping time: ∂l_s/∂m < 0. The elasticity of this reduction is αm, the money demand elasticity. Higher αm means more elastic money demand — inflation reduces real balances more, cutting seigniorage revenue faster."
-          notation="l_s — shopping time; m = M/P — real money balances; αm — money demand elasticity; v — velocity of money"
+          intuition="One unit of time is split between leisure ℓ_t and shopping s_t. Shopping time rises with consumption and falls with real balances m_{t+1}/p_t, so money is valued because it saves time. The card shows the book’s example H = c/m̂, the case ε = 1 of (27.2.5); c/m̂ is the velocity of money, so shopping time equals velocity. Since s ≤ 1, real balances can never fall below c."
+          notation="\ell_t — leisure; s_t — shopping time; c_t — consumption; m_{t+1}/p_t — real balances carried out of t; H — shopping-time function"
         />
         <EquationCard label="Euler + money demand (27.2.14,17)" :latex="eqEuler" tag="27.2.14,17" color="yellow" description="Bond Euler equation and real money demand derived from household optimisation."
           purpose="The household's optimal conditions: the bond Euler equation and the money demand equation derived from shopping-time optimization."
-          intuition="Money demand falls with the nominal interest rate i: m = c/(i·αm) approximately. Higher inflation raises i (Fisher effect), reducing m — fewer real balances mean more shopping time, which is the inflation tax. The Euler equation ensures intertemporal smoothing is optimal."
-          notation="i — nominal interest rate; π — inflation; r — real interest rate; m — real money balances; c — consumption; αm — money demand elasticity"
+          intuition="The bond Euler equation (27.2.14) prices bonds using the marginal value of goods net of the shopping time that consumption requires; with constant consumption it gives R = 1/β. Money demand (27.2.17) depends on consumption and on R_m/R = 1/(1 + i): a higher nominal rate makes holding currency costlier, so households hold less and shop more. The NEW section below solves this for the book’s example."
+          notation="R_t — gross real interest rate; R_{mt} — gross real return on currency p_t/p_{t+1}; u_c, u_\ell — marginal utilities; H_c — extra shopping time per unit of consumption; F — money demand function; \beta — discount factor"
         />
         <EquationCard label="Stationary equilibrium seigniorage (27.2.22)" :latex="eqStatEq" tag="27.2.22" color="green" description="Government budget balance in stationary equilibrium: deficit financed by inflation tax."
           purpose="The government's budget balance condition in steady state: the inflation tax must cover the deficit."
           intuition="This pins down the equilibrium inflation rate given a deficit. The Laffer curve shape means there are two solutions (low and high inflation equilibria). The low-inflation equilibrium is stable; the high-inflation equilibrium is unstable — small perturbations cause explosive or deflationary dynamics."
-          notation="g — government purchases; \tau — lump-sum tax from t = 1 on; B — stationary real government debt; R — gross real interest rate, equal to 1/\beta; R_m — stationary gross real return on currency, p_t/p_{t+1}; f(R_m) — real money demand; 1 - R_m — inflation-tax rate"
+          notation="g — government purchases; \tau — lump-sum tax from t = 1 on; B — stationary real government debt; R — gross real interest rate, equal to 1/β; R_m — stationary gross real return on currency, p_t/p_{t+1}; f(R_m) — real money demand; 1 - R_m — inflation-tax rate"
         />
         <EquationCard label="Initial price level (27.2.23)" :latex="eqFTPL" tag="27.2.23" color="magenta" description="Time-0 government budget constraint, which pins down the initial price level p₀ once (27.2.22) has fixed the return on currency R_m."
           purpose="Closes the shopping-time model: (27.2.22) determines R_m, then (27.2.23) determines p₀ — L&amp;S §27.2.7 calls the pair recursive."
           intuition="At t = 0 the government must pay for purchases g and maturing real debt B₀ net of taxes τ₀, raising funds by selling new bonds B/R and new currency M₁/p₀ = f(R_m). The left side is the real value of the inherited nominal money stock M₀; because M₀ is given in dollars, the only way the budget can balance is through p₀. A larger time-0 gross deficit g + B₀ − τ₀, or less new borrowing B/R, lowers M₀/p₀ and so raises the initial price level. This is the book’s fiscal theory of inflation (§27.2.7): the government commits to (g, τ₀, τ, B) and the market determines R_m and p₀; if the right side is not positive, no monetary equilibrium exists."
-          notation="M_0 — initial nominal money stock (inherited); p_0 — initial price level; f(R_m) — real money demand M_1/p_0 at return R_m; R_m — stationary gross real return on currency from (27.2.22); g — government purchases; B_0 — initial real government debt; \tau_0 — lump-sum tax at t = 0; B — stationary real debt from t = 1 on; R — gross real interest rate, equal to 1/\beta"
+          notation="M_0 — initial nominal money stock (inherited); p_0 — initial price level; f(R_m) — real money demand M_1/p_0 at return R_m; R_m — stationary gross real return on currency from (27.2.22); g — government purchases; B_0 — initial real government debt; \tau_0 — lump-sum tax at t = 0; B — stationary real debt from t = 1 on; R — gross real interest rate, equal to 1/β"
         />
         <EquationCard
           label="Open-market neutrality (27.3.1)"
@@ -580,7 +698,7 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
             description="Stylized period budget used by the simulation: the constant primary deficit d is financed by seigniorage plus net new borrowing."
             purpose="Drives the unpleasant-arithmetic simulation: any deficit not covered by seigniorage today is borrowed and must be serviced with seigniorage later."
             intuition="Iterated forward, the constraint says the present value of seigniorage must cover initial debt plus the present value of deficits, so tight money only changes timing. Under Policy A the low μ leaves a gap, debt compounds at rate r, and when the tight phase ends at T seigniorage must cover d + rB — a larger burden, hence higher inflation, than if money had been printed earlier. Raising r, B₀ or T makes the eventual inflation jump bigger. In general seigniorage is the inflation-tax rate μ/(1+μ) times the tax base M(t+1)/p(t); the simulation fixes that base at one, so S_t equals the rate alone and real balances do not shrink as μ rises — there is no Laffer curve here, unlike f(R_m)(1 − R_m) in (27.2.22)."
-            notation="d — constant primary (net-of-interest) deficit; S_t — real seigniorage revenue; B_t — real government debt at the start of t, before interest; R — gross real interest rate, 1 + r; M_t — nominal money stock; p_t — price level; \mu_t — money growth rate, M_{t+1} = (1+\mu_t)M_t; M_{t+1}/p_t — real balances, normalized to 1 in the simulation"
+            notation="d — constant primary (net-of-interest) deficit; S_t — real seigniorage revenue; B_t — real government debt at the start of t, before interest; R — gross real interest rate, 1 + r; M_t — nominal money stock; p_t — price level; \mu_t — money growth rate, M_{t+1} = (1 + μ_t)M_t; M_{t+1}/p_t — real balances, normalized to 1 in the simulation"
           />
         </div>
 
@@ -660,6 +778,110 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
           notation="g — government purchases; \tau — lump-sum tax from t = 1 on; B — stationary real government debt; R — gross real interest rate, equal to 1/β; R_m — stationary gross real return on currency, p(t)/p(t+1); f(R_m) — demand for real balances m(t+1)/p(t); 1 - R_m — inflation-tax rate"
         />
       </div>
+    </section>
+
+    <!-- ══ Section 3: The book's shopping-time example (NEW) ═══════════════ -->
+    <section class="section">
+      <h2 class="section-title">The Book's Shopping-Time Economy: Money Demand, Seigniorage and Debt <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        This section solves the example of §27.2.7: u = c<sup>1−σ</sup>/(1−σ) + ℓ<sup>1−σ</sup>/(1−σ), shopping time
+        H = c/m̂ with m̂ = m<sub>t+1</sub>/p<sub>t</sub>, endowment y = 1. In a stationary equilibrium R = 1/β, and
+        (27.2.16) pins down money demand f(R<sub>m</sub>), solved here numerically for each R<sub>m</sub>. The stationary
+        return on currency then solves (27.2.22). Because shopping time cannot exceed the time endowment, real balances never fall
+        below c, so in this example seigniorage keeps rising with inflation and there is a single equilibrium (no Laffer peak),
+        unlike the stylized curve above. The right chart is the unpleasant arithmetic of §27.3: with τ fixed, a higher
+        stationary debt B raises the interest bill and therefore inflation; with the tax change (27.3.1) inflation does not move.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'\\Bigl(1 - \\frac{R_{m}}{R}\\Bigr)\\Bigl[\\frac{u_c}{u_\\ell} - H_c\\Bigr] + H_{m/p} = 0'"
+          label="Money demand (27.2.16)" tag="27.2.16" :color="colors.cyan"
+          purpose="Combines the household’s first-order conditions into one equation that determines real balances given the return on currency."
+          intuition="The first factor, 1 − R_m/R = i/(1 + i), is the cost of holding a unit of real balances instead of bonds. The bracket converts that goods cost into time. The last term is the time saved by one more unit of real balances. With H = c/m̂ and u_c/u_ℓ = (ℓ/c)^σ the condition is (1 − βR_m)[(ℓ/c)^σ − 1/m̂] = c/m̂², which the chart solves for m̂ = f(R_m). For σ = 1 it has the closed form f = c[1 + √(1 + 1/(1 − βR_m))]."
+          notation="R_m — gross real return on currency p_t/p_{t+1}; R — gross real return on bonds; u_c, u_\ell — marginal utilities of consumption and leisure; H_c, H_{m/p} — derivatives of shopping time" />
+        <EquationCard :latex="'(1 - 1/R)(\\hat{B} - \\bar{B}) = \\hat{\\tau} - \\bar{\\tau}'"
+          label="Tax change that neutralises an open market sale (27.3.1)" tag="27.3.1" :color="colors.green"
+          purpose="Gives the rise in the stationary tax that leaves the stationary condition (27.2.22), and therefore inflation, unchanged after the debt rises."
+          intuition="An open market sale swaps currency for bonds. Bonds pay interest; currency does not. Unless taxes rise to pay that interest, the extra cost must come from seigniorage, which in the long run means more inflation. The dashed green line in the right chart is the case where taxes follow (27.3.1)."
+          notation="\bar B, \hat B — stationary debt before and after the operation; \bar\tau, \hat\tau — stationary tax before and after; R — gross real interest rate" />
+      </div>
+      <div class="s1-layout">
+        <div class="controls-col">
+          <SliderControl v-model="stG" :min="0.05" :max="0.4" :step="0.01" label="g" />
+          <SliderControl v-model="stTau" :min="0" :max="0.4" :step="0.01" label="\tau" />
+          <SliderControl v-model="stB" :min="0" :max="3" :step="0.05" label="B" />
+          <SliderControl v-model="stSigma" :min="0.5" :max="3" :step="0.1" label="\sigma" />
+          <SliderControl v-model="stBeta" :min="0.9" :max="0.99" :step="0.005" label="\beta" />
+        </div>
+        <div class="stat-grid stat-grid-3">
+          <div class="stat-card"><span class="stat-label">deficit d = g − τ + B(R−1)/R</span><span class="stat-value" :style="{ color: colors.yellow }">{{ fmt(stD, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">R_m (return on currency)</span><span class="stat-value" :style="{ color: colors.accent }">{{ stRm === null ? 'none' : fmt(stRm, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">inflation 1/R_m − 1</span><span class="stat-value" :style="{ color: colors.magenta }">{{ stRm === null ? '—' : fmt(100 * stInfl, 2) + '%' }}</span></div>
+          <div class="stat-card"><span class="stat-label">real balances f(R_m)</span><span class="stat-value" :style="{ color: colors.cyan }">{{ stRm === null ? '—' : fmt(stF, 3) }}</span></div>
+          <div class="stat-card"><span class="stat-label">shopping time s = c/f</span><span class="stat-value" :style="{ color: colors.cyan }">{{ stRm === null ? '—' : fmt(stC / stF, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">max seigniorage f(0⁺)</span><span class="stat-value" :style="{ color: colors.green }">{{ fmt(stF0, 3) }}</span></div>
+        </div>
+      </div>
+      <div class="three-charts">
+        <PlotXY :series="stDemandSeries" :markers="stRm === null ? [] : [{ x: stRm, y: stF, label: 'equilibrium', color: colors.accent }]"
+          :vlines="[{ value: 1, label: 'π = 0', color: colors.dim, dashed: true }]"
+          :x-domain="[0.6, stRmMax]" x-label="R_m = p_t / p_{t+1}" y-label="real balances m̂" title="Money demand f(R_m) from (27.2.16)" legend="top-left" />
+        <PlotXY :series="stSeigSeries" :hlines="[{ value: stD, label: 'd', color: colors.yellow }, { value: 0, color: colors.dim }]"
+          :markers="stRm === null ? [] : [{ x: stRm, y: stD, label: 'R_m', color: colors.accent }]"
+          :x-domain="[0.6, stRmMax]" x-label="R_m = p_t / p_{t+1}" y-label="real seigniorage" title="Stationary condition (27.2.22)" legend="top-right" />
+        <PlotXY :series="stUmaSeries" :markers="stRm === null ? [] : [{ x: stB, y: 100 * stInfl, label: 'now', color: colors.magenta }]"
+          :x-domain="[0, 3]" x-label="stationary debt B" y-label="inflation (%)" title="Open market sales: inflation vs B" legend="top-left" />
+      </div>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Inflation in a stationary equilibrium" reference="§27.2.5–27.2.7"
+        problem="Using $g$, $\tau$, $B$, $\sigma$ and $\beta$ from the sliders above (endowment $y = 1$, $H = c/\hat m$), find the deficit the inflation tax must finance, the return on currency $R_m$ that solves (27.2.22), and the resulting inflation rate and shopping time."
+        :steps="stSteps"
+        conclusion="Fiscal policy $(g, \tau, B)$ fixes the left side of (27.2.22), and money demand fixes the right side. Together they determine inflation; the central bank has no independent choice of a stationary inflation rate once $g$, $\tau$ and $B$ are set." />
+      <WorkedExample title="Open market sale: unpleasant arithmetic" reference="§27.3.4–27.3.5"
+        problem="The monetary authority sells $\Delta B$ of extra bonds for currency, permanently raising stationary debt. Compare stationary inflation when the tax $\tau$ is kept fixed with the case where it is raised according to (27.3.1)."
+        :steps="omoSteps"
+        conclusion="Tight money today in the form of an open market sale buys less currency now at the cost of a permanently larger interest bill. Unless the fiscal authority raises taxes, that bill is paid with seigniorage and inflation is permanently higher.">
+        <SliderControl v-model="exDeltaB" :min="0.05" :max="2" :step="0.05" label="\Delta B" />
+      </WorkedExample>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="27.A" title="Fiscal prerequisite of zero inflation" difficulty="easy" reference="§27.3.3"
+        prompt="With $\beta = 0.95$ (so $R = 1/\beta$) and a stationary primary surplus $\tau - g = 0.02$, what stationary debt $B$ is consistent with zero inflation ($R_m = 1$, so no seigniorage)?"
+        :answer="0.02 / 0.05" answer-label="$B =$"
+        :hints="['Set the right side of (27.2.22) to zero: $g - \\tau + B(R-1)/R = 0$.', '$R/(R-1) = 1/(1-\\beta)$.']"
+        :solution="['With $R_m = 1$ seigniorage is zero, so $B = \\frac{R}{R-1}(\\tau - g) = \\sum_{t \\ge 1} R^{-t}(\\tau - g)$.', '$R/(R-1) = 1/(1 - 0.95) = 20$, so $B = 20 \\times 0.02 = 0.4$. Debt must equal the present value of future surpluses.']" />
+      <ExerciseCard number="27.B" title="Tax increase behind a neutral open market sale" difficulty="easy" reference="eq. 27.3.1"
+        prompt="The gross real interest rate is $R = 1.04$. An open market sale raises stationary debt by $\hat B - \bar B = 0.5$. By how much must the stationary tax rise to leave inflation unchanged?"
+        :answer="(1 - 1 / 1.04) * 0.5" answer-label="$\hat\tau - \bar\tau =$"
+        :hints="['Use $(1 - 1/R)(\\hat B - \\bar B) = \\hat\\tau - \\bar\\tau$.']"
+        :solution="['$1 - 1/1.04 = 0.03846$.', '$\\hat\\tau - \\bar\\tau = 0.03846 \\times 0.5 = 0.01923$: the tax covers the interest on the new debt.']" />
+      <ExerciseCard number="27.C" title="Stationary return on currency with a simple money demand" difficulty="medium" reference="eq. 27.2.22"
+        prompt="Suppose money demand is $f(R_m) = 2R_m$, $B = 0$ and $g - \tau = 0.1$. Stationary equilibria solve $f(R_m)(1 - R_m) = 0.1$. Following the book, select the equilibrium with the **higher** $R_m$ (lower inflation). What is it?"
+        :answer="(1 + Math.sqrt(0.8)) / 2" answer-label="$R_m =$"
+        :hints="['$2R(1-R) = 0.1$ is $R^2 - R + 0.05 = 0$.']"
+        :solution="['The roots are $R = \\tfrac12(1 \\pm \\sqrt{1 - 0.2}) = \\tfrac12(1 \\pm 0.8944)$.', 'The higher root is $R_m = 0.9472$, so gross inflation is $1/0.9472 = 1.0557$, about $5.6\\%$. The other root, $R_m = 0.0528$, is a high-inflation equilibrium on the other side of the Laffer curve.']" />
+      <ExerciseCard number="27.D" title="Unpleasant arithmetic in numbers" difficulty="hard" reference="§27.3.4"
+        prompt="Same money demand $f(R_m) = 2R_m$ and $g - \tau = 0.1$, with $R = 1.05$. An open market sale raises $B$ from $0$ to $1$ and taxes do not change. Find the new (higher) stationary $R_m$."
+        :answer="(1 + Math.sqrt(1 - 2 * (0.1 + 0.05 / 1.05))) / 2" answer-label="$R_m =$"
+        :hints="['The left side of (27.2.22) becomes $0.1 + 1 \\times (R-1)/R = 0.1 + 0.05/1.05$.', 'Then solve $2R_m(1 - R_m) = d$, i.e. $R_m = \\tfrac12\\bigl(1 + \\sqrt{1 - 2d}\\bigr)$.']"
+        :solution="['$d = 0.1 + 0.047619 = 0.147619$.', '$R_m = \\tfrac12(1 + \\sqrt{1 - 0.295238}) = \\tfrac12(1 + 0.83950) = 0.91975$.', 'Inflation rises from $5.57\\%$ to $1/0.91975 - 1 = 8.73\\%$: selling bonds for currency today raises inflation permanently.']" />
+      <ExerciseCard number="27.E" title="Money demand with log utility" difficulty="hard" reference="eq. 27.2.16"
+        prompt="In the example with $\sigma = 1$ and $H = c/\hat m$, condition (27.2.16) is $(1 - \beta R_m)\bigl[(1 - c/\hat m)/c - 1/\hat m\bigr] = c/\hat m^2$. Show that $\hat m = c\bigl[1 + \sqrt{1 + 1/k}\bigr]$ with $k = 1 - \beta R_m$, and evaluate it for $c = 0.8$, $\beta = 0.96$, $R_m = 0.98$."
+        :answer="0.8 * (1 + Math.sqrt(1 + 1 / (1 - 0.96 * 0.98)))" answer-label="$\hat m =$"
+        :hints="['Simplify the bracket to $1/c - 2/\\hat m$ and multiply both sides by $c\\hat m^2$.', 'You get the quadratic $k(\\hat m^2 - 2c\\hat m) = c^2$; take the root above $c$.']"
+        :solution="['The bracket is $1/c - 2/\\hat m$. Multiplying by $c\\hat m^2$ gives $k(\\hat m^2 - 2c\\hat m) = c^2$, i.e. $(\\hat m - c)^2 = c^2(1 + 1/k)$, so $\\hat m = c[1 + \\sqrt{1 + 1/k}]$.', '$k = 1 - 0.9408 = 0.0592$, $1/k = 16.892$, $\\sqrt{17.892} = 4.2299$, so $\\hat m = 0.8 \\times 5.2299 = 4.184$.', 'As $R_m \\to 0$, $k \\to 1$ and $\\hat m \\to c(1 + \\sqrt2) = 1.931$: real balances stay bounded away from zero, which is why seigniorage has no interior peak in this example.']" />
+      <ExerciseCard number="27.F" title="Fiscal determination of the initial price level" difficulty="medium" reference="eq. 27.2.23"
+        prompt="Hold $R_m$, $B$ and $M_0$ fixed and raise the time-0 tax $\tau_0$. According to $M_0/p_0 = f(R_m) - (g + B_0 - \tau_0) + B/R$, what happens to $p_0$?"
+        :choices="['It rises, because higher taxes reduce money demand.', 'It falls, because the right side rises and $M_0$ is fixed.', 'It does not change: only money growth affects prices.', 'It is not determined by this equation.']"
+        :correct-choice="1"
+        :hints="['Which side of the equation does $\\tau_0$ enter, and with which sign?']"
+        :solution="['A higher $\\tau_0$ shrinks the time-0 gross deficit $g + B_0 - \\tau_0$, so the right side, the real value of the initial money stock, rises.', 'With $M_0$ given in dollars, $M_0/p_0$ can rise only if $p_0$ falls. Fiscal policy at date 0 pins down the initial price level.']" />
     </section>
 
   <EquationDrawer :chapter="27" />
@@ -896,4 +1118,8 @@ const eqOpenMkt = '\\left(1 - \\tfrac{1}{R}\\right)(\\bar{B} - B) = \\bar{\\tau}
   gap: 12px;
   flex-wrap: wrap;
 }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; vertical-align: middle; margin-left: 8px; }
+.stat-grid-3 { grid-template-columns: repeat(3, 1fr); align-self: flex-start; flex: 1 1 auto; }
+.stat-grid-3 .stat-label { text-transform: none; }
+.three-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
 </style>

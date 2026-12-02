@@ -9,6 +9,10 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Parameters ────────────────────────────────────────────────────────────────
 const beta = ref(0.85)
@@ -201,6 +205,98 @@ const eqTrigger   = '\\hat{v} = (1-\\delta)r(\\hat{x},\\hat{y})+\\delta\\hat{v} 
 const eqBGWelfare = 'r(x,y) = -\\tfrac{1}{2}(U^2+y^2) = -\\tfrac{1}{2}[(U^*-\\theta(y-x))^2+y^2]'
 const eqVWorst    = '\\begin{aligned}\\underline{v} &= \\min_{y\\in Y,\\,v_1\\in V}\\bigl\\{(1-\\delta)\\,r[h(y),y]+\\delta v_1\\bigr\\}\\\\ \\text{s.t. } (1-\\delta)\\,r[h(y),y]+\\delta v_1 &\\geq (1-\\delta)\\,r\\{h(y),H[h(y)]\\}+\\delta\\,\\underline{v}\\end{aligned}'
 const eqVBest     = '\\begin{aligned}\\bar{v} &= \\max_{y\\in Y}\\; r[h(y),y]\\\\ \\text{s.t. }\\; r[h(y),y] &\\geq (1-\\delta)\\,r\\{h(y),H[h(y)]\\}+\\delta\\,\\underline{v}\\end{aligned}'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: KYDLAND–PRESCOTT ECONOMY — NASH REVERSION (§24.12, §24.16)
+// r(x, y) = −½[(U* − θ(y − x))² + y²]; private sector h(y) = y; government best response H(x).
+// Discount factor δ as in the book's chapter 24.
+// ═══════════════════════════════════════════════════════════════
+
+const kpU = ref(5)
+const kpTheta = ref(1)
+const kpDelta = ref(0.2)
+const kpYsharp = ref(8)
+
+function kpR(x: number, y: number, U: number, th: number): number { return -0.5 * ((U - th * (y - x)) ** 2 + y ** 2) }
+function kpH(x: number, U: number, th: number): number { return th * (U + th * x) / (1 + th * th) }
+// value of the one-period best response when the public expects x
+function kpD(x: number, U: number, th: number): number { return kpR(x, kpH(x, U, th), U, th) }
+
+function kpSolve(U: number, th: number, d: number) {
+  const yN = th * U
+  const vN = kpR(yN, yN, U, th)
+  const vR = kpR(0, 0, U, th)
+  const K = d / (1 - d) * (1 + th * th)
+  const yb = Math.max(0, yN * (1 - K) / (1 + K))
+  return { yN, vN, vR, yb, vb: kpR(yb, yb, U, th), dStar: 1 / (2 + th * th) }
+}
+const kp = computed(() => kpSolve(kpU.value, kpTheta.value, kpDelta.value))
+
+const kpBRSeries = computed((): PlotSeries[] => {
+  const U = kpU.value, th = kpTheta.value, xMax = 1.3 * th * U
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 60; i++) { const x = xMax * i / 60; pts.push([x, kpH(x, U, th)]) }
+  return [{ name: 'government best response H(x)', points: pts, color: colors.accent, width: 2.4 }]
+})
+const kpBRMarkers = computed((): PlotMarker[] => {
+  const S = kp.value
+  return [
+    { x: S.yN, y: S.yN, label: 'Nash', color: colors.red, r: 5.5 },
+    { x: 0, y: 0, label: 'Ramsey', color: colors.green, r: 5.5 },
+    { x: S.yb, y: S.yb, label: 'y^b', color: colors.yellow, r: 5.5 },
+  ]
+})
+const kpBRArrows = computed(() => {
+  const S = kp.value
+  const yDev = kpH(S.yb, kpU.value, kpTheta.value)
+  return Math.abs(yDev - S.yb) > 1e-6 ? [{ x1: S.yb, y1: S.yb, x2: S.yb, y2: yDev, color: colors.yellow }] : []
+})
+
+// gain from deviating vs. discounted loss from Nash reversion along the diagonal x = y
+const kpGLSeries = computed((): PlotSeries[] => {
+  const U = kpU.value, th = kpTheta.value, d = kpDelta.value, S = kp.value
+  const gain: [number, number][] = [], loss: [number, number][] = []
+  for (let i = 0; i <= 80; i++) {
+    const y = S.yN * i / 80
+    gain.push([y, kpD(y, U, th) - kpR(y, y, U, th)])
+    loss.push([y, d / (1 - d) * (kpR(y, y, U, th) - S.vN)])
+  }
+  return [
+    { name: 'gain: r(y, H(y)) − r(y, y)', points: gain, color: colors.accent, width: 2.2 },
+    { name: 'loss: δ/(1−δ)·(r(y, y) − v^N)', points: loss, color: colors.cyan, width: 2.2 },
+  ]
+})
+
+// ── Worked example 1: Nash, Ramsey and the best Nash-reversion outcome
+const kpWE1 = computed((): ExampleStep[] => {
+  const U = kpU.value, th = kpTheta.value, d = kpDelta.value, S = kp.value
+  const K = d / (1 - d) * (1 + th * th)
+  return [
+    { title: 'Best response', text: 'Maximise $r(x, y)$ over $y$ for given expected inflation $x$. The first-order condition $\\theta[U^* - \\theta(y - x)] = y$ gives', latex: `H(x) = \\frac{\\theta(U^* + \\theta x)}{1+\\theta^2} = \\frac{${fmt(th, 2)}(${fmt(U, 2)} + ${fmt(th, 2)}x)}{${fmt(1 + th * th, 3)}}` },
+    { title: 'Nash equilibrium', text: 'Rational expectations impose $x = y$, and the government plays $y = H(x)$. Solving $y = H(y)$:', latex: `y^N = \\theta U^* = ${fmt(S.yN, 3)}, \\qquad v^N = r(y^N, y^N) = -\\tfrac12(U^{*2} + \\theta^2 U^{*2}) = ${fmt(S.vN, 4)}` },
+    { title: 'Ramsey outcome', text: 'If the government could commit, it would pick the best point on the diagonal $x = y$: $r(y,y) = -\\tfrac12(U^{*2} + y^2)$ is maximised at $y = 0$.', latex: `v^R = -\\tfrac12 U^{*2} = ${fmt(S.vR, 4)}` },
+    { title: 'Sustainability condition (24.12.1)', text: 'On the diagonal the one-period gain from deviating is $\\tfrac12(\\theta U^* - y)^2/(1+\\theta^2)$ and the discounted loss is $\\tfrac{\\delta}{1-\\delta}\\cdot\\tfrac12(\\theta U^* - y)(\\theta U^* + y)$. Dividing by $\\theta U^* - y > 0$:', latex: `\\theta U^* - y \\le K(\\theta U^* + y), \\qquad K = \\frac{\\delta(1+\\theta^2)}{1-\\delta} = ${fmt(K, 4)}` },
+    { title: 'Best outcome under Nash reversion', text: K >= 1 ? `Since $K \\ge 1$ (equivalently $\\delta \\ge 1/(2+\\theta^2) = ${fmt(S.dStar, 4)}$), the condition holds at $y = 0$: Ramsey is sustainable.` : 'Since $K < 1$, the smallest sustainable inflation rate is', latex: `y^b = \\max\\left\\{0,\\ \\theta U^*\\frac{1-K}{1+K}\\right\\} = ${fmt(S.yb, 4)}, \\qquad v^b = -\\tfrac12(U^{*2} + y^{b\\,2}) = ${fmt(S.vb, 4)}`, result: `y^b = ${fmt(S.yb, 4)}` },
+  ]
+})
+
+// ── Worked example 2: stick and carrot (24.12.3)
+const kpWE2 = computed((): ExampleStep[] => {
+  const U = kpU.value, th = kpTheta.value, d = kpDelta.value, S = kp.value, y = kpYsharp.value
+  const vt = (1 - d) * kpR(y, y, U, th) + d * S.vR
+  const Dy = kpD(y, U, th), D0 = kpD(0, U, th)
+  const icStick = vt >= Dy - 1e-12
+  const rhsR = (1 - d) * D0 + d * vt
+  const icRamsey = S.vR >= rhsR - 1e-12
+  return [
+    { title: 'Value of the stick', text: `Play the bad outcome $x^\\# = y^\\# = ${fmt(y, 2)}$ once, then Ramsey forever:`, latex: `\\tilde v = (1-\\delta)\\,r(y^\\#, y^\\#) + \\delta v^R = ${fmt(1 - d, 2)}(${fmt(kpR(y, y, U, th), 3)}) + ${fmt(d, 2)}(${fmt(S.vR, 3)})`, result: `\\tilde v = ${fmt(vt, 4)}` },
+    { title: 'Will the government take its punishment?', text: 'A deviation during the stick restarts the stick, so (24.12.3) with $v^* = \\tilde v$ reduces to $\\tilde v \\ge r[y^\\#, H(y^\\#)]$:', latex: `\\tilde v = ${fmt(vt, 4)} \\quad\\text{vs}\\quad r[y^\\#, H(y^\\#)] = ${fmt(Dy, 4)}`, result: icStick ? '\\text{satisfied}' : '\\text{violated: } y^\\# \\text{ is too harsh to be self-enforcing}' },
+    { title: 'Is Ramsey now sustainable?', text: 'At the Ramsey outcome the deviation payoff is $r[0, H(0)] = -\\tfrac12 U^{*2}/(1+\\theta^2)$, and a deviation triggers the stick:', latex: `v^R = ${fmt(S.vR, 4)} \\quad\\text{vs}\\quad (1-\\delta)\\,r[0, H(0)] + \\delta\\tilde v = ${fmt(1 - d, 2)}(${fmt(D0, 4)}) + ${fmt(d, 2)}(${fmt(vt, 4)}) = ${fmt(rhsR, 4)}`, result: icRamsey ? '\\text{satisfied}' : '\\text{violated: the punishment is too mild}' },
+    { title: 'Verdict', text: icStick && icRamsey
+      ? `Both constraints hold, so the stick-and-carrot strategy supports Ramsey at $\\delta = ${fmt(d, 2)}$${d < S.dStar ? `, even though Nash reversion cannot (it needs $\\delta \\ge ${fmt(S.dStar, 4)}$)` : ''}.`
+      : `With $y^\\# = ${fmt(y, 2)}$ the strategy is not an equilibrium. ${!icRamsey ? 'Raise $y^\\#$ to make the punishment harsher.' : 'Lower $y^\\#$: the stick must be bearable enough that the government accepts it.'}` },
+  ]
+})
 </script>
 
 <template>
@@ -543,6 +639,114 @@ const eqVBest     = '\\begin{aligned}\\bar{v} &= \\max_{y\\in Y}\\; r[h(y),y]\\\
       </div>
     </section>
 
+    <!-- ══ Section 3: Kydland–Prescott economy ═════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Kydland–Prescott Economy: Which Outcomes Can Nash Reversion Sustain? <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        The book’s running example (§24.16): unemployment follows U = U* − θ(y − x), where y is inflation chosen by the government and x the
+        inflation the public expects, and the government’s one-period return is r(x, y) = −½[(U* − θ(y − x))² + y²]. Rational expectations
+        put every equilibrium outcome on the diagonal x = y. The left chart shows the government’s best response H(x) and the outcomes it
+        implies; the right chart checks the trigger-strategy condition (24.12.1) at every inflation rate between Ramsey (0) and Nash (θU*).
+        This is the model behind the λ–β chart above, with λ = θ².
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'r(x,y) = -.5(U^2 + y^2) = -.5[(U^* - \\theta(y-x))^2 + y^2]'" label="Government’s one-period return" tag="24.16 (3)" color="accent"
+          purpose="Loss from unemployment and inflation, with unemployment replaced by the expectations-augmented Phillips curve U = U* − θ(y − x)."
+          intuition="Surprise inflation (y > x) lowers unemployment, so for any fixed expectation x the government wants some inflation: H(x) = θ(U* + θx)/(1 + θ²). In equilibrium the public anticipates this, so the only one-shot outcome is Nash inflation θU*, which buys no unemployment reduction."
+          notation="U — unemployment; U^* — natural rate; \theta — slope of the Phillips curve; y — actual inflation; x — expected inflation" />
+        <EquationCard :latex="'r\\left[x^b, H(x^b)\\right] - r(x^b, y^b) \\leq \\frac{\\delta}{1-\\delta}(v^b - v^N)'" label="Sustainable under Nash reversion" tag="24.12.1" color="cyan"
+          purpose="An outcome (x^b, y^b) can be repeated forever if the one-period gain from cheating is no larger than the discounted cost of losing v^b − v^N every period afterwards."
+          intuition="In the right chart the orange curve is the gain and the blue curve the loss. Both vanish at the Nash rate. Moving toward Ramsey raises the temptation and the stake together; the lowest inflation rate where the loss still covers the gain is y^b."
+          notation="x^b, y^b — expected and actual inflation of the candidate outcome (x^b = y^b); H — government best response; v^b = r(x^b, y^b); v^N — Nash value; \delta — discount factor" />
+        <EquationCard :latex="'v^b = r(x^b, y^b) = (1-\\delta) r\\left[x^b, H(x^b)\\right] + \\delta v^N > v^N'" label="Best Nash-reversion value" tag="24.12.2" color="yellow"
+          purpose="At the best outcome supportable by reverting to Nash, the incentive constraint binds."
+          intuition="For this economy the binding constraint has a closed form: y^b = θU*(1 − K)/(1 + K) with K = δ(1 + θ²)/(1 − δ). Ramsey (y = 0) is reached when K ≥ 1, i.e. δ ≥ 1/(2 + θ²)."
+          notation="v^b — value of the best outcome sustained by Nash reversion; v^N — Nash value; \delta — discount factor; H(x^b) — best one-period deviation" />
+        <EquationCard :latex="'\\tilde v = (1-\\delta) r(x^\\#, y^\\#) + \\delta\\, v^R \\geq (1-\\delta) r\\left[x^\\#, H(x^\\#)\\right] + \\delta\\, v^*'" label="Stick and carrot" tag="24.12.3" color="magenta"
+          purpose="Abreu’s punishment: one period of a bad outcome (x^#, y^#), then Ramsey forever. If the government deviates during the punishment, the punishment starts over."
+          intuition="A punishment worse than Nash makes cheating at Ramsey less attractive, so Ramsey can be supported at a lower δ than with Nash reversion. The second worked example checks both incentive constraints for a chosen y^#."
+          notation="\tilde v — value of the stick-and-carrot path; x^\#, y^\# — the one-period punishment outcome; v^R — Ramsey value; v^* — punishment value after a deviation (here \tilde v itself)" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="kpU" :min="1" :max="10" :step="0.5" label="U^*" />
+          <SliderControl v-model="kpTheta" :min="0.2" :max="2" :step="0.05" label="\theta" />
+          <SliderControl v-model="kpDelta" :min="0.02" :max="0.9" :step="0.01" label="\delta" />
+        </div>
+        <div class="stat-grid stat-grid-wide">
+          <div class="stat-card"><span class="stat-label">Nash inflation y^N = θU*</span><span class="stat-value" :style="{ color: colors.red }">{{ fmt(kp.yN, 3) }}</span></div>
+          <div class="stat-card"><span class="stat-label">best sustainable y^b</span><span class="stat-value" :style="{ color: colors.yellow }">{{ fmt(kp.yb, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">v^N / v^b / v^R</span><span class="stat-value" :style="{ color: colors.cyan }">{{ fmt(kp.vN, 2) }} / {{ fmt(kp.vb, 2) }} / {{ fmt(kp.vR, 2) }}</span></div>
+          <div class="stat-card"><span class="stat-label">Ramsey needs δ ≥ 1/(2+θ²)</span><span class="stat-value" :style="{ color: kpDelta >= kp.dStar ? colors.green : colors.magenta }">{{ fmt(kp.dStar, 4) }}</span></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="kpBRSeries" :markers="kpBRMarkers" :arrows="kpBRArrows" diagonal
+          :x-domain="[0, 1.3 * kpTheta * kpU]" :y-domain="[0, 1.3 * kpTheta * kpU]"
+          x-label="expected inflation x" y-label="inflation y" title="Best response H(x) and the diagonal x = y" legend="top-left" />
+        <PlotXY :series="kpGLSeries" :vlines="[{ value: kp.yb, label: 'y^b', color: colors.yellow }]"
+          x-label="inflation y on the diagonal" y-label="utility units" title="Gain from cheating vs. loss from reversion (24.12.1)" legend="top-right" />
+      </div>
+      <div class="insight-box">
+        <strong>Reading the charts:</strong> the arrow on the left is the one-period deviation from y<sup>b</sup> to H(y<sup>b</sup>). On the right,
+        outcomes to the right of y<sup>b</sup> satisfy (24.12.1). With U* = 5, θ = 1, δ = 0.2 the best Nash-reversion outcome has y<sup>b</sup> = 5/3;
+        raising δ to 1/3 or more makes Ramsey sustainable and the blue curve lies above the orange one everywhere.
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ═══════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Nash, Ramsey and the best Nash-reversion outcome" reference="§24.12"
+        problem="In the Kydland–Prescott economy $r(x,y) = -\tfrac12[(U^* - \theta(y-x))^2 + y^2]$ with the parameters set in the section above, compute the Nash outcome, the Ramsey outcome and the lowest inflation rate that can be sustained by the threat of reverting to Nash forever."
+        :steps="kpWE1"
+        conclusion="Nash inflation $\theta U^*$ is the price of discretion: it buys no unemployment reduction because it is expected. Reputation, in the form of the threat of Nash reversion, lowers inflation to $y^b$ and reaches Ramsey once $\delta \ge 1/(2+\theta^2)$.">
+        <SliderControl v-model="kpDelta" :min="0.02" :max="0.9" :step="0.01" label="\delta" />
+      </WorkedExample>
+      <WorkedExample title="Stick and carrot" reference="§24.12.3"
+        problem="Instead of reverting to Nash, punish a deviation with one period of high inflation $y^\#$ (fully expected), then return to Ramsey. Check whether this supports Ramsey for the $U^*$, $\theta$, $\delta$ set above and the $y^\#$ on the slider."
+        :steps="kpWE2"
+        conclusion="The punishment must be harsh enough to deter cheating at Ramsey, but not so harsh that the government would rather deviate during the punishment. Because the punishment ends with Ramsey, the government accepts a stick that is much worse than Nash.">
+        <SliderControl v-model="kpYsharp" :min="0" :max="25" :step="0.1" label="y^\#" />
+        <SliderControl v-model="kpDelta" :min="0.02" :max="0.9" :step="0.01" label="\delta" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══ Exercises ═════════════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="24.A" title="Value of the Nash outcome" difficulty="easy" reference="§24.16"
+        prompt="In the Kydland–Prescott economy with $U^* = 5$ and $\theta = 1$, compute the Nash value $v^N = r(y^N, y^N)$."
+        :answer="-25" answer-label="$v^N =$"
+        :hints="['With $x = y$, $r(y, y) = -\\tfrac12(U^{*2} + y^2)$, and Nash inflation is $y^N = \\theta U^*$.']"
+        :solution="['$y^N = \\theta U^* = 5$.', '$v^N = -\\tfrac12(25 + 25) = -25$. The Ramsey value is $-\\tfrac12 \\times 25 = -12.5$.']" />
+      <ExerciseCard number="24.B" title="Patience needed for Ramsey" difficulty="medium" reference="eq. 24.12.1"
+        prompt="With $\theta = 0.5$, find the smallest discount factor $\delta$ at which the Ramsey outcome ($x = y = 0$) is sustainable by Nash reversion."
+        :answer="1 / (2 + 0.25)" answer-label="$\delta \ge$"
+        :hints="['At $y = 0$: gain $= \\tfrac12 U^{*2}\\theta^2/(1+\\theta^2)$ and loss $= \\tfrac{\\delta}{1-\\delta}\\cdot\\tfrac12\\theta^2U^{*2}$.', 'The condition becomes $\\delta/(1-\\delta) \\ge 1/(1+\\theta^2)$.']"
+        :solution="['Gain from cheating at Ramsey: $r[0, H(0)] - r(0, 0) = -\\tfrac12\\frac{U^{*2}}{1+\\theta^2} + \\tfrac12 U^{*2} = \\tfrac12 U^{*2}\\frac{\\theta^2}{1+\\theta^2}$.', 'Loss: $\\frac{\\delta}{1-\\delta}(v^R - v^N) = \\frac{\\delta}{1-\\delta}\\cdot\\tfrac12\\theta^2U^{*2}$. The condition is $\\delta/(1-\\delta) \\ge 1/(1+\\theta^2)$, i.e. $\\delta \\ge 1/(2+\\theta^2)$.', 'With $\\theta = 0.5$: $\\delta \\ge 1/2.25 \\approx 0.4444$.']" />
+      <ExerciseCard number="24.C" title="Best inflation rate under Nash reversion" difficulty="medium" reference="eq. 24.12.2"
+        prompt="With $U^* = 5$, $\theta = 1$ and $\delta = 0.2$, Ramsey is not sustainable by Nash reversion. Find the lowest sustainable inflation rate $y^b$."
+        :answer="5 / 3" answer-label="$y^b =$"
+        :hints="['Write the condition (24.12.1) on the diagonal and divide by $\\theta U^* - y$.', '$\\theta U^* - y \\le K(\\theta U^* + y)$ with $K = \\delta(1+\\theta^2)/(1-\\delta)$.']"
+        :solution="['$K = 0.2 \\times 2/0.8 = 0.5$.', 'The binding condition $5 - y = 0.5(5 + y)$ gives $1.5y = 2.5$, so $y^b = 5/3 \\approx 1.667$.']" />
+      <ExerciseCard number="24.D" title="Checking the binding constraint" difficulty="medium" reference="eq. 24.12.2"
+        prompt="Same economy ($U^* = 5$, $\theta = 1$, $\delta = 0.2$, $y^b = 5/3$). Compute $v^b = (1-\delta)\,r[y^b, H(y^b)] + \delta v^N$ and confirm that it equals $r(y^b, y^b)$."
+        :answer="-0.5 * (25 + 25 / 9)" answer-label="$v^b =$"
+        :hints="['$r[x, H(x)] = -\\tfrac12(U^* + \\theta x)^2/(1+\\theta^2)$.', '$H(5/3) = (5 + 5/3)/2 = 10/3$.']"
+        :solution="['$r[y^b, H(y^b)] = -\\tfrac12(5 + 5/3)^2/2 = -\\tfrac14(20/3)^2 = -11.111$.', '$v^b = 0.8(-11.111) + 0.2(-25) = -8.889 - 5 = -13.889$.', 'Directly: $r(y^b, y^b) = -\\tfrac12(25 + 25/9) = -13.889$. The two agree, so the incentive constraint binds.']" />
+      <ExerciseCard number="24.E" title="How harsh must the stick be?" difficulty="hard" reference="eq. 24.12.3"
+        prompt="$U^* = 5$, $\theta = 1$, $\delta = 0.3$ (below the Nash-reversion threshold $1/3$). Using a one-period stick $x^\# = y^\#$ followed by Ramsey, find the smallest $y^\#$ for which a deviation from Ramsey is deterred, i.e. $v^R \ge (1-\delta)r[0, H(0)] + \delta\tilde v$."
+        :answer="Math.sqrt(((12.5 - 0.7 * 6.25) / 0.3 - 12.5) / 0.35)" answer-label="$y^\# \ge$"
+        :hints="['$v^R = -12.5$ and $r[0, H(0)] = -\\tfrac12 \\times 25/2 = -6.25$.', '$\\tilde v = 0.7 \\times (-\\tfrac12)(25 + y^{\\#2}) + 0.3 \\times (-12.5) = -12.5 - 0.35\\,y^{\\#2}$.']"
+        :solution="['The Ramsey constraint is $-12.5 \\ge 0.7(-6.25) + 0.3\\tilde v$, i.e. $\\tilde v \\le -27.083$.', 'With $\\tilde v = -12.5 - 0.35\\,y^{\\#2}$ this needs $0.35\\,y^{\\#2} \\ge 14.583$, so $y^\\# \\ge 6.455$.', 'The stick must also be self-enforcing: $\\tilde v \\ge r[y^\\#, H(y^\\#)] = -\\tfrac14(5 + y^\\#)^2$, which holds for $y^\\# \\in [2.82, 22.18]$. So any $y^\\# \\in [6.455, 22.18]$ supports Ramsey at $\\delta = 0.3$.']" />
+      <ExerciseCard number="24.F" title="Why punishments matter" difficulty="medium" reference="§24.12–24.13"
+        prompt="Why can the stick-and-carrot strategy support the Ramsey outcome at discount factors where Nash reversion cannot?"
+        :choices="['Because it lowers the temptation to deviate from Ramsey.', 'Because its punishment value is below $v^N$, which raises the cost of deviating; it remains credible because the government is rewarded with Ramsey after accepting the punishment.', 'Because the public stops forming rational expectations during the punishment.', 'Because the punishment lasts forever.']"
+        :correct-choice="1"
+        :solution="['The temptation $r[0, H(0)] - v^R$ is the same under both strategies; only the punishment differs.', 'Nash reversion punishes with $v^N$. The stick-and-carrot punishment $\\tilde v$ can be far below $v^N$ and is still subgame perfect, because refusing the stick only restarts it while accepting it brings back Ramsey. The worst SPE value $\\underline v$ of §24.13 is the harshest such punishment.']" />
+    </section>
+
   <EquationDrawer :chapter="24" />
 
   </div>
@@ -595,6 +799,11 @@ const eqVBest     = '\\begin{aligned}\\bar{v} &= \\max_{y\\in Y}\\; r[h(y),y]\\\
 .converge-badge.bad     { background: #1f0d14; border-color: #5c1e30; color: v-bind('colors.magenta'); }
 .converge-badge.pending { background: #181818; border-color: #333; color: #888; }
 
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; margin-left: 8px; vertical-align: middle; }
+.controls-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 280px; flex: 1 1 360px; }
+.stat-grid-wide { flex: 1 1 300px; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin: 12px 0; }
 .eq-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0; }
 
 .eq-grid {
