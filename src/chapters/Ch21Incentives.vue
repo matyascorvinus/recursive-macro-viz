@@ -350,7 +350,7 @@ const twPathSeries = computed((): PlotSeries[] => {
   const cols = [colors.accent, colors.cyan, colors.magenta]
   const out: PlotSeries[] = []
   for (let h = 0; h < 3; h++) {
-    const rng = makeMulberry32(211 + 17 * h)
+    const rng = makeMulberry32([29, 23, 19][h])      // fixed seeds chosen to show different record dates
     let mx = -1
     const pts: [number, number][] = [], ys: [number, number][] = []
     for (let t = 0; t < TW_T; t++) {
@@ -760,6 +760,104 @@ const twCrossSteps = computed((): ExampleStep[] => {
       </div>
     </section>
 
+
+    <!-- ══ Section 3: Exact self-enforcing contract (i.i.d. endowments) ══ -->
+    <section class="viz-section">
+      <h2 class="section-title">Exact self-enforcing contract with i.i.d. endowments <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        §21.3.3 solves the one-sided limited-commitment problem in closed form when endowments are i.i.d. Here there are five
+        equally likely endowments spread evenly over [1 − d, 1 + d]. A risk-neutral planner who can commit insures a household who can walk
+        away to autarky at any time. For each endowment j the schedule c̄<sub>j</sub> is the consumption that makes the household just
+        willing to stay after its best endowment so far was j. The contract pays c<sub>t</sub> = max{c̃, c̄<sub>s(t)</sub>}, where c̃ is
+        set so that the planner breaks even. Consumption never falls and rises only when the household draws a new record endowment.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'u(c_s) + \\beta w_s \\geq u(\\bar y_s) + \\beta v_{\\text{aut}}'" label="21.3.6 — Participation constraint" tag="21.3.6" color="magenta"
+          purpose="In every state the household must prefer the contract to taking its endowment and living in autarky from then on."
+          intuition="The constraint is hardest to satisfy after a high endowment, because that is when walking away is most attractive. The planner must then raise both current consumption and the promised continuation value."
+          notation="c_s — consumption in state s; w_s — continuation value promised; ȳ_s — endowment; v_aut — autarky value" />
+        <EquationCard :latex="'u(\\bar c_j) = \\Bigl[1 - \\beta\\sum_{k=1}^{j}\\Pi_k\\Bigr]A_j - \\beta\\sum_{k=j+1}^{S}\\Pi_k A_k,\\quad A_j = u(\\bar y_j) + \\beta v_{\\text{aut}}'" label="21.3.25 — Consumption when the constraint binds" tag="21.3.25" color="cyan"
+          purpose="Closed form for the consumption level c̄_j that the household receives once its highest endowment so far is ȳ_j."
+          intuition="After the constraint binds in state j, consumption stays at c̄_j until a higher endowment arrives. The value of that plan must equal the autarky value A_j, which pins down c̄_j. For j = 1 the formula gives c̄_1 = ȳ_1."
+          notation="c̄_j — consumption after the constraint binds in state j; Π_k — probability of state k; A_j — value of defecting in state j" />
+        <EquationCard :latex="'c_t = \\max\\{\\tilde c,\\, \\bar c_{s(t)}\\},\\qquad \\text{Prob}\\{c_t = \\tilde c\\} = \\Bigl(\\sum_{s=1}^{k-1}\\Pi_s\\Bigr)^{t+1}'" label="21.3.27a, 21.3.38a — Contract and cross-section" tag="21.3.27a" color="yellow"
+          purpose="The whole contract and the fraction of households still at the initial consumption floor at date t."
+          intuition="Only the highest endowment drawn so far matters (amnesia). As time passes more households draw a high endowment, so the share at the floor shrinks geometrically and average consumption rises toward c̄_S."
+          notation="c̃ — initial consumption floor; s(t) — index of the highest endowment up to t; k — lowest state with c̄_k > c̃" />
+      </div>
+      <div class="controls-row tw-controls">
+        <div class="tw-sliders">
+          <SliderControl v-model="twBeta" :min="0.3" :max="0.95" :step="0.01" label="\beta" />
+          <SliderControl v-model="twSigma" :min="1" :max="3" :step="0.1" label="\sigma \text{ (CRRA)}" />
+          <SliderControl v-model="twD" :min="0.1" :max="0.8" :step="0.05" label="d \text{ (endowment spread)}" />
+        </div>
+        <div class="stat-grid tw-stats">
+          <div class="stat-card"><span class="stat-label">floor c̃ (break-even)</span><span class="stat-value" :style="{ color: colors.yellow }">{{ fmt(twRes.ctil, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">top consumption c̄_S</span><span class="stat-value" :style="{ color: colors.cyan }">{{ fmt(twRes.cbar[4], 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">states at the floor</span><span class="stat-value" :style="{ color: colors.accent }">{{ twRes.fullInsurance ? 'all (full insurance)' : twRes.k + ' of 5' }}</span></div>
+          <div class="stat-card"><span class="stat-label">share at floor at t = 10</span><span class="stat-value" :style="{ color: colors.magenta }">{{ fmt(twShareAtFloor, 4) }}</span></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="twStateSeries" :hlines="[{ value: twRes.ctil, label: 'c̃', color: colors.yellow, dashed: true }]"
+          x-label="endowment state j" y-label="consumption / endowment" title="Consumption schedule by highest endowment" :x-decimals="0" legend="top-left"
+          :x-domain="[0.5, 5.5]" :y-domain="[0, twRes.y[4] * 1.4]" />
+        <PlotXY :series="twPathSeries" x-label="t" y-label="consumption" title="Three households: consumption only ratchets up" :x-decimals="0" legend="bottom-right" />
+      </div>
+      <div class="insight-box">
+        Raising β makes autarky less attractive relative to the contract, lowers the c̄<sub>j</sub> schedule and moves more states onto the floor;
+        for β high enough (or a small spread d) every c̄<sub>j</sub> is below E y and full insurance is self-enforcing. Unlike the stylised
+        promised-value simulation above, these paths are the exact optimal contract.
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ══ -->
+    <section class="viz-section">
+      <h2 class="section-title">Worked Examples</h2>
+      <div class="we-stack">
+        <WorkedExample title="Building the contract from the participation constraints" reference="§21.3.3"
+          problem="Using the sliders above, compute the autarky value, the consumption schedule $\bar c_j$ from (21.3.25), and the floor $\tilde c$ at which the planner breaks even."
+          :steps="twSteps"
+          conclusion="The contract is computed state by state, starting from the top endowment, without solving a Bellman equation numerically. All the planner needs is the autarky value and the probabilities of the endowments." />
+        <WorkedExample title="How the cross-section of consumption evolves" reference="§21.3.6"
+          problem="A continuum of households sign the contract at date 0. How many are still at the floor after $t$ periods, and what happens to average consumption?"
+          :steps="twCrossSteps"
+          conclusion="Consumption inequality first widens as some households draw high endowments, then shrinks as everyone eventually reaches $\bar c_S$. The planner front-loads profits and pays them back later." />
+      </div>
+    </section>
+
+    <!-- ══ Exercises ══ -->
+    <section class="viz-section">
+      <h2 class="section-title">Exercises</h2>
+      <div class="we-stack">
+        <ExerciseCard number="21.A" title="Value of autarky" difficulty="easy" reference="eq. 21.3.2"
+          prompt="A household has $u(c) = \ln c$, $\beta = 0.9$ and an i.i.d. endowment equal to 0.5 or 1.5 with probability 1/2 each. Compute $v_{\text{aut}}$."
+          :answer="0.5 * (Math.log(0.5) + Math.log(1.5)) / 0.1" answer-label="$v_{\text{aut}} =$"
+          :hints="['$v_{\\text{aut}} = \\frac{1}{1-\\beta}\\sum_s \\Pi_s u(\\bar y_s)$.']"
+          :solution="['$\\sum_s \\Pi_s \\ln \\bar y_s = 0.5(-0.6931 + 0.4055) = -0.1438$.', '$v_{\\text{aut}} = -0.1438/0.1 \\approx -1.438$. With full pooling the household would get $v_{\\text{pool}} = \\ln(1)/(1-\\beta) = 0$, so insurance is worth 1.438 utils.']" />
+        <ExerciseCard number="21.B" title="Is full insurance self-enforcing?" difficulty="medium" reference="eq. 21.3.21"
+          prompt="Same household ($\ln c$, $\beta = 0.9$, endowment 0.5 or 1.5 with probability 1/2). Compute $\bar c_2$, the consumption that makes the household just willing to stay after drawing the high endowment: $u(\bar c_2) = (1-\beta)[u(1.5) + \beta v_{\text{aut}}]$."
+          :answer="Math.exp(0.1 * (Math.log(1.5) + 0.9 * 0.5 * (Math.log(0.5) + Math.log(1.5)) / 0.1))" answer-label="$\bar c_2 =$"
+          :hints="['Use $v_{\\text{aut}} = -1.4384$ from 21.A.', '$u(1.5) + \\beta v_{\\text{aut}} = 0.4055 - 1.2946$.']"
+          :solution="['$u(\\bar y_2) + \\beta v_{\\text{aut}} = 0.4055 + 0.9 \\times (-1.4384) = -0.8891$.', '$\\ln \\bar c_2 = 0.1 \\times (-0.8891) = -0.0889$, so $\\bar c_2 = e^{-0.0889} \\approx 0.9149$.', 'Since $\\bar c_2 < E y = 1$, giving everyone $c = 1$ forever satisfies every participation constraint: full insurance is self-enforcing at $\\beta = 0.9$.']" />
+        <ExerciseCard number="21.C" title="Households still at the floor" difficulty="easy" reference="eq. 21.3.38a"
+          prompt="In the i.i.d. contract, the states below $k$ together have probability $\sum_{s<k}\Pi_s = 0.6$. What fraction of households still consume $\tilde c$ at date $t = 4$?"
+          :answer="Math.pow(0.6, 5)" answer-label="share $=$"
+          :hints="['A household is at the floor at $t$ only if all $t+1$ endowments $y_0, \\dots, y_t$ were below state $k$.']"
+          :solution="['The draws are independent, so the probability is $0.6^{t+1}$.', 'At $t = 4$: $0.6^5 = 0.0778$, about 7.8% of households.']" />
+        <ExerciseCard number="21.D" title="Shape of the consumption path" difficulty="easy" reference="eqs. 21.3.18–21.3.19"
+          prompt="In the one-sided limited-commitment contract with i.i.d. endowments, which describes an individual household's consumption path?"
+          :choices="['It moves up and down with the current endowment, but by less than the endowment.', 'It is nondecreasing: it stays constant except when the household draws a higher endowment than any before, when it jumps up.', 'It drifts down over time (immiseration) because the planner front-loads consumption.', 'It is constant at the mean endowment for all households.']"
+          :correct-choice="1"
+          :solution="['The contract is $c_t = \\max\\{\\tilde c, \\bar c_{s(t)}\\}$, where $s(t)$ indexes the highest endowment so far. That index can only rise, and $\\bar c_j$ is increasing in $j$, so consumption never falls.', 'Constant consumption for everyone (option D) happens only in the special case where full insurance is self-enforcing. Immiseration (option C) is a feature of the private-information model of §21.5, not of limited commitment.']" />
+        <ExerciseCard number="21.E" title="The break-even floor" difficulty="hard" reference="§21.3.3–21.3.4"
+          prompt="Now let $\beta = 0.5$ (same $\ln c$ and endowments 0.5 or 1.5 with probability 1/2). The low-endowment household gets $\tilde c$ until it first draws 1.5, after which it gets $\bar c_2$ forever. Find the $\tilde c$ at which the risk-neutral planner breaks even."
+          :answer="(2 - Math.exp(0.5 * (Math.log(1.5) + 0.5 * (Math.log(0.5) + Math.log(1.5)))) * (2 - 0.5 / 0.75)) / (0.5 / 0.75)" answer-label="$\tilde c =$"
+          :hints="['$v_{\\text{aut}} = 0.5(\\ln 0.5 + \\ln 1.5)/0.5 = -0.2877$ and $\\ln \\bar c_2 = (1-\\beta)[\\ln 1.5 + \\beta v_{\\text{aut}}]$.', 'The household is still at $\\tilde c$ at date $t$ with probability $0.5^{t+1}$, so $E\\sum_t \\beta^t 1\\{c_t = \\tilde c\\} = 0.5/(1 - 0.25) = 2/3$.', 'Break-even: $\\tfrac23\\tilde c + (2 - \\tfrac23)\\bar c_2 = E y/(1-\\beta) = 2$.']"
+          :solution="['$\\ln 1.5 + 0.5 \\times (-0.2877) = 0.2616$, so $\\bar c_2 = e^{0.5 \\times 0.2616} = 1.1398$.', 'Discounted expected time at the floor: $\\sum_t 0.5^t 0.5^{t+1} = 0.5/0.75 = 2/3$; at $\\bar c_2$: $1/(1-0.5) - 2/3 = 4/3$.', 'Break-even: $\\tfrac23 \\tilde c + \\tfrac43 \\times 1.1398 = 2$, so $\\tilde c = (2 - 1.5197)/0.6667 \\approx 0.7205$. Check: $\\bar c_1 = 0.5 < \\tilde c < \\bar c_2$, so the low state does get the floor.']" />
+      </div>
+    </section>
+
   <EquationDrawer :chapter="21" />
 
   </div>
@@ -814,4 +912,10 @@ const twCrossSteps = computed((): ExampleStep[] => {
 }
 .crosslink-icon { font-size: 1.4rem; color: v-bind('colors.accent'); flex-shrink: 0; }
 .crosslink-sep  { width: 1px; background: #333; align-self: stretch; flex-shrink: 0; }
+.section-badge { font-size: 10px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid var(--accent); border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: middle; }
+.tw-controls { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; margin: 1rem 0; }
+.tw-sliders { display: flex; flex-direction: column; gap: 0.75rem; flex: 1; min-width: 260px; max-width: 420px; }
+.tw-stats { flex: 1; min-width: 300px; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin: 12px 0; }
+.we-stack { display: flex; flex-direction: column; gap: 16px; }
 </style>
