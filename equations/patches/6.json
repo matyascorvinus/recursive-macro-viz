@@ -120,7 +120,7 @@
  },
  "47": {
   "orig": "v(w, \\pi_t) = \\max_{\\text",
-  "latex": "v(w, \\pi_t) = \\max_{\\text{accept, reject}} \\left\\{ \\frac{w}{1-\\beta}, \\; c + \\beta \\int v\\left(w', \\pi_{t+1}(w')\\right) h(w' \\mid \\pi_t) \\, dw' \\right\\}",
+  "latex": "v(w, \\pi_t) = \\max_{\\text{accept, reject}} \\left\\{ \\frac{w}{1-\\beta}, \\; c + \\beta \\int v\\left(w', \\pi_{t+1}(w')\\right) h(w'; \\pi_t) \\, dw' \\right\\}",
   "explanation": "Bellman equation with learning: the belief π joins the wage as a state variable, and rejecting leads to an updated belief next period."
  },
  "48": {
@@ -283,7 +283,7 @@
    "tag": "6.8.6",
    "page": "231",
    "section": "Section 6.8.1: Recursive formulation and solution",
-   "latex": "V(m_0) = \\max\\left\\{ m_0 + \\beta \\int J(\\theta') \\, dF\\left(\\theta' \\mid m_0, \\sigma_1^2\\right), ; \\beta Q \\right\\}",
+   "latex": "V(m_0) = \\max\\left\\{ m_0 + \\beta \\int J(\\theta') \\, dF\\left(\\theta' \\mid m_0, \\sigma_1^2\\right), \\; \\beta Q \\right\\}",
    "explanation": "Stage-2 Bellman equation: with estimate m_0, the worker either works one period at wage m_0 and then learns θ, or quits now and gets βQ."
   },
   {
