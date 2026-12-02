@@ -46,11 +46,13 @@
  },
  "20": {
   "orig": "\\overline{w} - c = \\beta(",
-  "explanation": "Rearranged reservation wage equation that isolates the role of the offer distribution through the integral of F, the form used to study mean-preserving spreads."
+  "explanation": "Rearranged reservation wage equation: integrating the previous line by parts turns the last term into the integral of the CDF F from 0 to the reservation wage. This is the form used to study mean-preserving spreads.",
+  "latex": "\\overline{w} - c = \\beta(Ew - c) + \\beta \\int_0^{\\overline{w}} F(w') \\, dw'"
  },
  "21": {
   "orig": "g(s) = \\int_s^B F(p) \\, d",
-  "explanation": "Auxiliary function g(s), the integral of the CDF above s. A mean-preserving spread raises it, which raises the reservation wage."
+  "explanation": "Auxiliary function g(s), the integral of the CDF from 0 to s, so that (6.3.5) reads w̄ − c = β(Ew − c) + βg(w̄). A mean-preserving spread raises g, which raises the reservation wage.",
+  "latex": "g(s) = \\int_0^s F(p) \\, dp"
  },
  "22": {
   "orig": "v(\\overline{w}) = \\frac{\\",

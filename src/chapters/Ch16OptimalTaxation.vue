@@ -13,6 +13,11 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
+import { useSeededRNG } from '@/composables/useSeededRNG'
 
 // ═══════════════════════════════════════════════════════════════
 // SECTION 1: CHAMLEY-JUDD ZERO CAPITAL TAX
@@ -22,11 +27,14 @@ const tauK      = ref(0.10)   // capital tax rate
 const elastEps  = ref(1.0)    // supply elasticity ε
 const horizonT  = ref(30)     // planning horizon
 
-// Effective capital tax at horizon n: 1 - (1-τ_k)^n
-// Interpretation: a τ_k tax on capital return each period compounds into a growing wedge
-// on the present value of future consumption at horizon n
+// Effective tax on consumption n periods ahead implied by a constant tax τ_k on capital income:
+//   1 − [((1−τ_k)F_k + 1 − δ) / (F_k + 1 − δ)]^n
+// The tax falls on rental income F_k only, not on the undepreciated principal.
+// Calibration: F_k = 0.10, δ = 0.06 (4% pre-tax net return per period).
+const WEDGE_FK = 0.10, WEDGE_DELTA = 0.06
 function cumulativeWedge(tk: number, n: number): number {
-  return 1 - Math.pow(1 - tk, n)
+  const ratio = ((1 - tk) * WEDGE_FK + 1 - WEDGE_DELTA) / (WEDGE_FK + 1 - WEDGE_DELTA)
+  return 1 - Math.pow(ratio, n)
 }
 
 // Deadweight loss (quadratic approx): DWL ∝ τ_k² · ε
@@ -253,6 +261,148 @@ const dwlCompare = computed(() => {
 const dwlBB = computed(() => dwlCompare.value.bb)
 const dwlSmooth = computed(() => dwlCompare.value.smooth)
 const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 100).toFixed(1))
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: RAMSEY PLAN WITHOUT CAPITAL (§16.12, Lucas-Stokey)
+// u(c, 1−n) = c^{1−σ}/(1−σ) − n^{1+ψ}/(1+ψ), c + g = n, b_0 = 0, s_0 = peace.
+// FOC (16.12.4) ⇒ c^{−σ}[1 + Φ(1−σ)] = n^ψ[1 + Φ(1+ψ)], so by (16.12.10a)
+// 1 − τ = u_ℓ/u_c = [1 + Φ(1−σ)]/[1 + Φ(1+ψ)] is the same in every state.
+// x = (I − βΠ)^{-1}[u_c c − u_ℓ n] (16.12.14); implementability: x(s_0) = u_c(s_0) b_0 = 0.
+// ═══════════════════════════════════════════════════════════════
+
+const lsGL = ref(0.10)      // spending in peace
+const lsGH = ref(0.30)      // spending in war
+const lsPP = ref(0.90)      // P(peace → peace)
+const lsWW = ref(0.70)      // P(war → war)
+const lsBeta = ref(0.95)
+const lsSigma = ref(2.0)
+const lsPsi = ref(1.0)
+const LS_T = 60
+const lsDraws = useSeededRNG(1612).uniform(LS_T)   // fixed draws: the path only changes with parameters
+
+// consumption in a state with spending g under a constant labor tax τ: (1−τ)c^{−σ} = (c+g)^ψ
+function lsCons(tau: number, g: number): number {
+  let lo = 1e-9, hi = 20
+  for (let i = 0; i < 60; i++) {
+    const c = (lo + hi) / 2
+    if ((1 - tau) * Math.pow(c, -lsSigma.value) - Math.pow(c + g, lsPsi.value) > 0) lo = c; else hi = c
+  }
+  return (lo + hi) / 2
+}
+function lsSolve(tau: number) {
+  const G = [lsGL.value, lsGH.value]
+  const c = G.map(g => lsCons(tau, g))
+  const n = c.map((ci, i) => ci + G[i])
+  const uc = c.map(ci => Math.pow(ci, -lsSigma.value))
+  const z = c.map((ci, i) => Math.pow(ci, 1 - lsSigma.value) - Math.pow(n[i], 1 + lsPsi.value))   // u_c c − u_ℓ n
+  const b = lsBeta.value, pp = lsPP.value, ww = lsWW.value
+  const a11 = 1 - b * pp, a12 = -b * (1 - pp), a21 = -b * (1 - ww), a22 = 1 - b * ww
+  const det = a11 * a22 - a12 * a21
+  const x = [(a22 * z[0] - a12 * z[1]) / det, (-a21 * z[0] + a11 * z[1]) / det]
+  return { c, n, uc, z, x, debt: x.map((xi, i) => xi / uc[i]), pv0: x[0] / uc[0] }
+}
+const LS_TAU_MAX = 0.95
+const lsLaffer = computed(() => {
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 95; i++) {
+    const t = LS_TAU_MAX * (i / 95)
+    pts.push([t, lsSolve(t).pv0])
+  }
+  return pts
+})
+// Ramsey τ: smallest root of PV(τ) = 0 (good side of the Laffer curve)
+const lsTau = computed((): number | null => {
+  const pts = lsLaffer.value
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i - 1][1] < 0 && pts[i][1] >= 0) {
+      let lo = pts[i - 1][0], hi = pts[i][0]
+      for (let k = 0; k < 50; k++) { const m = (lo + hi) / 2; if (lsSolve(m).pv0 < 0) lo = m; else hi = m }
+      return (lo + hi) / 2
+    }
+  }
+  return null
+})
+const lsPhi = computed(() => lsTau.value === null ? NaN : lsTau.value / ((lsSigma.value + lsPsi.value) - lsTau.value * (1 + lsPsi.value)))
+const lsPlan = computed(() => lsTau.value === null ? null : lsSolve(lsTau.value))
+const lsLafferSeries = computed((): PlotSeries[] => [{ name: 'PV of primary surpluses', points: lsLaffer.value, color: colors.accent }])
+const lsLafferMarkers = computed((): PlotMarker[] => {
+  const peak = lsLaffer.value.reduce((a, p) => (p[1] > a[1] ? p : a), lsLaffer.value[0])
+  const out: PlotMarker[] = [{ x: peak[0], y: peak[1], label: 'Laffer peak', color: colors.muted, r: 4 }]
+  if (lsTau.value !== null) out.push({ x: lsTau.value, y: 0, label: 'Ramsey τ', color: colors.green, r: 5.5 })
+  return out
+})
+const lsPathSeries = computed((): PlotSeries[] => {
+  const plan = lsPlan.value
+  const st: number[] = []
+  let s = 0
+  for (let t = 0; t < LS_T; t++) {
+    st.push(s)
+    const stay = s === 0 ? lsPP.value : lsWW.value
+    s = lsDraws[t] < stay ? s : 1 - s
+  }
+  const G = [lsGL.value, lsGH.value]
+  const g: [number, number][] = st.map((k, t) => [t, G[k]])
+  if (!plan || lsTau.value === null) return [{ name: 'g_t', points: g, kind: 'step', color: colors.magenta }]
+  const tau = lsTau.value
+  return [
+    { name: 'g_t', points: g, kind: 'step', color: colors.magenta },
+    { name: 'tax revenue τ n_t', points: st.map((k, t) => [t, tau * plan.n[k]]), kind: 'step', color: colors.cyan },
+    { name: 'debt due b_t', points: st.map((k, t) => [t, plan.debt[k]]), kind: 'step', color: colors.yellow, width: 2.5 },
+  ]
+})
+
+// leave room under the debt path for the legend
+const lsPathYDomain = computed((): [number, number] => {
+  const ys = lsPathSeries.value.flatMap(se => se.points.map(p => p[1]))
+  const lo = Math.min(0, ...ys), hi = Math.max(...ys)
+  const span = hi - lo || 1
+  return [lo - 0.75 * span, hi + 0.08 * span]
+})
+
+// ── Worked example 1: the Ramsey plan for the section-3 economy
+const lsSteps = computed((): ExampleStep[] => {
+  const sg = lsSigma.value, ps = lsPsi.value, tau = lsTau.value, plan = lsPlan.value
+  if (tau === null || !plan) {
+    return [{ title: 'No Ramsey plan', text: 'Even at the top of the Laffer curve the present value of surpluses is negative: spending cannot be financed with distorting labor taxes and $b_0 = 0$. Lower $g$ or make war less persistent.' }]
+  }
+  const phi = lsPhi.value
+  return [
+    { title: 'First-order condition (16.12.4)', text: 'With $u_{c\\ell} = 0$, $u_{cc}c = -\\sigma u_c$ and $u_{\\ell\\ell}n = -\\psi u_\\ell$ (writing $u_\\ell = n^{\\psi}$), the Ramsey condition for $t \\ge 1$ collapses to',
+      latex: `c^{-\\sigma}\\,[1 + \\Phi(1-\\sigma)] = n^{\\psi}\\,[1 + \\Phi(1+\\psi)]` },
+    { title: 'Tax rate (16.12.10a)', text: 'Since $1 - \\tau = u_\\ell/u_c$, the labor tax does not depend on the state:',
+      latex: `\\tau = \\frac{\\Phi(\\sigma+\\psi)}{1 + \\Phi(1+\\psi)} = \\frac{${fmt(phi, 4)} \\times ${fmt(sg + ps, 2)}}{1 + ${fmt(phi, 4)} \\times ${fmt(1 + ps, 2)}}`, result: `\\tau = ${fmt(tau, 4)}` },
+    { title: 'Allocation by state', text: 'Solve $(1-\\tau)c^{-\\sigma} = (c+g)^{\\psi}$ in each state:',
+      latex: `c_{\\text{peace}} = ${fmt(plan.c[0], 4)},\\; n_{\\text{peace}} = ${fmt(plan.n[0], 4)}; \\qquad c_{\\text{war}} = ${fmt(plan.c[1], 4)},\\; n_{\\text{war}} = ${fmt(plan.n[1], 4)}` },
+    { title: 'Surpluses in utility units', text: 'The state-by-state term $u_c c - u_\\ell n = u_c(\\tau n - g)$:',
+      latex: `z_{\\text{peace}} = ${fmt(plan.z[0], 4)}, \\qquad z_{\\text{war}} = ${fmt(plan.z[1], 4)}` },
+    { title: 'Debt by state (16.12.14)', text: 'Solve $\\vec x = (I - \\beta\\Pi)^{-1}\\vec z$ and divide by $u_c$. The multiplier $\\Phi$ was chosen so that $x(\\text{peace}) = u_c b_0 = 0$:',
+      latex: `b_{\\text{peace}} = ${fmt(plan.debt[0], 4)}, \\qquad b_{\\text{war}} = x_{\\text{war}}/u_c(\\text{war}) = ${fmt(plan.x[1], 4)}/${fmt(plan.uc[1], 4)}`, result: `b_{\\text{war}} = ${fmt(plan.debt[1], 4)}` },
+  ]
+})
+
+// ── Worked example 2: capital income tax in steady state (16.5.11–16.5.12)
+const ckTau = ref(0.25)
+const ckAlpha = ref(0.36)
+const ckBeta = ref(0.96)
+const ckDelta = ref(0.08)
+const ckN = ref(30)
+const ckSteps = computed((): ExampleStep[] => {
+  const t = ckTau.value, a = ckAlpha.value, b = ckBeta.value, d = ckDelta.value, N = ckN.value
+  const fk0 = 1 / b - 1 + d
+  const fkT = fk0 / (1 - t)
+  const kn0 = Math.pow(a / fk0, 1 / (1 - a)), knT = Math.pow(a / fkT, 1 / (1 - a))
+  const w0 = (1 - a) * Math.pow(kn0, a), wT = (1 - a) * Math.pow(knT, a)
+  const ratio = ((1 - t) * fk0 + 1 - d) / (fk0 + 1 - d)
+  return [
+    { title: 'Zero tax (16.5.11)', text: 'In a steady state the household Euler equation requires $F_k = \\beta^{-1} - 1 + \\delta$:',
+      latex: `F_k = \\frac{1}{${fmt(b, 3)}} - 1 + ${fmt(d, 3)}`, result: `F_k = ${fmt(fk0, 5)},\\quad k/n = (\\alpha/F_k)^{1/(1-\\alpha)} = ${fmt(kn0, 4)}` },
+    { title: 'Tax τ^k (16.5.12)', text: 'With a constant tax the after-tax return must be the same, so the pre-tax marginal product rises:',
+      latex: `\\tilde F_k = \\frac{\\beta^{-1} - 1 + \\delta}{1 - \\tau^k} = \\frac{${fmt(fk0, 5)}}{${fmt(1 - t, 2)}}`, result: `\\tilde F_k = ${fmt(fkT, 5)},\\quad k/n = ${fmt(knT, 4)}` },
+    { title: 'Who bears the tax', text: 'The capital-labor ratio falls by the factor $(1-\\tau^k)^{1/(1-\\alpha)}$, and so does the wage $w = (1-\\alpha)(k/n)^{\\alpha}$:',
+      latex: `\\frac{k/n\\,|_{\\tau}}{k/n\\,|_{0}} = ${fmt(Math.pow(1 - t, 1 / (1 - a)), 4)}, \\qquad \\frac{w_{\\tau}}{w_0} = \\frac{${fmt(wT, 4)}}{${fmt(w0, 4)}} = ${fmt(wT / w0, 4)}` },
+    { title: 'Implicit tax on future consumption', text: `Holding the pre-tax return at $\\tilde F_k$, one unit saved for ${N} periods yields $[(1-\\tau^k)\\tilde F_k + 1 - \\delta]^{N}$ instead of $[\\tilde F_k + 1 - \\delta]^{N}$. The implied tax on consumption ${N} periods ahead is`,
+      latex: `1 - \\left[\\frac{(1-\\tau^k)\\tilde F_k + 1 - \\delta}{\\tilde F_k + 1 - \\delta}\\right]^{${N}} = 1 - ${fmt(ratio, 5)}^{${N}}`, result: `${fmt(100 * (1 - Math.pow(ratio, N)), 1)}\\%` },
+  ]
+})
 </script>
 
 <template>
@@ -285,19 +435,20 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
         Chamley (1986) and Judd (1985) show that the optimal capital income tax converges to zero
         in steady state. The key intuition: a tax of τ_k on period-t capital returns is equivalent
         to a sequence of implicit taxes on period-t+n consumption that grows without bound.
-        The effective wedge at horizon n is 1 − (1−τ_k)ⁿ → 1 as n → ∞ — any positive τ_k
-        eventually destroys all incentive to save.
+        A tax on capital income lowers the gross return from F<sub>k</sub> + 1 − δ to (1−τ<sub>k</sub>)F<sub>k</sub> + 1 − δ, so
+        consumption n periods ahead is taxed at 1 − [((1−τ<sub>k</sub>)F<sub>k</sub> + 1 − δ)/(F<sub>k</sub> + 1 − δ)]ⁿ → 1 as n → ∞.
+        The chart assumes F<sub>k</sub> = 0.10 and δ = 0.06, a 4% pre-tax net return.
       </p>
 
       <div class="eq-row">
         <EquationCard
-          :latex="'\\tau_k^{\\text{eff}}(n) = 1 - (1-\\tau_k)^n \\xrightarrow{n\\to\\infty} 1'"
+          :latex="'\\tau_k^{\\text{eff}}(n) = 1 - \\left[\\frac{(1-\\tau_k)F_k + 1-\\delta}{F_k + 1-\\delta}\\right]^n \\xrightarrow{n\\to\\infty} 1'"
           label="Compound capital tax wedge"
           :highlight="true"
           description="Even small τ_k → 100% effective tax on distant savings"
-          purpose="Shows that a per-period capital tax τ_k compounds over n periods into an ever-larger effective tax on future consumption."
-          intuition="Taxing capital income at rate τ_k each period is equivalent to taxing consumption n periods from now at rate 1-(1-τ_k)^n → 1 as n→∞. A constant capital income tax becomes an infinite effective tax on distant consumption — the key insight driving the Chamley-Judd zero capital tax result."
-          notation="τ_k^eff(n) — effective tax on consumption n periods away; τ_k — per-period capital income tax rate; n — horizon (number of periods)"
+          purpose="Shows that a per-period capital income tax τ_k compounds over n periods into an ever-larger effective tax on future consumption."
+          intuition="The tax applies to rental income F_k, so each period it scales the gross return by ((1−τ_k)F_k + 1 − δ)/(F_k + 1 − δ) < 1. Over n periods these factors multiply, so the implied tax on consumption n periods from now goes to 1 as n→∞. A constant capital income tax becomes an infinite effective tax on distant consumption — the key insight driving the Chamley-Judd zero capital tax result."
+          notation="τ_k^eff(n) — effective tax on consumption n periods away; τ_k — per-period capital income tax rate; F_k — marginal product of capital; δ — depreciation rate; n — horizon (number of periods)"
         />
         <EquationCard
           :latex="'\\mathrm{DWL}(\\tau_k) \\approx \\tfrac{1}{2}\\,\\tau_k^2\\,\\varepsilon \\implies \\tau_k^* = 0'"
@@ -370,7 +521,7 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
       <div class="chart-row">
         <!-- Cumulative wedge chart -->
         <div class="chart-panel">
-          <div class="chart-title">Effective capital tax wedge 1−(1−τ_k)ⁿ vs horizon n</div>
+          <div class="chart-title">Implicit tax on consumption n periods ahead (F_k = 0.10, δ = 0.06)</div>
           <svg viewBox="0 0 480 260" style="width:100%; height:auto">
             <g :transform="`translate(${wedM.left},${wedM.top})`">
               <line v-for="t in wedXTicks" :key="`wxg${t}`"
@@ -694,6 +845,111 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
       </div>
     </div>
 
+    <!-- SECTION 3: RAMSEY PLAN WITHOUT CAPITAL -->
+    <section class="section">
+      <h2 class="section-title">Ramsey Plan with State-Contingent Debt (§16.12) <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        The economy of §16.12 has no capital: c<sub>t</sub> + g<sub>t</sub> = n<sub>t</sub>, and g<sub>t</sub> follows a two-state Markov chain
+        (peace g<sub>L</sub>, war g<sub>H</sub>). The government taxes labor and trades a complete set of Arrow securities, starting in peace with
+        b<sub>0</sub> = 0. With u = c<sup>1−σ</sup>/(1−σ) − n<sup>1+ψ</sup>/(1+ψ) the Ramsey labor tax is the same in every state. The left panel
+        plots the present value of primary surpluses under a constant tax τ; the Ramsey τ is its smallest zero. The right panel simulates a
+        spending path: the government enters each war holding claims that pay off in war (b<sub>t</sub> &lt; 0), so taxes need not rise.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'(1+\\Phi)u_c + \\Phi\\left[c\\,u_{cc} - (c+g)u_{\\ell c}\\right] = (1+\\Phi)u_\\ell + \\Phi\\left[c\\,u_{c\\ell} - (c+g)u_{\\ell\\ell}\\right]'" label="16.12.4 — Ramsey allocation rule" tag="16.12.4"
+          purpose="For t ≥ 1 the Ramsey allocation in a state depends only on current spending g and the multiplier Φ on the implementability constraint."
+          intuition="History does not matter: whenever spending is g, consumption and labor take the same values. For the preferences used here the condition reduces to c^{−σ}[1 + Φ(1−σ)] = n^ψ[1 + Φ(1+ψ)]."
+          notation="Φ — multiplier on the implementability constraint; u_c, u_ℓ — marginal utilities of consumption and leisure; g — government spending; c + g = n" />
+        <EquationCard :latex="'1 - \\tau_t^n(s^t) = \\frac{u_\\ell(s^t)}{u_c(s^t)}'" label="16.12.10a — Labor tax from the allocation" tag="16.12.10a" :color="colors.green"
+          purpose="Recovers the tax rate that makes households choose the Ramsey allocation."
+          intuition="Combined with the rule above, τ = Φ(σ+ψ)/(1 + Φ(1+ψ)). A larger multiplier (a tighter government budget) means a higher tax, and with these preferences the tax is perfectly smooth across peace and war."
+          notation="τ^n — labor tax rate; u_ℓ/u_c — marginal rate of substitution between leisure and consumption" />
+        <EquationCard :latex="'\\vec x = (I - \\beta\\Pi)^{-1}\\left[\\vec u_c(\\vec n - \\vec g) - \\vec u_\\ell\\,\\vec n\\right]'" label="16.12.14 — Debt by state" tag="16.12.14" :color="colors.yellow"
+          purpose="Computes x(s) = u_c(s) b(s), the marginal-utility value of the government’s maturing debt in each Markov state."
+          intuition="x(s) is the expected discounted value of future surpluses u_c(τn − g), starting in state s. Debt due in war is lower than in peace because war spending is about to be paid for out of the insurance the government bought."
+          notation="x(s) — u_c(s) times debt due in state s; Π — Markov transition matrix; β — discount factor; n − g = c" />
+        <EquationCard :latex="'\\sum_{t}\\sum_{s^t}\\beta^t\\pi_t(s^t)\\,u_c(s^t)\\left[\\tau_t^n n_t - g_t\\right] - u_c(s^0)b_0 = 0'" label="16.12.6 — Implementability" tag="16.12.6" :color="colors.accent"
+          purpose="The present value of primary surpluses, priced with the household’s marginal utility, must repay initial debt."
+          intuition="As a function of a constant τ this is a Laffer curve: revenue first rises and then falls as labor supply shrinks. The planner picks the smallest τ that satisfies it."
+          notation="τ^n n_t − g_t — primary surplus; π_t — probability of history s^t; b_0 — initial government debt (0 here)" />
+      </div>
+      <div class="chart-row">
+        <div class="slider-grid">
+          <SliderControl v-model="lsGL" :min="0" :max="0.3" :step="0.01" label="g_L \text{ (peace)}" />
+          <SliderControl v-model="lsGH" :min="0.1" :max="0.6" :step="0.01" label="g_H \text{ (war)}" />
+          <SliderControl v-model="lsPP" :min="0.5" :max="0.99" :step="0.01" label="P(\text{peace}\to\text{peace})" />
+          <SliderControl v-model="lsWW" :min="0.3" :max="0.95" :step="0.01" label="P(\text{war}\to\text{war})" />
+          <SliderControl v-model="lsSigma" :min="0.5" :max="4" :step="0.1" label="\sigma" />
+          <SliderControl v-model="lsPsi" :min="0.2" :max="3" :step="0.1" label="\psi" />
+          <SliderControl v-model="lsBeta" :min="0.9" :max="0.99" :step="0.005" label="\beta" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">Ramsey labor tax τ</div><div class="stat-val" :style="{ color: colors.green }">{{ lsTau === null ? 'infeasible' : fmt(lsTau, 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">multiplier Φ</div><div class="stat-val">{{ fmt(lsPhi, 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">debt due: peace / war</div><div class="stat-val" :style="{ color: colors.yellow }">{{ lsPlan ? fmt(lsPlan.debt[0], 3) + ' / ' + fmt(lsPlan.debt[1], 3) : '—' }}</div></div>
+          <div class="stat-card"><div class="stat-label">surplus τn − g: peace / war</div><div class="stat-val" :style="{ color: colors.cyan }">{{ lsPlan && lsTau !== null ? fmt(lsTau * lsPlan.n[0] - lsGL, 3) + ' / ' + fmt(lsTau * lsPlan.n[1] - lsGH, 3) : '—' }}</div></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="lsLafferSeries" :markers="lsLafferMarkers" :hlines="[{ value: 0, label: 'b₀ = 0', color: colors.muted, dashed: true }]"
+          x-label="constant labor tax τ" y-label="PV of surpluses (goods at t = 0)" title="Implementability as a Laffer curve" legend="none" :x-domain="[0, LS_TAU_MAX]" />
+        <PlotXY :series="lsPathSeries" :hlines="[{ value: 0, color: colors.muted }]" :y-domain="lsPathYDomain"
+          x-label="t" y-label="goods" title="Simulated spending, revenue and state-contingent debt" legend="bottom-left" />
+      </div>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Computing the Ramsey plan with Markov spending" reference="§16.12"
+        problem="For the war-and-peace economy above (sliders shared with that section), derive the constant Ramsey tax from the first-order conditions, compute the allocation in each state, and find the state-contingent debt using (16.12.14)."
+        :steps="lsSteps"
+        conclusion="All the history dependence of the Ramsey plan is carried by the debt the government holds, not by the tax rate. Tax smoothing here is perfect because the government can buy insurance against war; Section 2 shows what happens when it can only issue risk-free debt.">
+        <SliderControl v-model="lsGH" :min="0.1" :max="0.6" :step="0.01" label="g_H" />
+        <SliderControl v-model="lsWW" :min="0.3" :max="0.95" :step="0.01" label="P(\text{war}\to\text{war})" />
+      </WorkedExample>
+      <WorkedExample title="What a steady-state capital tax does" reference="§16.5.2"
+        problem="With $F(k,n) = k^{\alpha}n^{1-\alpha}$, compare the steady state under a constant capital income tax $\tau^k$ with the zero-tax steady state, using (16.5.11)–(16.5.12), and express the capital tax as a tax on consumption $N$ periods ahead."
+        :steps="ckSteps"
+        conclusion="A constant capital tax lowers the capital-labor ratio and the wage, and it taxes consumption at distant dates at rates that rise with the horizon. This is why the Ramsey planner sets the capital tax to zero in a steady state.">
+        <SliderControl v-model="ckTau" :min="0" :max="0.5" :step="0.01" label="\tau^k" />
+        <SliderControl v-model="ckAlpha" :min="0.2" :max="0.5" :step="0.01" label="\alpha" />
+        <SliderControl v-model="ckBeta" :min="0.9" :max="0.99" :step="0.005" label="\beta" />
+        <SliderControl v-model="ckDelta" :min="0.02" :max="0.15" :step="0.01" label="\delta" />
+        <SliderControl v-model="ckN" :min="1" :max="60" :step="1" label="N" />
+      </WorkedExample>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="16.A" title="Tax rate from the multiplier" difficulty="easy" reference="eqs. 16.12.4, 16.12.10a"
+        prompt="With $u = c^{1-\sigma}/(1-\sigma) - n^{1+\psi}/(1+\psi)$, $\sigma = 2$, $\psi = 1$ and multiplier $\Phi = 0.05$, compute the Ramsey labor tax $\tau = \Phi(\sigma+\psi)/[1+\Phi(1+\psi)]$."
+        :answer="0.05 * 3 / (1 + 0.05 * 2)" answer-label="$\tau =$"
+        :hints="['$1 - \\tau = [1 + \\Phi(1-\\sigma)]/[1 + \\Phi(1+\\psi)]$.']"
+        :solution="['$1 - \\tau = (1 - 0.05)/(1 + 0.10) = 0.95/1.10 = 0.86364$.', 'So $\\tau = 0.15/1.10 \\approx 0.1364$. At $\\Phi = 0$ (lump-sum taxes available) the tax would be zero.']" />
+      <ExerciseCard number="16.B" title="Capital deepening lost to a capital tax" difficulty="medium" reference="eqs. 16.5.11–16.5.12"
+        prompt="With $F = k^{0.36}n^{0.64}$, by what factor does the steady-state capital-labor ratio fall when a permanent capital income tax $\tau^k = 0.2$ is introduced? Give $(k/n)_{\tau}/(k/n)_0$."
+        :answer="Math.pow(0.8, 1 / 0.64)" answer-label="ratio $=$"
+        :hints="['From (16.5.12), $\\tilde F_k = F_k^0/(1-\\tau^k)$.', '$F_k = \\alpha(k/n)^{\\alpha-1}$, so $k/n \\propto F_k^{-1/(1-\\alpha)}$.']"
+        :solution="['The pre-tax marginal product must rise by the factor $1/(1-\\tau^k) = 1.25$.', 'So $k/n$ falls by $(1-\\tau^k)^{1/(1-\\alpha)} = 0.8^{1.5625} \\approx 0.7056$: about 29% less capital per worker, whatever $\\beta$ and $\\delta$ are.']" />
+      <ExerciseCard number="16.C" title="Capital tax as a consumption tax" difficulty="medium" reference="§16.5"
+        prompt="The pre-tax marginal product of capital is $F_k = 0.10$, $\delta = 0.06$ and the capital income tax is $\tau^k = 0.3$. What implicit tax rate does this put on consumption 30 periods from now, $1 - \left[\frac{(1-\tau^k)F_k + 1-\delta}{F_k + 1-\delta}\right]^{30}$?"
+        :answer="1 - Math.pow((0.7 * 0.1 + 0.94) / 1.04, 30)" answer-label="implicit tax $=$"
+        :hints="['After-tax gross return $= 0.07 + 0.94 = 1.01$; pre-tax $= 1.04$.']"
+        :solution="['The ratio of after-tax to pre-tax gross returns is $1.01/1.04 = 0.97115$.', '$0.97115^{30} = 0.4156$, so the implicit tax is $1 - 0.4156 \\approx 0.584$. A 30% tax on capital income is a 58% tax on consumption 30 years ahead, and the rate keeps rising with the horizon.']" />
+      <ExerciseCard number="16.D" title="Insurance against war" difficulty="hard" reference="eq. 16.12.14"
+        prompt="In the two-state economy with $b_0 = 0$ and $s_0 = $ peace, $x(\text{peace}) = 0$. Suppose $z(\text{peace}) = u_c c - u_\ell n = 0.05$ in peace, $\beta = 0.95$, $P(\text{peace}\to\text{peace}) = 0.9$ and $u_c(\text{war}) = 1.35$. Compute the debt due at the start of a war period, $b(\text{war}) = x(\text{war})/u_c(\text{war})$."
+        :answer="-0.05 / (0.95 * 0.1) / 1.35" answer-label="$b(\text{war}) =$"
+        :hints="['Write the peace row of $\\vec x = \\vec z + \\beta\\Pi\\vec x$.', '$0 = z(\\text{peace}) + \\beta[0.9 \\times 0 + 0.1\\,x(\\text{war})]$.']"
+        :solution="['From the peace row, $x(\\text{war}) = -z(\\text{peace})/[\\beta(1 - 0.9)] = -0.05/0.095 = -0.5263$.', '$b(\\text{war}) = -0.5263/1.35 \\approx -0.390$. The negative sign means households owe the government when war breaks out: during peace the government runs surpluses and uses them to buy Arrow securities that pay off in war.']" />
+      <ExerciseCard number="16.E" title="Taxing initial capital" difficulty="easy" reference="eq. 16.6.1"
+        prompt="(16.6.1) gives $\partial J/\partial \tau_0^k = \Phi u_c(0)F_k(0)k_0$. If the Ramsey planner is free to choose $\tau_0^k$, what does it do?"
+        :choices="['Sets $\\tau_0^k = 0$, like the steady-state capital tax.', 'Raises $\\tau_0^k$ as far as it is allowed to, because the derivative is positive whenever distorting taxes are needed ($\\Phi > 0$): initial capital is already in place, so taxing it is like a lump-sum tax.', 'Sets $\\tau_0^k$ equal to the labor tax.', 'Subsidizes initial capital to encourage investment.']"
+        :correct-choice="1"
+        :solution="['Since $\\Phi > 0$, $u_c > 0$, $F_k > 0$ and $k_0 > 0$, the derivative is positive: raising $\\tau_0^k$ always relaxes the implementability constraint.', 'The tax on $k_0$ cannot distort a decision already made, so it works like a lump-sum tax. That is why the analysis of §16.6 has to cap $\\tau_0^k$; otherwise the planner would raise enough from $k_0$ to never use distorting taxes.']" />
+    </section>
+
   <EquationDrawer :chapter="16" />
   </div>
 </template>
@@ -729,4 +985,5 @@ const dwlGain = computed(() => ((dwlBB.value - dwlSmooth.value) / dwlBB.value * 
 .crosslink-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 .xlink-badge { font-size: 11px; padding: 2px 9px; background: color-mix(in srgb, var(--cyan) 12%, transparent); border: 1px solid var(--cyan); border-radius: 20px; color: var(--cyan); }
 .mono { font-family: var(--font-mono); }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 </style>

@@ -15,6 +15,10 @@ import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ═══════════════════════════════════════════════════════════════
 // PARAMETERS
@@ -233,6 +237,158 @@ function yieldPath(ys: number[]): string {
 
 const pathHi = computed(() => yieldPath(yieldsHi.value))
 const pathLo = computed(() => yieldPath(yieldsLo.value))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: FORESEEN FISCAL SHOCKS — PERFECT-FORESIGHT TRANSITIONS (§11.6–11.9)
+// Book calibration: f(k) = k^α, α = .33, β = .95, δ = .2, u = c^{1−γ}/(1−γ), g = .2 initially.
+// The economy starts in the old steady state; at t = 0 everyone learns that from t = T on
+// g, τ_k or τ_c changes permanently. Solved by shooting on c_0 (bisection) using
+//   k_{t+1} = f(k_t) + (1−δ)k_t − g_t − c_t                                   (11.6.1)
+//   u'(c_t) = β u'(c_{t+1}) (1+τ_ct)/(1+τ_{c,t+1}) [(1−τ_{k,t+1})(f'(k_{t+1})−δ) + 1]   (11.6.3)
+// ═══════════════════════════════════════════════════════════════
+
+type FsKind = 'g' | 'tauk' | 'tauc'
+const fsKind = ref<FsKind>('g')
+const fsKinds: { id: FsKind; label: string }[] = [
+  { id: 'g', label: 'Rise in g' },
+  { id: 'tauk', label: 'Rise in τ_k' },
+  { id: 'tauc', label: 'Rise in τ_c' },
+]
+const fsSize = ref(0.2)
+const fsT = ref(10)
+const fsGamma = ref(2)
+const FS = { alpha: 0.33, beta: 0.95, delta: 0.2, g0: 0.2 }
+const FS_H = 40
+
+interface FsPath { k: number[]; c: number[]; r: number[]; yieldCurve: number[]; kOld: number; kNew: number; cOld: number; cNew: number }
+
+const fsSol = computed((): FsPath => {
+  const { alpha: a, beta: b, delta: d, g0 } = FS
+  const T = fsT.value, gam = fsGamma.value, x = fsSize.value
+  const g1 = fsKind.value === 'g' ? g0 + x : g0
+  const tk1 = fsKind.value === 'tauk' ? x : 0
+  const tc1 = fsKind.value === 'tauc' ? x : 0
+  const f = (k: number) => Math.pow(k, a)
+  const fp = (k: number) => a * Math.pow(k, a - 1)
+  const rho = 1 / b - 1
+  const kOf = (tk: number) => Math.pow(a / (d + rho / (1 - tk)), 1 / (1 - a))
+  const kOld = kOf(0), kNew = kOf(tk1)
+  const cOld = f(kOld) - d * kOld - g0, cNew = f(kNew) - d * kNew - g1
+  const gt = (t: number) => (t >= T ? g1 : g0)
+  const tkt = (t: number) => (t >= T ? tk1 : 0)
+  const tct = (t: number) => (t >= T ? tc1 : 0)
+  const lo = Math.min(kOld, kNew) * 0.5, hi = Math.max(kOld, kNew) * 1.6
+  // side: +1 → c_0 too high (k collapses), −1 → c_0 too low (k explodes), 0 → converged
+  function sim(c0: number): { side: number; K: number[]; C: number[] } {
+    let k = kOld, c = c0
+    const K = [k], C = [c]
+    for (let t = 0; t < 400; t++) {
+      const kn = f(k) + (1 - d) * k - gt(t) - c
+      if (kn < lo) return { side: 1, K, C }
+      if (kn > hi) return { side: -1, K, C }
+      const Rbar = (1 + tct(t)) / (1 + tct(t + 1)) * ((1 - tkt(t + 1)) * (fp(kn) - d) + 1)
+      c = c * Math.pow(b * Rbar, 1 / gam)
+      k = kn
+      K.push(k); C.push(c)
+      if (t > T + 5 && Math.abs(k - kNew) < 1e-9 * kNew) return { side: 0, K, C }
+    }
+    return { side: k > kNew ? -1 : 1, K, C }
+  }
+  let lo0 = 1e-6, hi0 = f(kOld) + (1 - d) * kOld - g0
+  let best = sim(0.5 * (lo0 + hi0))
+  for (let it = 0; it < 120 && hi0 - lo0 > 1e-15; it++) {
+    const m = 0.5 * (lo0 + hi0)
+    best = sim(m)
+    if (best.side === 0) break
+    if (best.side === 1) hi0 = m; else lo0 = m
+  }
+  // Once the shooting path has reached the new steady state it is held there (the bisection
+  // precision runs out after that point, and the remaining drift is numerical, not economic).
+  const k: number[] = [], c: number[] = []
+  let settled = false
+  for (let t = 0; t <= FS_H + 1; t++) {
+    if (!settled && t > T && t < best.K.length && Math.abs(best.K[t] - kNew) < 1e-7 * kNew) settled = true
+    if (settled || t >= best.K.length) { k.push(kNew); c.push(cNew) } else { k.push(best.K[t]); c.push(best.C[t]) }
+  }
+  // One-period rates r_{t,t+1} = (1−τ_{k,t+1})(f'(k_{t+1}) − δ)   (11.6.8g), yields r_{0,t} (11.3.2)
+  const r: number[] = []
+  for (let t = 0; t < FS_H; t++) r.push((1 - tkt(t + 1)) * (fp(k[t + 1]) - d))
+  const yieldCurve: number[] = []
+  let acc = 0
+  for (let t = 1; t <= FS_H; t++) { acc += r[t - 1]; yieldCurve.push(acc / t) }
+  return { k: k.slice(0, FS_H + 1), c: c.slice(0, FS_H + 1), r, yieldCurve, kOld, kNew, cOld, cNew }
+})
+
+const fsTs = Array.from({ length: FS_H + 1 }, (_, t) => t)
+const fsKCSeries = computed((): PlotSeries[] => [
+  { name: 'k_t', points: fsTs.map(t => [t, fsSol.value.k[t]]), color: colors.accent, width: 2.2 },
+  { name: 'c_t', points: fsTs.map(t => [t, fsSol.value.c[t]]), color: colors.cyan, width: 2.2 },
+])
+const fsRateSeries = computed((): PlotSeries[] => [
+  { name: 'r_{t,t+1} (one-period rate)', points: fsSol.value.r.map((v, t) => [t, 100 * v]), color: colors.yellow, width: 2.2 },
+  { name: 'r_{0,t} (yield at t = 0, maturity t)', points: fsSol.value.yieldCurve.map((v, i) => [i + 1, 100 * v]), color: colors.magenta, dashed: true, width: 2 },
+])
+function fsDomain(series: PlotSeries[], top: number, bottom: number): [number, number] {
+  const ys = series.flatMap(s => s.points.map(p => p[1])).filter(Number.isFinite)
+  const lo = Math.min(...ys), hi = Math.max(...ys)
+  const span = Math.max(hi - lo, 1e-3)
+  return [lo - bottom * span, hi + top * span]
+}
+const fsKCDomain = computed(() => fsDomain(fsKCSeries.value, 0.25, 0.05))
+const fsRateDomain = computed(() => fsDomain(fsRateSeries.value, 0.08, 0.5))
+const fsC0Change = computed(() => 100 * (fsSol.value.c[0] / fsSol.value.cOld - 1))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 4: WORKED EXAMPLES
+// ═══════════════════════════════════════════════════════════════
+
+// Example 1: steady state with a capital tax (11.6.7, 11.6.8)
+const wsAlpha = ref(0.33)
+const wsBeta = ref(0.95)
+const wsDelta = ref(0.2)
+const wsTauK = ref(0.2)
+const wsG = ref(0.2)
+const ssSteps = computed((): ExampleStep[] => {
+  const a = wsAlpha.value, b = wsBeta.value, d = wsDelta.value, tk = wsTauK.value, gv = wsG.value
+  const rho = 1 / b - 1
+  const fpk = d + rho / (1 - tk)
+  const k = Math.pow(a / fpk, 1 / (1 - a))
+  const y = Math.pow(k, a)
+  const w = y - k * fpk
+  const c = y - d * k - gv
+  const k0 = Math.pow(a / (d + rho), 1 / (1 - a))
+  return [
+    { title: 'Rate of time preference', latex: `\\rho = \\frac{1}{\\beta} - 1 = \\frac{1}{${fmt(b, 2)}} - 1 = ${fmt(rho, 5)}` },
+    { title: 'Required marginal product (11.6.7)', text: 'In a steady state the after-tax net return must equal $\\rho$, so $(1-\\tau_k)(f^{\\prime}(\\bar k) - \\delta) = \\rho$:', latex: `f^{\\prime}(\\bar k) = \\delta + \\frac{\\rho}{1-\\tau_k} = ${fmt(d, 2)} + \\frac{${fmt(rho, 5)}}{${fmt(1 - tk, 2)}} = ${fmt(fpk, 5)}` },
+    { title: 'Capital', text: 'With $f(k) = k^{\\alpha}$, invert $\\alpha \\bar k^{\\alpha-1} = f^{\\prime}(\\bar k)$:', latex: `\\bar k = \\left(\\frac{\\alpha}{f^{\\prime}(\\bar k)}\\right)^{1/(1-\\alpha)} = \\left(\\frac{${fmt(a, 2)}}{${fmt(fpk, 5)}}\\right)^{${fmt(1 / (1 - a), 4)}}`, result: `\\bar k = ${fmt(k, 4)}\\quad(\\text{vs. } ${fmt(k0, 4)} \\text{ with } \\tau_k = 0)` },
+    { title: 'Prices (11.6.8c–d)', latex: `\\bar\\eta = f^{\\prime}(\\bar k) = ${fmt(fpk, 4)}, \\qquad \\bar w = f(\\bar k) - \\bar k f^{\\prime}(\\bar k) = ${fmt(y, 4)} - ${fmt(k * fpk, 4)} = ${fmt(w, 4)}` },
+    { title: 'Consumption (11.6.8a)', text: 'Feasibility with $k_{t+1} = k_t = \\bar k$:', latex: `\\bar c = f(\\bar k) - \\delta \\bar k - \\bar g = ${fmt(y, 4)} - ${fmt(d * k, 4)} - ${fmt(gv, 2)}`, result: `\\bar c = ${fmt(c, 4)}` },
+  ]
+})
+
+// Example 2: elastic labor, U = ln c + B(1 − n)  (§11.12.2)
+const elTauN = ref(0.25)
+const elTauC = ref(0.10)
+const elTauK = ref(0.20)
+const EL = { alpha: 0.33, beta: 0.96, delta: 0.08, B: 2.5, g: 0.1 }
+const elSteps = computed((): ExampleStep[] => {
+  const { alpha: a, beta: b, delta: d, B, g: gv } = EL
+  const tn = elTauN.value, tc = elTauC.value, tk = elTauK.value
+  const rho = 1 / b - 1
+  const fpk = d + rho / (1 - tk)
+  const kt = Math.pow(a / fpk, 1 / (1 - a))
+  const fk = Math.pow(kt, a)
+  const w = fk - kt * fpk
+  const c = (1 - tn) * w / ((1 + tc) * B)
+  const n = (c + gv) / (fk - d * kt)
+  return [
+    { title: 'Capital–labor ratio (11.12.9)', text: 'With constant returns, $F_k$ depends only on $\\tilde k = k/n$, so the Euler equation pins down $\\tilde k$ exactly as with inelastic labor:', latex: `f^{\\prime}(\\tilde k) = \\delta + \\frac{\\rho}{1-\\tau_k} = ${fmt(d, 2)} + \\frac{${fmt(rho, 5)}}{${fmt(1 - tk, 2)}} = ${fmt(fpk, 5)} \\;\\Rightarrow\\; \\tilde k = ${fmt(kt, 4)}` },
+    { title: 'Wage', latex: `w = f(\\tilde k) - \\tilde k f^{\\prime}(\\tilde k) = ${fmt(fk, 4)} - ${fmt(kt * fpk, 4)} = ${fmt(w, 4)}` },
+    { title: 'Consumption from the labor FOC (11.12.15c)', text: 'With $U = \\ln c + B(1-n)$ the marginal rate of substitution is $U_2/U_1 = Bc$, so', latex: `B c = \\frac{1-\\tau_n}{1+\\tau_c}\\, w \\;\\Rightarrow\\; c = \\frac{${fmt(1 - tn, 2)}}{${fmt(1 + tc, 2)} \\times ${fmt(B, 1)}} \\times ${fmt(w, 4)}`, result: `c = ${fmt(c, 4)}` },
+    { title: 'Hours from feasibility (11.12.14)', latex: `n = \\frac{c + g}{f(\\tilde k) - \\delta \\tilde k} = \\frac{${fmt(c, 4)} + ${fmt(gv, 2)}}{${fmt(fk, 4)} - ${fmt(d * kt, 4)}}`, result: `n = ${fmt(n, 4)}, \\quad k = \\tilde k\\, n = ${fmt(kt * n, 4)}` },
+    { title: 'Reading the result', text: `$\\tau_n$ and $\\tau_c$ enter only through the wedge $(1-\\tau_n)/(1+\\tau_c) = ${fmt((1 - tn) / (1 + tc), 4)}$: they lower $c$ and hours but leave $\\tilde k$ unchanged. $\\tau_k$ lowers $\\tilde k$ and the wage. Output is $y = n f(\\tilde k) = ${fmt(n * fk, 4)}$.` },
+  ]
+})
 </script>
 
 <template>
@@ -547,6 +703,129 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
       </div>
     </section>
 
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- SECTION 3: FORESEEN FISCAL SHOCKS                         -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Foreseen Fiscal Shocks: Perfect-Foresight Transitions <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        The book's experiments in §11.9: the economy sits in a steady state (α = .33, β = .95, δ = .2, g = .2, no taxes),
+        and at t = 0 it is announced that from t = T on government purchases, the capital tax or the consumption tax will be
+        permanently higher. Lump-sum taxes balance the budget. The equilibrium path is found by shooting: bisect on c<sub>0</sub>
+        until the solution of (11.6.1) and (11.6.3) converges to the new steady state. The right panel shows the one-period
+        interest rate and the date-0 yield curve that this path implies.
+      </p>
+
+      <div class="eq-row">
+        <EquationCard :latex="'u^{\\prime}(c_t) = \\beta u^{\\prime}(c_{t+1}) \\frac{1+\\tau_{ct}}{1+\\tau_{c,t+1}} \\left[(1-\\tau_{k,t+1})(f^{\\prime}(k_{t+1}) - \\delta) + 1\\right]'"
+          label="11.6.3 — Euler equation with taxes" tag="11.6.3" :color="colors.cyan"
+          purpose="Links consumption at t and t+1 through the after-tax return on capital and the change in the consumption tax."
+          intuition="A future rise in τ_k lowers the return only from T on, so it affects saving before T through expectations. A rise in τ_c changes the relative price of consumption only between T−1 and T, so it shifts consumption toward the dates before T."
+          notation="u' — marginal utility; τ_ct — consumption tax; τ_kt — capital tax on rentals net of depreciation; f'(k) — marginal product of capital; δ — depreciation" />
+        <EquationCard :latex="'r_{t,t+1} = (1-\\tau_{k,t+1})\\bigl(f^{\\prime}(k_{t+1}) - \\delta\\bigr), \\qquad r_{0,t} = \\tfrac{1}{t}\\left(r_{0,1} + r_{1,2} + \\cdots + r_{t-1,t}\\right)'"
+          label="11.6.8g and 11.3.2 — Short rates and the yield curve" tag="11.6.8g" :color="colors.yellow"
+          purpose="The one-period interest rate equals the after-tax net marginal product of capital; the t-period yield is the average of the one-period rates up to t."
+          intuition="When the path of k is known, so are all future short rates, and the date-0 term structure follows directly. A foreseen rise in g pushes k up before T, which lowers short rates; long yields average those movements."
+          notation="r_{t,t+1} — net one-period rate from t to t+1; r_{0,t} — yield on a t-period zero-coupon bond at date 0; τ_k — capital tax" />
+      </div>
+
+      <div class="case-row">
+        <button v-for="c in fsKinds" :key="c.id" class="case-btn" :class="{ active: fsKind === c.id }" @click="fsKind = c.id">{{ c.label }}</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="fsSize" :min="0.05" :max="0.40" :step="0.01" :label="fsKind === 'g' ? '\\Delta g' : fsKind === 'tauk' ? '\\tau_k \\text{ from } T' : '\\tau_c \\text{ from } T'" />
+          <SliderControl v-model="fsT" :min="0" :max="20" :step="1" label="T" />
+          <SliderControl v-model="fsGamma" :min="0.5" :max="5" :step="0.1" label="\gamma" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card">
+            <div class="stat-label">k̄ old → new</div>
+            <div class="stat-val" :style="{ color: colors.accent }">{{ fmt(fsSol.kOld, 4) }} → {{ fmt(fsSol.kNew, 4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">c̄ old → new</div>
+            <div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(fsSol.cOld, 4) }} → {{ fmt(fsSol.cNew, 4) }}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Jump in c₀ on announcement</div>
+            <div class="stat-val" :style="{ color: colors.yellow }">{{ fmt(fsC0Change, 2) }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-charts">
+        <PlotXY :series="fsKCSeries" :y-domain="fsKCDomain" :vlines="[{ value: fsT, label: 'T', color: colors.dim, dashed: true }]"
+          x-label="t" y-label="k_t, c_t" title="Capital and consumption" legend="top-right" :x-decimals="0" />
+        <PlotXY :series="fsRateSeries" :y-domain="fsRateDomain" :vlines="[{ value: fsT, label: 'T', color: colors.dim, dashed: true }]"
+          :hlines="[{ value: 100 * (1 / FS.beta - 1), label: 'ρ', color: colors.dim }]"
+          x-label="t (date for r_{t,t+1}, maturity for r_{0,t})" y-label="percent" title="Interest rates" legend="bottom-right" :x-decimals="0" />
+      </div>
+      <p class="section-desc note">
+        With a rise in g, consumption falls at once and keeps falling; capital is built up before T and run down afterwards
+        to the old k̄, which g does not affect. A rise in τ<sub>k</sub> lowers k̄; households begin to cut capital before T.
+        A rise in τ<sub>c</sub> leaves the steady state unchanged but makes consumption before T cheaper, so c jumps down at T.
+      </p>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- WORKED EXAMPLES                                           -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Steady state with a capital tax" reference="§11.6.2–11.6.4"
+        problem="Inelastic labor, $f(k) = k^{\alpha}$, constant $g$ and constant $\tau_k$ on rentals net of depreciation. Compute the steady-state capital stock, factor prices and consumption."
+        :steps="ssSteps"
+        conclusion="Only $\beta$, $\delta$, $\alpha$ and $\tau_k$ determine $\bar k$. Government purchases change $\bar c$ one-for-one and leave $\bar k$ alone, which is why the rise in $g$ in the chart above returns $k$ to its old level.">
+        <SliderControl v-model="wsAlpha" :min="0.20" :max="0.50" :step="0.01" label="\alpha" />
+        <SliderControl v-model="wsBeta" :min="0.90" :max="0.99" :step="0.01" label="\beta" />
+        <SliderControl v-model="wsDelta" :min="0.02" :max="0.30" :step="0.01" label="\delta" />
+        <SliderControl v-model="wsTauK" :min="0" :max="0.5" :step="0.01" label="\tau_k" />
+        <SliderControl v-model="wsG" :min="0" :max="0.3" :step="0.01" label="g" />
+      </WorkedExample>
+      <WorkedExample title="Elastic labor: taxes and hours in the steady state" reference="§11.12.1–11.12.2"
+        problem="Preferences $U(c, 1-n) = \ln c + B(1-n)$ with $B = 2.5$, $F(k,n) = k^{\alpha}n^{1-\alpha}$, $\alpha = 0.33$, $\beta = 0.96$, $\delta = 0.08$, $g = 0.1$. Find the steady state for the tax rates set by the sliders."
+        :steps="elSteps"
+        conclusion="The steady state splits in two: the capital tax sets the capital–labor ratio, and the labor and consumption taxes act together through the single wedge $(1-\tau_n)/(1+\tau_c)$, which moves hours and the scale of the economy.">
+        <SliderControl v-model="elTauN" :min="0" :max="0.6" :step="0.01" label="\tau_n" />
+        <SliderControl v-model="elTauC" :min="0" :max="0.4" :step="0.01" label="\tau_c" />
+        <SliderControl v-model="elTauK" :min="0" :max="0.5" :step="0.01" label="\tau_k" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- EXERCISES                                                 -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="11.A" title="Steady-state capital without taxes" difficulty="easy" reference="eq. 11.6.7"
+        prompt="With $f(k) = k^{0.33}$, $\beta = 0.95$, $\delta = 0.2$ and $\tau_k = 0$, compute the steady-state capital stock $\bar k$."
+        :answer="Math.pow(0.33 / (0.2 + 1 / 0.95 - 1), 1 / 0.67)" answer-label="$\bar k =$"
+        :hints="['$\\rho = 1/0.95 - 1 = 0.05263$.', 'Solve $0.33\\,\\bar k^{-0.67} = \\delta + \\rho = 0.25263$.']"
+        :solution="['With no tax, (11.6.7) reads $f^{\\prime}(\\bar k) = \\delta + \\rho = 0.2 + 0.05263 = 0.25263$.', '$\\bar k = (0.33/0.25263)^{1/0.67} = 1.30625^{1.49254} \\approx 1.490$.']" />
+      <ExerciseCard number="11.B" title="Effect of a capital tax on the marginal product" difficulty="easy" reference="eq. 11.6.7"
+        prompt="Same economy, but now $\tau_k = 0.2$ on rentals net of depreciation. What steady-state marginal product of capital $f^{\prime}(\bar k)$ is required?"
+        :answer="0.2 + (1 / 0.95 - 1) / 0.8" answer-label="$f^{\prime}(\bar k) =$"
+        :hints="['Only the net return $f^{\\prime} - \\delta$ is taxed, so only $\\rho$ is grossed up.']"
+        :solution="['$f^{\\prime}(\\bar k) = \\delta + \\rho/(1-\\tau_k) = 0.2 + 0.05263/0.8 = 0.2658$.', 'Capital falls from $1.490$ to $(0.33/0.2658)^{1/0.67} \\approx 1.381$, about 7% less.']" />
+      <ExerciseCard number="11.C" title="Reading the term structure" difficulty="medium" reference="eqs. 11.3.1–11.3.2"
+        prompt="One-period rates are expected to be $r_{0,1} = 0.04$, $r_{1,2} = 0.05$, $r_{2,3} = 0.06$, with the convention $R^{-1} = \exp(-r)$ of (11.3.1). What is the date-0 price $q_3/q_0$ of a claim to one unit of consumption at $t = 3$?"
+        :answer="Math.exp(-0.15)" answer-label="$q_3/q_0 =$"
+        :hints="['First get the three-period yield $r_{0,3}$ from (11.3.2).', 'The price is $\\exp(-3\\,r_{0,3})$.']"
+        :solution="['$r_{0,3} = (0.04 + 0.05 + 0.06)/3 = 0.05$.', 'Chaining one-period discount factors, $q_3/q_0 = e^{-0.04}e^{-0.05}e^{-0.06} = e^{-3 \\times 0.05} = e^{-0.15} \\approx 0.8607$.']" />
+      <ExerciseCard number="11.D" title="A foreseen increase in government purchases" difficulty="medium" reference="§11.9"
+        prompt="Starting from a steady state with inelastic labor, it is announced at $t = 0$ that $g$ will rise permanently at $T = 10$ and be financed by lump-sum taxes. Which describes the equilibrium path?"
+        :choices="['Nothing happens until $T$; then consumption drops by the full increase in $g$.', 'Consumption falls at $t = 0$ and continues to fall; capital rises until $T$ and then returns to its original steady-state level.', 'Consumption rises before $T$ because households consume before the higher taxes arrive.', 'Capital falls permanently because government purchases crowd out investment.']"
+        :correct-choice="1"
+        :solution="['The present value of lump-sum taxes rises at $t = 0$, so households cut consumption at once. Smoothing spreads the adjustment, so $c$ keeps falling toward $\\bar c - \\Delta g$.', 'Before $T$ output is unchanged and consumption is lower, so capital accumulates. That lowers $f^{\\prime}(k)$ and the interest rate, which is why $c$ declines along the path. After $T$, $k$ is run down to $\\bar k$, which by (11.6.7) does not depend on $g$. Lump-sum taxation removes option C, and option D confuses levels with the steady state.']" />
+      <ExerciseCard number="11.E" title="Steady state with growth" difficulty="hard" reference="eqs. 11.11.7–11.11.9"
+        prompt="Labor-augmenting technology grows at gross rate $\mu = 1.02$; $u(c) = c^{1-\gamma}/(1-\gamma)$ with $\gamma = 2$, $\beta = 0.96$, $\delta = 0.1$, $\tau_k = 0.2$, $f(k) = k^{0.33}$ with $k$ capital per effective worker. Compute $\bar k$."
+        :answer="Math.pow(0.33 / (0.1 + ((1 / 0.96) * 1.02 * 1.02 - 1) / 0.8), 1 / 0.67)" answer-label="$\bar k =$"
+        :hints="['(11.11.8): $f^{\\prime}(\\bar k) = \\delta + [(1+\\rho)\\mu^{\\gamma} - 1]/(1-\\tau_k)$.', '$(1+\\rho)\\mu^{\\gamma} = 1.0404/0.96 = 1.08375$; this is also $\\bar R$ in (11.11.9).']"
+        :solution="['Detrended consumption is constant in the steady state, so (11.11.6) gives $1 = \\beta\\mu^{-\\gamma}\\bar R$ with $\\bar R = (1-\\tau_k)(f^{\\prime}(\\bar k) - \\delta) + 1$.', '$\\bar R = \\mu^{\\gamma}/\\beta = 1.08375$, so $(1-\\tau_k)(f^{\\prime} - \\delta) = 0.08375$ and $f^{\\prime}(\\bar k) = 0.1 + 0.08375/0.8 = 0.20469$.', '$\\bar k = (0.33/0.20469)^{1/0.67} = 1.6122^{1.4925} \\approx 2.040$. Growth raises the required return, so $\\bar k$ is lower than it would be with $\\mu = 1$.']" />
+    </section>
+
   <EquationDrawer :chapter="11" />
   </div>
 </template>
@@ -570,4 +849,9 @@ const pathLo = computed(() => yieldPath(yieldsLo.value))
 .stat-val { font-size: 17px; font-family: monospace; font-weight: 600; }
 .chart-center { display: flex; justify-content: center; margin-top: 16px; }
 .mono { font-family: monospace; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
+.case-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.case-btn { background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 4px 10px; font-size: 12px; color: var(--muted); cursor: pointer; }
+.case-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.note { margin-top: 12px; font-size: 13px; }
 </style>

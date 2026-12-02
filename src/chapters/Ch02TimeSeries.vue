@@ -20,6 +20,10 @@ import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ═══════════════════════════════════════════════════════════════
 // SECTION 1: MARKOV CHAIN SIMULATOR
@@ -364,6 +368,194 @@ function makeIrfPath(varIdx: number): string {
     .curve(d3.curveMonotoneX)
   return line(data) ?? ''
 }
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 4: SECOND MOMENTS AND THE SPECTRUM OF AN AR(2) (§2.4.1, §2.11)
+// z_{t+1} = ρ1 z_t + ρ2 z_{t−1} + σ w_{t+1}, companion form x_t = [z_t, z_{t−1}]'
+// A = [[ρ1, ρ2], [1, 0]], C = [σ, 0]'.  Σ∞ = AΣ∞A' + CC' (2.4.10), autocov_j = A^j Σ∞ (2.4.11)
+// S(ω) = σ² / |1 − ρ1 e^{−iω} − ρ2 e^{−2iω}|²  — the (1,1) element of (2.11.2)
+// ═══════════════════════════════════════════════════════════════
+const arRho1 = ref(1.3)
+const arRho2 = ref(-0.6)
+const arSigma = ref(1)
+const AR_LAGS = 24
+
+type M2 = [[number, number], [number, number]]
+const mm2 = (X: M2, Y: M2): M2 => [
+  [X[0][0] * Y[0][0] + X[0][1] * Y[1][0], X[0][0] * Y[0][1] + X[0][1] * Y[1][1]],
+  [X[1][0] * Y[0][0] + X[1][1] * Y[1][0], X[1][0] * Y[0][1] + X[1][1] * Y[1][1]],
+]
+const tr2 = (X: M2): M2 => [[X[0][0], X[1][0]], [X[0][1], X[1][1]]]
+
+const arRoots = computed(() => {
+  // eigenvalues of A solve λ² − ρ1 λ − ρ2 = 0
+  const r1 = arRho1.value, r2 = arRho2.value
+  const disc = r1 * r1 + 4 * r2
+  if (disc >= 0) {
+    const l1 = (r1 + Math.sqrt(disc)) / 2, l2 = (r1 - Math.sqrt(disc)) / 2
+    return { complex: false, modulus: Math.max(Math.abs(l1), Math.abs(l2)), angle: 0, l1, l2 }
+  }
+  const im = Math.sqrt(-disc) / 2
+  return { complex: true, modulus: Math.hypot(r1 / 2, im), angle: Math.atan2(im, r1 / 2), l1: r1 / 2, l2: im }
+})
+const arStationary = computed(() => arRoots.value.modulus < 0.999)
+
+// Σ∞ by the doubling algorithm: Σ = Σ_k A^k CC' A'^k
+const arSigmaInf = computed((): M2 | null => {
+  if (!arStationary.value) return null
+  let Ak: M2 = [[arRho1.value, arRho2.value], [1, 0]]
+  let S: M2 = [[arSigma.value ** 2, 0], [0, 0]]
+  for (let i = 0; i < 40; i++) {
+    const next = mm2(mm2(Ak, S), tr2(Ak))
+    S = [[S[0][0] + next[0][0], S[0][1] + next[0][1]], [S[1][0] + next[1][0], S[1][1] + next[1][1]]]
+    Ak = mm2(Ak, Ak)
+    if (Math.abs(next[0][0]) < 1e-12 * Math.max(1, S[0][0])) break
+  }
+  return S
+})
+
+const arAcf = computed((): [number, number][] => {
+  const S = arSigmaInf.value
+  if (!S) return []
+  const A: M2 = [[arRho1.value, arRho2.value], [1, 0]]
+  const out: [number, number][] = []
+  let AjS: M2 = S
+  for (let j = 0; j <= AR_LAGS; j++) {
+    out.push([j, AjS[0][0] / S[0][0]])
+    AjS = mm2(A, AjS)
+  }
+  return out
+})
+const arAcfSeries = computed((): PlotSeries[] => [
+  { name: 'autocorrelation', points: arAcf.value, color: colors.accent, kind: 'bar' },
+])
+
+const arSpec = (w: number) => {
+  const r1 = arRho1.value, r2 = arRho2.value
+  const re = 1 - r1 * Math.cos(w) - r2 * Math.cos(2 * w)
+  const im = r1 * Math.sin(w) + r2 * Math.sin(2 * w)
+  return arSigma.value ** 2 / (re * re + im * im)
+}
+const arSpecData = computed(() => {
+  const pts: [number, number][] = []
+  let peakW = 0, peakS = -Infinity
+  const N = 240
+  for (let i = 0; i <= N; i++) {
+    const w = (Math.PI * i) / N
+    const s = arSpec(w)
+    pts.push([w, s])
+    if (s > peakS) { peakS = s; peakW = w }
+  }
+  return { pts, peakW, peakS }
+})
+const arSpecSeries = computed((): PlotSeries[] => [
+  { name: 'S(ω)', points: arSpecData.value.pts, color: colors.cyan },
+])
+const arSpecMarkers = computed((): PlotMarker[] => {
+  const d = arSpecData.value
+  if (d.peakW <= 1e-9) return []
+  return [{ x: d.peakW, y: d.peakS, label: `peak: period ${fmt(2 * Math.PI / d.peakW, 1)}`, color: colors.yellow, r: 4.5 }]
+})
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 5: MUTH — ADAPTIVE EXPECTATIONS AS AN OPTIMAL FILTER (§2.10.1–2.10.2)
+// x_{t+1} = x_t + w_{t+1} (var Q),  y_t = x_t + v_t (var R)
+// Σ_{t+1} = [Σ_t(R+Q) + QR]/(Σ_t + R) (2.10.4),  K_t = Σ_t/(Σ_t + R) (2.10.3a)
+// x̂_{t+1} = (1 − K_t) x̂_t + K_t y_t (2.10.5)
+// ═══════════════════════════════════════════════════════════════
+const muthQ = ref(0.25)
+const muthR = ref(1)
+const muthS0 = ref(4)
+const muthSeed = ref(5)
+const MUTH_T = 60
+
+const muthMap = (S: number) => (S * (muthR.value + muthQ.value) + muthQ.value * muthR.value) / (S + muthR.value)
+const muthSigmaStar = computed(() => {
+  const Q = muthQ.value, R = muthR.value
+  return (Q + Math.sqrt(Q * Q + 4 * Q * R)) / 2
+})
+const muthK = computed(() => muthSigmaStar.value / (muthSigmaStar.value + muthR.value))
+const muthDomain = computed(() => Math.max(muthS0.value, muthSigmaStar.value) * 1.15 + 0.05)
+
+const muthMapSeries = computed((): PlotSeries[] => {
+  const top = muthDomain.value
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 120; i++) {
+    const S = (top * i) / 120
+    pts.push([S, muthMap(S)])
+  }
+  const cob: [number, number][] = []
+  let S = muthS0.value
+  for (let t = 0; t < 12; t++) {
+    const n = muthMap(S)
+    cob.push([S, S], [S, n])
+    S = n
+  }
+  return [
+    { name: 'Σ_{t+1} = φ(Σ_t)  (2.10.4)', points: pts, color: colors.accent },
+    { name: 'iterates from Σ_0', points: cob, color: colors.cyan, width: 1.3 },
+  ]
+})
+
+const muthSim = computed(() => {
+  const rng = useSeededRNG(muthSeed.value)
+  const w = rng.normal(MUTH_T, 0, Math.sqrt(muthQ.value))
+  const v = rng.normal(MUTH_T, 0, Math.sqrt(muthR.value))
+  const x0 = rng.normal(1, 0, Math.sqrt(muthS0.value))[0]
+  const xs: [number, number][] = [], ys: [number, number][] = [], xh: [number, number][] = []
+  const gains: [number, number][] = []
+  let x = x0, xhat = 0, S = muthS0.value
+  for (let t = 0; t < MUTH_T; t++) {
+    const y = x + v[t]
+    xs.push([t, x]); ys.push([t, y]); xh.push([t, xhat])
+    const K = S / (S + muthR.value)
+    gains.push([t, K])
+    xhat = (1 - K) * xhat + K * y
+    S = muthMap(S)
+    x = x + w[t]
+  }
+  return { xs, ys, xh, gains }
+})
+const muthSimSeries = computed((): PlotSeries[] => [
+  { name: 'signal y_t', points: muthSim.value.ys, color: colors.dim, kind: 'scatter', r: 2.2 },
+  { name: 'hidden x_t', points: muthSim.value.xs, color: colors.muted, width: 1.4 },
+  { name: 'forecast x̂_t', points: muthSim.value.xh, color: colors.accent, width: 2.2 },
+])
+
+// ── Worked example 1: two-state Markov chain (employment) — 2.2.3–2.2.4, 2.2.10
+const mcP = ref(0.02)  // job-loss probability  P(e → u)
+const mcQ = ref(0.25)  // job-finding probability P(u → e)
+const mcK = ref(4)
+const mcSteps = computed((): ExampleStep[] => {
+  const p = mcP.value, q = mcQ.value, k = mcK.value
+  const piE = q / (p + q), piU = p / (p + q)
+  const lam = 1 - p - q
+  const fc = piE * (1 - Math.pow(lam, k))
+  const half = Math.abs(lam) > 1e-9 && Math.abs(lam) < 1 ? Math.log(0.5) / Math.log(Math.abs(lam)) : NaN
+  return [
+    { title: 'Transition matrix (2.2.1)', text: 'State 1 = employed, state 2 = unemployed. Each row gives next-period probabilities and sums to one:', latex: `P = \\begin{bmatrix} 1-p & p \\\\ q & 1-q \\end{bmatrix} = \\begin{bmatrix} ${fmt(1 - p, 3)} & ${fmt(p, 3)} \\\\ ${fmt(q, 3)} & ${fmt(1 - q, 3)} \\end{bmatrix}` },
+    { title: 'Stationary distribution (2.2.4)', text: 'Solve $(I - P\')\\pi = 0$. The first row reads $p\\,\\pi_1 = q\\,\\pi_2$: flows out of employment equal flows into it. Normalising $\\pi_1 + \\pi_2 = 1$:', latex: `\\pi_1 = \\frac{q}{p+q} = \\frac{${fmt(q, 3)}}{${fmt(p + q, 3)}}, \\qquad \\pi_2 = \\frac{p}{p+q}`, result: `\\pi = (${fmt(piE, 4)},\\; ${fmt(piU, 4)})` },
+    { title: 'Expected durations', text: 'The time spent in a state before leaving is geometric, with mean one over the exit probability:', latex: `E[\\text{job spell}] = \\frac{1}{p} = ${fmt(1 / p, 1)}, \\qquad E[\\text{unemployment spell}] = \\frac1q = ${fmt(1 / q, 2)}` },
+    { title: 'Speed of convergence', text: 'The eigenvalues of $P$ are $1$ and $\\lambda = 1 - p - q$. For a two-state chain $P^k = \\mathbf{1}\\pi\' + \\lambda^k (I - \\mathbf{1}\\pi\')$, so deviations from $\\pi$ shrink by the factor $\\lambda$ each period.', latex: `\\lambda = 1 - ${fmt(p, 3)} - ${fmt(q, 3)} = ${fmt(lam, 4)}`, result: Number.isFinite(half) ? `\\text{half-life} = \\frac{\\ln 0.5}{\\ln|\\lambda|} = ${fmt(half, 2)}\\ \\text{periods}` : undefined },
+    { title: `Forecast k = ${k} periods ahead (2.2.10)`, text: 'Let $\\bar y = (1, 0)\'$ indicate employment. For a worker unemployed today, $E[y_{t+k} \\mid x_t = 2] = (P^k \\bar y)_2$:', latex: `\\Pr(\\text{employed at } t+${k} \\mid \\text{unemployed at } t) = \\pi_1\\left(1 - \\lambda^{${k}}\\right) = ${fmt(piE, 4)}\\left(1 - ${fmt(lam, 4)}^{${k}}\\right)`, result: `= ${fmt(fc, 4)}` },
+  ]
+})
+
+// ── Worked example 2: permanent income with a random walk plus a transitory shock (2.12.18a, 2.12.21)
+const piBeta = ref(0.95)
+const piS1 = ref(0.1)
+const piS2 = ref(0.5)
+const pihSteps = computed((): ExampleStep[] => {
+  const b = piBeta.value, s1 = piS1.value, s2 = piS2.value
+  const vdc = s1 * s1 + (1 - b) ** 2 * s2 * s2
+  const vdy = s1 * s1 + 2 * s2 * s2
+  return [
+    { title: 'Income process (2.12.3)', text: 'Income is the sum of a random walk and an i.i.d. shock: $y_t = z_{1t} + z_{2t}$ with $z_{1,t+1} = z_{1t} + \\sigma_1 w_{1,t+1}$ and $z_{2,t+1} = \\sigma_2 w_{2,t+1}$. In state-space form:', latex: `A_{22} = \\begin{bmatrix} 1 & 0 \\\\ 0 & 0 \\end{bmatrix}, \\quad C_2 = \\begin{bmatrix} ${fmt(s1, 2)} & 0 \\\\ 0 & ${fmt(s2, 2)} \\end{bmatrix}, \\quad U_y = \\begin{bmatrix} 1 & 1 \\end{bmatrix}` },
+    { title: 'Present-value operator', text: 'Because $A_{22}$ is diagonal the inverse is immediate:', latex: `(I - \\beta A_{22})^{-1} = \\begin{bmatrix} 1/(1-\\beta) & 0 \\\\ 0 & 1 \\end{bmatrix} = \\begin{bmatrix} ${fmt(1 / (1 - b), 2)} & 0 \\\\ 0 & 1 \\end{bmatrix}` },
+    { title: 'Consumption innovation (2.12.18a)', text: 'Multiply out $(1-\\beta)\\,U_y (I-\\beta A_{22})^{-1} C_2$:', latex: `c_{t+1} - c_t = (1-\\beta)\\begin{bmatrix} \\tfrac{\\sigma_1}{1-\\beta} & \\sigma_2 \\end{bmatrix} w_{t+1} = ${fmt(s1, 3)}\\,w_{1,t+1} + ${fmt((1 - b) * s2, 4)}\\,w_{2,t+1}`, result: 'c_{t+1}-c_t = \\sigma_1 w_{1,t+1} + (1-\\beta)\\sigma_2 w_{2,t+1}' },
+    { title: 'Compare volatilities', text: 'Income changes are $\\Delta y_{t+1} = \\sigma_1 w_{1,t+1} + \\sigma_2 (w_{2,t+1} - w_{2,t})$, so', latex: `\\operatorname{var}(\\Delta c) = \\sigma_1^2 + (1-\\beta)^2\\sigma_2^2 = ${fmt(vdc, 4)}, \\qquad \\operatorname{var}(\\Delta y) = \\sigma_1^2 + 2\\sigma_2^2 = ${fmt(vdy, 4)}`, result: `\\operatorname{sd}(\\Delta c)/\\operatorname{sd}(\\Delta y) = ${fmt(Math.sqrt(vdc / vdy), 3)}` },
+  ]
+})
 </script>
 
 <template>
@@ -926,6 +1118,160 @@ function makeIrfPath(varIdx: number): string {
       </div>
     </section>
 
+    <!-- SECTION 4: SECOND MOMENTS AND THE SPECTRUM -->
+    <section class="section">
+      <h2 class="section-title">Second Moments and the Spectrum of an AR(2) <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Write the AR(2) z<sub>t+1</sub> = ρ<sub>1</sub>z<sub>t</sub> + ρ<sub>2</sub>z<sub>t−1</sub> + σw<sub>t+1</sub> in companion form
+        x<sub>t</sub> = [z<sub>t</sub>, z<sub>t−1</sub>]′ with A = [[ρ<sub>1</sub>, ρ<sub>2</sub>], [1, 0]]. The stationary covariance solves the
+        discrete Lyapunov equation (2.4.10), computed here by the doubling algorithm. Autocovariances follow from (2.4.11), and the spectrum (2.11.2)
+        is their Fourier transform. When the eigenvalues of A are complex, the autocorrelations oscillate and the spectrum has a peak away from zero,
+        which is how a linear model generates cycles. (The peak of the spectrum is near, but not exactly at, the eigenvalue angle θ.)
+      </p>
+      <div class="eq-row">
+        <EquationCard :latex="'\\Sigma_{\\infty} = A\\Sigma_{\\infty}A\' + CC\''" label="Stationary covariance (Lyapunov equation)" tag="2.4.10"
+          purpose="Gives the unconditional covariance matrix of a stable linear state-space system."
+          intuition="Take variances of both sides of xₜ₊₁ = Axₜ + Cwₜ₊₁ and impose that the covariance is the same at t and t+1. It has a solution when all eigenvalues of A are inside the unit circle."
+          notation="Σ_∞ — stationary covariance of xₜ; A — transition matrix; C — loading of the shocks" />
+        <EquationCard :latex="'E(x_{t+j}-\\mu)(x_t-\\mu)\' = A^j\\Sigma_{\\infty}'" label="Autocovariances" tag="2.4.11" color="cyan"
+          purpose="The j-th autocovariance is the stationary covariance pushed forward j periods by A."
+          intuition="The shocks after t are uncorrelated with x_t, so only the predictable part Aʲxₜ of xₜ₊ⱼ co-moves with xₜ."
+          notation="A^j — j-th power of A; μ — stationary mean (zero here)" />
+        <EquationCard :latex="'S_x(\\omega) = [I - Ae^{-i\\omega}]^{-1}CC\'[I - A\'e^{+i\\omega}]^{-1}'" label="Spectral density" tag="2.11.2" color="yellow"
+          purpose="Decomposes the variance of the process by frequency ω. For the AR(2) its (1,1) element is σ²/|1 − ρ₁e^{−iω} − ρ₂e^{−2iω}|²."
+          intuition="A peak at frequency ω* means that cycles of length 2π/ω* periods account for an unusually large share of the variance."
+          notation="ω — frequency in radians per period; S_x(ω) — spectral density matrix" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="arRho1" :min="-1.9" :max="1.9" :step="0.01" label="\rho_1" :decimals="2" />
+          <SliderControl v-model="arRho2" :min="-0.95" :max="0.95" :step="0.01" label="\rho_2" :decimals="2" />
+          <SliderControl v-model="arSigma" :min="0.2" :max="2" :step="0.05" label="\sigma" :decimals="2" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">eigenvalues of A</div>
+            <div class="stat-val mono" :style="{ color: arStationary ? colors.green : colors.red }">
+              <template v-if="arRoots.complex">{{ fmt(arRoots.l1, 3) }} ± {{ fmt(arRoots.l2, 3) }}i</template>
+              <template v-else>{{ fmt(arRoots.l1, 3) }}, {{ fmt(arRoots.l2, 3) }}</template>
+            </div>
+          </div>
+          <div class="stat-card"><div class="stat-label">modulus | cycle length 2π/θ</div>
+            <div class="stat-val mono" :style="{ color: colors.yellow }">{{ fmt(arRoots.modulus, 3) }} | {{ arRoots.complex ? fmt(2 * Math.PI / arRoots.angle, 2) : '—' }}</div>
+          </div>
+          <div class="stat-card"><div class="stat-label">var(z) = Σ∞[1,1]</div>
+            <div class="stat-val mono" :style="{ color: colors.accent }">{{ arSigmaInf ? fmt(arSigmaInf[0][0], 3) : 'not stationary' }}</div>
+          </div>
+        </div>
+      </div>
+      <div v-if="arStationary" class="two-charts">
+        <PlotXY :series="arAcfSeries" :x-domain="[-0.5, 24.5]" :y-domain="[-1, 1]" :x-decimals="0"
+          x-label="lag j" y-label="corr(z_t, z_{t−j})" title="Autocorrelation function from A^j Σ∞" legend="none" />
+        <PlotXY :series="arSpecSeries" :markers="arSpecMarkers" :x-domain="[0, Math.PI]" :y-domain="[0, arSpecData.peakS * 1.18]"
+          x-label="frequency ω (radians)" y-label="S(ω)" title="Spectral density (2.11.2)" legend="none" />
+      </div>
+      <p v-else class="section-desc" :style="{ color: colors.red }">
+        The largest eigenvalue has modulus {{ fmt(arRoots.modulus, 3) }} ≥ 1, so the process is not covariance stationary and (2.4.10) has no solution.
+        Move (ρ₁, ρ₂) back inside the triangle ρ₂ &gt; −1, ρ₂ &lt; 1 − ρ₁, ρ₂ &lt; 1 + ρ₁.
+      </p>
+    </section>
+
+    <!-- SECTION 5: MUTH'S ADAPTIVE EXPECTATIONS -->
+    <section class="section">
+      <h2 class="section-title">Muth: Adaptive Expectations as a Kalman Filter <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Muth (1960) asked for which process adaptive expectations x̂<sub>t+1</sub> = (1 − K)x̂<sub>t</sub> + Ky<sub>t</sub> is the optimal forecast.
+        The answer is a random walk observed with noise. The Kalman filter's variance recursion (2.10.4) converges to a fixed point Σ, and the gain
+        K = Σ/(Σ + R) is then constant. The left chart iterates the Riccati map from Σ<sub>0</sub>; the right chart runs the filter on simulated data.
+        With Q = 0 the hidden state is a constant, 1/Σ<sub>t+1</sub> = 1/Σ<sub>t</sub> + 1/R (2.10.9), and the gain falls to zero, as in Jovanovic's matching model.
+      </p>
+      <div class="eq-row">
+        <EquationCard :latex="'\\Sigma_{t+1} = \\frac{\\Sigma_t(R+Q) + QR}{\\Sigma_t + R}'" label="Riccati equation, random walk plus noise" tag="2.10.4"
+          purpose="Updates the variance of the one-step-ahead forecast error of the hidden state."
+          intuition="Each observation shrinks uncertainty, and the random-walk innovation adds Q back. The two forces balance at Σ = [Q + √(Q² + 4QR)]/2."
+          notation="Σ_t — prior variance of x_t given y^{t−1}; Q — variance of the state innovation w; R — variance of the measurement noise v" />
+        <EquationCard :latex="'\\hat x_{t+1} = (1-K)\\hat x_t + K y_t'" label="Adaptive expectations" tag="2.10.5" color="cyan"
+          purpose="With the stationary gain K, the optimal forecast is a geometric distributed lag of past observations, (2.10.1a)."
+          intuition="The weight on yₜ₋ⱼ is K(1−K)ʲ. A high signal-to-noise ratio Q/R makes K large, so the forecast reacts strongly to the latest observation."
+          notation="x̂_t — forecast of x_t from y^{t−1}; K — Kalman gain; y_t — noisy observation" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="muthQ" :min="0" :max="2" :step="0.01" label="Q" :decimals="2" />
+          <SliderControl v-model="muthR" :min="0.1" :max="4" :step="0.05" label="R" :decimals="2" />
+          <SliderControl v-model="muthS0" :min="0" :max="8" :step="0.1" label="\Sigma_0" :decimals="1" />
+          <button class="preset-btn new-draw" @click="muthSeed++">New shock draw</button>
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">fixed point Σ</div><div class="stat-val mono" :style="{ color: colors.accent }">{{ fmt(muthSigmaStar, 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">stationary gain K</div><div class="stat-val mono" :style="{ color: colors.cyan }">{{ fmt(muthK, 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">mean lag (1 − K)/K</div><div class="stat-val mono" :style="{ color: colors.yellow }">{{ muthK > 0 ? fmt((1 - muthK) / muthK, 2) : '∞' }}</div></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="muthMapSeries" diagonal :x-domain="[0, muthDomain]" :y-domain="[0, muthDomain]"
+          :markers="[{ x: muthSigmaStar, y: muthSigmaStar, label: 'Σ', color: colors.yellow, r: 5 }]"
+          x-label="Σ_t" y-label="Σ_{t+1}" title="Riccati map and its fixed point" legend="bottom-right" />
+        <PlotXY :series="muthSimSeries" x-label="t" y-label="level" title="Filtering a random walk observed with noise" legend="top-left" />
+      </div>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Employment as a two-state Markov chain" reference="§2.2"
+        problem="A worker loses a job with probability $p$ and finds one with probability $q$ each period. Compute the stationary distribution, expected spell lengths, the rate at which the distribution converges, and the probability that a worker unemployed today is employed $k$ periods from now."
+        :steps="mcSteps"
+        conclusion="The stationary unemployment rate $p/(p+q)$ depends only on the ratio of the flows. How fast the chain forgets its starting point depends on the second eigenvalue $1 - p - q$, which is close to one when both flows are small.">
+        <SliderControl v-model="mcP" :min="0.005" :max="0.2" :step="0.005" label="p \;(\text{job loss})" />
+        <SliderControl v-model="mcQ" :min="0.05" :max="0.9" :step="0.01" label="q \;(\text{job finding})" :decimals="2" />
+        <SliderControl v-model="mcK" :min="1" :max="24" :step="1" label="k" :decimals="0" />
+      </WorkedExample>
+      <WorkedExample title="Permanent income: random walk plus transitory income" reference="§2.12.3"
+        problem="Income is the sum of a permanent (random walk) and a transitory (i.i.d.) component. Use the state-space formula (2.12.18a) to find how consumption responds to each shock and compare the volatility of consumption and income growth."
+        :steps="pihSteps"
+        conclusion="Permanent shocks pass through one for one. Transitory shocks are spread over the infinite future, so consumption moves only by their annuity value $(1-\beta)\sigma_2$. This is the second classic example of §2.12.3 and the reason consumption growth is much smoother than income growth.">
+        <SliderControl v-model="piBeta" :min="0.8" :max="0.99" :step="0.01" label="\beta" :decimals="2" />
+        <SliderControl v-model="piS1" :min="0" :max="0.5" :step="0.01" label="\sigma_1" :decimals="2" />
+        <SliderControl v-model="piS2" :min="0" :max="1" :step="0.01" label="\sigma_2" :decimals="2" />
+      </WorkedExample>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="2.A" title="Stationary distribution of a two-state chain" difficulty="easy" reference="eq. 2.2.4"
+        prompt="A Markov chain has transition matrix $P = \begin{bmatrix} 0.9 & 0.1 \\ 0.5 & 0.5 \end{bmatrix}$. Compute the stationary probability $\pi_1$ of state 1."
+        :answer="0.5 / 0.6" answer-label="$\pi_1 =$"
+        :hints="['Solve $\\pi\' = \\pi\' P$: the flow out of state 1, $0.1\\,\\pi_1$, equals the flow in, $0.5\\,\\pi_2$.', 'Use $\\pi_2 = 1 - \\pi_1$.']"
+        :solution="['From $0.1\\,\\pi_1 = 0.5\\,(1 - \\pi_1)$ we get $0.6\\,\\pi_1 = 0.5$.', '$\\pi_1 = 5/6 \\approx 0.8333$ and $\\pi_2 = 1/6$. In general $\\pi_1 = P_{21}/(P_{12} + P_{21})$.']" />
+      <ExerciseCard number="2.B" title="Stationary variance of an AR(1)" difficulty="easy" reference="eq. 2.4.10"
+        prompt="For $x_{t+1} = 0.8\,x_t + 0.5\,w_{t+1}$ with $w_{t+1} \sim N(0, 1)$, solve the Lyapunov equation $\Sigma = A\Sigma A' + CC'$ for the stationary variance."
+        :answer="0.25 / (1 - 0.64)" answer-label="$\Sigma =$"
+        :hints="['In the scalar case the equation is $\\Sigma = a^2\\Sigma + c^2$.']"
+        :solution="['$\\Sigma(1 - a^2) = c^2$, so $\\Sigma = c^2/(1 - a^2) = 0.25/(1 - 0.64) = 0.25/0.36$.', '$\\Sigma \\approx 0.6944$, and the standard deviation is $0.8333$.']" />
+      <ExerciseCard number="2.C" title="Muth's stationary Kalman gain" difficulty="medium" reference="eqs. 2.10.3–2.10.4"
+        prompt="A random walk $x_{t+1} = x_t + w_{t+1}$ with $\operatorname{var}(w) = Q = 1$ is observed as $y_t = x_t + v_t$ with $\operatorname{var}(v) = R = 4$. Find the stationary Kalman gain $K$ in the adaptive-expectations formula $\hat x_{t+1} = (1-K)\hat x_t + K y_t$."
+        :answer="((1 + Math.sqrt(17)) / 2) / ((1 + Math.sqrt(17)) / 2 + 4)" answer-label="$K =$"
+        :hints="['At the fixed point of (2.10.4), $\\Sigma^2 - Q\\Sigma - QR = 0$.', '$\\Sigma = [Q + \\sqrt{Q^2 + 4QR}]/2$, then $K = \\Sigma/(\\Sigma + R)$.']"
+        :solution="['Setting $\\Sigma_{t+1} = \\Sigma_t = \\Sigma$ in (2.10.4) gives $\\Sigma(\\Sigma + R) = \\Sigma(R + Q) + QR$, i.e. $\\Sigma^2 - \\Sigma - 4 = 0$.', 'The positive root is $\\Sigma = (1 + \\sqrt{17})/2 = 2.5616$.', '$K = 2.5616/(2.5616 + 4) = 0.3904$. The forecast puts weight $0.39$ on the newest observation and $0.39 \\times 0.61^j$ on the observation $j$ periods back.']" />
+      <ExerciseCard number="2.D" title="Expected discounted sum of an AR(1)" difficulty="medium" reference="eq. 2.4.18"
+        prompt="Let $y_t = x_t$ with $x_{t+1} = 0.9\,x_t + w_{t+1}$. With $\beta = 0.95$ and $x_t = 2$, compute $E_t \sum_{j=0}^{\infty} \beta^j y_{t+j} = G(I - \beta A)^{-1}x_t$."
+        :answer="2 / (1 - 0.95 * 0.9)" answer-label="$E_t \sum_j \beta^j y_{t+j} =$"
+        :hints="['$E_t y_{t+j} = 0.9^j x_t$.', 'Sum the geometric series $\\sum_j (0.95 \\times 0.9)^j$.']"
+        :solution="['By (2.4.17), $E_t x_{t+j} = A^j x_t = 0.9^j \\cdot 2$.', 'So the sum is $2\\sum_j 0.855^j = 2/(1 - 0.855) = 2/0.145 \\approx 13.79$, which is $G(I - \\beta A)^{-1}x_t$ with $G = 1$, $A = 0.9$.']" />
+      <ExerciseCard number="2.E" title="Variance of an AR(2)" difficulty="hard" reference="eqs. 2.4.10–2.4.11"
+        prompt="Let $z_{t+1} = z_t - 0.5\,z_{t-1} + w_{t+1}$ with $\operatorname{var}(w) = 1$. Compute the unconditional variance $\gamma_0 = \operatorname{var}(z_t)$. (You can check your answer with the AR(2) section above by setting $\rho_1 = 1$, $\rho_2 = -0.5$, $\sigma = 1$.)"
+        :answer="2.4" answer-label="$\gamma_0 =$"
+        :hints="['Use the Yule–Walker equations: $\\gamma_1 = \\rho_1\\gamma_0 + \\rho_2\\gamma_1$ and $\\gamma_0 = \\rho_1\\gamma_1 + \\rho_2\\gamma_2 + \\sigma^2$, with $\\gamma_2 = \\rho_1\\gamma_1 + \\rho_2\\gamma_0$.', 'The first equation gives $\\gamma_1 = \\rho_1\\gamma_0/(1-\\rho_2) = \\tfrac23\\gamma_0$.']"
+        :solution="['From $\\gamma_1 = \\gamma_0 - 0.5\\gamma_1$: $\\gamma_1 = \\tfrac23\\gamma_0$. Then $\\gamma_2 = \\gamma_1 - 0.5\\gamma_0 = \\tfrac16\\gamma_0$.', 'Substitute into $\\gamma_0 = \\gamma_1 - 0.5\\gamma_2 + 1 = \\tfrac23\\gamma_0 - \\tfrac1{12}\\gamma_0 + 1 = \\tfrac{7}{12}\\gamma_0 + 1$.', 'So $\\tfrac{5}{12}\\gamma_0 = 1$ and $\\gamma_0 = 2.4$. The companion-form Lyapunov equation (2.4.10) gives $\\Sigma_\\infty = \\begin{bmatrix} 2.4 & 1.6 \\\\ 1.6 & 2.4 \\end{bmatrix}$, whose off-diagonal element is $\\gamma_1$.']" />
+      <ExerciseCard number="2.F" title="Learning a constant" difficulty="medium" reference="eq. 2.10.9"
+        prompt="In Jovanovic’s matching model the hidden state is constant ($Q = 0$), so $1/\Sigma_{t+1} = 1/\Sigma_t + 1/R$. What happens to the Kalman gain $K_t = \Sigma_t/(\Sigma_t + R)$ as $t \to \infty$?"
+        :choices="['It converges to a positive constant, as in Muth’s model.', 'It converges to zero: after many observations each new one barely changes the estimate.', 'It converges to one: the estimate follows the latest observation.', 'It oscillates, because $\\Sigma_t$ alternates around $R$.']"
+        :correct-choice="1"
+        :hints="['Iterate the recursion: what is $1/\\Sigma_t$ after $t$ observations?']"
+        :solution="['Iterating, $1/\\Sigma_t = 1/\\Sigma_0 + t/R$, so $\\Sigma_t = \\Sigma_0 R/(R + t\\Sigma_0) \\to 0$.', 'Then $K_t = \\Sigma_t/(\\Sigma_t + R) = \\Sigma_0/(R + (t+1)\\Sigma_0) \\to 0$, roughly like $1/t$. The estimate becomes the sample mean of the observations. With $Q > 0$ the state keeps moving, $\\Sigma$ stays bounded away from zero, and $K$ converges to a positive constant instead.']" />
+    </section>
+
   <EquationDrawer :chapter="2" />
   </div>
 </template>
@@ -1084,4 +1430,15 @@ function makeIrfPath(varIdx: number): string {
 .sim-chart { display: block; }
 .mt-8 { margin-top: 8px; }
 .text-accent { color: var(--accent); }
+/* New sections (visualizations, examples, exercises) */
+.eq-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.eq-row > * { flex: 1 1 300px; }
+.controls-row { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; min-width: 300px; flex: 1 1 380px; }
+.stats-col { display: flex; flex-direction: column; gap: 10px; min-width: 220px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
+.stat-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+.stat-val { font-size: 17px; font-weight: 600; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.new-draw { align-self: center; justify-self: start; }
 </style>

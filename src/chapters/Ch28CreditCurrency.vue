@@ -10,6 +10,10 @@ import { colors } from '@/theme/anthropic'
 import type { AnimationState } from '@/composables/useAnimation'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Section 1: Townsend Turnpike Model ────────────────────────────────────
 // Two types of agents: traders (move between locations) + farmers (stay put)
@@ -253,6 +257,115 @@ const eqInflFin = '\\tilde{m}_t = R_{t-1}\\tilde{m}_{t-1} + g'
 const eqFriedmanCond = '\\dfrac{u\'(c_0)}{\\beta u\'(1-c_0)} = 1'
 // Commodity money equilibrium allocation (28.7.4)
 const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\dfrac{1-c_0-g}{1-c_0}'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 4: THE BOOK'S TURNPIKE ECONOMY WITH CRRA UTILITY (§28.4–28.7)
+// Odd agents get endowment {1,0,1,0,…}, even agents {0,1,0,1,…}; u(c) = c^{1−δ}/(1−δ).
+// Money growth τ, R = 1/(1+τ) (28.6.2):  (1 − c0)/c0 = (βR)^{1/δ}
+// Inflationary finance (28.7.7–28.7.8):   m̃(R) = (βR^{1−δ})^{1/δ} / (1 + (βR^{1−δ})^{1/δ}),  m̃(R)(1 − R) = g
+// ═══════════════════════════════════════════════════════════════
+
+const tpBeta  = ref(0.9)    // β
+const tpDelta = ref(0.5)    // δ (CRRA coefficient)
+const tpG     = ref(0.05)   // g (real government purchases financed by printing money)
+
+const tpU = (c: number, d: number) => Math.abs(d - 1) < 1e-9 ? Math.log(c) : Math.pow(c, 1 - d) / (1 - d)
+/** Real balances per money holder in the inflationary-finance equilibrium (28.7.7) */
+function tpMtilde(R: number, b: number, d: number): number {
+  const x = Math.pow(b * Math.pow(R, 1 - d), 1 / d)
+  return x / (1 + x)
+}
+/** c0 of the money-growth economy (28.6.2): (1 − c0)/c0 = (βR)^{1/δ}, R = 1/(1+τ) */
+const tpC0 = (tau: number, b: number, d: number) => 1 / (1 + Math.pow(b / (1 + tau), 1 / d))
+
+/** All R ∈ (0, 1) solving m̃(R)(1 − R) = g, found by a grid scan plus bisection */
+function tpRoots(g: number, b: number, d: number): number[] {
+  const h = (R: number) => tpMtilde(R, b, d) * (1 - R) - g
+  const out: number[] = [], N = 400
+  let prevR = 1e-4, prevH = h(prevR)
+  for (let i = 1; i <= N; i++) {
+    const R = 1e-4 + (1 - 2e-4) * i / N, hv = h(R)
+    if (prevH * hv <= 0 && prevH !== hv) {
+      let lo = prevR, hi = R
+      for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2; if (h(lo) * h(mid) <= 0) hi = mid; else lo = mid }
+      out.push((lo + hi) / 2)
+    }
+    prevR = R; prevH = hv
+  }
+  return out
+}
+
+const tpRootsNow = computed(() => tpRoots(tpG.value, tpBeta.value, tpDelta.value))
+const tpPeak = computed(() => {
+  let best = 0, bestR = 0
+  for (let i = 1; i < 400; i++) {
+    const R = i / 400, s = tpMtilde(R, tpBeta.value, tpDelta.value) * (1 - R)
+    if (s > best) { best = s; bestR = R }
+  }
+  return { R: bestR, s: best }
+})
+
+const tpLafferSeries = computed((): PlotSeries[] => {
+  const pts: [number, number][] = []
+  for (let i = 1; i <= 200; i++) {
+    const R = i / 200
+    pts.push([R, tpMtilde(R, tpBeta.value, tpDelta.value) * (1 - R)])
+  }
+  return [{ name: 'm̃(R)(1 − R)', points: pts, color: colors.accent }]
+})
+const tpLafferMarkers = computed((): PlotMarker[] => tpRootsNow.value.map((R, i, arr) => ({
+  x: R, y: tpG.value, label: arr.length > 1 ? (i === arr.length - 1 ? 'R_hi' : 'R_lo') : 'R', color: i === arr.length - 1 ? colors.green : colors.magenta,
+})))
+
+// Welfare of odd and even agents as money growth τ varies, τ ∈ [β − 1, 0.5]
+const tpWelfareSeries = computed((): PlotSeries[] => {
+  const b = tpBeta.value, d = tpDelta.value
+  const odd: [number, number][] = [], even: [number, number][] = []
+  const lo = b - 1, hi = 0.5, N = 120
+  for (let i = 0; i <= N; i++) {
+    const tau = lo + (hi - lo) * i / N, c0 = tpC0(tau, b, d)
+    odd.push([tau, (tpU(c0, d) + b * tpU(1 - c0, d)) / (1 - b * b)])
+    even.push([tau, (tpU(1 - c0, d) + b * tpU(c0, d)) / (1 - b * b)])
+  }
+  return [
+    { name: 'U^o (odd agents)', points: odd, color: colors.accent },
+    { name: 'U^e (even agents)', points: even, color: colors.cyan },
+  ]
+})
+
+// ── Worked example 1: complete markets vs the monetary equilibrium (28.3.5, 28.4.4–28.4.5)
+const exMN = ref(1.0)   // M/N
+const tpCmSteps = computed((): ExampleStep[] => {
+  const b = tpBeta.value, d = tpDelta.value
+  const co = 1 / (1 + b), c0 = tpC0(0, b, d)
+  const UoCM = tpU(co, d) / (1 - b), UeCM = tpU(1 - co, d) / (1 - b)
+  const Uo = (tpU(c0, d) + b * tpU(1 - c0, d)) / (1 - b * b), Ue = (tpU(1 - c0, d) + b * tpU(c0, d)) / (1 - b * b)
+  return [
+    { title: 'Complete markets (28.3.5)', text: 'With $q_t^0 = \\beta^t$, the odd agent’s wealth is $\\sum_{t\\,\\text{even}} \\beta^t = 1/(1-\\beta^2)$, and she consumes a constant amount:', latex: `c^o = \\frac{1}{1+\\beta} = ${fmt(co, 4)}, \\qquad c^e = \\frac{\\beta}{1+\\beta} = ${fmt(1 - co, 4)}` },
+    { title: 'Monetary equilibrium (28.4.4)', text: `With a constant money supply, $\\beta u'(1-c_0) = u'(c_0)$. For $u'(c) = c^{-\\delta}$ this gives $(1-c_0)/c_0 = \\beta^{1/\\delta}$:`, latex: `c_0 = \\frac{1}{1 + \\beta^{1/\\delta}} = \\frac{1}{1 + ${fmt(Math.pow(b, 1 / d), 4)}} = ${fmt(c0, 4)}` },
+    { title: 'Price level (28.4.5)', text: 'Each agent with the endowment sells $1 - c_0$ goods for currency, so the $N$ sellers absorb the money stock:', latex: `p = \\frac{M}{N(1-c_0)} = \\frac{${fmt(exMN.value, 2)}}{${fmt(1 - c0, 4)}} = ${fmt(exMN.value / (1 - c0), 4)}` },
+    { title: 'Welfare comparison', text: 'Odd agents start rich; values are $\\sum_t \\beta^t u(c_t)$ for each allocation.', latex: `U^o_{CM} = ${fmt(UoCM, 3)},\\; U^o_{\\$} = ${fmt(Uo, 3)}; \\qquad U^e_{CM} = ${fmt(UeCM, 3)},\\; U^e_{\\$} = ${fmt(Ue, 3)}` },
+    { title: 'Interpretation', text: `Currency pays a gross real return of $1$, while the complete-markets interest rate is $1/\\beta > 1$. Odd agents lend first, so a low return on their savings hurts them (${Uo < UoCM ? 'here they lose' : 'here they gain'}), and even agents, who borrow implicitly in complete markets, ${Ue > UeCM ? 'gain' : 'lose'}. Consumption also alternates between $c_0$ and $1 - c_0$ instead of being smooth.` },
+  ]
+})
+
+// ── Worked example 2: printing money to pay for g (28.7.7–28.7.8), uses Section 4 sliders
+const tpFinSteps = computed((): ExampleStep[] => {
+  const b = tpBeta.value, d = tpDelta.value, g = tpG.value
+  const roots = tpRootsNow.value
+  const steps: ExampleStep[] = [
+    { title: 'Money demand (28.7.6–28.7.7)', text: 'A seller saves $m_0$ in currency, consumes $1 - m_0$ today and $Rm_0$ tomorrow. Her Euler equation $\\beta R = u’(1-m_0)/u’(Rm_0)$ (28.7.6) gives', latex: `\\tilde m(R) = \\frac{(\\beta R^{1-\\delta})^{1/\\delta}}{1 + (\\beta R^{1-\\delta})^{1/\\delta}} = \\frac{(${fmt(b, 2)}\\,R^{${fmt(1 - d, 2)}})^{${fmt(1 / d, 3)}}}{1 + (${fmt(b, 2)}\\,R^{${fmt(1 - d, 2)}})^{${fmt(1 / d, 3)}}}` },
+    { title: 'Government budget (28.7.8)', text: `In a stationary equilibrium the inflation tax on real balances pays for $g = ${fmt(g, 3)}$:`, latex: `\\tilde m(R)(1 - R) = ${fmt(g, 3)}` },
+  ]
+  if (roots.length === 0) {
+    steps.push({ title: 'No stationary equilibrium', text: `The largest revenue on the curve is about $${fmt(tpPeak.value.s, 4)}$ at $R \\approx ${fmt(tpPeak.value.R, 2)}$, below $g$. No constant inflation rate can finance these purchases.` })
+    return steps
+  }
+  steps.push({ title: roots.length > 1 ? 'Two solutions' : 'One solution', text: roots.length > 1 ? 'With $\\delta < 1$ real balances vanish as $R \\to 0$, so revenue is hump-shaped and two returns finance $g$:' : 'Revenue does not turn down before $R = 0$, so one return finances $g$:', latex: roots.map(R => `R = ${fmt(R, 4)}\\;(\\pi = ${fmt(100 * (1 / R - 1), 1)}\\%)`).join(',\\quad ') })
+  const R = roots[roots.length - 1], m0 = tpMtilde(R, b, d)
+  steps.push({ title: 'Allocation at the highest R', text: 'Sellers consume $c_0 = 1 - m_0$; next period they spend their balances and consume $Rm_0 = 1 - c_0 - g$ (28.7.5):', latex: `m_0 = ${fmt(m0, 4)},\\quad c_0 = ${fmt(1 - m0, 4)},\\quad Rm_0 = ${fmt(R * m0, 4)} = 1 - ${fmt(1 - m0, 4)} - ${fmt(g, 3)}` })
+  return steps
+})
 </script>
 
 <template>
@@ -568,7 +681,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
           description="Bank balance sheet: deposits must be covered by loans plus reserves, and the reserve ratio measures how much of that cover is liquid."
           purpose="Formalizes the real-bills idea that inside money is backed by private IOUs, and shows where that backing can fail."
           intuition="Under the real bills doctrine, notes issued to buy safe private IOUs are not inflationary because each unit of inside money has an asset behind it (L&amp;S §9.8.4 and Exercise 28.11). The balance sheet stays solvent as long as D ≤ L + ℛ, but loans are illiquid: only reserves can meet withdrawals on demand. As rr falls the multiplier rises and the bank becomes more exposed, because a given wave of withdrawals exhausts a thinner reserve layer."
-          notation="D_t — bank deposits (inside money); L_t — loans, backed by private IOUs; \mathcal{R}_t — bank reserves (outside money held by banks, distinct from the gross return R); rr — reserve ratio \mathcal{R}_t/D_t"
+          notation="D_t — bank deposits (inside money); L_t — loans, backed by private IOUs; \mathcal{R}_t — bank reserves (outside money held by banks, distinct from the gross return R); rr — reserve ratio ℛ_t/D_t"
         />
       </div>
     </section>
@@ -621,7 +734,7 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
             description="The run simulation tracks the reserve ratio as withdrawals drain reserves; the bank fails when reserves hit zero."
             purpose="Gives the failure criterion used by the bank-run animation: the bank survives only while reserves can still meet withdrawals."
             intuition="Withdrawals are paid out of reserves while loans stay locked up, so each period both D and ℛ fall by the amount withdrawn and rr = ℛ/D shrinks faster than deposits. A larger initial shock Δrr or a higher withdrawal fraction w drives rr to zero in fewer periods. The bank can be solvent (D ≤ L + ℛ) yet still fail for lack of liquidity — the sense in which fractional-reserve inside money is fragile."
-            notation="D_t — remaining deposits; L_t — illiquid loans; \mathcal{R}_t — reserves (distinct from the gross return R); rr — reserve ratio \mathcal{R}_t/D_t"
+            notation="D_t — remaining deposits; L_t — illiquid loans; \mathcal{R}_t — reserves (distinct from the gross return R); rr — reserve ratio ℛ_t/D_t"
           />
         </div>
 
@@ -686,6 +799,108 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
           notation="\tilde{m}_t — real balances per odd agent, M_t/(N p_t); R_{t-1} — gross real return on currency, p_{t-1}/p_t; g — government purchases per odd agent, G/N"
         />
       </div>
+    </section>
+
+    <!-- ══ Section 4: The book's turnpike economy with CRRA utility (NEW) ═══ -->
+    <section class="section">
+      <h2 class="section-title">The Book's Turnpike: Money Growth, Welfare and Inflationary Finance <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        This section computes Townsend's turnpike as set up in §28.2–28.7: odd agents are endowed with one unit of the good
+        at even dates, even agents at odd dates, and u(c) = c<sup>1−δ</sup>/(1−δ). In a monetary equilibrium the agent with
+        the endowment consumes c<sub>0</sub> and sells 1 − c<sub>0</sub> for currency. The left chart is the welfare of each
+        type as the money supply grows at rate τ (28.6.2), from the Friedman rule τ = β − 1 up to 50%. The right chart is the
+        inflation-tax revenue m̃(R)(1 − R) when the government prints money to buy g each period (28.7.7–28.7.8).
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'\\frac{1}{1+\\tau} - \\frac{u\'(c_0)}{\\beta u\'(1-c_0)} = 0 \\;\\Longrightarrow\\; \\frac{1-c_0}{c_0} = \\Bigl(\\frac{\\beta}{1+\\tau}\\Bigr)^{1/\\delta}'"
+          label="Equilibrium with money growth (28.6.2)" tag="28.6.2" :color="colors.cyan"
+          purpose="Determines the consumption of the agent who holds the endowment when the money supply grows at rate τ."
+          intuition="Currency returns 1/(1 + τ) per period. A seller gives up u′(c₀) today for β u′(1 − c₀)/(1 + τ) tomorrow. Faster money growth lowers that return, so sellers keep more of their endowment and consumption alternates more. At the Friedman rule, 1 + τ = β, the return on money equals the rate of time preference and c₀ = 1/2: consumption is perfectly smooth."
+          notation="\tau — money growth rate, p_t = (1 + τ)p_{t−1}; c_0 — consumption of the agent with the endowment; \delta — coefficient of relative risk aversion; \beta — discount factor" />
+        <EquationCard :latex="'\\tilde m(R) = \\frac{(\\beta R^{1-\\delta})^{1/\\delta}}{1 + (\\beta R^{1-\\delta})^{1/\\delta}}, \\qquad \\tilde m(R)(1-R) = g'"
+          label="Inflationary finance (28.7.7–28.7.8)" tag="28.7.8" :color="colors.accent"
+          purpose="Gives real money demand as a function of the return on currency and the stationary condition that the inflation tax pays for government purchases g."
+          intuition="The government buys g each period with new currency (28.7.1). Revenue is the tax rate 1 − R times the base m̃(R). With δ < 1, a lower return makes people hold less money (substitution dominates), so revenue is hump-shaped and two inflation rates raise the same g. With δ = 1, m̃ = β/(1 + β) is constant and revenue is linear in R. With δ > 1, m̃ rises as R falls and revenue increases all the way to R = 0."
+          notation="\tilde m(R) — real balances of a money holder; R — gross real return on currency p_t/p_{t+1}; g — real government purchases per period; \delta — CRRA coefficient" />
+      </div>
+      <div class="s1-layout">
+        <div class="controls-col">
+          <SliderControl v-model="tpBeta" :min="0.5" :max="0.99" :step="0.01" label="\beta" />
+          <SliderControl v-model="tpDelta" :min="0.2" :max="3" :step="0.05" label="\delta" />
+          <SliderControl v-model="tpG" :min="0.005" :max="0.2" :step="0.005" label="g" />
+        </div>
+        <div class="stat-grid stat-grid-3">
+          <div class="stat-card"><span class="stat-label">c₀ at τ = 0</span><span class="stat-value" :style="{ color: colors.accent }">{{ fmt(tpC0(0, tpBeta, tpDelta), 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">c₀ at Friedman rule</span><span class="stat-value" :style="{ color: colors.green }">{{ fmt(tpC0(tpBeta - 1, tpBeta, tpDelta), 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">max revenue (R at max)</span><span class="stat-value" :style="{ color: colors.yellow }">{{ fmt(tpPeak.s, 4) }} ({{ fmt(tpPeak.R, 3) }})</span></div>
+          <div class="stat-card"><span class="stat-label">stationary R</span><span class="stat-value" :style="{ color: colors.cyan }">{{ tpRootsNow.length ? tpRootsNow.map(r => fmt(r, 3)).join(', ') : 'none' }}</span></div>
+          <div class="stat-card"><span class="stat-label">inflation 1/R − 1</span><span class="stat-value" :style="{ color: colors.magenta }">{{ tpRootsNow.length ? tpRootsNow.map(r => fmt(100 * (1 / r - 1), 1) + '%').join(', ') : '—' }}</span></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="tpWelfareSeries"
+          :vlines="[{ value: tpBeta - 1, label: 'Friedman', color: colors.green, dashed: true }, { value: 0, label: 'τ = 0', color: colors.muted, dashed: true }]"
+          x-label="money growth τ" y-label="lifetime utility" title="Welfare of each type vs money growth (28.6.1–28.6.4)" legend="bottom-left" />
+        <PlotXY :series="tpLafferSeries" :markers="tpLafferMarkers" :hlines="[{ value: tpG, label: 'g', color: colors.yellow }]"
+          :x-domain="[0, 1]" x-label="R = p_t / p_{t+1}" y-label="inflation-tax revenue" title="Financing g by printing money (28.7.8)" legend="top-right" />
+      </div>
+      <p class="section-desc">
+        Odd agents, who hold the endowment at t = 0, are best off at τ = 0 (28.6.4), not at the Friedman rule. Even agents'
+        welfare keeps rising as τ falls, so on this range they are best off at the Friedman rule. The two types disagree about
+        money growth; the Friedman rule is the rate at which consumption is perfectly smooth (c<sub>0</sub> = 1/2).
+      </p>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Complete markets versus currency" reference="§28.3–28.4"
+        problem="Using $\beta$ and $\delta$ from the section above and a constant money supply, compute the complete-markets allocation (28.3.5), the monetary equilibrium (28.4.4), the price level (28.4.5), and each type's lifetime utility under the two arrangements."
+        :steps="tpCmSteps"
+        conclusion="Currency lets the agents trade across dates when no one can enforce a loan, but it cannot reproduce the complete-markets allocation: its return is fixed by money growth rather than by the rate of time preference.">
+        <SliderControl v-model="exMN" :min="0.5" :max="3" :step="0.1" label="M/N" />
+      </WorkedExample>
+      <WorkedExample title="Printing money to pay for government purchases" reference="§28.7"
+        problem="Using $\beta$, $\delta$ and $g$ from the section above, find the stationary returns on currency that finance $g$ and the resulting allocation."
+        :steps="tpFinSteps"
+        conclusion="When there are two stationary equilibria, the same purchases can be financed at low or at high inflation. Lower $\delta$ makes money demand more sensitive to its return and lowers the maximum revenue." />
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="28.A" title="Complete-markets consumption" difficulty="easy" reference="eq. 28.3.5"
+        prompt="In the turnpike economy with complete markets and $\beta = 0.95$, how much does an odd agent consume each period?"
+        :answer="1 / 1.95" answer-label="$c^o =$"
+        :hints="['Prices are $q_t^0 = \\beta^t$; the odd agent’s wealth is $1 + \\beta^2 + \\beta^4 + \\dots$.']"
+        :solution="['Wealth is $1/(1-\\beta^2)$ and the cost of a constant stream $c$ is $c/(1-\\beta)$.', 'So $c^o = (1-\\beta)/(1-\\beta^2) = 1/(1+\\beta) = 1/1.95 \\approx 0.5128$.']" />
+      <ExerciseCard number="28.B" title="Monetary equilibrium with CRRA utility" difficulty="medium" reference="eq. 28.4.4"
+        prompt="Constant money supply, $u(c) = c^{1-\delta}/(1-\delta)$ with $\delta = 2$, $\beta = 0.9$. Find $c_0$, the consumption of the agent who holds the endowment."
+        :answer="1 / (1 + Math.sqrt(0.9))" answer-label="$c_0 =$"
+        :hints="['(28.4.4) says $u’(c_0) = \\beta u’(1-c_0)$.', 'With $u’(c) = c^{-2}$: $(1-c_0)/c_0 = \\beta^{1/2}$.']"
+        :solution="['$c_0^{-2} = 0.9(1-c_0)^{-2}$ gives $(1-c_0)/c_0 = \\sqrt{0.9} = 0.9487$.', '$c_0 = 1/1.9487 \\approx 0.5132$. The seller holds back slightly more than half of her endowment.']" />
+      <ExerciseCard number="28.C" title="Consumption at the Friedman rule" difficulty="easy" reference="eq. 28.6.2"
+        prompt="The money supply shrinks at the Friedman rule, $1 + \tau = \beta$. What is $c_0$?"
+        :choices="['$1/(1+\\beta)$', '$1/2$, whatever the value of $\\delta$', '$\\beta/(1+\\beta)$', 'It depends on $\\delta$']"
+        :correct-choice="1"
+        :hints="['Set $1 + \\tau = \\beta$ in (28.6.2).']"
+        :solution="['(28.6.2) becomes $u’(c_0) = u’(1 - c_0)$, so $c_0 = 1 - c_0 = 1/2$ for any strictly concave $u$.', 'Currency then earns the gross return $1/\\beta$, the same as the complete-markets interest rate, and consumption is perfectly smooth.']" />
+      <ExerciseCard number="28.D" title="Inflationary finance with log utility" difficulty="medium" reference="eqs. 28.7.7–28.7.8"
+        prompt="Let $\delta = 1$ (log utility), $\beta = 0.95$ and $g = 0.05$. Find the stationary **net inflation rate** $1/R - 1$ that finances $g$."
+        :answer="1 / (1 - 0.05 * 1.95 / 0.95) - 1" answer-label="$\pi =$" :answer-decimals="4"
+        :hints="['With $\\delta = 1$, $\\tilde m(R) = \\beta/(1+\\beta)$ does not depend on $R$.', 'Solve $\\tfrac{\\beta}{1+\\beta}(1 - R) = g$.']"
+        :solution="['$\\tilde m = 0.95/1.95 = 0.48718$, so $1 - R = 0.05/0.48718 = 0.10263$ and $R = 0.89737$.', 'Net inflation is $1/0.89737 - 1 \\approx 0.1144$, about $11.4\\%$ per period. With log utility there is only one solution.']" />
+      <ExerciseCard number="28.E" title="Two inflation rates for the same g" difficulty="hard" reference="eqs. 28.7.7–28.7.8"
+        prompt="Let $\delta = 1/2$, $\beta = 0.9$ and $g = 0.1$. Find the **higher** stationary return on currency $R$ (the low-inflation equilibrium)."
+        :answer="(0.729 + Math.sqrt(0.729 * 0.729 - 0.324)) / 1.62" answer-label="$R =$"
+        :hints="['With $\\delta = 1/2$: $(\\beta R^{1/2})^2 = \\beta^2 R$, so $\\tilde m(R) = \\beta^2 R/(1 + \\beta^2 R)$.', 'Multiply out $0.81R(1-R) = 0.1(1 + 0.81R)$.']"
+        :solution="['The condition is $0.81R - 0.81R^2 = 0.1 + 0.081R$, i.e. $0.81R^2 - 0.729R + 0.1 = 0$.', 'The discriminant is $0.531441 - 0.324 = 0.207441$, with square root $0.45546$. The roots are $R = (0.729 \\pm 0.45546)/1.62$: $R_{hi} = 0.7311$ (inflation $36.8\\%$) and $R_{lo} = 0.1689$ (inflation $492\\%$).']" />
+      <ExerciseCard number="28.F" title="Who likes which money growth rate?" difficulty="medium" reference="§28.6.1"
+        prompt="In the money-growth economy of §28.6, which money growth rate maximises the welfare of **odd** agents (endowed at $t = 0$)?"
+        :choices="['The Friedman rule, $1 + \\tau = \\beta$', 'Zero money growth, $\\tau = 0$', 'The highest feasible $\\tau$', 'Odd agents are indifferent to $\\tau$']"
+        :correct-choice="1"
+        :hints="['Odd agents’ welfare is $[u(c_0) + \\beta u(1-c_0)]/(1-\\beta^2)$. Maximise over $c_0$, then use (28.6.2).']"
+        :solution="['The first-order condition is $u’(c_0) = \\beta u’(1-c_0)$, which is (28.6.4).', 'Comparing with (28.6.2), $1/(1+\\tau) = u’(c_0)/(\\beta u’(1-c_0)) = 1$, so $\\tau = 0$. The left chart shows the odd agents’ welfare peaking at $\\tau = 0$.']" />
     </section>
 
   <EquationDrawer :chapter="28" />
@@ -885,4 +1100,8 @@ const eqCommodMoney = '\\beta R = \\dfrac{u\'(c_0)}{u\'(1-c_0-g)},\\quad R = \\d
   gap: 12px;
   flex-wrap: wrap;
 }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; vertical-align: middle; margin-left: 8px; }
+.stat-grid-3 { grid-template-columns: repeat(3, 1fr); flex: 1 1 360px; }
+.stat-grid-3 .stat-label { text-transform: none; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
 </style>

@@ -13,7 +13,10 @@ import EquationCard from '@/components/EquationCard.vue'
 import StepAnimator from '@/components/StepAnimator.vue'
 import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
-import { renderMath } from '@/composables/useMath'
+import { renderMath, fmt } from '@/composables/useMath'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
 
@@ -281,6 +284,98 @@ const cnProfitCollude = computed(() => {
   const q = cnQCollude.value
   const p = cn_A.value - 2 * q
   return (p - cn_c.value) * q
+})
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: INDUSTRY WITH ADJUSTMENT COSTS (§7.2)
+// Planner: V(Y) = max_{Y'} { A0 Y − A1 Y²/2 − .5 d (Y' − Y)² + β V(Y') }   (7.2.13)
+// Euler (7.2.16): βA0 + dY_t − [βA1 + d(1+β)] Y_{t+1} + dβ Y_{t+2} = 0
+// Stable root λ of dβλ² − [βA1 + d(1+β)]λ + d = 0 gives Y_{t+1} = H0 + H1 Y_t,
+// H1 = λ, H0 = (1 − λ) A0/A1. One representative price-taking firm (n = 1).
+// ═══════════════════════════════════════════════════════════════
+
+const ac_A0 = ref(10)
+const ac_A1 = ref(1)
+const ac_d = ref(2)
+const ac_beta = ref(0.95)
+const ac_Y0 = ref(2)
+
+/** Roots of dβλ² − [βA1 + d(1+β)]λ + d = 0 */
+function acRoots(A1: number, d: number, beta: number) {
+  const a = d * beta, b = beta * A1 + d * (1 + beta), c = d
+  const disc = b * b - 4 * a * c
+  const sq = Math.sqrt(disc)
+  return { lo: (b - sq) / (2 * a), hi: (b + sq) / (2 * a), a, b, c, disc }
+}
+/** Actual slope of the aggregate law when firms perceive Y' − Ȳ = H(Y − Ȳ) */
+function acT(H: number, A1: number, d: number, beta: number): number {
+  return 1 - (beta * A1 * H) / (d * (1 - beta * H))
+}
+
+const acR = computed(() => acRoots(ac_A1.value, ac_d.value, ac_beta.value))
+const acH1 = computed(() => acR.value.lo)
+const acYbar = computed(() => ac_A0.value / ac_A1.value)
+const acH0 = computed(() => (1 - acH1.value) * acYbar.value)
+const acHalfLife = computed(() => (acH1.value > 0 ? Math.log(0.5) / Math.log(acH1.value) : 0))
+const acTslope = computed(() => -(ac_beta.value * ac_A1.value) / (ac_d.value * (1 - ac_beta.value * acH1.value) ** 2))
+
+const acPathSeries = computed((): PlotSeries[] => {
+  const T = 20
+  const mk = (d: number) => {
+    const l = acRoots(ac_A1.value, d, ac_beta.value).lo
+    const pts: [number, number][] = []
+    let Y = ac_Y0.value
+    for (let t = 0; t <= T; t++) { pts.push([t, Y]); Y = acYbar.value + l * (Y - acYbar.value) }
+    return pts
+  }
+  return [
+    { name: `d = ${fmt(ac_d.value / 4, 2)} (cheap adjustment)`, points: mk(ac_d.value / 4), color: colors.green, dashed: true },
+    { name: `d = ${fmt(ac_d.value, 2)}`, points: mk(ac_d.value), color: colors.accent, width: 2.6 },
+    { name: `d = ${fmt(ac_d.value * 4, 2)} (costly adjustment)`, points: mk(ac_d.value * 4), color: colors.cyan, dashed: true },
+  ]
+})
+
+const acTSeries = computed((): PlotSeries[] => {
+  const pts: [number, number][] = []
+  for (let i = 0; i <= 100; i++) {
+    const H = 0.99 * (i / 100)
+    pts.push([H, acT(H, ac_A1.value, ac_d.value, ac_beta.value)])
+  }
+  return [{ name: 'actual slope T(H₁)', points: pts, color: colors.accent }]
+})
+const acTMarkers = computed((): PlotMarker[] => [
+  { x: acH1.value, y: acH1.value, label: 'H₁ = T(H₁)', color: colors.yellow, r: 5.5 },
+])
+
+// ── Worked example 1: solving the Euler equation (uses the section-3 sliders)
+const ex7EulerSteps = computed((): ExampleStep[] => {
+  const A0 = ac_A0.value, A1 = ac_A1.value
+  const r = acR.value
+  const Y0 = ac_Y0.value
+  const Y1 = acH0.value + acH1.value * Y0
+  const Y2 = acH0.value + acH1.value * Y1
+  return [
+    { title: 'Euler equation (7.2.16)', text: 'Combine the first-order condition (7.2.14) with the envelope condition (7.2.15) and lead one period:', latex: `\\beta A_0 + dY_t - [\\beta A_1 + d(1+\\beta)]Y_{t+1} + d\\beta Y_{t+2} = 0` },
+    { title: 'Steady state', text: 'Set $Y_t = Y_{t+1} = Y_{t+2} = \\bar Y$. The $d$ terms cancel, leaving $\\beta A_0 = \\beta A_1 \\bar Y$:', latex: `\\bar Y = \\frac{A_0}{A_1} = \\frac{${fmt(A0, 2)}}{${fmt(A1, 2)}} = ${fmt(acYbar.value, 3)}`, result: `\\bar Y = ${fmt(acYbar.value, 3)}, \\quad p = A_0 - A_1\\bar Y = 0` },
+    { title: 'Characteristic polynomial', text: 'Deviations $Y_t - \\bar Y = \\lambda^t$ solve the homogeneous equation if', latex: `d\\beta\\lambda^2 - [\\beta A_1 + d(1+\\beta)]\\lambda + d = 0 \\;\\Longrightarrow\\; ${fmt(r.a, 3)}\\lambda^2 - ${fmt(r.b, 4)}\\lambda + ${fmt(r.c, 3)} = 0` },
+    { title: 'Pick the stable root', text: `The roots multiply to $1/\\beta$, so one is below 1 and the other above $1/\\beta$. The explosive root violates the transversality condition and is discarded.`, latex: `\\lambda_1 = \\frac{${fmt(r.b, 4)} - \\sqrt{${fmt(r.disc, 4)}}}{${fmt(2 * r.a, 3)}} = ${fmt(r.lo, 4)}, \\qquad \\lambda_2 = ${fmt(r.hi, 4)} = \\frac{1}{\\beta\\lambda_1}`, result: `H_1 = ${fmt(r.lo, 4)}, \\; H_0 = (1-H_1)\\bar Y = ${fmt(acH0.value, 4)}` },
+    { title: 'Iterate the law of motion', text: `From $Y_0 = ${fmt(Y0, 2)}$, output closes the fraction $1 - H_1 = ${fmt(1 - r.lo, 3)}$ of the remaining gap each period:`, latex: `Y_1 = ${fmt(acH0.value, 3)} + ${fmt(r.lo, 4)}(${fmt(Y0, 2)}) = ${fmt(Y1, 4)}, \\qquad Y_2 = ${fmt(Y2, 4)}` },
+  ]
+})
+
+// ── Worked example 2: the RCE fixed point H ↦ T(H)
+const ex7_Hperc = ref(0.3)
+const ex7FixedSteps = computed((): ExampleStep[] => {
+  const A1 = ac_A1.value, d = ac_d.value, be = ac_beta.value
+  const H = ex7_Hperc.value
+  const sumCoef = H / (1 - be * H)
+  const Tact = acT(H, A1, d, be)
+  return [
+    { title: 'The firm’s Euler equation', text: 'A price-taking firm with output $y_t$ maximises $\\sum_t \\beta^t[p_t y_t - .5d(y_{t+1}-y_t)^2]$. Its first-order condition, solved forward, says the change in output equals the discounted sum of expected future prices:', latex: `y_{t+1} - y_t = \\frac{\\beta}{d}\\sum_{j=0}^{\\infty}\\beta^j p_{t+1+j}` },
+    { title: 'Perceived law of motion', text: `The firm believes $Y_{t+1} - \\bar Y = H_1(Y_t - \\bar Y)$ with $H_1 = ${fmt(H, 3)}$. Since $p = A_0 - A_1 Y$ and $A_0 = A_1\\bar Y$, prices are $p_{t+1+j} = -A_1 H_1^{j+1}(Y_t - \\bar Y)$, so`, latex: `\\sum_{j\\ge0}\\beta^j p_{t+1+j} = -A_1\\frac{H_1}{1-\\beta H_1}(Y_t - \\bar Y) = -${fmt(A1 * sumCoef, 4)}\\,(Y_t - \\bar Y)` },
+    { title: 'Actual law of motion', text: 'Impose $y_t = Y_t$ (the representative firm is the industry):', latex: `Y_{t+1} - \\bar Y = \\Bigl[1 - \\frac{\\beta A_1 H_1}{d(1-\\beta H_1)}\\Bigr](Y_t - \\bar Y) = ${fmt(Tact, 4)}\\,(Y_t - \\bar Y)`, result: `T(H_1) = ${fmt(Tact, 4)} \\;${Math.abs(Tact - H) < 0.02 ? '\\approx H_1' : Tact > H ? '> H_1' : '< H_1'}` },
+    { title: 'Equilibrium requires T(H₁) = H₁ (7.3.6)', text: `${Math.abs(Tact - H) < 0.02 ? 'Perceived and actual slopes nearly agree: the belief is close to the recursive competitive equilibrium.' : 'The beliefs are not self-confirming: the gap is ' + fmt(Tact - H, 4) + '.'} Setting $T(H_1) = H_1$ and multiplying by $d(1-\\beta H_1)$ gives back exactly the characteristic polynomial of the planner’s Euler equation, so the equilibrium slope is the planner’s stable root:`, latex: `d\\beta H_1^2 - [\\beta A_1 + d(1+\\beta)]H_1 + d = 0 \\;\\Longrightarrow\\; H_1^* = ${fmt(acH1.value, 4)}` },
+  ]
 })
 </script>
 
@@ -750,6 +845,128 @@ const cnProfitCollude = computed(() => {
       </div>
     </section>
 
+    <!-- ═══ SECTION 3: ADJUSTMENT COSTS ═══════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">
+        Industry with Adjustment Costs: Planner and Equilibrium
+        <span class="section-badge">NEW</span>
+      </h2>
+      <p class="section-desc">
+        Section 7.2 studies an industry facing inverse demand p = A₀ − A₁Y whose output can only be changed at a quadratic cost
+        .5d(Y′ − Y)². The planner maximises consumer plus producer surplus (7.2.11); its Euler equation (7.2.16) is a second-order
+        difference equation whose stable root gives the law of motion Y′ = H₀ + H₁Y. A recursive competitive equilibrium needs a
+        perceived law of motion that, when every price-taking firm acts on it, reproduces itself. The right chart plots that map from
+        perceived to actual slope; its fixed point is the planner’s root. (One representative firm, n = 1.)
+      </p>
+
+      <div class="eq-grid">
+        <EquationCard
+          :latex="'\\begin{aligned} V(Y) = \\max_{Y\'}\\bigl\\{ &A_0 Y - \\tfrac{A_1}{2}Y^2 \\\\ &- .5d(Y\' - Y)^2 + \\beta V(Y\')\\bigr\\} \\end{aligned}'"
+          label="Planner's Bellman equation"
+          tag="7.2.13"
+          :color="colors.cyan"
+          purpose="States the planning problem recursively: the area under the demand curve, minus adjustment costs, plus the discounted value of next period's output."
+          intuition="The first two terms are the integral of the demand curve from 0 to Y, i.e. consumer plus producer surplus with zero production cost. Changing output is costly, so the planner moves Y toward its target A₀/A₁ gradually."
+          notation="V — planner's value; Y — industry output; A₀, A₁ — demand intercept and slope; d — adjustment-cost parameter; β — discount factor"
+        />
+        <EquationCard
+          :latex="'\\beta A_0 + dY_t - [\\beta A_1 + d(1+\\beta)]Y_{t+1} + d\\beta Y_{t+2} = 0'"
+          label="Euler equation"
+          tag="7.2.16"
+          :color="colors.accent"
+          purpose="Combines the first-order condition (7.2.14) and the envelope condition (7.2.15) into a second-order difference equation for output."
+          intuition="Its characteristic roots multiply to 1/β, so one is stable and one explosive. Solving the stable root forward gives Y′ = H₀ + H₁Y with H₁ equal to the stable root and steady state A₀/A₁."
+          notation="Y_t — industry output; A₀, A₁ — demand parameters; d — adjustment cost; β — discount factor"
+        />
+        <EquationCard
+          :latex="'X\' = G_A(X, Z) = G(X, Z)'"
+          label="Equilibrium consistency"
+          tag="7.3.6"
+          :color="colors.yellow"
+          purpose="Requires the actual law of motion of the aggregate state, produced by individual decisions, to equal the law of motion that individuals assumed."
+          intuition="Here the aggregate state is Y. Firms believe Y′ − Ȳ = H₁(Y − Ȳ); their optimal choices then imply an actual slope T(H₁) = 1 − βA₁H₁/[d(1 − βH₁)]. Equilibrium is the fixed point T(H₁) = H₁."
+          notation="X — aggregate state; Z — exogenous state; G — perceived law of motion; G_A — actual law of motion"
+        />
+      </div>
+
+      <div class="slider-grid params-4">
+        <SliderControl v-model="ac_A0" :min="2" :max="20" :step="0.5" label="A_0" />
+        <SliderControl v-model="ac_A1" :min="0.2" :max="3" :step="0.1" label="A_1" />
+        <SliderControl v-model="ac_d" :min="0.1" :max="10" :step="0.1" label="d \text{ (adjustment cost)}" />
+        <SliderControl v-model="ac_beta" :min="0.8" :max="0.99" :step="0.01" label="\beta" />
+        <SliderControl v-model="ac_Y0" :min="0" :max="20" :step="0.5" label="Y_0" />
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Ȳ = A₀/A₁</div><div class="stat-val" :style="{ color: colors.text }">{{ fmt(acYbar, 3) }}</div></div>
+        <div class="stat-card"><div class="stat-label">H₁ (stable root)</div><div class="stat-val" :style="{ color: colors.yellow }">{{ fmt(acH1, 4) }}</div></div>
+        <div class="stat-card"><div class="stat-label">H₀ = (1 − H₁)Ȳ</div><div class="stat-val" :style="{ color: colors.accent }">{{ fmt(acH0, 4) }}</div></div>
+        <div class="stat-card"><div class="stat-label">half-life of a gap</div><div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(acHalfLife, 2) }} periods</div></div>
+        <div class="stat-card"><div class="stat-label">slope T′(H₁*)</div><div class="stat-val" :style="{ color: colors.muted }">{{ fmt(acTslope, 3) }}</div></div>
+      </div>
+
+      <div class="two-charts">
+        <PlotXY :series="acPathSeries" :hlines="[{ value: acYbar, label: 'Ȳ = A₀/A₁', color: colors.yellow, dashed: true }]"
+          :x-domain="[0, 20]" x-label="period t" y-label="industry output Y_t"
+          title="Equilibrium output paths" legend="bottom-right" />
+        <PlotXY :series="acTSeries" :markers="acTMarkers" diagonal :x-domain="[0, 1]" :y-domain="[-1, 1]"
+          x-label="perceived slope H₁" y-label="actual slope T(H₁)"
+          title="Perceived → actual law of motion" legend="none" />
+      </div>
+      <p class="section-desc">
+        Higher adjustment costs d push H₁ toward 1 and slow the approach to Ȳ; as d → 0 output jumps to Ȳ at once.
+        The map T is downward sloping: if firms expect the industry to adjust slowly, prices are expected to stay high for longer,
+        each firm expands faster, and actual adjustment is quick. The equilibrium is found by solving T(H₁) = H₁; since |T′(H₁*)| is
+        often above 1 (see the stat card), simply re-feeding actual laws back as beliefs need not converge.
+      </p>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Solving the planner’s Euler equation" reference="§7.2.1"
+        problem="Using the demand parameters $A_0, A_1$, adjustment cost $d$, discount factor $\beta$ and initial output $Y_0$ set in the section above, find the steady state, the law of motion $Y_{t+1} = H_0 + H_1 Y_t$, and the first two periods of the output path."
+        :steps="ex7EulerSteps"
+        conclusion="Because the planner’s problem and the competitive equilibrium share the same Euler equation, the same $H_0, H_1$ describe the equilibrium of the industry. This is the sense in which the competitive equilibrium is efficient here." />
+      <WorkedExample title="Is a perceived law of motion an equilibrium?" reference="§7.3"
+        problem="Firms believe industry output follows $Y_{t+1} - \bar Y = H_1(Y_t - \bar Y)$ for the value of $H_1$ chosen with the slider. Compute the actual law of motion their choices produce, and find the $H_1$ that confirms itself. ($A_1$, $d$, $\beta$ come from the section above.)"
+        :steps="ex7FixedSteps"
+        conclusion="The equilibrium belief is the one that is not contradicted by the outcomes it produces. Moving the slider toward $H_1^*$ shrinks the gap between the perceived and actual slopes to zero.">
+        <SliderControl v-model="ex7_Hperc" :min="0" :max="0.98" :step="0.01" label="H_1 \text{ (perceived)}" />
+      </WorkedExample>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="7.A" title="Long-run industry output" difficulty="easy" reference="eq. 7.2.16"
+        prompt="Inverse demand is $p_t = A_0 - A_1 Y_t$ with $A_0 = 100$ and $A_1 = 0.05$; output faces adjustment costs $.5d(Y_{t+1} - Y_t)^2$. What is the steady-state output $\bar Y$?"
+        :answer="2000" answer-label="$\bar Y =$" :answer-decimals="0"
+        :hints="['Set $Y_t = Y_{t+1} = Y_{t+2}$ in (7.2.16). The terms in $d$ cancel.']"
+        :solution="['In a steady state (7.2.16) becomes $\\beta A_0 - \\beta A_1 \\bar Y = 0$, so $\\bar Y = A_0/A_1 = 100/0.05 = 2000$.', 'At $\\bar Y$ the price is zero: with no production cost, the industry expands until the marginal unit is worth nothing. Adjustment costs affect only the speed, not the destination.']" />
+      <ExerciseCard number="7.B" title="Speed of adjustment" difficulty="medium" reference="eq. 7.2.16"
+        prompt="With $A_0 = 100$, $A_1 = 0.05$, $\beta = 0.95$ and $d = 10$, compute the slope $H_1$ of the equilibrium law of motion $Y_{t+1} = H_0 + H_1 Y_t$."
+        :answer="(19.5475 - Math.sqrt(19.5475 * 19.5475 - 380)) / 19" answer-label="$H_1 =$"
+        :hints="['$H_1$ is the root below one of $d\\beta\\lambda^2 - [\\beta A_1 + d(1+\\beta)]\\lambda + d = 0$.', 'Numerically: $9.5\\lambda^2 - 19.5475\\lambda + 10 = 0$.']"
+        :solution="['The coefficients are $d\\beta = 9.5$, $\\beta A_1 + d(1+\\beta) = 0.0475 + 19.5 = 19.5475$ and $d = 10$.', 'The discriminant is $19.5475^2 - 4(9.5)(10) = 382.105 - 380 = 2.1052$, with square root $1.4509$.', '$H_1 = (19.5475 - 1.4509)/19 \\approx 0.9525$. The other root is $1/(\\beta H_1) \\approx 1.105$. Output closes under 5% of the gap to $\\bar Y$ per period.']" />
+      <ExerciseCard number="7.C" title="The intercept of the law of motion" difficulty="easy"
+        prompt="Continuing Exercise 7.B, compute the intercept $H_0$ in $Y_{t+1} = H_0 + H_1 Y_t$."
+        :answer="(1 - (19.5475 - Math.sqrt(19.5475 * 19.5475 - 380)) / 19) * 2000" answer-label="$H_0 =$" :rel-tol="0.005" :answer-decimals="2"
+        :hints="['The steady state must be a fixed point of the law of motion: $\\bar Y = H_0 + H_1\\bar Y$.']"
+        :solution="['$H_0 = (1 - H_1)\\bar Y = (1 - 0.95246) \\times 2000 \\approx 95.08$.']" />
+      <ExerciseCard number="7.D" title="Beliefs that are not self-confirming" difficulty="hard" reference="§7.3"
+        prompt="Let $A_1 = 1$, $d = 2$, $\beta = 0.95$ and $A_0 = A_1\bar Y$. Every firm believes $Y_{t+1} - \bar Y = 0.5\,(Y_t - \bar Y)$. Each firm sets $y_{t+1} - y_t = \frac{\beta}{d}\sum_{j\ge0}\beta^j p_{t+1+j}$ (its Euler equation solved forward). Imposing $y_t = Y_t$, what is the actual slope of the law of motion?"
+        :answer="1 - (0.95 * 0.5) / (2 * (1 - 0.95 * 0.5))" answer-label="$T(0.5) =$"
+        :hints="['Expected prices are $p_{t+1+j} = -A_1 H_1^{j+1}(Y_t - \\bar Y)$.', '$\\sum_j \\beta^j H_1^{j+1} = H_1/(1 - \\beta H_1)$.']"
+        :solution="['The discounted sum of prices is $-A_1 \\frac{H_1}{1-\\beta H_1}(Y_t - \\bar Y) = -\\frac{0.5}{0.525}(Y_t - \\bar Y) = -0.9524\\,(Y_t - \\bar Y)$.', 'So $Y_{t+1} - Y_t = \\frac{0.95}{2}(-0.9524)(Y_t - \\bar Y) = -0.4524(Y_t - \\bar Y)$, i.e. $Y_{t+1} - \\bar Y = 0.5476\\,(Y_t - \\bar Y)$.', 'Since $0.5476 \\neq 0.5$ the belief is not an equilibrium. The fixed point is $H_1^* \\approx 0.5171$, the stable root of $1.9\\lambda^2 - 4.85\\lambda + 2 = 0$.']" />
+      <ExerciseCard number="7.E" title="What makes an equilibrium recursive?" difficulty="medium" reference="§7.3"
+        prompt="In a recursive competitive equilibrium, each agent solves $v(x, X, Z) = \max_u\{R(x,X,Z,u) + \beta v(x', X', Z')\}$ taking a law of motion $X' = G(X, Z)$ as given. Which condition closes the model?"
+        :choices="['Each agent chooses $X\'$ directly, internalising its effect on prices.', 'The law of motion implied by agents’ decisions when $x = X$, $G_A$, equals the perceived law $G$.', 'The individual state $x$ must be constant over time.', 'Prices are set by a planner who knows $G$.']"
+        :correct-choice="1"
+        :hints="['Agents are price takers: they treat $X$ as outside their control. What has to be true of their beliefs?']"
+        :solution="['Agents take the aggregate state as given (big $X$, little $x$). Imposing $x = X$ on their decision rule $u = h(x, X, Z)$ produces an actual law $X\' = G_A(X, Z)$.', 'Equilibrium requires $G_A = G$ (7.3.6): beliefs about the aggregate law of motion are confirmed by the outcome. In the adjustment-cost example this is $T(H_1) = H_1$.']" />
+    </section>
+
   <EquationDrawer :chapter="7" />
   </div>
 </template>
@@ -857,4 +1074,8 @@ const cnProfitCollude = computed(() => {
 }
 
 .mono { font-family: var(--font-mono); }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
+.stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.stats-row .stat-card { flex: 1; min-width: 150px; }
+.params-4 { max-width: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 </style>

@@ -8,6 +8,10 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Section 1 Parameters ─────────────────────────────────────────────────────
 const lam  = ref(0.4)    // λ: search efficiency (job finding = 1 - exp(-λe))
@@ -210,6 +214,223 @@ const eqCostMin   = 'C(V) = \\min_{c,a}\\left\\{c + \\beta[1-p(a)]C(V^u)\\right\
 const eqPKcost    = 'V \\leq u(c)-a+\\beta\\bigl[p(a)V^e+(1-p(a))V^u\\bigr]'
 const eqPKBell    = 'C(V) = \\min_{V^u}\\left[c+\\beta(1-p(a))C(V^u)\\right]'
 const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a)'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: SOLVING THE HOPENHAYN–NICOLINI COST FUNCTION C(V) (§23.2.2–23.2.6)
+// u(c) = c^{1−σ}/(1−σ) (so u(0) = 0), wage w = 1, p(a) = 1 − exp(−r a).
+// Value iteration on (23.2.11), eliminating c with (23.2.9) and a with (23.2.10).
+// ═══════════════════════════════════════════════════════════════
+
+const hnBeta = ref(0.95)
+const hnR = ref(0.1)
+const hnSigma = ref(0.5)
+const hnPhi = ref(0.7)
+const HN_N = 120
+const HN_T = 24
+
+function hnU(c: number, s: number): number { return Math.pow(Math.max(c, 0), 1 - s) / (1 - s) }
+function hnUinv(x: number, s: number): number { return Math.pow(Math.max(x, 0) * (1 - s), 1 / (1 - s)) }
+
+interface HNModel {
+  ok: boolean
+  Ve: number; Vaut: number; Vhi: number; aAut: number; pAut: number
+  V: number[]; C: number[]
+  effort: (Vu: number) => number
+  prob: (a: number) => number
+  Cinterp: (v: number) => number
+}
+
+function solveHN(b: number, r: number, s: number): HNModel {
+  const Ve = hnU(1, s) / (1 - b)
+  const effort = (Vu: number) => { const g = r * b * (Ve - Vu); return g > 1 ? Math.log(g) / r : 0 }
+  const prob = (a: number) => 1 - Math.exp(-r * a)
+  // autarky (23.2.3)–(23.2.4): fixed point in V^u with u(0) = 0
+  let Vaut = 0
+  for (let k = 0; k < 5000; k++) {
+    const a = effort(Vaut), p = prob(a)
+    const n = (-a + b * p * Ve) / (1 - b * (1 - p))
+    if (Math.abs(n - Vaut) < 1e-12) { Vaut = n; break }
+    Vaut = n
+  }
+  const aAut = effort(Vaut), pAut = prob(aAut)
+  const Vhi = Ve - 1 / (b * r) - 1e-6   // above this, (23.2.10) gives zero effort
+  const empty: HNModel = { ok: false, Ve, Vaut, Vhi, aAut, pAut, V: [], C: [], effort, prob, Cinterp: () => NaN }
+  if (!(Vhi > Vaut + 1e-6)) return empty
+  const N = HN_N
+  const V = Array.from({ length: N }, (_, i) => Vaut + (Vhi - Vaut) * i / (N - 1))
+  const A = V.map(effort), P = A.map(prob)
+  const K = V.map((v, j) => b * (P[j] * Ve + (1 - P[j]) * v))
+  // c(V_i, V^u_j) from promise keeping (23.2.9); does not depend on C, so tabulate once
+  const cTab = new Float64Array(N * N)
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = V[i] + A[j] - K[j]
+    cTab[i * N + j] = x >= -1e-12 ? hnUinv(x, s) : Infinity
+  }
+  let C = new Float64Array(N)
+  for (let it = 0; it < 3000; it++) {
+    const Cn = new Float64Array(N)
+    let diff = 0
+    for (let i = 0; i < N; i++) {
+      let best = Infinity
+      for (let j = 0; j < N; j++) {
+        const v = cTab[i * N + j] + b * (1 - P[j]) * C[j]
+        if (v < best) best = v
+      }
+      Cn[i] = best
+      diff = Math.max(diff, Math.abs(best - C[i]))
+    }
+    C = Cn
+    if (diff < 1e-9) break
+  }
+  const Carr = Array.from(C)
+  const h = (Vhi - Vaut) / (N - 1)
+  const Cinterp = (v: number) => {
+    if (v <= Vaut) return Carr[0]
+    if (v >= Vhi) return Carr[N - 1]
+    const x = (v - Vaut) / h, i = Math.min(Math.floor(x), N - 2), f = x - i
+    return Carr[i] * (1 - f) + Carr[i + 1] * f
+  }
+  return { ok: true, Ve, Vaut, Vhi, aAut, pAut, V, C: Carr, effort, prob, Cinterp }
+}
+
+const hnModel = computed(() => solveHN(hnBeta.value, hnR.value, hnSigma.value))
+
+// One step of the contract at promised value V: choose V^u (grid scan, then golden-section refinement)
+function hnStep(M: HNModel, V: number, b: number, s: number) {
+  const parts = (Vu: number) => {
+    const a = M.effort(Vu), p = M.prob(a)
+    const x = V + a - b * (p * M.Ve + (1 - p) * Vu)
+    const c = x >= -1e-12 ? hnUinv(x, s) : Infinity
+    return { a, p, c, cost: c + b * (1 - p) * M.Cinterp(Vu) }
+  }
+  let bj = 0, best = Infinity
+  M.V.forEach((Vu, j) => { const k = parts(Vu).cost; if (k < best) { best = k; bj = j } })
+  let lo = M.V[Math.max(bj - 1, 0)], hi = M.V[Math.min(bj + 1, M.V.length - 1)]
+  const g = (Math.sqrt(5) - 1) / 2
+  for (let k = 0; k < 40; k++) {
+    const m1 = hi - g * (hi - lo), m2 = lo + g * (hi - lo)
+    if (parts(m1).cost < parts(m2).cost) hi = m2; else lo = m1
+  }
+  const Vu = 0.5 * (lo + hi)
+  return { Vu, ...parts(Vu) }
+}
+
+// Full-information benchmark (23.2.7): constant c and a; minimise c/(1 − β(1 − p(a))) given V
+function hnFullInfo(M: HNModel, V: number, b: number, s: number) {
+  const r = hnR.value
+  const cost = (a: number) => {
+    const p = M.prob(a), d = 1 - b * (1 - p)
+    const x = V * d + a - b * p * M.Ve
+    return x >= 0 ? hnUinv(x, s) / d : Infinity
+  }
+  const aMax = 6 / r
+  let ba = 0, best = Infinity
+  for (let i = 0; i <= 200; i++) { const a = aMax * i / 200, k = cost(a); if (k < best) { best = k; ba = a } }
+  let lo = Math.max(0, ba - aMax / 200), hi = ba + aMax / 200
+  const g = (Math.sqrt(5) - 1) / 2
+  for (let k = 0; k < 40; k++) {
+    const m1 = hi - g * (hi - lo), m2 = lo + g * (hi - lo)
+    if (cost(m1) < cost(m2)) hi = m2; else lo = m1
+  }
+  const a = 0.5 * (lo + hi), p = M.prob(a), d = 1 - b * (1 - p)
+  return { a, p, cost: cost(a), c: hnUinv(V * d + a - b * p * M.Ve, s) }
+}
+
+const hnV0 = computed(() => { const M = hnModel.value; return M.Vaut + hnPhi.value * (M.Vhi - M.Vaut) })
+
+const hnPath = computed(() => {
+  const M = hnModel.value, b = hnBeta.value, s = hnSigma.value
+  if (!M.ok) return null
+  const rows: { t: number; V: number; Vu: number; c: number; a: number; p: number }[] = []
+  let V = hnV0.value
+  for (let t = 0; t < HN_T; t++) {
+    const st = hnStep(M, V, b, s)
+    rows.push({ t, V, Vu: st.Vu, c: st.c, a: st.a, p: st.p })
+    V = st.Vu
+  }
+  return rows
+})
+const hnFull = computed(() => hnModel.value.ok ? hnFullInfo(hnModel.value, hnV0.value, hnBeta.value, hnSigma.value) : null)
+
+const hnCostSeries = computed((): PlotSeries[] => {
+  const M = hnModel.value
+  if (!M.ok) return []
+  const hidden = M.V.map((v, i) => [v, M.C[i]] as [number, number])
+  const full: [number, number][] = []
+  for (let i = 0; i <= 50; i++) {
+    const v = M.Vaut + (M.Vhi - M.Vaut) * i / 50
+    full.push([v, hnFullInfo(M, v, hnBeta.value, hnSigma.value).cost])
+  }
+  return [
+    { name: 'C(V), hidden effort', points: hidden, color: colors.accent, width: 2.4 },
+    { name: 'C(V), observed effort', points: full, color: colors.cyan, dashed: true },
+  ]
+})
+const hnCostMarkers = computed((): PlotMarker[] => {
+  const M = hnModel.value, F = hnFull.value
+  if (!M.ok || !F) return []
+  return [
+    { x: M.Vaut, y: 0, label: 'V_aut', color: colors.muted, r: 4 },
+    { x: hnV0.value, y: M.Cinterp(hnV0.value), label: 'V_0', color: colors.yellow, r: 5.5 },
+  ]
+})
+const hnPathSeries = computed((): PlotSeries[] => {
+  const P = hnPath.value, F = hnFull.value
+  if (!P || !F) return []
+  return [
+    { name: 'c_t / w, hidden effort', points: P.map((r) => [r.t, r.c]), color: colors.accent, width: 2.4 },
+    { name: 'hazard p(a_t), hidden effort', points: P.map((r) => [r.t, r.p]), color: colors.green, width: 2.2 },
+    { name: 'c / w, observed effort', points: P.map((r) => [r.t, F.c]), color: colors.accent, dashed: true, width: 1.4 },
+    { name: 'hazard, observed effort', points: P.map((r) => [r.t, F.p]), color: colors.green, dashed: true, width: 1.4 },
+  ]
+})
+const hnPathYmax = computed(() => {
+  const P = hnPath.value, F = hnFull.value
+  const top = Math.max(1, ...(P ? P.map((r) => r.c) : []), F ? F.c : 0)
+  return top > 1 ? top * 1.05 : 1
+})
+const hnCostGap = computed(() => {
+  const M = hnModel.value, F = hnFull.value
+  if (!M.ok || !F) return NaN
+  return M.Cinterp(hnV0.value) - F.cost
+})
+
+// ── Worked example 1: the autarky problem
+const weABeta = ref(0.95)
+const weAR = ref(0.1)
+const weASteps = computed((): ExampleStep[] => {
+  const b = weABeta.value, r = weAR.value, s = 0.5
+  const M = solveHN(b, r, s)
+  const gap = M.Ve - M.Vaut
+  return [
+    { title: 'Value of employment (23.2.2)', text: 'With $\\sigma = 0.5$, $u(c) = 2\\sqrt c$ and $u(0) = 0$. A worker earning $w = 1$ forever gets', latex: `V^e = \\frac{u(1)}{1-\\beta} = \\frac{2}{${fmt(1 - b, 2)}}`, result: `V^e = ${fmt(M.Ve, 3)}` },
+    { title: 'Effort rule (23.2.10)', text: 'With $p(a) = 1 - e^{-ra}$, $p\'(a) = re^{-ra}$, so the first-order condition (23.2.4) at equality gives', latex: `a = \\frac{\\ln[r\\beta(V^e - V^u)]}{r}, \\qquad p(a) = 1 - \\frac{1}{r\\beta(V^e - V^u)}` },
+    { title: 'Fixed point (23.2.3)', text: 'Without insurance consumption is zero. Iterate $V^u \\leftarrow [-a + \\beta p(a)V^e]/[1 - \\beta(1-p(a))]$ with $a$ from the effort rule until it stops moving:', latex: `V^u_{aut} = ${fmt(M.Vaut, 4)}, \\qquad V^e - V^u_{aut} = ${fmt(gap, 4)}`, result: `V^u_{aut} = ${fmt(M.Vaut, 4)}` },
+    { title: 'Effort and hazard', latex: `a_{aut} = \\frac{\\ln(${fmt(r, 2)} \\times ${fmt(b, 2)} \\times ${fmt(gap, 3)})}{${fmt(r, 2)}} = ${fmt(M.aAut, 4)}, \\qquad p(a_{aut}) = ${fmt(M.pAut, 4)}`, result: `\\text{expected spell} = 1/p = ${fmt(1 / M.pAut, 3)}\\ \\text{periods}` },
+    { title: 'Check', text: `Plugging back: $-a + \\beta[pV^e + (1-p)V^u] = ${fmt(-M.aAut + b * (M.pAut * M.Ve + (1 - M.pAut) * M.Vaut), 4)}$, equal to $V^u_{aut}$. Any insurance contract must promise at least this value.` },
+  ]
+})
+
+// ── Worked example 2: one period of the optimal contract
+const weBSteps = computed((): ExampleStep[] => {
+  const M = hnModel.value, b = hnBeta.value, s = hnSigma.value, r = hnR.value
+  const P = hnPath.value, F = hnFull.value
+  if (!M.ok || !P || !F) return [{ title: 'No interior solution', text: 'With these parameters the effort rule gives zero search at every promise; move the sliders.' }]
+  const r0 = P[0]
+  const x = r0.V + r0.a - b * (r0.p * M.Ve + (1 - r0.p) * r0.Vu)
+  const Cnext = M.Cinterp(r0.Vu)
+  return [
+    { title: 'Promise', text: `From the section above ($\\beta = ${fmt(b, 2)}$, $r = ${fmt(r, 2)}$, $\\sigma = ${fmt(s, 2)}$), the worker is promised`, latex: `V_0 = V_{aut} + \\phi(\\bar V - V_{aut}) = ${fmt(M.Vaut, 3)} + ${fmt(hnPhi.value, 2)} \\times ${fmt(M.Vhi - M.Vaut, 3)} = ${fmt(r0.V, 4)}` },
+    { title: 'Continuation promise', text: 'Minimising the right side of (23.2.11) over $V^u$ gives the promise kept for a worker who is still unemployed next period:', latex: `V^u_1 = f(V_0) = ${fmt(r0.Vu, 4)} < V_0`, result: `V^u_1 = ${fmt(r0.Vu, 4)}` },
+    { title: 'Effort (23.2.10)', latex: `a = \\frac{\\ln[${fmt(r, 2)} \\times ${fmt(b, 2)} \\times (${fmt(M.Ve, 2)} - ${fmt(r0.Vu, 3)})]}{${fmt(r, 2)}} = ${fmt(r0.a, 4)}, \\qquad p(a) = ${fmt(r0.p, 4)}` },
+    { title: 'Consumption (23.2.9)', latex: `c = u^{-1}\\big(V_0 + a - \\beta[pV^e + (1-p)V^u_1]\\big) = u^{-1}(${fmt(x, 4)})`, result: `c_0 = ${fmt(r0.c, 4)}` },
+    { title: 'Cost (23.2.11)', latex: `C(V_0) = c_0 + \\beta(1-p)C(V^u_1) = ${fmt(r0.c, 4)} + ${fmt(b, 2)} \\times ${fmt(1 - r0.p, 4)} \\times ${fmt(Cnext, 4)} = ${fmt(r0.c + b * (1 - r0.p) * Cnext, 4)}` },
+    { title: 'Compare with observed effort', text: `If the agency could see effort it would pay a constant $c = ${fmt(F.c, 4)}$ with constant hazard $${fmt(F.p, 4)}$ at cost $${fmt(F.cost, 4)}$. Hidden effort raises the cost of the same promise by $${fmt(hnCostGap.value, 4)}$.` },
+  ]
+})
+
+// Exercise answers
+const ex23E = (() => { const M = solveHN(0.95, 0.1, 0.5); return 1 / M.pAut })()
 </script>
 
 <template>
@@ -495,6 +716,115 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a)'
       </div>
     </section>
 
+    <!-- ══ Section 3: Computed C(V) ═══════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Computing the Optimal Contract: C(V) by Value Iteration <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        This section solves the agency’s problem of §23.2.6 exactly as the book suggests: eliminate c with promise keeping (23.2.9)
+        and a with the incentive constraint (23.2.10), then iterate on the one-choice Bellman equation (23.2.11) over a grid of promised
+        values V ∈ [V<sub>aut</sub>, V̄], where V̄ = V<sup>e</sup> − 1/(βr) is the largest promise that still leaves the worker an incentive
+        to search. Utility is u(c) = c<sup>1−σ</sup>/(1−σ), the wage is w = 1 (so c is the replacement ratio), and p(a) = 1 − e<sup>−ra</sup>.
+        The parameter values are illustrative, not the book’s calibration. The dashed curves are the observed-effort benchmark (23.2.7).
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'c = u^{-1}\\left( V + a - \\beta [p(a) V^e + (1-p(a)) V^u] \\right)'" label="Consumption from promise keeping" tag="23.2.9" color="magenta"
+          purpose="Given the promise V and the continuation promise V^u (which fixes a), this is the consumption that makes the promise-keeping constraint (23.2.6) bind."
+          intuition="Whatever utility the worker is not getting from future prospects must be delivered now as consumption. A lower V^u raises effort and the chance of reaching V^e, but the part of the promise left for today must be covered by c."
+          notation="c — benefit (consumption) today; V — promised value; a — search effort; V^e — value of employment; V^u — promised value if still unemployed; p(a) — job-finding probability; \beta — discount factor" />
+        <EquationCard :latex="'a = \\max \\left\\{ 0, \\frac{\\log[r\\beta(V^e - V^u)]}{r} \\right\\}'" label="Effort implied by the incentive constraint" tag="23.2.10" color="green"
+          purpose="Solves the worker’s first-order condition (23.2.4) for effort when p(a) = 1 − exp(−ra)."
+          intuition="The agency cannot order effort; it can only choose how much the worker loses by staying unemployed, V^e − V^u. Effort and the hazard p(a) = 1 − 1/(rβ(V^e − V^u)) both rise as V^u falls. If V^u is above V^e − 1/(βr), the worker does not search at all."
+          notation="a — search effort; r — search technology parameter in p(a) = 1 − exp(−ra); V^e — value of employment; V^u — continuation value if unemployed; \beta — discount factor" />
+        <EquationCard :latex="'C(V) = \\min_{V^u} \\left[ c + \\beta (1-p(a)) C(V^u) \\right]'" label="Computational Bellman equation" tag="23.2.11" color="accent"
+          purpose="After substituting (23.2.9) and (23.2.10), the only choice left is the continuation promise V^u. Iterating on this equation from C ≡ 0 converges to the cost function."
+          intuition="The minimiser defines the policy V^u_{t+1} = f(V^u_t). The solid curve on the left chart is the computed C(V); the right chart follows f from V_0 and records c_t and the hazard along an unemployment spell."
+          notation="C(V) — minimum expected discounted cost of delivering V; c — consumption from (23.2.9); a — effort from (23.2.10); p(a) — job-finding probability; V^u — continuation promise; \beta — discount factor" />
+        <EquationCard :latex="'C\'(V^u) = \\theta - \\eta \\frac{p\'(a)}{1 - p(a)}'" label="Why the promise falls" tag="23.2.8c" color="yellow"
+          purpose="First-order condition for V^u with hidden effort: the marginal cost of the continuation promise is below θ = 1/u′(c), the marginal cost of today’s promise."
+          intuition="With C convex, C′(V^u) < C′(V) means V^u < V: each period without a job lowers the promise, and with it consumption. With observed effort η = 0, C′(V^u) = θ, and consumption stays constant (the dashed lines)."
+          notation="C'(V^u) — marginal cost of the continuation promise; \theta — multiplier on promise keeping, equal to 1/u'(c); \eta — multiplier on the incentive constraint; p(a), p'(a) — job-finding probability and its slope" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="hnBeta" :min="0.92" :max="0.98" :step="0.005" label="\beta" />
+          <SliderControl v-model="hnR" :min="0.08" :max="0.3" :step="0.01" label="r" />
+          <SliderControl v-model="hnSigma" :min="0.4" :max="0.7" :step="0.05" label="\sigma" />
+          <SliderControl v-model="hnPhi" :min="0.05" :max="0.95" :step="0.01" label="\phi = (V_0 - V_{aut})/(\bar V - V_{aut})" />
+        </div>
+        <div class="stat-grid stat-grid-wide">
+          <div class="stat-card"><span class="stat-label">V_aut / V̄</span><span class="stat-value" :style="{ color: colors.muted }">{{ fmt(hnModel.Vaut, 3) }} / {{ fmt(hnModel.Vhi, 3) }}</span></div>
+          <div class="stat-card"><span class="stat-label">autarky hazard p(a_aut)</span><span class="stat-value" :style="{ color: colors.green }">{{ fmt(hnModel.pAut, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">c_0 → c_23 (hidden effort)</span><span class="stat-value" :style="{ color: colors.accent }">{{ hnPath ? fmt(hnPath[0].c, 3) + ' → ' + fmt(hnPath[HN_T - 1].c, 3) : '–' }}</span></div>
+          <div class="stat-card"><span class="stat-label">C(V_0) hidden − observed</span><span class="stat-value" :style="{ color: colors.yellow }">{{ fmt(hnCostGap, 4) }}</span></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="hnCostSeries" :markers="hnCostMarkers" x-label="promised value V" y-label="cost C(V)"
+          title="Cost of delivering V (23.2.11)" legend="top-left" :x-decimals="1" />
+        <PlotXY :series="hnPathSeries" :y-domain="[0, hnPathYmax]" x-label="period of the unemployment spell" y-label="replacement ratio / hazard"
+          title="Along a spell starting at V_0" legend="top-right" />
+      </div>
+      <div class="insight-box">
+        <strong>What the computation shows:</strong> with hidden effort the replacement ratio falls every period of the spell while the hazard
+        rises, as in Hopenhayn and Nicolini. With observed effort the same promise is delivered with constant consumption and constant
+        effort at a lower cost. The hidden-effort contract starts with higher consumption and lower search than the observed-effort one,
+        then tightens incentives the longer the spell lasts.
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ═══════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="The uninsured worker" reference="§23.2.1"
+        problem="An unemployed worker with no insurance consumes nothing, chooses search effort $a$, and finds a job paying $w = 1$ with probability $p(a) = 1 - e^{-ra}$. Utility is $u(c) = 2\sqrt c$ ($\sigma = 0.5$). Compute the autarky value, effort and expected spell length."
+        :steps="weASteps"
+        conclusion="$V_{aut}$ is the lowest value any insurance scheme can offer, since the worker can always refuse it. A more patient worker (higher $\beta$) values the job more and searches harder.">
+        <SliderControl v-model="weABeta" :min="0.92" :max="0.98" :step="0.005" label="\beta" />
+        <SliderControl v-model="weAR" :min="0.08" :max="0.3" :step="0.01" label="r" />
+      </WorkedExample>
+      <WorkedExample title="One period of the optimal contract" reference="§23.2.6"
+        problem="Use the cost function computed in the section above. Starting from the promise $V_0$ set by the slider $\phi$, find next period’s promise, effort, today’s benefit and the cost, and check that they satisfy (23.2.9)–(23.2.11)."
+        :steps="weBSteps"
+        conclusion="Repeating the step from $V^u_1$ gives the whole schedule in the right-hand chart. Each step lowers the promise, which raises effort through (23.2.10) and lowers consumption through (23.2.9).">
+        <SliderControl v-model="hnPhi" :min="0.05" :max="0.95" :step="0.01" label="\phi" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══ Exercises ═════════════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="23.A" title="Value of a job" difficulty="easy" reference="eq. 23.2.2"
+        prompt="With $u(c) = 2\sqrt c$, wage $w = 0.81$ and $\beta = 0.95$, compute $V^e = u(w)/(1-\beta)$."
+        :answer="2 * 0.9 / 0.05" answer-label="$V^e =$"
+        :hints="['$\\sqrt{0.81} = 0.9$.']"
+        :solution="['$u(0.81) = 2 \\times 0.9 = 1.8$, so $V^e = 1.8/0.05 = 36$.']" />
+      <ExerciseCard number="23.B" title="Effort and the hazard" difficulty="easy" reference="eq. 23.2.10"
+        prompt="With $p(a) = 1 - e^{-ra}$, $r = 0.1$, $\beta = 0.95$ and a value gap $V^e - V^u = 20$, compute the job-finding probability $p(a)$ at the effort level given by (23.2.10)."
+        :answer="1 - 1 / (0.1 * 0.95 * 20)" answer-label="$p(a) =$"
+        :hints="['$a = \\ln[r\\beta(V^e - V^u)]/r = \\ln(1.9)/0.1$.', 'Then $e^{-ra} = 1/[r\\beta(V^e - V^u)]$.']"
+        :solution="['$r\\beta(V^e - V^u) = 0.1 \\times 0.95 \\times 20 = 1.9$, so $a = \\ln 1.9/0.1 = 6.419$.', '$p(a) = 1 - e^{-0.6419} = 1 - 1/1.9 \\approx 0.4737$.']" />
+      <ExerciseCard number="23.C" title="Consumption from promise keeping" difficulty="medium" reference="eq. 23.2.9"
+        prompt="Let $u(c) = 2\sqrt c$, $\beta = 0.95$, $r = 0.1$, $V^e = 40$. The agency promises $V = 25$ and sets $V^u = 24$. Using (23.2.10) for effort and (23.2.9), compute today’s consumption $c$."
+        :answer="Math.pow((25 + Math.log(0.1 * 0.95 * 16) / 0.1 - 0.95 * ((1 - 1 / (0.1 * 0.95 * 16)) * 40 + (1 / (0.1 * 0.95 * 16)) * 24)) / 2, 2)" answer-label="$c =$"
+        :hints="['$r\\beta(V^e - V^u) = 0.1 \\times 0.95 \\times 16 = 1.52$, so $a = 10\\ln 1.52$ and $p = 1 - 1/1.52$.', 'Compute $x = V + a - \\beta[pV^e + (1-p)V^u]$ and invert $u$: $c = (x/2)^2$.']"
+        :solution="['Effort: $a = 10 \\ln 1.52 = 4.187$, hazard $p = 1 - 1/1.52 = 0.3421$.', 'Continuation: $\\beta[pV^e + (1-p)V^u] = 0.95(0.3421 \\times 40 + 0.6579 \\times 24) = 0.95 \\times 29.474 = 28.000$.', '$x = 25 + 4.187 - 28.000 = 1.187$, so $c = (1.187/2)^2 \\approx 0.352$.']" />
+      <ExerciseCard number="23.D" title="Zero-search region" difficulty="easy" reference="§23.2.6"
+        prompt="For $\beta = 0.95$, $r = 0.1$ and $V^e = 40$, what is the largest continuation promise $V^u$ at which the worker still searches ($a > 0$)?"
+        :answer="40 - 1 / (0.95 * 0.1)" answer-label="$V^u <$"
+        :hints="['Effort is positive only if $r\\beta(V^e - V^u) > 1$, i.e. $\\beta p\'(0)(V^e - V^u) > 1$.']"
+        :solution="['$V^u < V^e - 1/(\\beta r) = 40 - 1/0.095 = 40 - 10.526 = 29.474$.', 'A promise above this level buys insurance but no search, which is why the computed grid stops at $\\bar V = 29.474$ for these parameters.']" />
+      <ExerciseCard number="23.E" title="Expected spell under autarky" difficulty="hard" reference="eqs. 23.2.3–23.2.4"
+        prompt="With $u(c) = 2\sqrt c$, $u(0) = 0$, $w = 1$, $\beta = 0.95$ and $r = 0.1$, solve the autarky problem (23.2.3) with the effort condition (23.2.4) and report the expected length of an unemployment spell, $1/p(a_{aut})$."
+        :answer="ex23E" answer-label="$1/p =$" :rel-tol="0.005"
+        :hints="['$V^e = 40$. Effort satisfies $p(a) = 1 - 1/[0.095(40 - V^u)]$ and $a = 10\\ln[0.095(40 - V^u)]$.', 'Iterate $V^u \\leftarrow [-a + 0.95\\,p\\,V^e]/[1 - 0.95(1-p)]$ starting from $V^u = 0$.']"
+        :solution="['The fixed point is $V^u_{aut} \\approx 23.513$, so $V^e - V^u_{aut} = 16.487$ and $r\\beta(V^e - V^u) = 1.5663$.', 'Effort $a = 10 \\ln 1.5663 = 4.487$ and $p = 1 - 1/1.5663 = 0.3615$.', 'The expected spell is $1/p \\approx 2.77$ periods. Check: $[-4.487 + 0.95 \\times 0.3615 \\times 40]/[1 - 0.95 \\times 0.6385] = 9.250/0.3934 \\approx 23.51$.']" />
+      <ExerciseCard number="23.F" title="Observed versus hidden effort" difficulty="medium" reference="eqs. 23.2.7–23.2.8"
+        prompt="Which statement about the time path of benefits during an unemployment spell is correct?"
+        :choices="['With observed effort benefits fall over the spell; with hidden effort they are constant.', 'With observed effort benefits are constant, because $C\'(V^u) = \\theta$; with hidden effort they fall, because $C\'(V^u) < \\theta$.', 'Benefits are constant in both cases because the worker is risk averse.', 'With hidden effort benefits rise over the spell to keep the worker searching.']"
+        :correct-choice="1"
+        :solution="['With observed effort (23.2.7c) gives $C\'(V^u) = \\theta = C\'(V)$, so $V^u = V$ and consumption is constant over the spell.', 'With hidden effort (23.2.8c) gives $C\'(V^u) = \\theta - \\eta p\'(a)/(1-p(a)) < C\'(V)$, so with $C$ convex the promise, and consumption with it, falls every period the worker stays unemployed.']" />
+    </section>
+
   <EquationDrawer :chapter="23" />
 
   </div>
@@ -544,5 +874,10 @@ const eqInvEulerUI = '\\dfrac{1}{u^\\prime(c)} = \\lambda(v,u,a)'
   line-height: 1.5; align-items: flex-start;
 }
 .crosslink-icon { font-size: 1.4rem; color: v-bind('colors.accent'); flex-shrink: 0; }
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; margin-left: 8px; vertical-align: middle; }
+.controls-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 280px; flex: 1 1 360px; }
+.stat-grid-wide { flex: 1 1 300px; margin-top: 0; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin: 12px 0; }
 .crosslink-sep  { width: 1px; background: #333; align-self: stretch; flex-shrink: 0; }
 </style>

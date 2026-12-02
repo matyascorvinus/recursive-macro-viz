@@ -14,7 +14,10 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import ConvergenceMonitor from '@/components/ConvergenceMonitor.vue'
 import { useAnimation } from '@/composables/useAnimation'
 import { colors } from '@/theme/anthropic'
-import { renderMath } from '@/composables/useMath'
+import { renderMath, fmt } from '@/composables/useMath'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
 
@@ -327,6 +330,186 @@ const boundLinePath = computed(() => {
 // Equation strings for display
 const eqCobweb = 'x_{n+1} = \\cos(x_n) \\;\\longrightarrow\\; x^* \\approx 0.7391'
 const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: POLICY IMPROVEMENT ALGORITHM (§A.2.1)
+// Growth model with log utility and full depreciation on a capital grid:
+//   T_μ(v)(k) = ln(k^α − μ(k)) + β v(μ(k));  v_μ = lim T_μ^n(v_0);  μ̄ = argmax (greedy w.r.t. v_μ).
+// Compared with value iteration v_{n+1} = T v_n from v_0 = 0. α is the same as in Section 2.
+// ═══════════════════════════════════════════════════════════════
+
+const piBeta = ref(0.9)
+const piS0 = ref(0.1)
+const PI_N = 60
+const PI_KMIN = 0.04, PI_KMAX = 0.4
+const piGrid = linspace(PI_KMIN, PI_KMAX, PI_N)
+const piCons = piGrid.map(k => piGrid.map(kp => Math.pow(k, alphaBW) - kp))
+
+const piResult = computed(() => {
+  const beta = piBeta.value, N = PI_N
+  const R = piCons.map(row => row.map(c => (c > 1e-12 ? Math.log(c) : -Infinity)))
+  const supDiff = (a: number[], b: number[]) => { let d = 0; for (let i = 0; i < N; i++) d = Math.max(d, Math.abs(a[i] - b[i])); return d }
+  // initial policy: save the fraction s0 of output, rounded down to the grid and kept feasible
+  let mu = piGrid.map((k, i) => {
+    const target = piS0.value * Math.pow(k, alphaBW)
+    let j = 0
+    for (let jj = 0; jj < N; jj++) if (piGrid[jj] <= target) j = jj
+    while (j > 0 && !Number.isFinite(R[i][j])) j--
+    return j
+  })
+  const evaluate = (pol: number[]) => {
+    let v = new Array(N).fill(0)
+    for (let it = 0; it < 20000; it++) {
+      const nv = v.map((_, i) => R[i][pol[i]] + beta * v[pol[i]])
+      const d = supDiff(nv, v)
+      v = nv
+      if (d < 1e-11) break
+    }
+    return v
+  }
+  const improve = (v: number[]) => v.map((_, i) => {
+    let best = 0, bv = -Infinity
+    for (let j = 0; j < N; j++) { const x = R[i][j] + beta * v[j]; if (x > bv) { bv = x; best = j } }
+    return best
+  })
+  const values: number[][] = []
+  const policies: number[][] = [mu]
+  for (let it = 0; it < 40; it++) {
+    const v = evaluate(mu)
+    values.push(v)
+    const nm = improve(v)
+    if (nm.every((j, i) => j === mu[i])) break
+    mu = nm
+    policies.push(mu)
+  }
+  const vStar = values[values.length - 1]
+  const piErr = values.map(v => supDiff(v, vStar))
+  // value iteration from v_0 = 0
+  let v = new Array(N).fill(0)
+  const vfiErr = [supDiff(v, vStar)]
+  let vfiIters = 0
+  while (vfiIters < 1000) {
+    v = improve(v).map((j, i) => R[i][j] + beta * v[j])
+    vfiIters++
+    const e = supDiff(v, vStar)
+    vfiErr.push(e)
+    if (e < 1e-6) break
+  }
+  // closed form with continuous k: v(k) = E + F ln k, F = α/(1−αβ)
+  const a = alphaBW
+  const F = a / (1 - a * beta)
+  const E = (Math.log(1 - a * beta) + (a * beta / (1 - a * beta)) * Math.log(a * beta)) / (1 - beta)
+  const analytic = piGrid.map(k => E + F * Math.log(k))
+  return { values, policies, piErr, vfiErr, vfiIters, piIters: values.length, gridErr: supDiff(analytic, vStar), analytic }
+})
+
+const piValueSeries = computed((): PlotSeries[] => {
+  const r = piResult.value
+  const n = r.values.length
+  const palette = [colors.magenta, colors.blue, colors.cyan, colors.green, colors.yellow]
+  const out: PlotSeries[] = []
+  const show = Array.from(new Set([0, 1, 2, 3, n - 1])).filter(j => j < n)
+  show.forEach((j, idx) => {
+    out.push({
+      name: j === n - 1 ? `v_μ${j} = v* (grid)` : `v_μ${j}`,
+      points: piGrid.map((k, i): [number, number] => [k, r.values[j][i]]),
+      color: j === n - 1 ? colors.accent : palette[idx % palette.length],
+      width: j === n - 1 ? 2.6 : 1.6,
+    })
+  })
+  out.push({ name: 'closed form E + F ln k', points: piGrid.map((k, i): [number, number] => [k, r.analytic[i]]), color: colors.text, dashed: true, width: 1 })
+  return out
+})
+const piValueDomain = computed((): [number, number] => {
+  const all = piResult.value.values.flat().concat(piResult.value.analytic)
+  const lo = Math.min(...all), hi = Math.max(...all)
+  return [lo - 0.6 * (hi - lo), hi + 0.05 * (hi - lo)]
+})
+const piErrSeries = computed((): PlotSeries[] => {
+  const r = piResult.value
+  const vfi = r.vfiErr.slice(0, 121).map((e, i): [number, number] => [i, e > 0 ? e : NaN])
+  const pi = r.piErr.map((e, i): [number, number] => [i, e > 1e-9 ? e : NaN])
+  return [
+    { name: 'value iteration ‖v_n − v*‖', points: vfi, color: colors.cyan },
+    { name: 'policy iteration ‖v_μj − v*‖', points: pi, color: colors.accent, width: 2.4 },
+    { points: pi, color: colors.accent, kind: 'scatter', r: 3.5 },
+  ]
+})
+const piErrMarkers = computed((): PlotMarker[] => {
+  const r = piResult.value
+  return [{ x: r.piIters - 1, y: 1e-6, label: 'exact', color: colors.accent, r: 4 }]
+})
+
+function sciTex(x: number): string {
+  if (x === 0) return '0'
+  const e = Math.floor(Math.log10(Math.abs(x)))
+  return `${fmt(x / Math.pow(10, e), 2)}\\times 10^{${e}}`
+}
+
+// ── Worked example 1: the a-priori error bound (†) for f(x) = cos x on X = [0, 1]
+const cbX0 = ref(0.2)
+const cbTolExp = ref(4)
+const cbSteps = computed((): ExampleStep[] => {
+  const x0 = cbX0.value, tol = Math.pow(10, -cbTolExp.value)
+  const k = Math.sin(1)
+  const x1 = Math.cos(x0)
+  const d1 = Math.abs(x1 - x0)
+  const nNeed = d1 > 0 ? Math.max(0, Math.ceil(Math.log(tol * (1 - k) / d1) / Math.log(k))) : 0
+  let x = x0
+  for (let i = 0; i < nNeed; i++) x = Math.cos(x)
+  const actual = Math.abs(x - FIXED_POINT)
+  let nActual = 0, y = x0
+  while (Math.abs(y - FIXED_POINT) > tol && nActual < 500) { y = Math.cos(y); nActual++ }
+  return [
+    { title: 'Contraction modulus', text: '$\\cos$ maps $[0,1]$ into $[\\cos 1, 1] \\subset [0,1]$, and by the mean value theorem $|\\cos x - \\cos y| \\le \\max_{[0,1]}|\\sin|\\cdot|x-y|$:', latex: `k = \\sin 1 = ${fmt(k, 4)} < 1` },
+    { title: 'First step', latex: `x_1 = \\cos(${fmt(x0, 2)}) = ${fmt(x1, 4)}, \\qquad d(x_1, x_0) = ${fmt(d1, 4)}` },
+    { title: 'A-priori bound (†)', text: 'Letting $n \\to \\infty$ in $d(x_n, x_m) \\le \\frac{k^m}{1-k}d(x_1, x_0)$ bounds the distance of the $m$-th iterate from the fixed point:', latex: `d(x_m, x^*) \\le \\frac{${fmt(k, 4)}^{m}}{${fmt(1 - k, 4)}}\\times ${fmt(d1, 4)}` },
+    { title: 'Iterations needed', text: `Solve $\\frac{k^m}{1-k}d(x_1,x_0) \\le 10^{-${cbTolExp.value}}$ for $m$:`, latex: `m \\ge \\frac{\\ln\\!\\left(10^{-${cbTolExp.value}}\\,(1-k)/d(x_1,x_0)\\right)}{\\ln k} \\;\\Rightarrow\\; m = ${nNeed}`, result: `m = ${nNeed}` },
+    { title: 'How conservative is it?', text: `After ${nNeed} iterations the actual error is $|x_{${nNeed}} - x^*| = ${sciTex(actual)}$; the tolerance is first reached after only **${nActual}** iterations. Near $x^* = 0.7391$ the local rate is $|\\sin x^*| = 0.6736$, well below the global modulus $\\sin 1$.` },
+  ]
+})
+
+// ── Worked example 2: one policy-improvement step by hand (two states, deterministic)
+// States G, B. G: harvest r = 3 → B, wait r = 1 → G. B: harvest r = 1 → B, wait r = 0 → G.
+const tsBeta = ref(0.8)
+type TsAction = 'harvest' | 'wait'
+const TS: Record<'G' | 'B', Record<TsAction, { r: number; next: 'G' | 'B' }>> = {
+  G: { harvest: { r: 3, next: 'B' }, wait: { r: 1, next: 'G' } },
+  B: { harvest: { r: 1, next: 'B' }, wait: { r: 0, next: 'G' } },
+}
+function tsEvaluate(pol: Record<'G' | 'B', TsAction>, beta: number) {
+  // v = r + β P v, 2×2 linear system
+  const rG = TS.G[pol.G].r, rB = TS.B[pol.B].r
+  const nG = TS.G[pol.G].next, nB = TS.B[pol.B].next
+  const a11 = 1 - (nG === 'G' ? beta : 0), a12 = -(nG === 'B' ? beta : 0)
+  const a21 = -(nB === 'G' ? beta : 0), a22 = 1 - (nB === 'B' ? beta : 0)
+  const det = a11 * a22 - a12 * a21
+  return { G: (rG * a22 - a12 * rB) / det, B: (a11 * rB - a21 * rG) / det }
+}
+const tsSteps = computed((): ExampleStep[] => {
+  const b = tsBeta.value
+  const mu0: Record<'G' | 'B', TsAction> = { G: 'harvest', B: 'harvest' }
+  const v0 = tsEvaluate(mu0, b)
+  const q = (s: 'G' | 'B', a: TsAction, v: { G: number; B: number }) => TS[s][a].r + b * v[TS[s][a].next]
+  const gH = q('G', 'harvest', v0), gW = q('G', 'wait', v0), bH = q('B', 'harvest', v0), bW = q('B', 'wait', v0)
+  const mu1: Record<'G' | 'B', TsAction> = { G: gH >= gW ? 'harvest' : 'wait', B: bH >= bW ? 'harvest' : 'wait' }
+  const changed = mu1.G !== mu0.G || mu1.B !== mu0.B
+  const v1 = tsEvaluate(mu1, b)
+  const steps: ExampleStep[] = [
+    { title: 'Evaluate μ₀ = “always harvest”', text: 'Policy evaluation solves $v_{\\mu} = T_{\\mu}(v_{\\mu})$. In $B$ harvesting keeps the state at $B$; in $G$ it moves the state to $B$:', latex: `v_{\\mu_0}(B) = \\frac{1}{1-\\beta} = ${fmt(v0.B, 4)}, \\qquad v_{\\mu_0}(G) = 3 + \\beta\\, v_{\\mu_0}(B) = ${fmt(v0.G, 4)}` },
+    { title: 'Improve in state G', text: 'Compute $T(v_{\\mu_0})(G)$ by comparing both actions with continuation values $v_{\\mu_0}$:', latex: `\\underbrace{3 + \\beta v_{\\mu_0}(B)}_{\\text{harvest}} = ${fmt(gH, 4)} \\quad\\text{vs}\\quad \\underbrace{1 + \\beta v_{\\mu_0}(G)}_{\\text{wait}} = ${fmt(gW, 4)}` },
+    { title: 'Improve in state B', latex: `\\underbrace{1 + \\beta v_{\\mu_0}(B)}_{\\text{harvest}} = ${fmt(bH, 4)} \\quad\\text{vs}\\quad \\underbrace{0 + \\beta v_{\\mu_0}(G)}_{\\text{wait}} = ${fmt(bW, 4)}`, result: `\\bar\\mu = (G: \\text{${mu1.G}},\\; B: \\text{${mu1.B}})` },
+  ]
+  if (!changed) {
+    steps.push({ title: 'Already optimal', text: `With $\\beta = ${fmt(b, 2)} \\le 0.5$ harvesting in $B$ is still the better action, so $\\bar\\mu = \\mu_0$: $T_{\\bar\\mu}(v_{\\mu_0}) = T(v_{\\mu_0}) = v_{\\mu_0}$ and $v_{\\mu_0}$ is the fixed point of $T$.` })
+    return steps
+  }
+  steps.push(
+    { title: 'Evaluate the new policy', text: 'Under $\\bar\\mu$ the state cycles $G \\to B \\to G$, so $v(G) = 3 + \\beta v(B)$ and $v(B) = \\beta v(G)$:', latex: `v_{\\bar\\mu}(G) = \\frac{3}{1-\\beta^2} = ${fmt(v1.G, 4)} \\ge ${fmt(v0.G, 4)}, \\qquad v_{\\bar\\mu}(B) = \\frac{3\\beta}{1-\\beta^2} = ${fmt(v1.B, 4)} \\ge ${fmt(v0.B, 4)}`, result: `v_{\\bar\\mu} \\ge v_{\\mu_0}` },
+    { title: 'Check for a further improvement', text: `Repeating the comparison with $v_{\\bar\\mu}$: in $G$, harvest gives $${fmt(q('G', 'harvest', v1), 4)}$ vs wait $${fmt(q('G', 'wait', v1), 4)}$; in $B$, harvest gives $${fmt(q('B', 'harvest', v1), 4)}$ vs wait $${fmt(q('B', 'wait', v1), 4)}$. The greedy policy does not change, so $v_{\\bar\\mu} = T(v_{\\bar\\mu})$ and the algorithm has converged after one improvement.` },
+  )
+  return steps
+})
 </script>
 
 <template>
@@ -440,7 +623,7 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
           :min="0"
           :max="3.14"
           :step="0.01"
-          label="x_0 \\text{ (start)}"
+          label="x_0 \text{ (start)}"
           :decimals="2"
         />
       </div>
@@ -585,7 +768,7 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
           :min="0.50"
           :max="0.99"
           :step="0.01"
-          label="\\beta \\text{ (discount)}"
+          label="\beta \text{ (discount)}"
         />
       </div>
 
@@ -710,6 +893,98 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
       </div>
     </section>
 
+    <!-- ══════════════════════════════════════════════════════ -->
+    <!-- SECTION 3: Policy improvement algorithm (§A.2.1)      -->
+    <!-- ══════════════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">
+        <span class="section-badge" style="background: var(--green);">3</span>
+        Policy Improvement Algorithm <span class="new-pill">NEW</span>
+      </h2>
+      <p class="section-desc">
+        §A.2.1 proves that evaluating a policy and then acting greedily with respect to its value never makes things worse:
+        v<sub>μ̄</sub> ≥ v<sub>μ</sub>. Here the operator is the one from Section 2 (log utility, k′ = k<sup>α</sup> − c, α = 0.36),
+        on a grid of {{ PI_N }} capital levels in [{{ PI_KMIN }}, {{ PI_KMAX }}]. The initial policy μ<sub>0</sub> saves a fixed
+        fraction s<sub>0</sub> of output. Each policy is evaluated exactly by iterating T<sub>μ</sub> to its fixed point, and the
+        next policy is the greedy one. The right panel compares the distance to the grid solution v* with plain value iteration
+        started from v<sub>0</sub> = 0. The dashed line is the closed-form value function for continuous k.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'T_{\\mu}(v)(x) = r[x, \\mu(x)] + \\beta\\, v\\{g[x, \\mu(x)]\\}, \\qquad v_{\\mu} = \\lim_{n\\to\\infty} T_{\\mu}^{n}(v_0)'" label="Policy evaluation" tag="A.2.1" color="cyan"
+          purpose="Defines the operator that values a fixed policy μ and computes that value as the limit of repeated application."
+          intuition="With the decision rule fixed there is no maximization, so T_μ is linear in v. It is monotone and discounts by β, so by Blackwell it is a contraction and v_μ is its unique fixed point, whatever v_0 is."
+          notation="T_\mu — policy-evaluation operator; r[x, \mu(x)] — one-period return under μ; g — law of motion; \beta — discount factor; v_\mu — value of following μ forever" />
+        <EquationCard :latex="'T_{\\bar{\\mu}}(v_{\\mu}) = T(v_{\\mu}) \\ge T_{\\mu}(v_{\\mu}) = v_{\\mu} \\;\\Rightarrow\\; v_{\\bar{\\mu}} = \\lim_{n\\to\\infty} T_{\\bar{\\mu}}^{n}(v_{\\mu}) \\ge v_{\\mu}'" label="Policy improvement" tag="A.2.1" color="green"
+          purpose="Shows that the greedy policy μ̄ with respect to v_μ is at least as good as μ in every state."
+          intuition="One application of T_μ̄ to v_μ already weakly raises it, and since T_μ̄ is monotone each further application raises it again; the limit is v_μ̄. If μ̄ = μ, then v_μ = T(v_μ), so v_μ is the optimal value function. On a finite grid there are finitely many policies, so the algorithm stops after finitely many steps."
+          notation="\mu — current policy; \bar\mu — greedy policy, the maximizer that attains T(v_μ); T — Bellman operator; v_\mu, v_{\bar\mu} — values of the two policies" />
+      </div>
+      <div class="params-grid">
+        <SliderControl v-model="piBeta" :min="0.5" :max="0.95" :step="0.01" label="\beta" :decimals="2" />
+        <SliderControl v-model="piS0" :min="0.02" :max="0.95" :step="0.01" label="s_0 \text{ (initial saving rate)}" :decimals="2" />
+      </div>
+      <div class="stat-row">
+        <div class="iteration-insight"><span class="insight-label">Policy iterations:</span> <span class="text-accent">{{ piResult.piIters }}</span></div>
+        <div class="iteration-insight"><span class="insight-label">Value iterations to 10⁻⁶:</span> <span :style="{ color: colors.cyan }">{{ piResult.vfiIters }}</span></div>
+        <div class="iteration-insight"><span class="insight-label">‖v<sub>μ0</sub> − v*‖:</span> <span :style="{ color: colors.magenta }">{{ fmt(piResult.piErr[0], 4) }}</span></div>
+        <div class="iteration-insight"><span class="insight-label">Grid vs closed form:</span> <span class="text-muted">{{ fmt(piResult.gridErr, 5) }}</span></div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="piValueSeries" x-label="capital k" y-label="value" title="Values of successive policies"
+          legend="bottom-right" :x-domain="[PI_KMIN, PI_KMAX]" :y-domain="piValueDomain" />
+        <PlotXY :series="piErrSeries" :markers="piErrMarkers" log-y x-label="iteration" y-label="sup-norm distance to v*"
+          title="Policy iteration vs value iteration" legend="top-right" :x-domain="[0, Math.min(120, piResult.vfiErr.length - 1)]" :x-decimals="0" />
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ══════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="How many iterations does the contraction bound promise?" reference="§A.1"
+        problem="Iterate $x_{n+1} = \cos x_n$ on $X = [0, 1]$ with the usual metric. Use the a-priori bound $(\dagger)$ from the proof of the contraction mapping theorem to find how many iterations guarantee $|x_m - x^*| \le 10^{-p}$, then compare with what actually happens."
+        :steps="cbSteps"
+        conclusion="The bound uses only $k$ and the first step, so it can be computed before iterating. It is valid but conservative, because it uses the worst-case modulus on the whole space; value-function iteration stopping rules based on $\beta$ are conservative for the same reason.">
+        <SliderControl v-model="cbX0" :min="0" :max="1" :step="0.01" label="x_0" :decimals="2" />
+        <SliderControl v-model="cbTolExp" :min="2" :max="10" :step="1" label="p" :decimals="0" />
+      </WorkedExample>
+      <WorkedExample title="One policy-improvement step by hand" reference="§A.2.1"
+        problem="A deterministic problem has two states. In state $G$, “harvest” pays 3 and moves to $B$, while “wait” pays 1 and stays in $G$. In state $B$, “harvest” pays 1 and stays in $B$, while “wait” pays 0 and moves to $G$. Start from $\mu_0$ = always harvest, evaluate it, and apply one improvement step."
+        :steps="tsSteps"
+        conclusion="Policy evaluation is a linear problem; improvement is a one-step maximization. A patient planner ($\beta > 0.5$) gives up a period of output in $B$ to return to the high-yield state, and the algorithm finds this in one step.">
+        <SliderControl v-model="tsBeta" :min="0.3" :max="0.95" :step="0.01" label="\beta" :decimals="2" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══ Exercises ═════════════════════════════════════════════ -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="A.A" title="Iterations from the contraction modulus" difficulty="easy" reference="§A.1"
+        prompt="The Bellman operator $T$ satisfies Blackwell’s conditions with $\beta = 0.95$, and your initial guess satisfies $\|v_0 - v^*\| \le 100$. What is the smallest $n$ that guarantees $\|T^n v_0 - v^*\| \le 1$?"
+        :answer="90" answer-label="$n =$" :answer-decimals="0"
+        :hints="['A contraction with modulus $\\beta$ gives $\\|T^n v_0 - v^*\\| \\le \\beta^n \\|v_0 - v^*\\|$.', 'Solve $100 \\times 0.95^n \\le 1$.']"
+        :solution="['We need $0.95^n \\le 0.01$, i.e. $n \\ge \\ln 0.01/\\ln 0.95 = 89.78$.', 'So $n = 90$. Halving the error takes $\\ln 2/(-\\ln 0.95) \\approx 13.5$ iterations, which is why value iteration is slow when $\\beta$ is close to one.']" />
+      <ExerciseCard number="A.B" title="The a-priori bound" difficulty="easy" reference="eq. (†)"
+        prompt="A contraction $f$ has modulus $k = 0.5$ and the first iterate moves $d(x_1, x_0) = 2$. Use $d(x_m, x^*) \le \frac{k^m}{1-k}\,d(x_1, x_0)$ to bound $d(x_{10}, x^*)$."
+        :answer="Math.pow(0.5, 10) / 0.5 * 2" answer-label="bound $=$" :answer-decimals="6"
+        :hints="['$0.5^{10} = 1/1024$.']"
+        :solution="['$\\frac{0.5^{10}}{1 - 0.5} \\times 2 = \\frac{2}{1024 \\times 0.5} = \\frac{4}{1024} = 0.00390625$.']" />
+      <ExerciseCard number="A.C" title="Guess and verify the fixed point" difficulty="medium" reference="§A.2"
+        prompt="For $Tv(k) = \max_{k^{\prime}}\{\ln(k^{\alpha} - k^{\prime}) + \beta v(k^{\prime})\}$, guess $v(k) = E + F\ln k$. Find the coefficient $F$ of the fixed point when $\alpha = 0.36$ and $\beta = 0.9$."
+        :answer="0.36 / (1 - 0.36 * 0.9)" answer-label="$F =$"
+        :hints="['The first-order condition gives $k^{\\prime} = \\frac{\\beta F}{1 + \\beta F}\\,k^{\\alpha}$.', 'Match the coefficients on $\\ln k$ on both sides of $v = Tv$.']"
+        :solution="['With $k^{\\prime} = \\frac{\\beta F}{1+\\beta F}k^{\\alpha}$, both $\\ln(k^{\\alpha} - k^{\\prime})$ and $\\beta F \\ln k^{\\prime}$ are linear in $\\ln k$ with total coefficient $\\alpha + \\alpha\\beta F$.', 'Setting $F = \\alpha(1 + \\beta F)$ gives $F = \\alpha/(1 - \\alpha\\beta) = 0.36/0.676 \\approx 0.5325$.', 'The policy is $k^{\\prime} = \\alpha\\beta k^{\\alpha}$, the saving rate $0.324$. In the chart above, policy iteration from any $s_0$ ends at the grid version of this rule.']" />
+      <ExerciseCard number="A.D" title="Value of the improved policy" difficulty="hard" reference="§A.2.1"
+        prompt="In the two-state example of the second worked example, let $\beta = 0.8$. After one improvement step the policy is: harvest in $G$, wait in $B$. Compute $v_{\bar\mu}(G)$."
+        :answer="3 / (1 - 0.64)" answer-label="$v_{\bar\mu}(G) =$"
+        :hints="['Under the new policy the state alternates $G, B, G, B, \\dots$', 'Write $v(G) = 3 + \\beta v(B)$ and $v(B) = 0 + \\beta v(G)$.']"
+        :solution="['Substituting, $v(G) = 3 + \\beta^2 v(G)$, so $v(G) = 3/(1-\\beta^2) = 3/0.36 \\approx 8.333$.', 'For comparison, always harvesting gives $v_{\\mu_0}(G) = 3 + 0.8/(1-0.8) = 7$, so the improvement raised the value, as the theorem promises.']" />
+      <ExerciseCard number="A.E" title="Which space is not complete?" difficulty="medium" reference="§A.1"
+        prompt="The contraction mapping theorem needs a complete metric space. Which of the following is **not** complete?"
+        :choices="['$\\mathbb{R}$ with $d(x,y) = |x - y|$', '$C[0,T]$ with the sup metric $d_\\infty(f,g) = \\max_t |f(t) - g(t)|$', '$C[0,T]$ with $d_1(f,g) = \\int_0^T |f(t) - g(t)|\\,dt$', '$l_p[0,\\infty)$ with $d_p$, $1 \\le p < \\infty$']"
+        :correct-choice="2"
+        :solution="['Continuous functions can converge in the integral metric to a discontinuous limit. On $[0,2]$, let $f_n$ be $0$ up to $t = 1$, rise linearly to $1$ on $[1, 1 + 1/n]$ and stay at $1$. The sequence is Cauchy in $d_1$, but its limit is a step function, which is not in $C[0,2]$.', 'Under the sup metric the same sequence is not Cauchy, and uniform limits of continuous functions are continuous, which is why value functions are studied in $C(X)$ with the sup norm.']" />
+    </section>
+
     <EquationDrawer :chapter="32" />
   </div>
 </template>
@@ -800,4 +1075,7 @@ const eqBlackwellGap = '\\|Tv - Tw\\|_{\\sup} \\leq \\beta \\|v - w\\|_{\\sup}'
 .cs-desc { font-size: 13px; color: var(--muted); }
 code { font-family: var(--font-mono); color: var(--accent); }
 .eq-grid { display: flex; gap: 12px; flex-wrap: wrap; margin: 0.8rem 0; }
+.new-pill { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; }
+.stat-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 </style>

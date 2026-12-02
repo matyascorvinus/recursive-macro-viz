@@ -8,6 +8,10 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Section 1: Seigniorage Laffer Curve + Fiscal Threshold ───────────────────
 // Reduced-form overlay on Chang's model (NOT in the book: Chang has no g or τ_max).
@@ -228,6 +232,92 @@ const eqDw1       = 'w = u(f(x(h)))+v(m(h))+\\beta w^\\prime(h)'
 const eqDtheta    = '\\theta = u^\\prime(f(x(h)))(m(h)+x(h))'
 const eqSustIC    = 'w \\geq u(f(x(h)))+v(m(h))+\\beta w^\\prime(h) \\quad\\forall\\,h\\in CE_\\pi^0'
 const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),\\; \\theta_{t+1}=\\Psi(\\theta_t)'
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: STATIONARY COMPETITIVE EQUILIBRIA OF CHANG'S MODEL (§25.2–25.3)
+// Illustrative forms: u(c) = ln c, f(x) = 180 − (κx)², v(m) = (1/500)(m̄ m − m²/2)^{1/2}.
+// Constant h: x = m(h − 1) (25.6.8); Euler (25.2.6) at equality ⇒ (1 − βh) u'(f(x)) = v'(m).
+// ═══════════════════════════════════════════════════════════════
+
+const chBeta = ref(0.8)
+const chMbar = ref(30)
+const chKappa = ref(0.4)
+const chH = ref(1.0)
+const CH_A = 1 / 500
+
+function chModel(beta: number, mbar: number, kap: number) {
+  const f = (x: number) => 180 - (kap * x) ** 2
+  const v = (m: number) => CH_A * Math.sqrt(Math.max(mbar * m - 0.5 * m * m, 0))
+  const vp = (m: number) => CH_A * 0.5 * (mbar - m) / Math.sqrt(mbar * m - 0.5 * m * m)
+  const hF = 1 / beta   // Friedman rule
+  function stat(h: number) {
+    let m: number
+    if (h >= hF - 1e-12) m = mbar   // satiation: the Euler inequality holds strictly
+    else {
+      const F = (mm: number) => vp(mm) - (1 - beta * h) / f(mm * (h - 1))
+      let lo = 1e-9, hi = mbar
+      for (let k = 0; k < 70; k++) { const mid = 0.5 * (lo + hi); if (F(mid) > 0) lo = mid; else hi = mid }
+      m = 0.5 * (lo + hi)
+    }
+    const x = m * (h - 1), y = f(x)
+    return { h, m, x, y, theta: (m + x) / y, flow: Math.log(y) + v(m), w: (Math.log(y) + v(m)) / (1 - beta) }
+  }
+  return { f, v, vp, hF, stat }
+}
+
+const chM = computed(() => chModel(chBeta.value, chMbar.value, chKappa.value))
+const chHmin = 0.8
+const chGrid = computed(() => {
+  const M = chM.value, out = []
+  for (let i = 0; i <= 160; i++) out.push(M.stat(chHmin + (M.hF - chHmin) * i / 160))
+  return out
+})
+const chBest = computed(() => chGrid.value.reduce((a, b) => (b.w > a.w ? b : a)))
+const chHcur = computed(() => Math.min(chH.value, chM.value.hF))
+const chCur = computed(() => chM.value.stat(chHcur.value))
+
+const chMXSeries = computed((): PlotSeries[] => [
+  { name: 'real balances m(h)', points: chGrid.value.map((s) => [s.h, s.m]), color: colors.cyan, width: 2.4 },
+  { name: 'taxes x(h) = m(h − 1)', points: chGrid.value.map((s) => [s.h, s.x]), color: colors.accent, width: 2.2 },
+])
+const chWSeries = computed((): PlotSeries[] => [
+  { name: 'stationary value w(h)', points: chGrid.value.map((s) => [s.h, s.w]), color: colors.green, width: 2.4 },
+])
+const chWMarkers = computed((): PlotMarker[] => {
+  const B = chBest.value, F = chGrid.value[chGrid.value.length - 1], C = chCur.value
+  return [
+    { x: B.h, y: B.w, label: 'best stationary h', color: colors.yellow, r: 5.5 },
+    { x: F.h, y: F.w, label: 'Friedman rule', color: colors.magenta, r: 5 },
+    { x: C.h, y: C.w, label: 'chosen h', color: colors.cyan, r: 4.5 },
+  ]
+})
+
+// ── Worked example 1: one stationary equilibrium
+const chWE1 = computed((): ExampleStep[] => {
+  const M = chM.value, s = chCur.value, b = chBeta.value, mbar = chMbar.value, k = chKappa.value
+  const sat = s.h >= M.hF - 1e-12
+  return [
+    { title: 'Budget constraint (25.6.8)', text: `Hold inverse money growth constant at $h = ${fmt(s.h, 3)}$ (money grows at gross rate $1/h = ${fmt(1 / s.h, 4)}$). Taxes must cover the shrinkage of real balances:`, latex: `x = m(h - 1) = ${fmt(s.h - 1, 3)}\\,m` },
+    sat
+      ? { title: 'Money demand (25.2.6)', text: 'At the Friedman rule $1 - \\beta h = 0$, so the left side of the Euler inequality must be non-positive: households hold the satiation level.', latex: `m = \\bar m = ${fmt(mbar, 2)}` }
+      : { title: 'Money demand (25.2.6)', text: 'With constant $h$, $\\theta_{t+1} = u\'(f(x))\\,m\\,h$ in every period, and the Euler equation (25.2.6) at equality becomes', latex: `(1-\\beta h)\\,u'(f(x)) = v'(m) \\;\\Longrightarrow\\; \\frac{${fmt(1 - b * s.h, 4)}}{180 - (${fmt(k, 2)}x)^2} = \\frac{\\bar m - m}{1000\\sqrt{\\bar m m - m^2/2}}`, result: `m = ${fmt(s.m, 4)}` },
+    { title: 'Taxes and output', latex: `x = ${fmt(s.x, 4)}, \\qquad c = f(x) = 180 - (${fmt(k, 2)} \\times ${fmt(s.x, 3)})^2 = ${fmt(s.y, 4)}` },
+    { title: 'Promised marginal utility (25.3.1)', latex: `\\theta = u'(f(x))(m + x) = \\frac{${fmt(s.m + s.x, 4)}}{${fmt(s.y, 3)}}`, result: `\\theta = ${fmt(s.theta, 5)}` },
+    { title: 'Value', latex: `w = \\frac{\\ln f(x) + v(m)}{1-\\beta} = \\frac{${fmt(Math.log(s.y), 5)} + ${fmt(M.v(s.m), 5)}}{${fmt(1 - b, 2)}} = ${fmt(s.w, 5)}` },
+  ]
+})
+
+// ── Worked example 2: Friedman rule vs best stationary policy
+const chWE2 = computed((): ExampleStep[] => {
+  const M = chM.value, b = chBeta.value, F = chGrid.value[chGrid.value.length - 1], B = chBest.value
+  const s1 = M.stat(1)
+  return [
+    { title: 'Friedman rule', text: `Set $h = 1/\\beta = ${fmt(M.hF, 4)}$: money shrinks at the rate of time preference and real balances reach $\\bar m$. The contraction must be financed with taxes:`, latex: `x = \\bar m(1/\\beta - 1) = ${fmt(F.x, 4)}, \\quad f(x) = ${fmt(F.y, 4)}, \\quad w = ${fmt(F.w, 5)}` },
+    { title: 'Constant money supply', text: 'At $h = 1$ no taxes are needed, output is at its maximum 180, but money is costly to hold:', latex: `m = ${fmt(s1.m, 4)}, \\quad x = 0, \\quad w = ${fmt(s1.w, 5)}` },
+    { title: 'Best constant h', text: 'Searching over a grid of constant $h \\in [0.8, 1/\\beta]$:', latex: `h^* = ${fmt(B.h, 4)}, \\quad m = ${fmt(B.m, 4)}, \\quad x = ${fmt(B.x, 4)}, \\quad w = ${fmt(B.w, 5)}`, result: `h^* = ${fmt(B.h, 4)}` },
+    { title: 'Interpretation', text: `Near $h^*$, a little more deflation raises the liquidity value $v(m)$ by as much as the extra tax distortion lowers $\\ln f(x)$. The Friedman rule loses $${fmt(B.w - F.w, 5)}$ relative to $h^*$ because taxes are distorting (unless $\\kappa$ is tiny). With $\\beta = ${fmt(b, 2)}$ the gap shrinks as $\\kappa$ falls.` },
+  ]
+})
 </script>
 
 <template>
@@ -640,6 +730,105 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
       </div>
     </section>
 
+    <!-- ══ Section 3: Stationary equilibria of Chang's model ═══════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Chang’s Model: Stationary Competitive Equilibria and the Promised Marginal Utility θ <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Chang’s economy of §25.2: households value consumption c = f(x) and real balances m, the government chooses inverse money growth h
+        and finances the change in real balances with distorting taxes x (25.2.4). This section computes every competitive equilibrium in which h
+        is held constant forever. Each one solves the Euler equation (25.2.6) at a constant θ (25.2.7). The forms are illustrative:
+        u(c) = ln c, f(x) = 180 − (κx)², v(m) = (1/500)(m̄m − m²/2)<sup>1/2</sup>, so money demand is satiated at m̄.
+        The best constant-h equilibrium is not the Ramsey plan, which is time-varying; it shows the trade-off the Ramsey planner faces.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'m_t\\left[u\'(f(x_t)) - v\'(m_t)\\right] \\le \\beta u\'(f(x_{t+1}))m_{t+1}h_{t+1}, \\quad = \\text{ if } m_t < \\bar m'" label="Euler inequality for money" tag="25.2.6" color="cyan"
+          purpose="Holding one more unit of real balances costs u′ of consumption today net of its liquidity value v′, and returns next period’s purchasing power, which depends on next period’s money growth."
+          intuition="With h constant this collapses to (1 − βh)u′(f(x)) = v′(m). Higher h (slower money growth, or deflation) lowers the cost of holding money, so m rises toward m̄; at the Friedman rule h = 1/β the cost is zero and money demand is satiated."
+          notation="m_t — real balances; x_t — taxes; f(x) — output net of tax distortions; h_{t+1} = M_t/M_{t+1} — inverse money growth; \bar m — satiation level; \beta — discount factor" />
+        <EquationCard :latex="'\\theta_t = u\'(f(x_t))(m_t + x_t)'" label="Promised marginal utility of money" tag="25.3.1" color="yellow"
+          purpose="θ_t = u′(f(x_t)) m_t h_t, rewritten with the budget constraint m_t h_t = m_t + x_t. It is the value, in utils, of the real balances households carry into period t."
+          intuition="Today’s money demand depends on the future only through θ_{t+1}. That is why Chang can use θ as the state: a continuation planner who inherits θ must deliver it, and the stat card shows the θ each stationary policy delivers."
+          notation="\theta_t — marginal utility of real balances; u'(f(x_t)) — marginal utility of consumption; m_t — real balances; x_t — taxes" />
+        <EquationCard :latex="'x(h) = m(h)(h - 1)'" label="Budget constraint by action" tag="25.6.8" color="accent"
+          purpose="Taxes needed to finance the change in real balances implied by the government action h."
+          intuition="When h > 1 the money stock shrinks and the government must tax to buy it back; when h < 1 it prints money and hands out subsidies (x < 0). Either way f is reduced, since f is maximised at x = 0."
+          notation="x(h) — taxes; m(h) — real balances induced by h; h — inverse gross money growth" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="chBeta" :min="0.75" :max="0.95" :step="0.01" label="\beta" />
+          <SliderControl v-model="chMbar" :min="10" :max="40" :step="1" label="\bar m" />
+          <SliderControl v-model="chKappa" :min="0.1" :max="0.6" :step="0.01" label="\kappa" />
+          <SliderControl v-model="chH" :min="0.8" :max="1.3" :step="0.005" label="h" />
+        </div>
+        <div class="stat-grid stat-grid-wide">
+          <div class="stat-card"><span class="stat-label">at chosen h (capped at 1/β): m, x</span><span class="stat-value" :style="{ color: colors.cyan }">{{ fmt(chCur.m, 3) }}, {{ fmt(chCur.x, 3) }}</span></div>
+          <div class="stat-card"><span class="stat-label">θ = u′(f(x))(m + x)</span><span class="stat-value" :style="{ color: colors.yellow }">{{ fmt(chCur.theta, 5) }}</span></div>
+          <div class="stat-card"><span class="stat-label">best stationary h* (Friedman rule 1/β)</span><span class="stat-value" :style="{ color: colors.green }">{{ fmt(chBest.h, 4) }} ({{ fmt(chM.hF, 4) }})</span></div>
+          <div class="stat-card"><span class="stat-label">money growth 1/h* − 1</span><span class="stat-value" :style="{ color: colors.accent }">{{ fmt((1 / chBest.h - 1) * 100, 2) }}%</span></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="chMXSeries" :vlines="[{ value: chHcur, label: 'h', color: colors.muted }, { value: chM.hF, label: '1/β', color: colors.magenta, dashed: true }]"
+          :hlines="[{ value: chMbar, label: 'm̄', color: colors.cyan, dashed: true }]"
+          :x-domain="[0.8, chM.hF + 0.04]" x-label="inverse money growth h" y-label="real balances / taxes" title="Money demand and taxes in stationary equilibria" legend="top-left" />
+        <PlotXY :series="chWSeries" :markers="chWMarkers" x-label="inverse money growth h" y-label="value w(h)"
+          title="Household value of each constant-h equilibrium" legend="bottom-left" :y-decimals="2" />
+      </div>
+      <div class="insight-box">
+        <strong>The trade-off:</strong> raising h raises real balances (more liquidity services) but requires taxes x = m(h − 1), which lower output.
+        The Friedman rule maximises liquidity and the best constant h balances the two. Chang’s Ramsey planner faces the same trade-off but can
+        also exploit the timing of promises, which is why the Ramsey plan is not constant and why the continuation planner needs θ as a state.
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ═══════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Computing a stationary competitive equilibrium" reference="§25.2–25.3"
+        problem="With the functional forms above and the parameters of the section ($\beta$, $\bar m$, $\kappa$), hold inverse money growth fixed at $h$ (slider). Find real balances, taxes, output, the promised marginal utility $\theta$ and the household value."
+        :steps="chWE1"
+        conclusion="Every constant $h$ in $[0.8, 1/\beta]$ delivers one stationary competitive equilibrium and one value of $\theta$. In Chang’s notation $\theta$ lies in $\Omega$, and $\Psi(\theta) = \theta$ along such an equilibrium.">
+        <SliderControl v-model="chH" :min="0.8" :max="1.3" :step="0.005" label="h" />
+      </WorkedExample>
+      <WorkedExample title="Friedman rule versus the best constant policy" reference="§25.2"
+        problem="Compare three constant policies in the same economy: the Friedman rule $h = 1/\beta$, a constant money supply $h = 1$, and the constant $h$ that maximises the household value."
+        :steps="chWE2"
+        conclusion="With lump-sum taxes the Friedman rule would be optimal. Here the government must finance deflation with distorting taxes, so the best constant policy stops short of it.">
+        <SliderControl v-model="chKappa" :min="0.1" :max="0.6" :step="0.01" label="\kappa" />
+      </WorkedExample>
+    </section>
+
+    <!-- ══ Exercises ═════════════════════════════════════════════════════════ -->
+    <section class="viz-section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="25.A" title="Taxes from the budget constraint" difficulty="easy" reference="eq. 25.2.4"
+        prompt="Real balances are $m = 20$ and the government sets $h = M_{t-1}/M_t = 1.1$. How much tax revenue $x$ does it need, using $-x = m(1-h)$?"
+        :answer="2" answer-label="$x =$"
+        :hints="['$x = m(h - 1)$.']"
+        :solution="['$x = 20 \\times (1.1 - 1) = 2$. The money stock shrinks by about 9% (1/1.1 = 0.909), and taxes pay for the real balances withdrawn.']" />
+      <ExerciseCard number="25.B" title="Promised marginal utility" difficulty="easy" reference="eq. 25.3.1"
+        prompt="Continue 25.A with $u(c) = \ln c$ and $f(x) = 180 - (0.4x)^2$. Compute $\theta = u'(f(x))(m + x)$."
+        :answer="22 / (180 - 0.64)" answer-label="$\theta =$"
+        :hints="['$f(2) = 180 - 0.8^2 = 179.36$ and $u\'(c) = 1/c$.']"
+        :solution="['$\\theta = (20 + 2)/179.36 \\approx 0.12266$.', 'Equivalently $\\theta = u\'(f(x))\\,m\\,h = 20 \\times 1.1/179.36$.']" />
+      <ExerciseCard number="25.C" title="Cost of the Friedman rule" difficulty="medium" reference="§25.2"
+        prompt="With $\beta = 0.8$, $\bar m = 30$, $f(x) = 180 - (0.4x)^2$, the Friedman rule sets $h = 1/\beta$ and households hold $m = \bar m$. Compute output $f(x)$."
+        :answer="180 - Math.pow(0.4 * 30 * 0.25, 2)" answer-label="$f(x) =$"
+        :hints="['$x = \\bar m(h - 1)$ with $h = 1.25$.']"
+        :solution="['$x = 30 \\times 0.25 = 7.5$.', '$f(7.5) = 180 - (0.4 \\times 7.5)^2 = 180 - 9 = 171$. Consumption is 5% below its maximum.']" />
+      <ExerciseCard number="25.D" title="Money demand with a constant money supply" difficulty="hard" reference="eq. 25.2.6"
+        prompt="Same economy ($\beta = 0.8$, $\bar m = 30$, $v(m) = \tfrac{1}{500}(\bar m m - m^2/2)^{1/2}$). With $h = 1$ taxes are zero and $c = 180$. Solve $(1 - \beta h)u'(f(x)) = v'(m)$ for $m < \bar m$."
+        :answer="(60 + 30 * 100 / 81 - Math.sqrt((60 + 30 * 100 / 81) ** 2 - 3600 * (1 + 50 / 81))) / (2 * (1 + 50 / 81))" answer-label="$m =$"
+        :hints="['$v\'(m) = (\\bar m - m)/(1000\\sqrt{\\bar m m - m^2/2})$ and the left side is $0.2/180$.', 'Square both sides: $(30 - m)^2 = (10/9)^2(30m - m^2/2)$, a quadratic in $m$.']"
+        :solution="['The condition is $(30 - m)/\\sqrt{30m - m^2/2} = 1000 \\times 0.2/180 = 10/9$.', 'Squaring: $900 - 60m + m^2 = 1.2346(30m - 0.5m^2)$, i.e. $1.6173m^2 - 97.037m + 900 = 0$.', 'The roots are $11.466$ and $48.53$; only $m = 11.466 < \\bar m$ (with $30 - m > 0$) is valid.']" />
+      <ExerciseCard number="25.E" title="Why θ is a state variable" difficulty="medium" reference="§25.3"
+        prompt="Why does Chang’s continuation planner need the promised marginal utility $\theta$ as a state variable?"
+        :choices="['Because $\\theta$ measures the government debt outstanding.', 'Because the household’s money demand at $t-1$ depended on the policy expected at $t$ only through $\\theta_t$; to be consistent with that demand, the planner at $t$ must deliver the inherited $\\theta_t$.', 'Because $\\theta$ is the household’s total wealth, which follows a random walk.', 'Because the government cannot observe real balances.']"
+        :correct-choice="1"
+        :solution="['By (25.2.8), $m_{t-1}[u\'(f(x_{t-1})) - v\'(m_{t-1})] \\le \\beta\\theta_t$: the whole future enters money demand only through $\\theta_t$.', 'A plan chosen at $t$ must honour the promise built into earlier money holdings, which is the promise-keeping constraint $\\theta = u\'(f(x))(m + x)$ in (25.3.4b). There is no government debt in this model.']" />
+    </section>
+
   <EquationDrawer :chapter="25" />
 
   </div>
@@ -678,6 +867,12 @@ const eqSustPlan  = 'h_t=h(\\theta_t),\\; m_t=m(\\theta_t),\\; x_t=x(\\theta_t),
 .regime-title { font-weight: 600; color: #ddd; margin-bottom: 2px; }
 .regime-sub { color: #888; font-size: 0.78rem; }
 
+.section-badge { font-size: 11px; font-weight: 600; background: #1a3a2a; color: #4ade80; padding: 2px 8px; border-radius: 4px; letter-spacing: .04em; margin-left: 8px; vertical-align: middle; }
+.controls-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.slider-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 280px; flex: 1 1 360px; }
+.stat-grid-wide { flex: 1 1 300px; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin: 12px 0; }
+.insight-box { background: #0f1a14; border-left: 3px solid #4caf50; padding: 0.75rem 1rem; font-size: 0.87rem; color: #bbb; border-radius: 0 6px 6px 0; line-height: 1.55; margin-bottom: 1rem; }
 .eq-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.8rem 0; }
 
 .eq-grid {

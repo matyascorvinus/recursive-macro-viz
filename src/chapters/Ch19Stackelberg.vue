@@ -10,6 +10,10 @@ import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ── Barro-Gordon parameters ──────────────────────────────────────────────────
 const lambda = ref(2.5)     // weight on output stabilization
@@ -245,6 +249,143 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
   : tatIter.value >= TAT_MAX ? 'done'
   : 'paused'
 )
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: STACKELBERG (RAMSEY) PLAN VS MARKOV PERFECT PLAN IN CAGAN'S MODEL
+// (§19.4, Exercises 19.1–19.2). Natural state z = m (money), jump variable x = p (price).
+// Cagan demand m_t − p_t = −α(p_{t+1} − p_t) ⇒ p_{t+1} = ((1+α)p_t − m_t)/α.
+// y = [m, p]', y_{t+1} = A y_t + B u_t (19.2.5), loss p² + u² + ε m² (19.2.1 with R = diag(ε,1), Q = 1).
+// ═══════════════════════════════════════════════════════════════
+
+const cgAlpha = ref(1)
+const cgBeta = ref(0.95)
+const CG_EPS = 1e-5
+const CG_T = 20
+
+type M2 = [[number, number], [number, number]]
+interface CaganRamsey {
+  A: M2; P: M2; F: [number, number]; iters: number
+  x0: number          // p_0 / m_0 = −P22⁻¹P21 (19.4.9)
+  loss: number        // P11 − P21²/P22 = −w(z_0) for m_0 = 1
+  m: number[]; p: number[]; u: number[]; mu: number[]; pReset: number[]
+}
+interface CaganMPE { lam: number; g: number; h: number; W: number; iters: number; m: number[]; p: number[]; u: number[]; gPath: number[] }
+
+function solveCaganRamsey(alpha: number, beta: number): CaganRamsey {
+  const A: M2 = [[1, 0], [-1 / alpha, (1 + alpha) / alpha]]
+  const R: M2 = [[CG_EPS, 0], [0, 1]]
+  let P: M2 = [[1, 0], [0, 1]]
+  let iters = 0
+  // Riccati iteration (19.4.5) with B = [1, 0]', Q = 1
+  for (iters = 1; iters <= 5000; iters++) {
+    const PA: M2 = [
+      [P[0][0] * A[0][0] + P[0][1] * A[1][0], P[0][0] * A[0][1] + P[0][1] * A[1][1]],
+      [P[1][0] * A[0][0] + P[1][1] * A[1][0], P[1][0] * A[0][1] + P[1][1] * A[1][1]],
+    ]
+    const BPA = [PA[0][0], PA[0][1]]          // B'PA (first row, since B = e₁)
+    const den = 1 + beta * P[0][0]            // Q + βB'PB
+    const Pn: M2 = [[0, 0], [0, 0]]
+    let d = 0
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const ApPA = A[0][i] * PA[0][j] + A[1][i] * PA[1][j]
+      Pn[i][j] = R[i][j] + beta * ApPA - beta * beta * BPA[i] * BPA[j] / den
+      d = Math.max(d, Math.abs(Pn[i][j] - P[i][j]))
+    }
+    const off = 0.5 * (Pn[0][1] + Pn[1][0]); Pn[0][1] = off; Pn[1][0] = off   // keep P symmetric
+    P = Pn
+    if (d < 1e-12) break
+  }
+  const PA0 = P[0][0] * A[0][0] + P[0][1] * A[1][0], PA1 = P[0][0] * A[0][1] + P[0][1] * A[1][1]
+  const den = 1 + beta * P[0][0]
+  const F: [number, number] = [beta * PA0 / den, beta * PA1 / den]           // (19.4.7)
+  const x0 = -P[1][0] / P[1][1]
+  const m = [1], p = [x0], u: number[] = [], mu: number[] = [], pReset: number[] = []
+  for (let t = 0; t < CG_T; t++) {
+    const ut = -(F[0] * m[t] + F[1] * p[t])                                    // (19.4.6)
+    u.push(ut)
+    mu.push(P[1][0] * m[t] + P[1][1] * p[t])                                  // (19.4.10)
+    pReset.push(x0 * m[t])                                                   // what a re-optimising leader would set
+    m.push(m[t] + ut)
+    p.push(((1 + alpha) * p[t] - m[t]) / alpha)
+  }
+  return { A, P, F, iters, x0, loss: P[0][0] - P[1][0] * P[1][0] / P[1][1], m, p, u, mu, pReset }
+}
+
+// Markov perfect plan (Exercise 19.2): future governments set u = ḡ m, so p = h̄ m with
+// h̄ = (1−λ)/(1−λ(1+ḡ)), λ = α/(1+α). Today's government chooses u_0 given p_0 = λh̄(m_0+u_0) + (1−λ)m_0
+// and continuation loss W m_1², W = (h̄² + ḡ² + ε)/(1 − β(1+ḡ)²). Iterate ḡ to a fixed point.
+function mpeBestResponse(g: number, alpha: number, beta: number) {
+  const lam = alpha / (1 + alpha)
+  const h = (1 - lam) / (1 - lam * (1 + g))
+  const W = (h * h + g * g + CG_EPS) / (1 - beta * (1 + g) * (1 + g))
+  const a = lam * h
+  return { lam, h, W, a, gNew: -(a * (a + 1 - lam) + beta * W) / (a * a + 1 + beta * W) }
+}
+function solveCaganMPE(alpha: number, beta: number): CaganMPE {
+  let g = 0
+  const gPath = [g]
+  let iters = 0
+  for (iters = 1; iters <= 2000; iters++) {
+    const gn = mpeBestResponse(g, alpha, beta).gNew
+    gPath.push(gn)
+    const done = Math.abs(gn - g) < 1e-13
+    g = gn
+    if (done) break
+  }
+  const { lam, h, W } = mpeBestResponse(g, alpha, beta)
+  const m = [1], p: number[] = [], u: number[] = []
+  for (let t = 0; t < CG_T; t++) { p.push(h * m[t]); u.push(g * m[t]); m.push(m[t] * (1 + g)) }
+  return { lam, g, h, W, iters, m, p, u, gPath }
+}
+
+const cgRamsey = computed(() => solveCaganRamsey(cgAlpha.value, cgBeta.value))
+const cgMPE = computed(() => solveCaganMPE(cgAlpha.value, cgBeta.value))
+
+const cgPathSeries = computed((): PlotSeries[] => {
+  const R = cgRamsey.value, M = cgMPE.value
+  const pts = (arr: number[]) => arr.slice(0, CG_T).map((v, t) => [t, v] as [number, number])
+  return [
+    { name: 'p_t  Ramsey', points: pts(R.p), color: colors.cyan, width: 2.4 },
+    { name: 'p_t  Markov perfect', points: pts(M.p), color: colors.magenta, width: 2.4 },
+    { name: 'm_t  Ramsey', points: pts(R.m), color: colors.cyan, dashed: true, width: 1.5 },
+    { name: 'm_t  Markov perfect', points: pts(M.m), color: colors.magenta, dashed: true, width: 1.5 },
+  ]
+})
+const cgMuSeries = computed((): PlotSeries[] => {
+  const R = cgRamsey.value
+  const pts = (arr: number[]) => arr.slice(0, CG_T).map((v, t) => [t, v] as [number, number])
+  return [
+    { name: 'μ_x,t = P₂₁m_t + P₂₂p_t', points: pts(R.mu), color: colors.yellow, width: 2.4 },
+    { name: 'p_t(reset) − p_t(plan)', points: R.pReset.map((v, t) => [t, v - R.p[t]] as [number, number]), color: colors.accent, width: 2, dashed: true },
+  ]
+})
+const cgLossGap = computed(() => (cgMPE.value.W / cgRamsey.value.loss - 1) * 100)
+
+// ── Worked example 1: the two subproblems, with numbers
+const cgSteps = computed((): ExampleStep[] => {
+  const R = cgRamsey.value, a = cgAlpha.value, b = cgBeta.value
+  const P = R.P
+  return [
+    { title: 'State-space form (19.2.5)', text: 'Stack the natural state $m_t$ and the jump variable $p_t$ in $y_t$. The Cagan equation solved for $p_{t+1}$ supplies the second row:', latex: `\\begin{bmatrix} m_{t+1} \\\\ p_{t+1}\\end{bmatrix} = \\begin{bmatrix} 1 & 0 \\\\ ${fmt(-1 / a, 4)} & ${fmt((1 + a) / a, 4)}\\end{bmatrix}\\begin{bmatrix} m_t \\\\ p_t\\end{bmatrix} + \\begin{bmatrix} 1 \\\\ 0\\end{bmatrix} u_t` },
+    { title: 'Subproblem 1: Riccati equation (19.4.5)', text: `With $R = \\mathrm{diag}(10^{-5}, 1)$, $Q = 1$ and $\\beta = ${fmt(b, 3)}$, iterating (19.4.5) from $P = I$ converges in ${R.iters} steps to`, latex: `P = \\begin{bmatrix} ${fmt(P[0][0], 4)} & ${fmt(P[0][1], 4)} \\\\ ${fmt(P[1][0], 4)} & ${fmt(P[1][1], 4)}\\end{bmatrix}` },
+    { title: 'Decision rule (19.4.6–19.4.7)', text: 'The feedback rule for money growth is', latex: `F = \\beta(Q + \\beta B'PB)^{-1}B'PA = [\\,${fmt(R.F[0], 4)},\\; ${fmt(R.F[1], 4)}\\,], \\qquad u_t = ${fmt(-R.F[0], 4)}\\,m_t ${R.F[1] > 0 ? '-' : '+'} ${fmt(Math.abs(R.F[1]), 4)}\\,p_t` },
+    { title: 'Subproblem 2: choose p₀ (19.4.9)', text: 'The leader picks the initial price level by setting the derivative of $v(y_0)$ with respect to $p_0$ to zero, which also sets $\\mu_{x0} = 0$ (19.4.11):', latex: `p_0 = -P_{22}^{-1}P_{21}\\,m_0 = -\\frac{${fmt(P[1][0], 4)}}{${fmt(P[1][1], 4)}}\\times 1`, result: `p_0 = ${fmt(R.x0, 4)}` },
+    { title: 'First period and value', text: `Money growth at $t = 0$ is $u_0 = ${fmt(R.u[0], 4)}$, so $m_1 = ${fmt(R.m[1], 4)}$ and, from the Cagan equation, $p_1 = ${fmt(R.p[1], 4)}$. The minimised loss is $P_{11} - P_{21}^2/P_{22} = ${fmt(R.loss, 5)}$.` },
+    { title: 'Time inconsistency', text: `At $t = 1$ the multiplier is $\\mu_{x1} = P_{21}m_1 + P_{22}p_1 = ${fmt(R.mu[1], 4)} \\neq 0$. A leader allowed to start over at $t = 1$ would reset it to zero by choosing $p_1 = ${fmt(R.x0, 4)}\\,m_1 = ${fmt(R.pReset[1], 4)}$ instead of the promised $${fmt(R.p[1], 4)}$.` },
+  ]
+})
+
+// ── Worked example 2: the Markov perfect fixed point
+const cgMpeSteps = computed((): ExampleStep[] => {
+  const a = cgAlpha.value, b = cgBeta.value, M = cgMPE.value
+  const first = mpeBestResponse(0, a, b)
+  return [
+    { title: 'Money demand weight', text: 'Solving the Cagan equation forward gives $p_t = (1-\\lambda)m_t + \\lambda p_{t+1}$ with', latex: `\\lambda = \\frac{\\alpha}{1+\\alpha} = \\frac{${fmt(a, 2)}}{${fmt(1 + a, 2)}} = ${fmt(M.lam, 4)}` },
+    { title: 'Start from ḡ = 0', text: `If future governments keep money constant, $\\bar h = 1$ and the continuation loss is $W = (1 + 10^{-5})/(1-\\beta) = ${fmt(first.W, 4)}$ per unit of $m^2$. Today's government minimises $p_0^2 + u_0^2 + \\beta W(m_0+u_0)^2$ with $p_0 = \\lambda\\bar h(m_0+u_0) + (1-\\lambda)m_0$:`, latex: `\\bar g_{\\text{new}} = -\\frac{\\lambda\\bar h(\\lambda\\bar h + 1 - \\lambda) + \\beta W}{(\\lambda\\bar h)^2 + 1 + \\beta W} = ${fmt(first.gNew, 4)}` },
+    { title: 'Iterate to a fixed point', text: `Update $\\bar h = (1-\\lambda)/(1-\\lambda(1+\\bar g))$ and $W = (\\bar h^2 + \\bar g^2 + 10^{-5})/(1-\\beta(1+\\bar g)^2)$, then recompute $\\bar g$. The first iterates are ${M.gPath.slice(0, 5).map((g) => fmt(g, 4)).join(', ')}, … and the sequence converges in ${M.iters} steps.`, result: `\\bar g = ${fmt(M.g, 4)},\\quad \\bar h = ${fmt(M.h, 4)}` },
+    { title: 'Compare the two plans', text: `Markov perfect loss $W = ${fmt(M.W, 5)}$ versus Ramsey loss $${fmt(cgRamsey.value.loss, 5)}$: the inability to commit costs ${fmt(cgLossGap.value, 2)}% of the Ramsey loss. The Ramsey plan starts with a lower price level, $p_0 = ${fmt(cgRamsey.value.x0, 4)}$ against $\\bar h = ${fmt(M.h, 4)}$, because the leader can promise future monetary contraction that holders of money anticipate today.` },
+  ]
+})
 </script>
 
 <template>
@@ -603,6 +744,105 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
       </div>
     </section>
 
+    <!-- ══ Section 3: Stackelberg plan vs Markov perfect plan (Cagan model) ══ -->
+    <section class="viz-section">
+      <h2 class="section-title">Solving a Stackelberg Problem: Money and Prices in Cagan's Model <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Exercises 19.1–19.2 apply the machinery of §19.4 to a monetary authority facing Cagan money holders,
+        m<sub>t</sub> − p<sub>t</sub> = −α(p<sub>t+1</sub> − p<sub>t</sub>). Money m<sub>t</sub> is the natural state z, the price level
+        p<sub>t</sub> is the forward-looking variable x, and the authority picks money growth u<sub>t</sub> = m<sub>t+1</sub> − m<sub>t</sub>
+        to minimise Σ β<sup>t</sup>(p<sub>t</sub><sup>2</sup> + u<sub>t</sub><sup>2</sup> + 0.00001 m<sub>t</sub><sup>2</sup>), starting from m<sub>0</sub> = 1.
+        The Ramsey (Stackelberg) plan solves the Riccati equation and then chooses p<sub>0</sub>; the Markov perfect plan is the fixed point
+        of a sequence of governments that each choose only today's u<sub>t</sub>.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'F = \\beta(Q + \\beta B\'PB)^{-1}B\'PA, \\quad u_t = -F y_t'" label="19.4.6–19.4.7 — Leader's decision rule" tag="19.4.7" color="cyan"
+          purpose="Subproblem 1's optimal feedback rule, computed from the fixed point P of the Riccati equation (19.4.5)."
+          intuition="The rule feeds back on both money and the price level. Because p_t is a jump variable, feeding back on it is how the leader honours promises made to money holders in earlier periods."
+          notation="F — feedback matrix; P — Riccati solution; A, B — transition matrices; Q — weight on u; β — discount factor; y_t = [m_t, p_t]'" />
+        <EquationCard :latex="'x_0 = -P_{22}^{-1}P_{21}\\,z_0'" label="19.4.9 — Initial jump variable" tag="19.4.9" color="yellow"
+          purpose="Subproblem 2: the leader chooses the followers' initial forward-looking variable to maximise v(y_0) = −y_0'Py_0."
+          intuition="Here x_0 is the initial price level. Setting ∂v/∂x_0 = 0 gives a linear rule in the predetermined state m_0."
+          notation="x_0 — initial jump variable (p_0); z_0 — natural state (m_0); P_{21}, P_{22} — blocks of P" />
+        <EquationCard :latex="'\\mu_{xt} = P_{21}z_t + P_{22}x_t, \\qquad \\mu_{x0} = 0'" label="19.4.10–19.4.11 — Multiplier on the jump variable" tag="19.4.10" color="accent"
+          purpose="The shadow price of the forward-looking variable. It is zero at t = 0 and becomes a state variable afterwards."
+          intuition="At t = 0 the leader is free to pick p_0, so the multiplier is zero. Later the plan requires μ_xt ≠ 0: the leader is bound by what it promised. A leader allowed to re-optimise at t would reset μ_xt to zero, which is the time inconsistency of the Ramsey plan."
+          notation="μ_{xt} — Lagrange multiplier on the implementability condition for x; z_t, x_t — natural and jump states" />
+        <EquationCard :latex="'p_t = \\bar h\\,m_t,\\quad \\bar h = \\frac{1-\\lambda}{1-\\lambda(1+\\bar g)},\\quad \\lambda = \\frac{\\alpha}{1+\\alpha}'" label="Exercise 19.2 — Markov perfect price rule" color="magenta"
+          purpose="If every future government sets u = ḡm, money holders price money with p = h̄m."
+          intuition="Today's government takes h̄ and ḡ of its successors as given and chooses only u_0. A Markov perfect equilibrium is a ḡ that reproduces itself as today's best response."
+          notation="ḡ — money growth rate chosen by future governments; h̄ — price-money ratio; λ — forward weight in the Cagan model" />
+      </div>
+      <div class="controls-row">
+        <div class="slider-grid">
+          <SliderControl v-model="cgAlpha" :min="0.3" :max="5" :step="0.1" label="\alpha \text{ (semi-elasticity)}" />
+          <SliderControl v-model="cgBeta" :min="0.9" :max="0.99" :step="0.005" label="\beta" />
+        </div>
+        <div class="stat-grid wide">
+          <div class="stat-card"><span class="stat-label">Ramsey p₀ = −P₂₂⁻¹P₂₁</span><span class="stat-value" :style="{ color: colors.cyan }">{{ fmt(cgRamsey.x0, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">Markov perfect p₀ = h̄</span><span class="stat-value" :style="{ color: colors.magenta }">{{ fmt(cgMPE.h, 4) }}</span></div>
+          <div class="stat-card"><span class="stat-label">Ramsey loss</span><span class="stat-value" :style="{ color: colors.cyan }">{{ fmt(cgRamsey.loss, 5) }}</span></div>
+          <div class="stat-card"><span class="stat-label">Markov perfect loss (+{{ fmt(cgLossGap, 2) }}%)</span><span class="stat-value" :style="{ color: colors.magenta }">{{ fmt(cgMPE.W, 5) }}</span></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="cgPathSeries" x-label="t" y-label="level (m₀ = 1)" title="Price level and money under the two plans" :x-decimals="0" legend="top-right" />
+        <PlotXY :series="cgMuSeries" :hlines="[{ value: 0, color: colors.muted }]" x-label="t" y-label="" title="Ramsey plan: μ_x,t and the temptation to reset" :x-decimals="0" legend="bottom-right" />
+      </div>
+      <div class="insight-box">
+        Both plans contract money (u &lt; 0) to bring prices down, but the Ramsey plan does so with a lower initial price level because money
+        holders believe the promised path. The right panel shows why that promise is not credible: after t = 0 the multiplier μ<sub>x,t</sub> is
+        nonzero, and a leader who could start over would set a different price level than the one it promised.
+      </div>
+    </section>
+
+    <!-- ══ Worked examples ══ -->
+    <section class="viz-section">
+      <h2 class="section-title">Worked Examples</h2>
+      <div class="we-stack">
+        <WorkedExample title="The two subproblems for Cagan's model" reference="§19.4, Exercise 19.1"
+          problem="Using $\alpha$ and $\beta$ from the sliders above, write the problem in the form (19.2.5), solve subproblem 1 by iterating the Riccati equation, choose the initial price level in subproblem 2, and check the multiplier on $p_t$ after date 0."
+          :steps="cgSteps"
+          conclusion="The leader's plan is a linear rule in $(m_t, p_t)$ plus one extra decision at date 0. The nonzero multiplier $\mu_{xt}$ for $t \ge 1$ is the formal statement that the Ramsey plan is not time consistent." />
+        <WorkedExample title="Computing the Markov perfect equilibrium" reference="Exercise 19.2"
+          problem="Find the constant money growth rate $\bar g$ and price ratio $\bar h$ such that, if all future governments use $u = \bar g m$, today's government also chooses $u_0 = \bar g m_0$. Same $\alpha, \beta$ as above."
+          :steps="cgMpeSteps"
+          conclusion="The Markov perfect government cannot influence expectations of future policy, so it cannot use promised future contraction to lower today's price level. Its loss is therefore higher than the Ramsey loss." />
+      </div>
+    </section>
+
+    <!-- ══ Exercises ══ -->
+    <section class="viz-section">
+      <h2 class="section-title">Exercises</h2>
+      <div class="we-stack">
+        <ExerciseCard number="19.A" title="Price level under expected money growth" difficulty="easy" reference="Exercise 19.2"
+          prompt="In Cagan's model with $\alpha = 3$, the public expects money to grow at $\bar g = 0.02$ forever. Compute $\bar h = (1-\lambda)/(1-\lambda(1+\bar g))$ with $\lambda = \alpha/(1+\alpha)$."
+          :answer="0.25 / (1 - 0.75 * 1.02)" answer-label="$\bar h =$"
+          :hints="['$\\lambda = 3/4$, so $1 - \\lambda = 0.25$.', '$\\lambda(1+\\bar g) = 0.75 \\times 1.02 = 0.765$.']"
+          :solution="['$\\lambda = \\alpha/(1+\\alpha) = 0.75$.', '$\\bar h = 0.25/(1 - 0.765) = 0.25/0.235 \\approx 1.0638$. Expected money growth of 2% raises today’s price level about 6.4% above the no-growth level $\\bar h = 1$.']" />
+        <ExerciseCard number="19.B" title="A scalar Riccati equation" difficulty="medium" reference="eqs. 19.4.5, 19.4.7"
+          prompt="Take the scalar case $R = Q = A = B = 1$ and $\beta = 0.95$ of (19.4.5). Compute the feedback coefficient $F = \beta P/(1 + \beta P)$ in $u_t = -F y_t$."
+          :answer="0.95 * ((0.9 + Math.sqrt(4.61)) / 1.9) / (1 + 0.95 * ((0.9 + Math.sqrt(4.61)) / 1.9))" answer-label="$F =$"
+          :hints="['Multiply $P = 1 + \\beta P - \\beta^2P^2/(1+\\beta P)$ through by $1 + \\beta P$.', 'You get $\\beta P^2 + (1-2\\beta)P - 1 = 0$; take the positive root.']"
+          :solution="['Multiplying by $1+\\beta P$: $P + \\beta P^2 = 1 + 2\\beta P$, i.e. $0.95P^2 - 0.9P - 1 = 0$.', '$P = (0.9 + \\sqrt{0.81 + 3.8})/1.9 = (0.9 + 2.1471)/1.9 = 1.6037$.', '$F = 0.95 \\times 1.6037/(1 + 0.95 \\times 1.6037) = 1.5235/2.5235 \\approx 0.6037$.']" />
+        <ExerciseCard number="19.C" title="Subproblem 2 by hand" difficulty="medium" reference="eqs. 19.4.8–19.4.9"
+          prompt="Subproblem 1 has delivered $v(y_0) = -y_0'Py_0$ with $P = \begin{bmatrix} 2 & -1 \\ -1 & 4 \end{bmatrix}$ and $y_0 = [z_0, x_0]'$. With $z_0 = 1$, compute the leader's value $w(z_0) = \max_{x_0} v(y_0)$."
+          :answer="-(2 - 1 / 4)" answer-label="$w(1) =$"
+          :hints="['(19.4.9): $x_0 = -P_{22}^{-1}P_{21}z_0$.', 'Substitute back: $w(z_0) = -(P_{11} - P_{12}P_{22}^{-1}P_{21})z_0^2$.']"
+          :solution="['$x_0 = -(-1)/4 = 0.25$.', '$v = -(P_{11} + 2P_{21}x_0 + P_{22}x_0^2) = -(2 - 0.5 + 0.25) = -1.75$, which equals $-(2 - 1/4)$.']" />
+        <ExerciseCard number="19.D" title="Why the Ramsey plan is not time consistent" difficulty="easy" reference="§19.4.3"
+          prompt="In the Stackelberg solution, the multiplier on the forward-looking variable satisfies $\mu_{x0} = 0$, while $\mu_{xt} \neq 0$ for some $t > 0$. What does this imply?"
+          :choices="['The leader’s plan is suboptimal from the point of view of date 0.', 'A leader who could re-optimise at date t would reset $\\mu_{xt}$ to zero and choose a different $x_t$, so it would abandon the original plan.', 'Followers are not behaving rationally after date 0.', 'The Riccati equation has no stabilising solution.']"
+          :correct-choice="1"
+          :solution="['$\\mu_{x0} = 0$ comes from the leader optimally choosing $x_0$ in subproblem 2. At a later date the same reasoning, applied afresh, would again set the multiplier to zero.', 'Since the original plan has $\\mu_{xt} \\neq 0$, the re-optimised choice of $x_t$ differs from the promised one. The plan is optimal at date 0 but not time consistent. Followers are fully rational throughout; their expectations are what the leader exploits at date 0.']" />
+        <ExerciseCard number="19.E" title="One step of the Markov perfect iteration" difficulty="hard" reference="Exercise 19.2"
+          prompt="Cagan's model with $\alpha = 1$, $\beta = 0.95$, loss $p_t^2 + u_t^2 + 0.00001\,m_t^2$. Future governments are expected to keep money constant ($\bar g = 0$). Compute today's best-response money growth coefficient $u_0/m_0$."
+          :answer="-(0.5 + 0.95 * (1.00001 / 0.05)) / (0.25 + 1 + 0.95 * (1.00001 / 0.05))" answer-label="$u_0/m_0 =$"
+          :hints="['With $\\bar g = 0$: $\\lambda = 0.5$, $\\bar h = 1$, and the continuation loss per unit of $m_1^2$ is $W = (1 + 0.00001)/(1-\\beta) = 20.0002$.', 'Minimise $p_0^2 + u_0^2 + \\beta W(m_0+u_0)^2$ with $p_0 = \\lambda\\bar h(m_0+u_0) + (1-\\lambda)m_0 = 0.5(m_0 + u_0) + 0.5m_0$.']"
+          :solution="['The first-order condition is $2p_0\\lambda\\bar h + 2u_0 + 2\\beta W(m_0+u_0) = 0$.', 'With $\\lambda\\bar h = 0.5$, $p_0 = m_0 + 0.5u_0$, so $0.5(m_0 + 0.5u_0) + u_0 + 19.0002(m_0 + u_0) = 0$.', 'Collecting terms: $u_0(0.25 + 1 + 19.0002) = -(0.5 + 19.0002)m_0$, so $u_0/m_0 = -19.5002/20.2502 \\approx -0.9630$. Iterating this best response converges to the Markov perfect $\\bar g$ shown in the worked example (about $-0.568$ for $\\alpha = 1$).']" />
+      </div>
+    </section>
+
   <EquationDrawer :chapter="19" />
   </div>
 </template>
@@ -712,4 +952,10 @@ const tatState = computed<'idle' | 'playing' | 'paused' | 'done'>(() =>
 }
 .crosslink-icon { font-size: 1.4rem; color: v-bind('colors.accent'); flex-shrink: 0; }
 .crosslink-sep { width: 1px; background: #333; align-self: stretch; flex-shrink: 0; }
+.section-badge { font-size: 10px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1px solid var(--accent); border-radius: 4px; padding: 2px 7px; margin-left: 8px; vertical-align: middle; }
+.controls-row { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start; margin: 1rem 0; }
+.slider-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; flex: 1; min-width: 260px; max-width: 420px; }
+.stat-grid.wide { flex: 1; min-width: 300px; }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin: 12px 0; }
+.we-stack { display: flex; flex-direction: column; gap: 16px; }
 </style>

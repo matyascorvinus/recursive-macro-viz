@@ -13,6 +13,10 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ═══════════════════════════════════════════════════════════════
 // PARAMETERS
@@ -169,6 +173,97 @@ function spPath(sig: number): string {
 
 const spXTicks = computed(() => spXSc.value.ticks(5))
 const spYTicks = computed(() => spYSc.value.ticks(5))
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: TERM STRUCTURE IN A MARKOV ENDOWMENT ECONOMY (§8.7, §8.11)
+// Aggregate endowment grows by g(s) ∈ {g_H, g_L}; s follows a 2-state Markov chain.
+// With CRRA u and complete markets, c ∝ aggregate endowment, so the one-period
+// pricing kernel is m(s') = β g(s')^{−γ}. Zero-coupon bond prices:
+//   p_τ(s) = Σ_{s'} P(s, s') β g(s')^{−γ} p_{τ−1}(s'),  p_0 = 1;  yields ρ_τ = −log p_τ / τ  (8.11.1)
+// ═══════════════════════════════════════════════════════════════
+
+const ts_beta = ref(0.96)
+const ts_gamma = ref(2)
+const ts_gH = ref(1.04)
+const ts_gL = ref(0.98)
+const ts_pHH = ref(0.8)
+const ts_pLL = ref(0.7)
+const TS_T = 40
+
+function tsBondPrices(beta: number, gamma: number, gH: number, gL: number, pHH: number, pLL: number, T: number) {
+  const g = [gH, gL]
+  const P = [[pHH, 1 - pHH], [1 - pLL, pLL]]
+  const m = g.map((x) => beta * Math.pow(x, -gamma))
+  let p = [1, 1]
+  const out: { tau: number; pH: number; pL: number }[] = []
+  for (let tau = 1; tau <= T; tau++) {
+    p = [0, 1].map((s) => P[s][0] * m[0] * p[0] + P[s][1] * m[1] * p[1])
+    out.push({ tau, pH: p[0], pL: p[1] })
+  }
+  return out
+}
+
+const tsPrices = computed(() =>
+  tsBondPrices(ts_beta.value, ts_gamma.value, ts_gH.value, ts_gL.value, ts_pHH.value, ts_pLL.value, TS_T),
+)
+const tsYieldSeries = computed((): PlotSeries[] => [
+  { name: 'current state H (high growth)', points: tsPrices.value.map((r) => [r.tau, (-Math.log(r.pH) / r.tau) * 100]), color: colors.green },
+  { name: 'current state L (low growth)', points: tsPrices.value.map((r) => [r.tau, (-Math.log(r.pL) / r.tau) * 100]), color: colors.magenta },
+])
+const tsStatH = computed(() => (1 - ts_pLL.value) / (2 - ts_pHH.value - ts_pLL.value))
+const tsShortH = computed(() => -Math.log(tsPrices.value[0].pH) * 100)
+const tsShortL = computed(() => -Math.log(tsPrices.value[0].pL) * 100)
+const tsLongH = computed(() => (-Math.log(tsPrices.value[TS_T - 1].pH) / TS_T) * 100)
+const tsLongL = computed(() => (-Math.log(tsPrices.value[TS_T - 1].pL) / TS_T) * 100)
+
+const tsGammaSeries = computed((): PlotSeries[] => {
+  const H: [number, number][] = []
+  const L: [number, number][] = []
+  for (let i = 0; i <= 80; i++) {
+    const ga = (10 * i) / 80
+    const r = tsBondPrices(ts_beta.value, ga, ts_gH.value, ts_gL.value, ts_pHH.value, ts_pLL.value, 1)[0]
+    H.push([ga, -Math.log(r.pH) * 100])
+    L.push([ga, -Math.log(r.pL) * 100])
+  }
+  return [
+    { name: 'from state H', points: H, color: colors.green },
+    { name: 'from state L', points: L, color: colors.magenta },
+  ]
+})
+const tsGammaMarkers = computed((): PlotMarker[] => [
+  { x: ts_gamma.value, y: tsShortH.value, color: colors.green, r: 5 },
+  { x: ts_gamma.value, y: tsShortL.value, color: colors.magenta, r: 5 },
+])
+
+// ── Worked example 1: periodic endowments, no aggregate uncertainty (§8.6.4)
+const ex8_beta = ref(0.9)
+const ex8PeriodicSteps = computed((): ExampleStep[] => {
+  const be = ex8_beta.value
+  const W1 = 1 / (1 - be * be)
+  const W2 = be / (1 - be * be)
+  const c1 = 1 / (1 + be)
+  const c2 = be / (1 + be)
+  return [
+    { title: 'Prices without aggregate risk (8.6.3)', text: 'Agent 1 receives the whole endowment of 1 in even periods, agent 2 in odd periods. The aggregate endowment is 1 every period, so consumption of each agent is constant and the first-order condition gives prices proportional to $\\beta^t$. Normalise $q_0^0 = 1$:', latex: `q_t^0 = \\beta^t, \\qquad \\sum_{t\\ge0} q_t^0 = \\frac{1}{1-\\beta} = ${fmt(1 / (1 - be), 4)}` },
+    { title: 'Value of each endowment stream', text: 'Agent 1 owns dates $0, 2, 4, \\ldots$; agent 2 owns dates $1, 3, 5, \\ldots$:', latex: `\\sum_{j\\ge0}\\beta^{2j} = \\frac{1}{1-\\beta^2} = ${fmt(W1, 4)}, \\qquad \\sum_{j\\ge0}\\beta^{2j+1} = \\frac{\\beta}{1-\\beta^2} = ${fmt(W2, 4)}` },
+    { title: 'Constant consumption (8.6.4)', text: 'A constant consumption stream $\\bar c$ costs $\\bar c/(1-\\beta)$, so $\\bar c^i = (1-\\beta)\\times$ wealth:', latex: `\\bar c^1 = \\frac{1-\\beta}{1-\\beta^2} = \\frac{1}{1+\\beta} = ${fmt(c1, 4)}, \\qquad \\bar c^2 = \\frac{\\beta}{1+\\beta} = ${fmt(c2, 4)}`, result: `\\bar c^1 + \\bar c^2 = 1` },
+    { title: 'Implied trades', text: `In even periods agent 1 gives up $1 - \\bar c^1 = ${fmt(1 - c1, 4)}$ of her endowment to agent 2; in odd periods she receives $\\bar c^1 = ${fmt(c1, 4)}$. Agent 1 is richer only because her endowment arrives first, one period earlier, and that head start is worth a factor $1/\\beta = ${fmt(1 / be, 4)}$.` },
+  ]
+})
+
+// ── Worked example 2: pricing one- and two-period bonds (uses the section-3 sliders)
+const ex8BondSteps = computed((): ExampleStep[] => {
+  const be = ts_beta.value, ga = ts_gamma.value, gH = ts_gH.value, gL = ts_gL.value
+  const pHH = ts_pHH.value, pLL = ts_pLL.value
+  const mH = be * Math.pow(gH, -ga), mL = be * Math.pow(gL, -ga)
+  const [r1, r2] = tsPrices.value
+  return [
+    { title: 'Pricing kernel', text: 'With complete markets and identical CRRA preferences every agent consumes a constant share of the aggregate endowment, so (8.7.5) gives a one-period kernel that depends only on next period’s growth rate:', latex: `m(s') = \\beta g(s')^{-\\gamma}:\\quad m_H = ${fmt(be, 3)}\\times${fmt(gH, 3)}^{-${fmt(ga, 2)}} = ${fmt(mH, 5)}, \\quad m_L = ${fmt(mL, 5)}` },
+    { title: 'One-period bonds (8.7.7)', text: 'A one-period bond pays 1 in every state next period:', latex: `p_1(H) = ${fmt(pHH, 2)}(${fmt(mH, 5)}) + ${fmt(1 - pHH, 2)}(${fmt(mL, 5)}) = ${fmt(r1.pH, 5)}, \\qquad p_1(L) = ${fmt(1 - pLL, 2)}(${fmt(mH, 5)}) + ${fmt(pLL, 2)}(${fmt(mL, 5)}) = ${fmt(r1.pL, 5)}` },
+    { title: 'Two-period bonds', text: 'A two-period bond is worth next period whatever a one-period bond is worth then:', latex: `p_2(s) = \\sum_{s'} P(s,s')\\, m(s')\\, p_1(s'):\\quad p_2(H) = ${fmt(r2.pH, 5)}, \\quad p_2(L) = ${fmt(r2.pL, 5)}` },
+    { title: 'Yields (8.11.1)', text: '$\\rho_\\tau(s) = -\\log p_\\tau(s)/\\tau$:', latex: `\\rho_1(H) = ${fmt(-Math.log(r1.pH) * 100, 3)}\\%,\\; \\rho_2(H) = ${fmt((-Math.log(r2.pH) / 2) * 100, 3)}\\%; \\quad \\rho_1(L) = ${fmt(-Math.log(r1.pL) * 100, 3)}\\%,\\; \\rho_2(L) = ${fmt((-Math.log(r2.pL) / 2) * 100, 3)}\\%` },
+  ]
+})
 </script>
 
 <template>
@@ -472,6 +567,126 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
       </div>
     </section>
 
+    <!-- SECTION 3: TERM STRUCTURE -->
+    <section class="section">
+      <h2 class="section-title">
+        Term Structure of Risk-Free Yields
+        <span class="section-badge">NEW</span>
+      </h2>
+      <p class="section-desc">
+        Aggregate endowment grows by g<sub>H</sub> or g<sub>L</sub> each period, and the growth state follows a two-state Markov
+        chain. With complete markets and identical CRRA preferences each agent consumes a constant share of the aggregate endowment,
+        so Arrow-Debreu prices are those of a representative agent. Zero-coupon bond prices are computed by backward recursion on
+        the one-period pricing kernel β g(s′)<sup>−γ</sup>, and yields follow from (8.11.1). Rates are per period, in percent.
+      </p>
+
+      <div class="eq-grid">
+        <EquationCard
+          :latex="'q_t^\\tau(s^t) = \\beta^{t-\\tau}\\frac{u\'[c_t(s^t)]}{u\'[c_\\tau(s^\\tau)]}\\,\\pi_t(s^t \\mid s^\\tau)'"
+          label="Arrow-Debreu prices from date τ"
+          tag="8.7.5"
+          :color="colors.cyan"
+          purpose="Gives the price at date τ of one unit of consumption at a later history s^t, in units of date-τ consumption."
+          intuition="A claim is expensive when it pays in histories that are likely and where consumption is scarce (high marginal utility). With CRRA utility and c proportional to the aggregate endowment, the ratio of marginal utilities is (y_t/y_τ) raised to the power −γ."
+          notation="q_t^τ — price at τ of a claim on consumption at history s^t; β — discount factor; u′ — marginal utility; π_t(s^t | s^τ) — conditional probability"
+        />
+        <EquationCard
+          :latex="'p_\\tau(s) = \\sum_{s\'} P(s, s\')\\,\\beta g(s\')^{-\\gamma} p_{\\tau-1}(s\'), \\quad p_0 = 1'"
+          label="Zero-coupon bond recursion"
+          :color="colors.green"
+          purpose="Prices a bond paying one unit of consumption τ periods ahead, given the current growth state s."
+          intuition="Summing the Arrow-Debreu prices (8.7.5) over all histories τ periods ahead gives the bond price. Because the growth state is Markov, that sum can be computed one period at a time: a τ-period bond becomes a (τ−1)-period bond next period."
+          notation="p_τ(s) — price of a τ-period zero-coupon bond in state s; P(s, s′) — transition probability; g(s′) — gross growth of the aggregate endowment; γ — relative risk aversion"
+        />
+        <EquationCard
+          :latex="'\\rho_\\tau(s_t) = \\frac{-\\log p_\\tau(s_t)}{\\tau}'"
+          label="Yield to maturity"
+          tag="8.11.1"
+          :color="colors.yellow"
+          purpose="Converts the price of a τ-period zero-coupon bond into an average per-period continuously compounded yield."
+          intuition="Plotting ρ_τ against τ gives the yield curve. Short yields depend on the current state; long yields average over the stationary distribution of future growth and so become almost the same in both states."
+          notation="ρ_τ(s_t) — yield on a τ-period bond in state s_t; p_τ(s_t) — its price"
+        />
+      </div>
+
+      <div class="slider-grid params-wide">
+        <SliderControl v-model="ts_beta" :min="0.9" :max="0.995" :step="0.005" label="\beta" />
+        <SliderControl v-model="ts_gamma" :min="0" :max="10" :step="0.1" label="\gamma \text{ (risk aversion)}" />
+        <SliderControl v-model="ts_gH" :min="1" :max="1.08" :step="0.005" label="g_H" />
+        <SliderControl v-model="ts_gL" :min="0.92" :max="1.02" :step="0.005" label="g_L" />
+        <SliderControl v-model="ts_pHH" :min="0.05" :max="0.98" :step="0.01" label="P(H \mid H)" />
+        <SliderControl v-model="ts_pLL" :min="0.05" :max="0.98" :step="0.01" label="P(L \mid L)" />
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">stationary Prob(H)</div><div class="stat-val">{{ fmt(tsStatH, 3) }}</div></div>
+        <div class="stat-card"><div class="stat-label">1-period yield in H / L</div><div class="stat-val"><span :style="{ color: colors.green }">{{ fmt(tsShortH, 2) }}%</span> / <span :style="{ color: colors.magenta }">{{ fmt(tsShortL, 2) }}%</span></div></div>
+        <div class="stat-card"><div class="stat-label">40-period yield in H / L</div><div class="stat-val"><span :style="{ color: colors.green }">{{ fmt(tsLongH, 2) }}%</span> / <span :style="{ color: colors.magenta }">{{ fmt(tsLongL, 2) }}%</span></div></div>
+      </div>
+
+      <div class="two-charts">
+        <PlotXY :series="tsYieldSeries" :x-domain="[1, TS_T]" x-label="maturity τ (periods)" y-label="yield ρ_τ (% per period)"
+          title="Yield curves by current state" legend="top-right" />
+        <PlotXY :series="tsGammaSeries" :markers="tsGammaMarkers" :vlines="[{ value: ts_gamma, color: colors.dim, dashed: true }]"
+          x-label="relative risk aversion γ" y-label="one-period yield (%)"
+          title="Short rate and risk aversion" legend="top-left" />
+      </div>
+      <p class="section-desc">
+        When growth is persistent, a high-growth state means consumption is expected to grow fast, so agents want to borrow and the
+        short rate is high; the yield curve then slopes down toward the long-run level. In the low-growth state it slopes up. In the
+        right chart, a larger γ makes agents less willing to substitute consumption over time, so it magnifies the effect of
+        expected growth on the short rate: the rate climbs with γ when expected growth is high and falls when expected growth is low
+        or negative (from L under the default values, expected growth is 0.3 × 1.04 + 0.7 × 0.98 = 0.998). Uncertainty about next
+        period’s growth adds a precautionary motive that pushes both rates down.
+      </p>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Alternating endowments with no aggregate risk" reference="§8.6.4"
+        problem="Two agents with the same utility $\sum_t \beta^t u(c_t)$. Agent 1 receives endowment 1 at $t = 0, 2, 4, \ldots$ and 0 otherwise; agent 2 receives 1 at $t = 1, 3, 5, \ldots$ and 0 otherwise. Find the Arrow-Debreu prices and each agent’s consumption."
+        :steps="ex8PeriodicSteps"
+        conclusion="With no aggregate uncertainty, complete markets let each agent consume the annuity value of her endowment, $\bar c^i = (1-\beta)\sum_t \beta^t y_t^i$, whatever the timing of her income.">
+        <SliderControl v-model="ex8_beta" :min="0.5" :max="0.99" :step="0.01" label="\beta" />
+      </WorkedExample>
+      <WorkedExample title="Pricing one- and two-period bonds" reference="§8.7, §8.11"
+        problem="Using the growth rates, transition probabilities, $\beta$ and $\gamma$ set in the term-structure section above, price one- and two-period zero-coupon bonds in each state and compute their yields."
+        :steps="ex8BondSteps"
+        conclusion="Iterating the same recursion gives the whole yield curve. Each extra period of maturity applies the pricing kernel once more, weighted by the probabilities of moving between growth states." />
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="8.A" title="Who gets more?" difficulty="easy" reference="eq. 8.6.5a"
+        prompt="In the alternating-endowment economy (agent 1 owns the endowment at even dates, agent 2 at odd dates, aggregate endowment 1), $\beta = 0.9$. What is agent 1’s constant consumption $\bar c^1$?"
+        :answer="1 / 1.9" answer-label="$\bar c^1 =$"
+        :hints="['Agent 1’s wealth is $\\sum_j \\beta^{2j} = 1/(1-\\beta^2)$ in units of date-0 consumption.', '$\\bar c^1 = (1-\\beta)/(1-\\beta^2)$.']"
+        :solution="['Prices are $q_t^0 = \\beta^t$. Agent 1’s wealth is $1/(1-\\beta^2) = 1/0.19 = 5.263$.', '$\\bar c^1 = (1-\\beta)\\times 5.263 = 1/(1+\\beta) = 1/1.9 \\approx 0.5263$, and $\\bar c^2 = 0.9/1.9 \\approx 0.4737$.']" />
+      <ExerciseCard number="8.B" title="Consumption shares under CRRA" difficulty="medium" reference="eq. 8.6.1"
+        prompt="Two agents have $u(c) = c^{1-\gamma}/(1-\gamma)$ with $\gamma = 2$. In the competitive equilibrium their budget multipliers satisfy $\mu_1/\mu_2 = 4$. The aggregate endowment in some history is 3. How much does agent 1 consume there?"
+        :answer="1" answer-label="$c^1 =$"
+        :hints="['From (8.6.1), $c^1 = c^2(\\mu_1/\\mu_2)^{-1/\\gamma}$.', '$4^{-1/2} = 1/2$, so $c^1 = c^2/2$.']"
+        :solution="['(8.6.1) gives $c^1 = c^2 \\cdot 4^{-1/2} = c^2/2$ in every history.', 'With $c^1 + c^2 = 3$: $c^1 = 1$, $c^2 = 2$. A larger multiplier $\\mu_1$ means each unit of wealth is worth more to agent 1 at the margin, i.e. agent 1 is poorer. The ratio is the same in every history: this is full risk sharing.']" />
+      <ExerciseCard number="8.C" title="The risk-free rate with i.i.d. growth" difficulty="medium" reference="eq. 8.7.8"
+        prompt="A representative agent has $\beta = 0.96$ and CRRA utility with $\gamma = 2$. Consumption grows by 2% or falls by 2% next period, each with probability 1/2. Compute the gross one-period risk-free return $R$ from $1 = E[\beta (c_{t+1}/c_t)^{-\gamma}]\,R$."
+        :answer="1 / (0.96 * (0.5 * Math.pow(1.02, -2) + 0.5 * Math.pow(0.98, -2)))" answer-label="$R =$" :rel-tol="0.001"
+        :hints="['$E[(c_{t+1}/c_t)^{-2}] = 0.5(1.02^{-2} + 0.98^{-2})$.', '$1.02^{-2} = 0.96117$ and $0.98^{-2} = 1.04123$.']"
+        :solution="['$E[m] = 0.96 \\times 0.5(0.96117 + 1.04123) = 0.96 \\times 1.00120 = 0.96115$.', '$R = 1/0.96115 \\approx 1.0404$, a net rate of about 4.04%.', 'With no growth risk at all, $R$ would be $1/0.96 = 1.0417$. The risk lowers $R$ because $(c_{t+1}/c_t)^{-\\gamma}$ is convex: the precautionary motive makes the safe asset more attractive.']" />
+      <ExerciseCard number="8.D" title="A two-period yield" difficulty="hard" reference="eq. 8.11.1"
+        prompt="Use $\beta = 0.96$, $\gamma = 2$, $g_H = 1.04$, $g_L = 0.98$, $P(H \mid H) = 0.8$, $P(L \mid L) = 0.7$. Compute the yield $\rho_2(L)$ on a two-period zero-coupon bond when the current state is L. (Answer as a decimal, e.g. 0.05, or a percentage.)"
+        :answer="0.0426667" answer-label="$\rho_2(L) =$" :rel-tol="0.005"
+        :hints="['Kernel values: $m_H = 0.96 \\times 1.04^{-2} = 0.88757$, $m_L = 0.96 \\times 0.98^{-2} = 0.99958$.', 'First compute $p_1(H)$ and $p_1(L)$, then $p_2(L) = 0.3\\, m_H\\, p_1(H) + 0.7\\, m_L\\, p_1(L)$.']"
+        :solution="['$p_1(H) = 0.8(0.88757) + 0.2(0.99958) = 0.90998$ and $p_1(L) = 0.3(0.88757) + 0.7(0.99958) = 0.96598$.', '$p_2(L) = 0.3(0.88757)(0.90998) + 0.7(0.99958)(0.96598) = 0.24230 + 0.67591 = 0.91821$.', '$\\rho_2(L) = -\\ln(0.91821)/2 = 0.08532/2 \\approx 0.04267$, i.e. 4.27% per period, above the one-period yield $\\rho_1(L) = -\\ln 0.96598 = 3.46\\%$: the curve slopes up in the low-growth state.']" />
+      <ExerciseCard number="8.E" title="No aggregate uncertainty" difficulty="easy" reference="§8.6.3"
+        prompt="In an economy with complete markets the aggregate endowment is the same in every date and state, but individual endowments fluctuate randomly. All agents have the same strictly concave $u$ and the same $\beta$. What does each agent consume?"
+        :choices="['Her own endowment in every period, since there is nothing to share.', 'A constant amount, equal to $(1-\\beta)$ times the expected present value of her endowment.', 'An amount that rises over time for agents whose endowments start high.', 'The same amount as every other agent.']"
+        :correct-choice="1"
+        :hints="['Use (8.4.3): ratios of marginal utilities are constant across histories. What does this imply when the total to be shared never changes?']"
+        :solution="['Constant ratios of marginal utilities plus a constant aggregate endowment mean every agent’s consumption is constant across dates and states.', 'Then $q_t^0(s^t) = \\beta^t\\pi_t(s^t)$ (normalised), and the budget constraint gives $c^i = (1-\\beta)\\sum_t\\sum_{s^t}\\beta^t\\pi_t(s^t)y_t^i(s^t)$, equation (8.6.4). Agents differ in consumption only through the value of their endowments.']" />
+    </section>
+
   <EquationDrawer :chapter="8" />
   </div>
 </template>
@@ -505,4 +720,8 @@ const spYTicks = computed(() => spYSc.value.ticks(5))
 .crosslink-badges { display: flex; gap: 8px; flex-wrap: wrap; }
 .xlink-badge { font-size: 11px; padding: 2px 9px; background: color-mix(in srgb, var(--cyan) 12%, transparent); border: 1px solid var(--cyan); border-radius: 20px; color: var(--cyan); }
 .mono { font-family: var(--font-mono); }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
+.stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.stats-row .stat-card { flex: 1; min-width: 150px; }
+.params-wide { max-width: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 </style>

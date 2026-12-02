@@ -16,6 +16,10 @@ import { colors } from '@/theme/anthropic'
 import { renderMath } from '@/composables/useMath'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
+import PlotXY, { type PlotSeries } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
+import { fmt } from '@/composables/useMath'
 
 // ═══════════════════════════════════════════════════════════════
 // MODEL PARAMETERS
@@ -423,6 +427,118 @@ const smYTicks = computed(() => smYSc.value.ticks(4))
 onUnmounted(() => {
   simAnim.reset()
 })
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: NONSTOCHASTIC INCOME WITH NO BORROWING (§17.3.1)
+// β(1+r) = 1, cash on hand a_t: a_{t+1} = (1+r)(a_t − c_t) + y_{t+1}, c_t ≤ a_t.
+// Euler (17.3.8): c_t nondecreasing, constant until the constraint binds.
+// Optimal segment level: c = min_m [a_t + Σ_{j=1}^{m−1} R^{−j} y_{t+j}] / Σ_{j=0}^{m−1} R^{−j}.
+// x_t (17.3.11) = annuity value of income from t; lim c_t = sup_t x_t (17.3.12).
+// ═══════════════════════════════════════════════════════════════
+
+const dtR = ref(0.05)
+const dtAmp = ref(0.4)
+const dtPeriod = ref(12)
+const dtPhase = ref(0.75)   // fraction of a cycle; 0.75 starts at the income trough
+const DT_T = 60
+const DT_H = 1500           // truncation of infinite sums
+
+const dtIncome = computed(() => Array.from({ length: DT_T + DT_H + 2 }, (_, t) =>
+  1 + dtAmp.value * Math.sin(2 * Math.PI * (t / dtPeriod.value + dtPhase.value))))
+
+const dtSolution = computed(() => {
+  const y = dtIncome.value, R = 1 + dtR.value
+  const x: number[] = []
+  for (let t = 0; t < DT_T; t++) {
+    let sum = 0, d = 1
+    for (let j = 0; j < DT_H; j++) { sum += d * y[t + j]; d /= R }
+    x.push((dtR.value / R) * sum)
+  }
+  const c: number[] = [], cash: number[] = []
+  let t = 0, a = y[0]
+  while (t < DT_T) {
+    let num = a, den = 1, d = 1, best = Infinity, bm = 1
+    for (let m = 1; m <= DT_H; m++) {
+      const cm = num / den
+      if (cm < best - 1e-12) { best = cm; bm = m }
+      d /= R; num += d * y[t + m]; den += d
+    }
+    for (let k = 0; k < bm && t < DT_T; k++) {
+      c.push(best); cash.push(a)
+      a = R * (a - best) + y[t + 1]
+      t++
+    }
+  }
+  return { x, c, cash, supX: Math.max(...x) }
+})
+const dtSeries = computed((): PlotSeries[] => {
+  const sol = dtSolution.value, y = dtIncome.value
+  return [
+    { name: 'income y_t', points: sol.c.map((_, t) => [t, y[t]]), color: colors.muted, width: 1.5 },
+    { name: 'annuity value x_t (17.3.11)', points: sol.x.map((v, t) => [t, v]), color: colors.cyan, dashed: true },
+    { name: 'consumption c_t*', points: sol.c.map((v, t) => [t, v]), color: colors.accent, kind: 'step', width: 2.5 },
+  ]
+})
+const dtSaveSeries = computed((): PlotSeries[] => {
+  const sol = dtSolution.value
+  return [
+    { name: 'savings a_t − c_t', points: sol.c.map((v, t) => [t, sol.cash[t] - v]), color: colors.yellow, kind: 'area', opacity: 0.25 },
+    { name: 'cash on hand a_t', points: sol.cash.map((v, t) => [t, v]), color: colors.green },
+  ]
+})
+// dates at which the constraint binds (savings exactly zero)
+const dtBindCount = computed(() => dtSolution.value.c.filter((v, t) => dtSolution.value.cash[t] - v < 1e-9).length)
+
+// ── Worked example 1: first segment of the constrained path (uses section-3 sliders)
+const dtSteps = computed((): ExampleStep[] => {
+  const y = dtIncome.value, R = 1 + dtR.value, sol = dtSolution.value
+  const cands: string[] = []
+  let num = y[0], den = 1, d = 1
+  for (let m = 1; m <= 6; m++) {
+    cands.push(`c(${m}) = ${fmt(num / den, 4)}`)
+    d /= R; num += d * y[m]; den += d
+  }
+  const c0 = sol.c[0]
+  let mStar = 0
+  while (mStar < sol.c.length && Math.abs(sol.c[mStar] - c0) < 1e-10) mStar++
+  return [
+    { title: 'Income and the annuity value', text: `Income starts at $y_0 = ${fmt(y[0], 4)}$ and the consumer has no assets, so cash on hand is $a_0 = y_0$. If borrowing were allowed, consumption would be flat at the annuity value (17.3.11):`,
+      latex: `x_0 = \\frac{r}{1+r}\\sum_{j\\ge 0}(1+r)^{-j}y_j = ${fmt(sol.x[0], 4)}` },
+    { title: 'Candidate levels', text: 'With $\\beta(1+r) = 1$ consumption is flat until the no-borrowing constraint binds. Spending all cash on hand by the end of period $m-1$ allows the level $c(m) = [a_0 + \\sum_{j=1}^{m-1} R^{-j}y_j]/\\sum_{j=0}^{m-1}R^{-j}$:',
+      latex: cands.slice(0, 3).join(',\\quad ') + ',\\\\ ' + cands.slice(3).join(',\\quad ') },
+    { title: 'Pick the smallest', text: 'Any higher level would violate $c_t \\le a_t$ at some date, so the first segment uses the minimum over all $m$, including $m = \\infty$, which gives $x_0$:',
+      result: `c_0^* = ${fmt(c0, 4)}\\;\\text{for}\\; t = 0,\\dots,${mStar - 1}` },
+    { title: 'Restart and the limit (17.3.12)', text: `${mStar < sol.c.length ? `At $t = ${mStar - 1}$ assets are exhausted, the Euler equation (17.3.8) holds as an inequality, and consumption steps up. ` : ''}Each restart applies the same rule. Consumption never falls and converges to $\\sup_t x_t = ${fmt(sol.supX, 4)}$; at $t = ${DT_T - 1}$ it is ${fmt(sol.c[DT_T - 1], 4)}.` },
+  ]
+})
+
+// ── Worked example 2: precautionary saving in a two-period problem (17.5.4)
+const psSigma = ref(2)
+const psSpread = ref(0.5)
+const psCash = ref(2)
+function psSolveS(sig: number, spread: number, a: number): number {
+  // u'(a − s) = ½[u'(s + 1 − Δ) + u'(s + 1 + Δ)], r = 0, β = 1, mean income 1
+  const up = (c: number) => Math.pow(c, -sig)
+  let lo = Math.max(0, spread - 1) + 1e-9, hi = a - 1e-9
+  for (let i = 0; i < 100; i++) {
+    const s = (lo + hi) / 2
+    const h = up(a - s) - 0.5 * (up(s + 1 - spread) + up(s + 1 + spread))
+    if (h < 0) lo = s; else hi = s
+  }
+  return (lo + hi) / 2
+}
+const psSteps = computed((): ExampleStep[] => {
+  const sig = psSigma.value, D = psSpread.value, a = psCash.value
+  const sCE = (a - 1) / 2
+  const s = psSolveS(sig, D, a)
+  return [
+    { title: 'Setup', text: `Cash on hand today is $a = ${fmt(a, 2)}$; tomorrow’s income is $1 \\pm ${fmt(D, 2)}$ with probability ½ each. Take $\\beta = 1$, $r = 0$ (so $\\beta(1+r) = 1$) and $u(c) = c^{1-\\sigma}/(1-\\sigma)$. With positive saving the Euler equation (17.5.4) holds with equality:`,
+      latex: `(a - s)^{-\\sigma} = \\tfrac12\\left[(s + ${fmt(1 - D, 2)})^{-\\sigma} + (s + ${fmt(1 + D, 2)})^{-\\sigma}\\right]` },
+    { title: 'Certainty-equivalent benchmark', text: 'If tomorrow’s income were 1 for sure, the consumer would equate consumption in the two periods:',
+      latex: `a - s = s + 1 \\;\\Rightarrow\\; s^{CE} = \\frac{a - 1}{2}`, result: `s^{CE} = ${fmt(sCE, 4)}` },
+    { title: 'Solve with risk', text: `Solve the Euler equation numerically (bisection) with $\\sigma = ${fmt(sig, 1)}$:`, result: `s = ${fmt(s, 4)},\\quad c_0 = ${fmt(a - s, 4)}` },
+    { title: 'Precautionary saving', text: `Risk raises saving by $s - s^{CE} = ${fmt(s - sCE, 4)}$. Marginal utility is convex ($u''' > 0$, relative prudence $\\sigma + 1 = ${fmt(sig + 1, 1)}$), so a spread in tomorrow’s consumption raises expected marginal utility tomorrow and the consumer moves resources forward. With quadratic utility $u'$ is linear, the extra term is zero, and certainty equivalence (17.4.3) holds.` },
+  ]
+})
 </script>
 
 <template>
@@ -807,6 +923,101 @@ onUnmounted(() => {
       </div>
     </section>
 
+    <!-- SECTION 3: NONSTOCHASTIC INCOME WITH A NO-BORROWING CONSTRAINT -->
+    <section class="section">
+      <h2 class="section-title">Deterministic Income and a No-Borrowing Constraint (§17.3.1) <span class="section-badge">NEW</span></h2>
+      <p class="section-desc">
+        Even without risk, a borrowing constraint changes consumption. Here income is known and cycles around 1, β(1 + r) = 1, and the
+        consumer starts with no assets and can never hold negative assets. Without the constraint consumption would be flat at the annuity
+        value x<sub>0</sub>. With it, consumption is flat until assets run out, then steps up, and never falls. It converges to
+        sup<sub>t</sub> x<sub>t</sub> (17.3.12), the largest annuity value of income from any date on. The path is computed exactly: at each
+        restart the consumer picks the lowest level that can be sustained until some future date with zero assets.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'u^{\\prime}(c_t^*) \\ge u^{\\prime}(c_{t+1}^*), \\quad = \\text{ if } c_t^* < a_t^*'" label="17.3.8 — Euler inequality" tag="17.3.8"
+          purpose="With β(1+r) = 1, marginal utility can only fall over time: consumption is constant while the constraint is slack and can jump up only when it binds."
+          intuition="When the consumer would like to borrow against higher future income but cannot, today’s marginal utility is too high relative to tomorrow’s. The step chart shows these jumps."
+          notation="c_t^* — optimal consumption; a_t^* — cash on hand (assets plus current income); u′ — marginal utility" />
+        <EquationCard :latex="'x_t \\equiv \\frac{r}{1+r}\\sum_{j=0}^{\\infty}(1+r)^{-j}\\,y_{t+j}'" label="17.3.11 — Annuity value of income" tag="17.3.11" :color="colors.cyan"
+          purpose="The constant consumption level that income from date t onward could finance if the consumer could borrow freely."
+          intuition="x_t is high just before high-income seasons and low just before low-income seasons. A consumer starting at a trough cannot borrow against the coming peak, so it consumes less than x_0 at first."
+          notation="x_t — annuity value at t; r — interest rate; y_{t+j} — future income" />
+        <EquationCard :latex="'\\bar c \\equiv \\lim_{t\\to\\infty} c_t^* = \\sup_t x_t \\equiv \\bar x'" label="17.3.12 — Limit of consumption" tag="17.3.12" :color="colors.accent"
+          purpose="Long-run consumption equals the largest annuity value the consumer ever faces."
+          intuition="Once the consumer reaches the date with the largest annuity value it can finance x at that date forever without ever borrowing, and it never chooses less. The dashed line in the left chart marks this level."
+          notation="c̄ — limiting consumption; x̄ — supremum of the annuity values x_t" />
+      </div>
+      <div class="chart-row">
+        <div class="slider-grid">
+          <SliderControl v-model="dtR" :min="0.01" :max="0.1" :step="0.005" label="r \;(\beta = 1/(1+r))" />
+          <SliderControl v-model="dtAmp" :min="0" :max="0.8" :step="0.02" label="\text{income amplitude}" />
+          <SliderControl v-model="dtPeriod" :min="4" :max="30" :step="1" label="\text{cycle length}" />
+          <SliderControl v-model="dtPhase" :min="0" :max="1" :step="0.05" label="\text{starting phase}" />
+        </div>
+        <div class="stats-col">
+          <div class="stat-card"><div class="stat-label">x₀ (borrowing allowed)</div><div class="stat-val" :style="{ color: colors.cyan }">{{ fmt(dtSolution.x[0], 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">c₀* (no borrowing)</div><div class="stat-val" :style="{ color: colors.accent }">{{ fmt(dtSolution.c[0], 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">sup x_t = lim c_t*</div><div class="stat-val" :style="{ color: colors.yellow }">{{ fmt(dtSolution.supX, 4) }}</div></div>
+          <div class="stat-card"><div class="stat-label">periods with binding constraint</div><div class="stat-val">{{ dtBindCount }}</div></div>
+        </div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="dtSeries" :hlines="[{ value: dtSolution.supX, label: 'sup x_t', color: colors.yellow, dashed: true }]"
+          x-label="t" y-label="goods" title="Income, annuity value and constrained consumption" legend="bottom-right" />
+        <PlotXY :series="dtSaveSeries" x-label="t" y-label="goods" title="Cash on hand and savings (zero = constraint binds)" legend="top-left" />
+      </div>
+    </section>
+
+    <!-- WORKED EXAMPLES -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Consumption under a no-borrowing constraint" reference="§17.3.1"
+        problem="For the income path in the section above, compute the first flat segment of the optimal consumption path and check that consumption converges to $\sup_t x_t$. The sliders are shared with that section."
+        :steps="dtSteps"
+        conclusion="The constraint matters when income is about to rise: the consumer would like to borrow against it and cannot. Whatever the starting phase, consumption ends at $\sup_t x_t$; the phase only changes how low consumption starts and how long it takes to get there. Starting at the income trough (phase 0.75) gives the lowest $c_0^* = y_0$.">
+        <SliderControl v-model="dtPhase" :min="0" :max="1" :step="0.05" label="\text{starting phase}" />
+        <SliderControl v-model="dtAmp" :min="0" :max="0.8" :step="0.02" label="\text{amplitude}" />
+      </WorkedExample>
+      <WorkedExample title="Precautionary saving in two periods" reference="§17.5, §17.7"
+        problem="A consumer lives two periods, has cash on hand $a$ today and receives uncertain income tomorrow. Compute saving with and without risk and isolate the precautionary motive."
+        :steps="psSteps"
+        conclusion="Precautionary saving grows with the spread of income and with prudence. In the infinite-horizon model of the first section this motive drives the consumption function below the certainty one, most strongly near the borrowing limit.">
+        <SliderControl v-model="psSigma" :min="0.5" :max="5" :step="0.1" label="\sigma" />
+        <SliderControl v-model="psSpread" :min="0" :max="0.9" :step="0.05" label="\Delta \text{ (income spread)}" />
+        <SliderControl v-model="psCash" :min="1.2" :max="4" :step="0.1" label="a" />
+      </WorkedExample>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="17.A" title="Annuity value of an income stream" difficulty="easy" reference="eq. 17.3.11"
+        prompt="With $r = 0.05$, income is $y_0 = 2$ and $y_t = 1$ for all $t \ge 1$. Compute $x_0 = \frac{r}{1+r}\sum_{j\ge0}(1+r)^{-j}y_j$."
+        :answer="(0.05 / 1.05) * (2 + 20)" answer-label="$x_0 =$"
+        :hints="['$\\sum_{j\\ge1} 1.05^{-j} = 1/0.05 = 20$.']"
+        :solution="['The present value of income is $2 + 20 = 22$.', '$x_0 = (0.05/1.05) \\times 22 \\approx 1.0476$. Here income falls after date 0, so the no-borrowing constraint never binds and $c_t^* = x_0$ for all $t$: the consumer saves part of the windfall.']" />
+      <ExerciseCard number="17.B" title="When the constraint binds" difficulty="medium" reference="eqs. 17.3.8–17.3.12"
+        prompt="With $r = 0.05$ and $\beta(1+r) = 1$, income is $y_0 = y_1 = 1$ and $y_t = 2$ for $t \ge 2$; initial assets are zero and borrowing is not allowed. Compute the annuity value $x_0$ that the consumer would consume if it could borrow."
+        :answer="(0.05 / 1.05) * (1 + 1 / 1.05 + 2 * 20 / 1.05)" answer-label="$x_0 =$"
+        :hints="['$\\sum_{j\\ge2}1.05^{-j} = 20/1.05 = 19.048$.', 'Present value of income $= 1 + 0.9524 + 2 \\times 19.048$.']"
+        :solution="['PV of income $= 1 + 0.95238 + 38.0952 = 40.0476$, so $x_0 = (0.05/1.05)\\times 40.0476 \\approx 1.907$.', 'Without borrowing, cash on hand at date 0 is only 1, so $c_0^* = 1$ and also $c_1^* = 1$ (the candidates are $c(1) = c(2) = 1$, and longer horizons give more). From $t = 2$ on income is 2 forever, so $c_t^* = 2 = \\sup_t x_t$, as (17.3.12) says.']" />
+      <ExerciseCard number="17.C" title="Precautionary saving with log utility" difficulty="medium" reference="§17.5"
+        prompt="Two periods, $\beta = 1$, $r = 0$, $u = \ln c$. Cash on hand today is $a = 2$; tomorrow’s income is $0.5$ or $1.5$ with probability ½ each. Find saving $s$ from $1/(2 - s) = \tfrac12[1/(s + 0.5) + 1/(s + 1.5)]$."
+        :answer="(-1 + Math.sqrt(11)) / 4" answer-label="$s =$"
+        :hints="['Combine the right side: $\\tfrac12 \\cdot \\frac{2s + 2}{(s+0.5)(s+1.5)}$.', 'You get the quadratic $2s^2 + s - 1.25 = 0$.']"
+        :solution="['Cross-multiplying gives $(s+0.5)(s+1.5) = (s+1)(2-s)$, i.e. $s^2 + 2s + 0.75 = -s^2 + s + 2$, so $2s^2 + s - 1.25 = 0$.', '$s = (-1 + \\sqrt{1 + 10})/4 = (-1 + 3.3166)/4 \\approx 0.5792$. Without risk $s^{CE} = (2 - 1)/2 = 0.5$, so about 0.079 is precautionary saving.']" />
+      <ExerciseCard number="17.D" title="Marginal propensity to consume out of an income shock" difficulty="hard" reference="eq. 17.4.4"
+        prompt="Quadratic preferences, $\beta(1+r) = 1$, $r = 0.04$. Income follows $y_{t+1} - \bar y = \rho(y_t - \bar y) + \varepsilon_{t+1}$ with $\rho = 0.9$. Using (17.4.4) with $N = \infty$, by how much does $c_t$ rise per unit of a surprise $\varepsilon_t$?"
+        :answer="0.04 / (1.04 - 0.9)" answer-label="$\partial c_t/\partial \varepsilon_t =$"
+        :hints="['A unit shock raises $E_t y_{t+j}$ by $\\rho^j$.', '$\\sum_{j\\ge0}(\\rho/(1+r))^j = (1+r)/(1+r-\\rho)$.']"
+        :solution="['From (17.4.4), $\\Delta c_t = \\frac{r}{1+r}\\sum_{j\\ge 0}\\left(\\frac{\\rho}{1+r}\\right)^j = \\frac{r}{1+r}\\cdot\\frac{1+r}{1+r-\\rho} = \\frac{r}{1+r-\\rho}$.', 'With $r = 0.04$, $\\rho = 0.9$: $0.04/0.14 \\approx 0.286$. For a permanent shock ($\\rho = 1$) the response is 1; for an i.i.d. shock ($\\rho = 0$) it is $r/(1+r) \\approx 0.038$.']" />
+      <ExerciseCard number="17.E" title="Assets when β(1+r) = 1 and income is random" difficulty="easy" reference="§17.5"
+        prompt="Income is i.i.d. and nondegenerate, $\beta(1+r) = 1$, and the consumer cannot borrow. By (17.5.4), $u'(c_t)$ is a nonnegative supermartingale. What happens in the long run?"
+        :choices="['Assets settle at a finite buffer stock and consumption fluctuates around it.', 'Consumption converges to a constant equal to mean income.', 'Assets diverge to $+\\infty$ almost surely, so consumption rises without bound.', 'The borrowing constraint binds forever.']"
+        :correct-choice="2"
+        :solution="['A nonnegative supermartingale converges almost surely, so $u\'(c_t)$ converges. With random income, consumption cannot settle at a finite random level, because a low-income draw would eventually push it down.', 'The only way out is $u\'(c_t) \\to 0$, i.e. $c_t \\to \\infty$ and assets $\\to \\infty$. A finite buffer stock, as in the simulation above, requires $\\beta(1+r) < 1$.']" />
+    </section>
+
   <EquationDrawer :chapter="17" />
   </div>
 </template>
@@ -875,4 +1086,9 @@ onUnmounted(() => {
 }
 
 .mono { font-family: var(--font-mono); }
+.stats-col { display: flex; flex-direction: column; gap: 10px; min-width: 180px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.stat-label { font-size: 11px; color: var(--muted); }
+.stat-val { font-size: 18px; font-weight: 700; color: var(--text); font-family: var(--font-mono); }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 </style>

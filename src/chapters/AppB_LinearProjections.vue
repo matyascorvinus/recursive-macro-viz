@@ -11,7 +11,10 @@ import StepAnimator from '@/components/StepAnimator.vue'
 import { useAnimation } from '@/composables/useAnimation'
 import { useSeededRNG } from '@/composables/useSeededRNG'
 import { colors } from '@/theme/anthropic'
-import { renderMath } from '@/composables/useMath'
+import { renderMath, fmt } from '@/composables/useMath'
+import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
+import ExerciseCard from '@/components/ExerciseCard.vue'
 
 // ── Catalog equations ──
 const eqOrthog = 'E[\\hat{Y} - Y | X] = 0 \\quad \\Leftrightarrow \\quad \\text{projection residual} \\perp X'
@@ -230,6 +233,127 @@ const obsDisplaySlice = computed(() => {
   const e = Math.min(currentStep.value, seqLen)
   return { start: s, obs: sequence.value.observations.slice(s, e), states: sequence.value.trueStates.slice(s, e) }
 })
+
+// ═══════════════════════════════════════════════════════════════
+// SECTION 3: TWO-STATE HIDDEN MARKOV CHAIN WITH DISCRETE SIGNALS (§B.2–B.3)
+// x_t ∈ {e_1, e_2} with transition matrix P; y_t ∈ {f_1, f_2} with Prob(y = f_j | x = e_i) = Q_ij.
+// Filter: μ̂(t+1) = diag(Q_j) P' μ(t), μ(t+1) = μ̂(t+1) / ⟨μ̂(t+1), 1⟩.
+// Common random numbers (drawn once) so that moving a slider changes the model, not the luck.
+// ═══════════════════════════════════════════════════════════════
+
+const hmP11 = ref(0.9)
+const hmP22 = ref(0.8)
+const hmQ = ref(0.75)
+const HM_T = 150
+const hmRng = useSeededRNG(2024)
+const hmUx = hmRng.uniform(HM_T)
+const hmUy = hmRng.uniform(HM_T)
+
+// one filter step for the probability of state 2 after observing signal j ∈ {1, 2}
+function hmPredict2(m2: number, p11: number, p22: number) { return m2 * p22 + (1 - m2) * (1 - p11) }
+function hmUpdate2(pred2: number, j: 1 | 2, q: number) {
+  const l2 = j === 2 ? q : 1 - q        // Q_{2j}
+  const l1 = j === 1 ? q : 1 - q        // Q_{1j}
+  const num = pred2 * l2
+  return num / (num + (1 - pred2) * l1)
+}
+
+const hmSim = computed(() => {
+  const p11 = hmP11.value, p22 = hmP22.value, q = hmQ.value
+  const pi2 = (1 - p11) / (2 - p11 - p22)
+  const x: number[] = [], y: (1 | 2)[] = [], mu: number[] = []
+  let state = hmUx[0] < pi2 ? 2 : 1
+  for (let t = 0; t < HM_T; t++) {
+    if (t > 0) {
+      const stay = state === 1 ? p11 : p22
+      if (hmUx[t] >= stay) state = state === 1 ? 2 : 1
+    }
+    x.push(state)
+    const sig: 1 | 2 = hmUy[t] < q ? (state as 1 | 2) : (state === 1 ? 2 : 1)
+    y.push(sig)
+    const prior2 = t === 0 ? pi2 : hmPredict2(mu[t - 1], p11, p22)
+    mu.push(hmUpdate2(prior2, sig, q))
+  }
+  let hits = 0, avgTrue = 0
+  for (let t = 0; t < HM_T; t++) {
+    if ((mu[t] > 0.5 ? 2 : 1) === x[t]) hits++
+    avgTrue += x[t] === 2 ? mu[t] : 1 - mu[t]
+  }
+  let sigHits = 0
+  for (let t = 0; t < HM_T; t++) if (y[t] === x[t]) sigHits++
+  return { x, y, mu, pi2, hitRate: hits / HM_T, avgTrue: avgTrue / HM_T, sigRate: sigHits / HM_T }
+})
+
+const hmPathSeries = computed((): PlotSeries[] => {
+  const s = hmSim.value
+  return [
+    { name: 'x_t = e₂ (true state)', points: s.x.map((v, t): [number, number] => [t, v === 2 ? 1 : 0]), color: colors.muted, kind: 'step', width: 1.2, opacity: 0.8 },
+    { name: 'μ_t(2) = Prob(x_t = e₂ | y^t)', points: s.mu.map((v, t): [number, number] => [t, v]), color: colors.accent, width: 2 },
+    { name: 'signal y_t = f₂', points: s.y.map((v, t): [number, number] => [t, v === 2 ? 1.06 : NaN]), color: colors.cyan, kind: 'scatter', r: 1.8 },
+    { name: 'signal y_t = f₁', points: s.y.map((v, t): [number, number] => [t, v === 1 ? -0.06 : NaN]), color: colors.yellow, kind: 'scatter', r: 1.8 },
+  ]
+})
+
+const hmMapSeries = computed((): PlotSeries[] => {
+  const p11 = hmP11.value, p22 = hmP22.value, q = hmQ.value
+  const grid = Array.from({ length: 101 }, (_, i) => i / 100)
+  const s = hmSim.value
+  const pairs: [number, number][] = []
+  for (let t = 1; t < HM_T; t++) pairs.push([s.mu[t - 1], s.mu[t]])
+  return [
+    { name: 'after y = f₂', points: grid.map((m): [number, number] => [m, hmUpdate2(hmPredict2(m, p11, p22), 2, q)]), color: colors.cyan, width: 2 },
+    { name: 'after y = f₁', points: grid.map((m): [number, number] => [m, hmUpdate2(hmPredict2(m, p11, p22), 1, q)]), color: colors.yellow, width: 2 },
+    { name: 'prediction P′μ only', points: grid.map((m): [number, number] => [m, hmPredict2(m, p11, p22)]), color: colors.muted, dashed: true, width: 1.2 },
+    { name: 'simulated (μ_{t−1}, μ_t)', points: pairs, color: colors.accent, kind: 'scatter', r: 2.4, opacity: 0.7 },
+  ]
+})
+const hmMapMarkers = computed((): PlotMarker[] => [{ x: hmSim.value.pi2, y: hmSim.value.pi2, label: 'π₂', color: colors.muted, r: 4 }])
+
+const clean0 = (v: number) => (Math.abs(v) < 5e-9 ? 0 : v)
+
+// ── Worked example 1: projection on two regressors (§B.1), all variables standardized, zero means
+const lpR1 = ref(0.5)
+const lpR2 = ref(0.4)
+const lpR12 = ref(0.6)
+const lpSteps = computed((): ExampleStep[] => {
+  const r1 = lpR1.value, r2 = lpR2.value, r12 = lpR12.value
+  const det3 = 1 - r1 * r1 - r2 * r2 - r12 * r12 + 2 * r1 * r2 * r12
+  const steps: ExampleStep[] = [
+    { title: 'Second moments', text: '$Y$, $X_1$, $X_2$ have mean zero and unit variance. The projection needs only their covariances:', latex: `E[XX^{\\prime}] = \\begin{bmatrix} 1 & ${fmt(r12, 2)} \\\\ ${fmt(r12, 2)} & 1 \\end{bmatrix}, \\qquad E[XY] = \\begin{bmatrix} ${fmt(r1, 2)} \\\\ ${fmt(r2, 2)} \\end{bmatrix}` },
+  ]
+  if (det3 <= 1e-9) {
+    steps.push({ title: 'Not a covariance matrix', text: `These three correlations are not jointly possible: the determinant of the $3\\times 3$ correlation matrix is $${fmt(det3, 4)} \\le 0$. Move the sliders closer to each other.` })
+    return steps
+  }
+  const d = 1 - r12 * r12
+  const b1 = (r1 - r12 * r2) / d, b2 = (r2 - r12 * r1) / d
+  const r2fit = b1 * r1 + b2 * r2
+  steps.push(
+    { title: 'Normal equations', text: 'Orthogonality $E[(Y - b^{\\prime}X)X^{\\prime}] = 0$ gives $E[XX^{\\prime}]\\,b = E[XY]$, so', latex: `b = E[XX^{\\prime}]^{-1}E[XY] = \\frac{1}{1 - ${fmt(r12, 2)}^2}\\begin{bmatrix} ${fmt(r1, 2)} - ${fmt(r12, 2)}\\times ${fmt(r2, 2)} \\\\ ${fmt(r2, 2)} - ${fmt(r12, 2)}\\times ${fmt(r1, 2)} \\end{bmatrix}`, result: `b_1 = ${fmt(b1, 4)},\\quad b_2 = ${fmt(b2, 4)}` },
+    { title: 'Check orthogonality', text: 'The residual $\\varepsilon = Y - b_1X_1 - b_2X_2$ is uncorrelated with each regressor:', latex: `E[\\varepsilon X_1] = ${fmt(r1, 2)} - ${fmt(b1, 4)} - ${fmt(b2, 4)}\\times ${fmt(r12, 2)} = ${fmt(clean0(r1 - b1 - b2 * r12), 4)}, \\qquad E[\\varepsilon X_2] = ${fmt(r2, 2)} - ${fmt(b1, 4)}\\times ${fmt(r12, 2)} - ${fmt(b2, 4)} = ${fmt(clean0(r2 - b1 * r12 - b2), 4)}` },
+    { title: 'Mean squared error', latex: `E[\\varepsilon^2] = E[Y^2] - b^{\\prime}E[XY] = 1 - (${fmt(b1, 4)}\\times ${fmt(r1, 2)} + ${fmt(b2, 4)}\\times ${fmt(r2, 2)}) = ${fmt(1 - r2fit, 4)}` },
+    { title: 'Compare with one regressor', text: `Projecting $Y$ on $X_1$ alone gives coefficient $${fmt(r1, 2)}$ and MSE $${fmt(1 - r1 * r1, 4)}$. Adding $X_2$ changes the coefficient on $X_1$ to $${fmt(b1, 4)}$ because $X_1$ no longer stands in for the part of $X_2$ it is correlated with.` },
+  )
+  return steps
+})
+
+// ── Worked example 2: one step of the discrete filter (§B.3), using the sliders of Section 3
+const flPrior = ref(0.5)
+const flSignal = ref(2)
+const flSteps = computed((): ExampleStep[] => {
+  const p11 = hmP11.value, p22 = hmP22.value, q = hmQ.value, m2 = flPrior.value
+  const j = (flSignal.value >= 1.5 ? 2 : 1) as 1 | 2
+  const m1 = 1 - m2
+  const pred1 = p11 * m1 + (1 - p22) * m2, pred2 = (1 - p11) * m1 + p22 * m2
+  const l1 = j === 1 ? q : 1 - q, l2 = j === 2 ? q : 1 - q
+  const h1 = l1 * pred1, h2 = l2 * pred2
+  return [
+    { title: 'Ingredients', text: `Prior $\\mu(t) = (${fmt(m1, 2)}, ${fmt(m2, 2)})^{\\prime}$, signal $y_{t+1} = f_${j}$, and`, latex: `P = \\begin{bmatrix} ${fmt(p11, 2)} & ${fmt(1 - p11, 2)} \\\\ ${fmt(1 - p22, 2)} & ${fmt(p22, 2)} \\end{bmatrix}, \\qquad Q = \\begin{bmatrix} ${fmt(q, 2)} & ${fmt(1 - q, 2)} \\\\ ${fmt(1 - q, 2)} & ${fmt(q, 2)} \\end{bmatrix}` },
+    { title: 'Predict', text: 'Before seeing the signal, the state distribution moves with $P^{\\prime}$:', latex: `P^{\\prime}\\mu(t) = \\begin{bmatrix} ${fmt(p11, 2)}\\times ${fmt(m1, 2)} + ${fmt(1 - p22, 2)}\\times ${fmt(m2, 2)} \\\\ ${fmt(1 - p11, 2)}\\times ${fmt(m1, 2)} + ${fmt(p22, 2)}\\times ${fmt(m2, 2)} \\end{bmatrix} = \\begin{bmatrix} ${fmt(pred1, 4)} \\\\ ${fmt(pred2, 4)} \\end{bmatrix}` },
+    { title: 'Weight by the likelihood', text: `Multiply by column $j = ${j}$ of $Q$, the probability of the observed signal in each state:`, latex: `\\hat\\mu(t+1) = \\operatorname{diag}(Q_${j})P^{\\prime}\\mu(t) = \\begin{bmatrix} ${fmt(l1, 2)}\\times ${fmt(pred1, 4)} \\\\ ${fmt(l2, 2)}\\times ${fmt(pred2, 4)} \\end{bmatrix} = \\begin{bmatrix} ${fmt(h1, 4)} \\\\ ${fmt(h2, 4)} \\end{bmatrix}` },
+    { title: 'Normalize', text: `The sum $${fmt(h1 + h2, 4)}$ is the predictive probability of observing $f_${j}$.`, latex: `\\mu(t+1) = \\frac{\\hat\\mu(t+1)}{\\langle \\hat\\mu(t+1), \\mathbf{1}\\rangle} = \\begin{bmatrix} ${fmt(h1 / (h1 + h2), 4)} \\\\ ${fmt(h2 / (h1 + h2), 4)} \\end{bmatrix}`, result: `\\Pr(x_{t+1} = e_2 \\mid y^{t+1}) = ${fmt(h2 / (h1 + h2), 4)}` },
+  ]
+})
 </script>
 
 <template>
@@ -322,8 +446,8 @@ const obsDisplaySlice = computed(() => {
       </p>
 
       <div class="params-grid">
-        <SliderControl v-model="yAngle" :min="0" :max="360" :step="1" label="\\theta_Y" :latex="true" :decimals="0" unit="°" />
-        <SliderControl v-model="xAngle" :min="0" :max="360" :step="1" label="\\theta_X" :latex="true" :decimals="0" unit="°" />
+        <SliderControl v-model="yAngle" :min="0" :max="360" :step="1" label="\theta_Y" :latex="true" :decimals="0" unit="°" />
+        <SliderControl v-model="xAngle" :min="0" :max="360" :step="1" label="\theta_X" :latex="true" :decimals="0" unit="°" />
       </div>
 
       <div class="charts-row">
@@ -539,6 +663,106 @@ const obsDisplaySlice = computed(() => {
       </div>
     </section>
 
+    <!-- ═══ SECTION 3: Discrete-signal hidden Markov chain (§B.2–B.3) ═══ -->
+    <section class="section">
+      <div class="section-badge new-badge">New</div>
+      <h2 class="section-title">Filtering a Two-State Markov Chain from Discrete Signals</h2>
+      <p class="section-desc">
+        This is the setting of §B.2–B.3 exactly: the hidden state x<sub>t</sub> ∈ {e<sub>1</sub>, e<sub>2</sub>} follows a Markov chain
+        with transition matrix P, and each period the agent sees a signal y<sub>t</sub> ∈ {f<sub>1</sub>, f<sub>2</sub>} that matches the
+        state with probability q, so Q = [[q, 1 − q], [1 − q, q]]. The left panel simulates {{ HM_T }} periods and runs the
+        filter. The right panel plots the filter as a map from yesterday’s belief μ<sub>t−1</sub>(2) to today’s: there is one curve for each
+        signal, and every simulated pair lies on one of them. When signals are uninformative (q = 0.5) both curves collapse onto the prediction
+        line P′μ, and beliefs converge to the stationary probability π<sub>2</sub>.
+      </p>
+      <div class="eq-grid">
+        <EquationCard :latex="'x_{t+1} = P^{\\prime} x_t + v_{t+1}, \\qquad E[v_{t+1} \\mid x_t] = 0'" label="Markov chain as a linear system" tag="B.2" color="cyan"
+          purpose="Writes a finite-state Markov chain as a first-order vector autoregression whose disturbance is a martingale difference."
+          intuition="With states coded as unit vectors e_i, E[x_{t+1} | x_t] = P′x_t, the column of next-period probabilities. The forecast error v_{t+1} is not normal and its conditional covariance diag(P′x_t) − P′diag(x_t)P depends on the state, but it has mean zero, so linear-projection tools still apply."
+          notation="x_t — state vector, equal to e_i in state i; P — transition matrix, P_{ij} = Prob(x_{t+1} = e_j | x_t = e_i); v_{t+1} — martingale difference" />
+        <EquationCard :latex="'\\hat{\\mu}(t+1) = \\operatorname{diag}(Q_j)\\,P^{\\prime}\\mu(t), \\qquad \\mu(t+1) = \\frac{\\hat{\\mu}(t+1)}{\\langle\\hat{\\mu}(t+1), \\mathbf{1}\\rangle}'" label="Nonlinear filter" tag="B.3" color="green"
+          purpose="Updates the probability distribution over hidden states after observing the signal y_{t+1} = f_j."
+          intuition="P′μ(t) is the prediction: where the chain is likely to be before looking at the signal. Multiplying elementwise by column j of Q weights each state by how likely it was to produce f_j; dividing by the sum is Bayes’ rule. The filter is nonlinear in μ because of the normalization, which is why the update curves on the right bend."
+          notation="\mu(t) — vector of state probabilities given y_1, …, y_t; Q_j — column j of Q, Q_{ij} = Prob(y = f_j | x = e_i); \mathbf{1} — vector of ones" />
+      </div>
+      <div class="params-grid">
+        <SliderControl v-model="hmP11" :min="0.5" :max="0.99" :step="0.01" label="P_{11}" :decimals="2" />
+        <SliderControl v-model="hmP22" :min="0.5" :max="0.99" :step="0.01" label="P_{22}" :decimals="2" />
+        <SliderControl v-model="hmQ" :min="0.5" :max="0.95" :step="0.01" label="q \text{ (signal accuracy)}" :decimals="2" />
+      </div>
+      <div class="stat-row">
+        <div class="stat-chip"><span class="chip-label">stationary π₂</span><span class="chip-val" :style="{ color: colors.muted }">{{ fmt(hmSim.pi2, 3) }}</span></div>
+        <div class="stat-chip"><span class="chip-label">signal matches state</span><span class="chip-val" :style="{ color: colors.cyan }">{{ fmt(hmSim.sigRate * 100, 1) }}%</span></div>
+        <div class="stat-chip"><span class="chip-label">filter (μ &gt; ½) matches state</span><span class="chip-val" :style="{ color: colors.accent }">{{ fmt(hmSim.hitRate * 100, 1) }}%</span></div>
+        <div class="stat-chip"><span class="chip-label">mean prob. on true state</span><span class="chip-val" :style="{ color: colors.green }">{{ fmt(hmSim.avgTrue, 3) }}</span></div>
+      </div>
+      <div class="two-charts">
+        <PlotXY :series="hmPathSeries" :y-domain="[-0.1, 1.12]" x-label="period t" y-label="probability of state e₂"
+          title="Hidden state, signals and filtered belief" legend="none" :x-decimals="0" />
+        <PlotXY :series="hmMapSeries" :markers="hmMapMarkers" diagonal :x-domain="[0, 1]" :y-domain="[0, 1]"
+          x-label="μ_{t−1}(2)" y-label="μ_t(2)" title="The filter as a belief map" legend="top-left" />
+      </div>
+      <p class="section-desc">
+        Left panel: grey step = true state (1 when x<sub>t</sub> = e<sub>2</sub>), orange = filtered probability μ<sub>t</sub>(2),
+        cyan dots at the top = signals f<sub>2</sub>, yellow dots at the bottom = signals f<sub>1</sub>.
+      </p>
+    </section>
+
+    <!-- ═══ Worked examples ═══ -->
+    <section class="section">
+      <h2 class="section-title">Worked Examples</h2>
+      <WorkedExample title="Projecting on two correlated regressors" reference="§B.1"
+        problem="Let $Y$, $X_1$, $X_2$ have mean zero and unit variance, with $\operatorname{corr}(Y, X_1) = \rho_1$, $\operatorname{corr}(Y, X_2) = \rho_2$ and $\operatorname{corr}(X_1, X_2) = r$. Compute the linear projection $\widehat{E}[Y \mid X_1, X_2] = b_1X_1 + b_2X_2$, verify the orthogonality condition, and find the mean squared error."
+        :steps="lpSteps"
+        conclusion="The projection is pinned down by second moments only, through the normal equations. The residual is orthogonal to both regressors by construction. It need not be independent of them, and the projection coincides with the conditional expectation only in special cases such as joint normality.">
+        <SliderControl v-model="lpR1" :min="-0.9" :max="0.9" :step="0.05" label="\rho_1" :decimals="2" />
+        <SliderControl v-model="lpR2" :min="-0.9" :max="0.9" :step="0.05" label="\rho_2" :decimals="2" />
+        <SliderControl v-model="lpR12" :min="-0.9" :max="0.9" :step="0.05" label="r" :decimals="2" />
+      </WorkedExample>
+      <WorkedExample title="One step of the hidden Markov filter" reference="§B.3"
+        problem="Use $P$ and $Q$ from the sliders of the section above. Given the current belief $\mu(t)$ and the signal observed at $t+1$, compute $\mu(t+1)$ with the recursion of §B.3."
+        :steps="flSteps"
+        conclusion="Persistence in $P$ pulls the prediction toward the current state; the signal then tilts the belief toward the state that makes it more likely. With $q = 0.5$ the likelihood column is $(0.5, 0.5)^{\prime}$ and the update leaves the prediction unchanged.">
+        <SliderControl v-model="flPrior" :min="0" :max="1" :step="0.01" label="\mu_t(2)" :decimals="2" />
+        <SliderControl v-model="flSignal" :min="1" :max="2" :step="1" label="j \text{ (signal } f_j)" :decimals="0" />
+      </WorkedExample>
+    </section>
+
+    <!-- ═══ Exercises ═══ -->
+    <section class="section">
+      <h2 class="section-title">Exercises</h2>
+      <ExerciseCard number="B.A" title="Projection error variance" difficulty="easy" reference="§B.1"
+        prompt="$X$ and $Y$ have mean zero, $\operatorname{Var}(X) = 4$, $\operatorname{Cov}(X, Y) = 2$ and $\operatorname{Var}(Y) = 3$. Compute the variance of the projection error $Y - \widehat{E}[Y \mid X]$."
+        :answer="3 - 0.5 * 2" answer-label="$E[\varepsilon^2] =$"
+        :hints="['The projection coefficient is $b = \\operatorname{Cov}(X,Y)/\\operatorname{Var}(X)$.', 'Use $E[\\varepsilon^2] = \\operatorname{Var}(Y) - b\\,\\operatorname{Cov}(X,Y)$.']"
+        :solution="['$b = 2/4 = 0.5$.', 'Because $\\varepsilon$ is orthogonal to $X$, $\\operatorname{Var}(Y) = b^2\\operatorname{Var}(X) + E[\\varepsilon^2]$, so $E[\\varepsilon^2] = 3 - 0.25 \\times 4 = 2$.']" />
+      <ExerciseCard number="B.B" title="Stationary distribution of a two-state chain" difficulty="easy" reference="§B.2"
+        prompt="A two-state chain has $P_{11} = 0.9$ and $P_{22} = 0.8$. What is the stationary probability $\pi_2$ of state 2?"
+        :answer="0.1 / 0.3" answer-label="$\pi_2 =$"
+        :hints="['Solve $\\pi^{\\prime} = \\pi^{\\prime}P$: the flow out of state 1 equals the flow into it.']"
+        :solution="['Balance: $\\pi_1(1 - P_{11}) = \\pi_2(1 - P_{22})$, i.e. $0.1\\,\\pi_1 = 0.2\\,\\pi_2$.', 'With $\\pi_1 + \\pi_2 = 1$: $\\pi_2 = 0.1/(0.1 + 0.2) = 1/3$.']" />
+      <ExerciseCard number="B.C" title="A filter update" difficulty="medium" reference="§B.3"
+        prompt="$P = \begin{bmatrix} 0.9 & 0.1 \\ 0.2 & 0.8 \end{bmatrix}$, $Q = \begin{bmatrix} 0.8 & 0.2 \\ 0.3 & 0.7 \end{bmatrix}$, $\mu(t) = (0.5, 0.5)^{\prime}$, and the agent observes $y_{t+1} = f_2$. Compute $\mu_{t+1}(2)$, the posterior probability of state 2."
+        :answer="0.315 / 0.425" answer-label="$\mu_{t+1}(2) =$"
+        :hints="['Predict first: $P^{\\prime}\\mu(t) = (0.55, 0.45)^{\\prime}$.', 'Multiply by the second column of $Q$, $(0.2, 0.7)^{\\prime}$, then normalize.']"
+        :solution="['$P^{\\prime}\\mu(t) = (0.9 \\times 0.5 + 0.2 \\times 0.5,\\; 0.1 \\times 0.5 + 0.8 \\times 0.5)^{\\prime} = (0.55, 0.45)^{\\prime}$.', '$\\hat\\mu(t+1) = (0.2 \\times 0.55,\\; 0.7 \\times 0.45)^{\\prime} = (0.11, 0.315)^{\\prime}$, which sums to $0.425$.', '$\\mu_{t+1}(2) = 0.315/0.425 \\approx 0.7412$.']" />
+      <ExerciseCard number="B.D" title="Omitted-variable effect in a projection" difficulty="medium" reference="§B.1"
+        prompt="Standardized variables with $\operatorname{corr}(Y, X_1) = 0.5$, $\operatorname{corr}(Y, X_2) = 0.4$ and $\operatorname{corr}(X_1, X_2) = 0.6$. Compute the coefficient $b_1$ on $X_1$ in $\widehat{E}[Y \mid X_1, X_2]$."
+        :answer="(0.5 - 0.6 * 0.4) / (1 - 0.36)" answer-label="$b_1 =$"
+        :hints="['Solve the normal equations $\\begin{bmatrix} 1 & r \\\\ r & 1 \\end{bmatrix} b = (\\rho_1, \\rho_2)^{\\prime}$.']"
+        :solution="['$b_1 = (\\rho_1 - r\\rho_2)/(1 - r^2) = (0.5 - 0.24)/0.64 = 0.40625$.', 'The coefficient in the projection on $X_1$ alone would be $0.5$; part of that is $X_1$ standing in for the correlated $X_2$ ($b_2 = (0.4 - 0.3)/0.64 = 0.15625$).']" />
+      <ExerciseCard number="B.E" title="Conditional covariance of the Markov shock" difficulty="hard" reference="§B.3"
+        prompt="A three-state chain has second row of $P$ equal to $(0.2, 0.5, 0.3)$. Using $E[v_{t+1}v_{t+1}^{\prime} \mid x_t] = \operatorname{diag}(P^{\prime}x_t) - P^{\prime}\operatorname{diag}(x_t)\,P$, compute the $(2,3)$ element of this matrix when $x_t = e_2$."
+        :answer="-0.15" answer-label="$(2,3)$ element $=$"
+        :hints="['With $x_t = e_2$, $P^{\\prime}x_t$ is the second row of $P$ written as a column, and $P^{\\prime}\\operatorname{diag}(e_2)P = (P^{\\prime}e_2)(P^{\\prime}e_2)^{\\prime}$.', 'Off-diagonal elements of $\\operatorname{diag}(\\cdot)$ are zero.']"
+        :solution="['$P^{\\prime}e_2 = (0.2, 0.5, 0.3)^{\\prime} = p$, so the matrix is $\\operatorname{diag}(p) - pp^{\\prime}$, the covariance matrix of a single multinomial draw.', 'The $(2,3)$ element is $0 - 0.5 \\times 0.3 = -0.15$. The diagonal elements are $p_i(1 - p_i)$, e.g. $0.25$ for state 2.']" />
+      <ExerciseCard number="B.F" title="What orthogonality buys" difficulty="medium" reference="§B.1"
+        prompt="Let $\varepsilon = Y - \widehat{E}[Y \mid X]$ be the error of the linear least-squares projection of $Y$ on $X$ (including a constant). Which statement is always true?"
+        :choices="['$\\varepsilon$ is independent of $X$.', '$E[\\varepsilon X] = 0$ and $E[\\varepsilon] = 0$, but $\\varepsilon$ can still be predictable from nonlinear functions of $X$.', '$\\widehat{E}[Y \\mid X] = E[Y \\mid X]$ for any joint distribution.', 'The projection error has the same variance as $Y$.']"
+        :correct-choice="1"
+        :solution="['The normal equations impose only $E[\\varepsilon X^{\\prime}] = 0$; with a constant among the regressors this includes $E[\\varepsilon] = 0$.', 'Nothing rules out $E[\\varepsilon \\mid X] \\ne 0$: if $Y = X^2$ with $X$ symmetric around zero, the projection on $(1, X)$ is the constant $E[X^2]$ and the error $X^2 - E[X^2]$ is a deterministic function of $X$. Linear projection equals conditional expectation when, for example, $(Y, X)$ are jointly normal.']" />
+    </section>
+
     <EquationDrawer :chapter="33" />
   </div>
 </template>
@@ -554,6 +778,12 @@ const obsDisplaySlice = computed(() => {
 .cs-desc { font-size: 13px; color: var(--muted); }
 code { font-family: var(--font-mono); color: var(--accent); }
 .eq-grid { display: flex; gap: 12px; flex-wrap: wrap; margin: 0.8rem 0; }
+.section-badge.new-badge { color: #4ade80; background: #1a3a2a; border-color: #1a3a2a; }
+.stat-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.stat-chip { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 150px; }
+.chip-label { font-size: 11px; color: var(--muted); }
+.chip-val { font-size: 16px; font-weight: 600; font-family: var(--font-mono); }
+.two-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-top: 12px; }
 
 /* Viz styles */
 .section-badge {
