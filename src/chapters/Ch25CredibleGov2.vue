@@ -8,7 +8,7 @@ import EquationCard from '@/components/EquationCard.vue'
 import { colors } from '@/theme/anthropic'
 import EquationDrawer from '@/components/EquationDrawer.vue'
 import ChapterIntro from '@/components/ChapterIntro.vue'
-import PlotXY, { type PlotSeries, type PlotMarker } from '@/components/PlotXY.vue'
+import PlotXY, { type PlotSeries, type PlotMarker, type PlotRefLine } from '@/components/PlotXY.vue'
 import WorkedExample, { type ExampleStep } from '@/components/WorkedExample.vue'
 import ExerciseCard from '@/components/ExerciseCard.vue'
 import { fmt } from '@/composables/useMath'
@@ -88,9 +88,9 @@ const lafRevSeries = computed((): PlotSeries[] => [
   { name: 'revenue R(h) = m(h)(1 − h)', points: lafGrid.value.map((s) => [s.h, -s.x]), color: colors.cyan, width: 2.4 },
 ])
 const lafRevMarkers = computed((): PlotMarker[] => {
-  const pk = lafPeak.value, r = lafRoots.value, out: PlotMarker[] = [{ x: pk.h, y: -pk.x, label: 'peak R*', color: colors.accent, r: 5 }]
-  if (r.low) out.push({ x: r.low.h, y: -r.low.x, label: 'high inflation', color: colors.magenta, r: 5 })
-  if (r.high) out.push({ x: r.high.h, y: -r.high.x, label: 'low inflation', color: colors.green, r: 5 })
+  const pk = lafPeak.value, r = lafRoots.value, out: PlotMarker[] = [{ x: pk.h, y: -pk.x, label: 'R*', color: colors.accent, r: 5 }]
+  if (r.low) out.push({ x: r.low.h, y: -r.low.x, label: 'high infl.', color: colors.magenta, r: 5 })
+  if (r.high) out.push({ x: r.high.h, y: -r.high.x, label: 'low infl.', color: colors.green, r: 5 })
   return out
 })
 const lafWSeries = computed((): PlotSeries[] => [
@@ -102,6 +102,8 @@ const lafWMarkers = computed((): PlotMarker[] => {
   if (r.high) out.push({ x: r.high.h, y: r.high.w, label: 'low infl.', color: colors.green, r: 5 })
   return out
 })
+const lafRevX = computed((): [number, number] => [LAF_HMIN, Math.min(lafM.value.hF, 1.1)])
+const lafRevY = computed((): [number, number] => { const p = -lafPeak.value.x; return [-0.3 * p, 1.35 * p] })
 const lafWDomain = computed((): [number, number] => {
   const g = lafGrid.value, ws = g.map((s) => s.w), hi = Math.max(...ws)
   const lo = Math.min(...g.filter((s) => s.h >= 0.4).map((s) => s.w))
@@ -340,7 +342,12 @@ const apsSetSeries = computed((): PlotSeries[] => {
 })
 const apsMarkers = computed((): PlotMarker[] => {
   const r = aps.value, out: PlotMarker[] = [{ x: r.theta0, y: r.H, label: 'Ramsey', color: colors.yellow, r: 5 }]
-  if (r.best && r.H - r.best.w > 1e-5) out.push({ x: r.best.theta, y: r.best.w, label: 'best sustainable', color: colors.green, r: 4.5 })
+  if (r.best && r.H - r.best.w > 1e-5) out.push({ x: r.best.theta, y: r.best.w, color: colors.green, r: 4.5 })
+  return out
+})
+const apsZoomH = computed(() => {
+  const r = aps.value, out: PlotRefLine[] = [{ value: r.P, label: 'w̲', color: colors.magenta, dashed: true }]
+  if (r.best && r.H - r.best.w > 1e-5) out.push({ value: r.best.w, label: 'best sust.', color: colors.green, dashed: true })
   return out
 })
 const apsZoomX = computed((): [number, number] => {
@@ -377,7 +384,7 @@ const apsWE = computed((): ExampleStep[] => {
 })
 
 // Equations
-const eqRev     = 'R(h) \\equiv -x(h) = m(h)(1-h), \\qquad (1-\\beta h)\\,u^\\prime\\bigl(f(m(h)(h-1))\\bigr) = v^\\prime(m(h))'
+const eqRev     = '\\begin{aligned} R(h) &\\equiv -x(h) = m(h)(1-h) \\\\ (1-\\beta h)\\,u^\\prime\\bigl(f(x(h))\\bigr) &= v^\\prime\\bigl(m(h)\\bigr) \\end{aligned}'
 const eqH       = 'H = \\max_{\\theta \\in \\Omega} J(\\theta)'
 const eqOmega  = '\\Omega = \\bigl\\{\\theta \\in \\mathbb{R} : \\theta = u^\\prime(f(x_0))(m_0 + x_0)\\ \\text{for some } (\\vec m, \\vec x, \\vec h) \\in CE\\bigr\\}'
 const eqDOmega = '\\begin{aligned} D(Z) &= \\bigl\\{(w,\\theta) : \\exists\\, h \\in CE_\\pi^0,\\ (m,x,w^\\prime,\\theta^\\prime)(h) \\in [0,\\bar m]\\times X \\times Z \\text{ with (25.6.6)--(25.6.9)}\\bigr\\} \\\\ \\tilde D(Z) &= \\bigl\\{(w,\\theta) : \\exists\\, \\hat h \\in CE_\\pi^0 \\text{ with (25.7.1)--(25.7.2) and, } \\forall\\, h \\in CE_\\pi^0,\\ \\text{(25.7.3)--(25.7.5)}\\bigr\\} \\end{aligned}'
@@ -488,7 +495,7 @@ const chWE2 = computed((): ExampleStep[] => {
         is an equilibrium object, not an assumed money demand. Faster money growth (lower h) raises the tax rate 1 − h but shrinks the base m(h),
         so revenue peaks at an interior h. Below the peak, the same transfer R can be raised at two stationary inflation rates.
         Chang’s government has no spending to finance; the R slider only asks which constant-h equilibria would deliver a transfer R.
-        The functional forms are those of the stationary section below (illustrative parameters), and h runs from 0.1 to the Friedman rule 1/β.
+        The functional forms are those of the stationary section below (illustrative parameters), and h runs from 0.1 up to 1.1 in the revenue chart and up to the Friedman rule 1/β in the value chart.
       </p>
 
       <div class="controls-row">
@@ -514,10 +521,9 @@ const chWE2 = computed((): ExampleStep[] => {
       <div class="two-charts">
         <PlotXY :series="lafRevSeries" :markers="lafRevMarkers"
           :hlines="[{ value: lafR, label: 'R', color: colors.yellow, dashed: true }, { value: 0, color: colors.muted }]"
-          :vlines="[{ value: 1, label: 'h = 1', color: colors.muted, dashed: true }]"
-          x-label="inverse money growth h" y-label="seigniorage R(h) = −x(h)" title="Revenue across stationary equilibria" legend="top-right" :y-decimals="2" />
+          :vlines="[{ value: 1, label: 'h = 1', color: colors.muted, dashed: true }]" :x-domain="lafRevX" :y-domain="lafRevY"
+          x-label="inverse money growth h" y-label="seigniorage R(h) = −x(h)" title="Revenue across stationary equilibria" legend="bottom-left" :y-decimals="2" />
         <PlotXY :series="lafWSeries" :markers="lafWMarkers" :y-domain="lafWDomain"
-          :vlines="[{ value: 1, label: 'h = 1', color: colors.muted, dashed: true }]"
           x-label="inverse money growth h" y-label="value w(h)" title="Household value of each constant-h equilibrium" legend="bottom-right" :y-decimals="2" />
       </div>
       <div class="insight-box">
@@ -577,7 +583,7 @@ const chWE2 = computed((): ExampleStep[] => {
         The top edge of S is the continuation Ramsey value J(θ) = w(θ) of (25.3.3) and (25.6.1), and the Ramsey plan picks the θ that maximises it (25.3.8).
         D̃(Z) adds the incentive constraint (25.7.3): the value of the prescribed plan must beat every one-shot deviation h, where a deviation is answered by
         the household response and continuation in Z that hurt the government most. Starting D̃ from S gives the sustainable set.
-        Numerical approximation: 100 log-spaced θ nodes on Ω, 50 values of h, 50 household responses per deviation, and each θ-section of a set treated as an interval.
+        Numerical approximation: 100 log-spaced θ nodes on Ω, 50 values of h, 50 household responses per deviation, and each θ-section of a set treated as an interval; the ragged lower edge of S is a grid effect. The green dot, when shown, marks the best sustainable pair.
         Illustrative parameters: the forms of Section 3 with m̄ = 30, κ = 0.4, and Π = [0.9, min(1/β, 2)] (the cap at 2 keeps f(x) &gt; 0 when β &lt; 0.5).
       </p>
 
@@ -599,13 +605,13 @@ const chWE2 = computed((): ExampleStep[] => {
         <PlotXY :series="apsSetSeries" :markers="apsMarkers" :x-domain="aps.omega"
           x-label="promised marginal utility θ" y-label="value w" title="S (competitive equilibria) and the sustainable set" legend="bottom-left" :x-decimals="3" :y-decimals="2" />
         <PlotXY :series="apsSetSeries" :markers="apsMarkers" :x-domain="apsZoomX" :y-domain="apsZoomY"
-          :hlines="[{ value: aps.P, label: 'w̲', color: colors.magenta, dashed: true }]"
+          :hlines="apsZoomH"
           x-label="promised marginal utility θ" y-label="value w" title="Zoom on the top of S" legend="none" :x-decimals="3" :y-decimals="3" />
         <PlotXY :series="apsHSeries" :hlines="[{ value: 1, label: 'h = 1', color: colors.muted, dashed: true }, { value: aps.hhi, label: aps.hhi < 1 / aps.beta - 1e-9 ? 'cap 2' : '1/β', color: colors.magenta, dashed: true }]"
-          x-label="period t" y-label="inverse money growth h_t" title="Ramsey plan: money growth" legend="bottom-right" :y-decimals="2" />
+          x-label="period t" y-label="inverse money growth h_t" title="Ramsey plan: money growth" legend="none" :y-decimals="2" />
         <PlotXY :series="apsJSeries" :y-domain="apsJDomain"
           :hlines="[{ value: aps.H, label: 'H', color: colors.yellow, dashed: true }, { value: aps.P, label: 'w̲', color: colors.magenta, dashed: true }]"
-          x-label="period t" y-label="continuation value J(θ_t)" title="Ramsey plan: continuation values vs. the deviation value" legend="top-right" :y-decimals="3" />
+          x-label="period t" y-label="continuation value J(θ_t)" title="Ramsey plan: continuation values J(θ_t) vs. the deviation value" legend="none" :y-decimals="3" />
       </div>
       <div class="insight-box">
         <strong>Reading the charts:</strong> along the Ramsey plan h<sub>0</sub> ≈ 1 (almost no taxes at t = 0), then h<sub>t</sub> rises: the time-0 planner buys
