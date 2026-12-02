@@ -27,11 +27,14 @@ const tauK      = ref(0.10)   // capital tax rate
 const elastEps  = ref(1.0)    // supply elasticity ε
 const horizonT  = ref(30)     // planning horizon
 
-// Effective capital tax at horizon n: 1 - (1-τ_k)^n
-// Interpretation: a τ_k tax on capital return each period compounds into a growing wedge
-// on the present value of future consumption at horizon n
+// Effective tax on consumption n periods ahead implied by a constant tax τ_k on capital income:
+//   1 − [((1−τ_k)F_k + 1 − δ) / (F_k + 1 − δ)]^n
+// The tax falls on rental income F_k only, not on the undepreciated principal.
+// Calibration: F_k = 0.10, δ = 0.06 (4% pre-tax net return per period).
+const WEDGE_FK = 0.10, WEDGE_DELTA = 0.06
 function cumulativeWedge(tk: number, n: number): number {
-  return 1 - Math.pow(1 - tk, n)
+  const ratio = ((1 - tk) * WEDGE_FK + 1 - WEDGE_DELTA) / (WEDGE_FK + 1 - WEDGE_DELTA)
+  return 1 - Math.pow(ratio, n)
 }
 
 // Deadweight loss (quadratic approx): DWL ∝ τ_k² · ε
@@ -432,19 +435,20 @@ const ckSteps = computed((): ExampleStep[] => {
         Chamley (1986) and Judd (1985) show that the optimal capital income tax converges to zero
         in steady state. The key intuition: a tax of τ_k on period-t capital returns is equivalent
         to a sequence of implicit taxes on period-t+n consumption that grows without bound.
-        The effective wedge at horizon n is 1 − (1−τ_k)ⁿ → 1 as n → ∞ — any positive τ_k
-        eventually destroys all incentive to save.
+        A tax on capital income lowers the gross return from F<sub>k</sub> + 1 − δ to (1−τ<sub>k</sub>)F<sub>k</sub> + 1 − δ, so
+        consumption n periods ahead is taxed at 1 − [((1−τ<sub>k</sub>)F<sub>k</sub> + 1 − δ)/(F<sub>k</sub> + 1 − δ)]ⁿ → 1 as n → ∞.
+        The chart assumes F<sub>k</sub> = 0.10 and δ = 0.06, a 4% pre-tax net return.
       </p>
 
       <div class="eq-row">
         <EquationCard
-          :latex="'\\tau_k^{\\text{eff}}(n) = 1 - (1-\\tau_k)^n \\xrightarrow{n\\to\\infty} 1'"
+          :latex="'\\tau_k^{\\text{eff}}(n) = 1 - \\left[\\frac{(1-\\tau_k)F_k + 1-\\delta}{F_k + 1-\\delta}\\right]^n \\xrightarrow{n\\to\\infty} 1'"
           label="Compound capital tax wedge"
           :highlight="true"
           description="Even small τ_k → 100% effective tax on distant savings"
-          purpose="Shows that a per-period capital tax τ_k compounds over n periods into an ever-larger effective tax on future consumption."
-          intuition="Taxing capital income at rate τ_k each period is equivalent to taxing consumption n periods from now at rate 1-(1-τ_k)^n → 1 as n→∞. A constant capital income tax becomes an infinite effective tax on distant consumption — the key insight driving the Chamley-Judd zero capital tax result."
-          notation="τ_k^eff(n) — effective tax on consumption n periods away; τ_k — per-period capital income tax rate; n — horizon (number of periods)"
+          purpose="Shows that a per-period capital income tax τ_k compounds over n periods into an ever-larger effective tax on future consumption."
+          intuition="The tax applies to rental income F_k, so each period it scales the gross return by ((1−τ_k)F_k + 1 − δ)/(F_k + 1 − δ) < 1. Over n periods these factors multiply, so the implied tax on consumption n periods from now goes to 1 as n→∞. A constant capital income tax becomes an infinite effective tax on distant consumption — the key insight driving the Chamley-Judd zero capital tax result."
+          notation="τ_k^eff(n) — effective tax on consumption n periods away; τ_k — per-period capital income tax rate; F_k — marginal product of capital; δ — depreciation rate; n — horizon (number of periods)"
         />
         <EquationCard
           :latex="'\\mathrm{DWL}(\\tau_k) \\approx \\tfrac{1}{2}\\,\\tau_k^2\\,\\varepsilon \\implies \\tau_k^* = 0'"
@@ -517,7 +521,7 @@ const ckSteps = computed((): ExampleStep[] => {
       <div class="chart-row">
         <!-- Cumulative wedge chart -->
         <div class="chart-panel">
-          <div class="chart-title">Effective capital tax wedge 1−(1−τ_k)ⁿ vs horizon n</div>
+          <div class="chart-title">Implicit tax on consumption n periods ahead (F_k = 0.10, δ = 0.06)</div>
           <svg viewBox="0 0 480 260" style="width:100%; height:auto">
             <g :transform="`translate(${wedM.left},${wedM.top})`">
               <line v-for="t in wedXTicks" :key="`wxg${t}`"
