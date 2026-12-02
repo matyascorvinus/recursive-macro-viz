@@ -27,7 +27,8 @@
  },
  "9": {
   "orig": "P(v) = \\max_{\\{c_s, w_s\\}",
-  "explanation": "Moneylender's Bellman equation with promised value v as the state: choose state-contingent consumption and continuation promises to maximize current expected surplus plus discounted future profits."
+  "explanation": "Moneylender's Bellman equation with promised value v as the state: choose state-contingent consumption and continuation promises to maximize current expected surplus plus discounted future profits.",
+  "latex": "P(v) = \\max_{\\{c_s, w_s\\}} \\sum_{s=1}^{S} \\Pi_s \\left[(\\overline{y}_s - c_s) + \\beta P(w_s)\\right]"
  },
  "10": {
   "orig": "\\sum_{s=1}^{S} \\Pi_s [u(c",

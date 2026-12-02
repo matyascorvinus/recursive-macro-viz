@@ -29,6 +29,10 @@
     "orig": "(x_t, y_t) \\in C",
     "explanation": "Each period's outcome must be a competitive equilibrium: the private action x_t and government action y_t lie in the set C of feasible competitive pairs."
   },
+  "19": {
+    "orig": "\\sigma_1 = (\\hat{x}, \\hat",
+    "latex": "\\sigma_1 = (\\tilde{x}, \\tilde{y})"
+  },
   "20": {
     "orig": "\\hat{v} = (1 - \\delta) r(",
     "latex": "\\tilde v = (1-\\delta)\\, r(\\tilde x, \\tilde y) + \\delta \\tilde v \\geq (1-\\delta)\\, r(\\tilde x, \\eta) + \\delta v^N",
@@ -203,6 +207,46 @@
       "section": "Section 24.13.1: When v 1 is outside the candidate set",
       "latex": "\\overline{v} = (1-\\delta)\\, r\\left\\{h(\\overline{y}), H[h(\\overline{y})]\\right\\} + \\delta \\underline{v}",
       "explanation": "Fourth equation: at the best action ȳ the incentive constraint binds, so v̄ equals the payoff from the one-period best-response deviation followed by the worst continuation value v̲."
+    },
+    {
+      "after": 15,
+      "tag": "24.5.3",
+      "page": "1067",
+      "section": "Section 24.5.2: Recursive formulation",
+      "latex": "V_g(\\sigma) = (1 - \\delta)\\, r(x_1, y_1) + \\delta\\, V_g\\big(\\sigma|_{(x_1, y_1)}\\big)",
+      "explanation": "Recursive decomposition of a strategy profile's value: the normalized first-period return plus δ times the value of the continuation strategy σ|(x₁,y₁) that σ prescribes after the first-period outcome. It is (24.5.2) written in terms of strategies instead of outcome paths."
+    },
+    {
+      "after": 16,
+      "tag": "24.6.2",
+      "page": "1069",
+      "section": "Section 24.6: Subgame perfect equilibrium (SPE)",
+      "latex": "(1 - \\delta)\\, r(x_t, y_t) + \\delta\\, V_g\\big(\\sigma|_{(x_t, y_t)}\\big) \\geq (1 - \\delta)\\, r(x_t, \\eta) + \\delta\\, V_g\\big(\\sigma|_{(x_t, \\eta)}\\big) \\quad \\forall\\, \\eta \\in Y",
+      "explanation": "Second requirement for a subgame perfect equilibrium: after every history, following the prescribed action y_t must be worth at least as much to the government as any one-period deviation η, each followed by the continuation strategy the profile prescribes for that outcome."
+    },
+    {
+      "after": 19,
+      "tag": "24.7.1",
+      "page": "1071",
+      "section": "Section 24.7.2: Supporting better outcomes with trigger strategies",
+      "latex": "\\sigma|_{(x,y)} = \\begin{cases} \\sigma & \\text{if } (x,y) = (\\tilde{x}, \\tilde{y}) \\\\ \\sigma^N & \\text{if } (x,y) \\neq (\\tilde{x}, \\tilde{y}) \\end{cases}",
+      "explanation": "Trigger strategy: as long as the outcome (x̃, ỹ) is observed, the profile starts over and repeats it; after any other outcome, play reverts forever to the repeated one-period Nash equilibrium σ^N."
+    },
+    {
+      "after": 32,
+      "tag": "24.10.1",
+      "page": "1078",
+      "section": "Section 24.10: Self-enforcing SPE",
+      "latex": "\\sigma|_{(x,y)} = \\sigma \\quad \\text{if } (x,y) \\neq (\\tilde{x}, \\tilde{y})",
+      "explanation": "Definition of a self-enforcing equilibrium: after any deviation from the first-period outcome (x̃, ỹ), the profile restarts itself, so the punishment for deviating is to face the same equilibrium again."
+    },
+    {
+      "after": 34,
+      "tag": "24.10.4",
+      "page": "1078",
+      "section": "Section 24.10: Self-enforcing SPE",
+      "latex": "\\sigma^*_1 = (\\tilde{x}, \\tilde{y}), \\qquad \\sigma^*|_{(x,y)} = \\begin{cases} \\sigma_{\\tilde{v}} & \\text{if } (x,y) = (\\tilde{x}, \\tilde{y}) \\\\ \\sigma^* & \\text{otherwise} \\end{cases}",
+      "explanation": "Construction of the worst equilibrium σ*: play the minimizing outcome (x̃, ỹ) = (h(ỹ), ỹ) now; if the government conforms, continue with an equilibrium σ_ṽ worth ṽ; if it deviates, restart σ*. The worst equilibrium is therefore self-enforcing."
     }
   ]
 }

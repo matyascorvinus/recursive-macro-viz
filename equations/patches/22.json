@@ -1,11 +1,13 @@
 {
   "0": {
     "orig": "u(c_t) - u(y_t) + \\beta E",
-    "explanation": "Participation constraint of a type 1 household: from any date and history on, the contract's consumption stream must be worth at least its own endowment stream. Neither side can commit, so this must hold for both types."
+    "explanation": "Participation constraint of a type 1 household: from any date and history on, the contract's consumption stream must be worth at least its own endowment stream. Neither side can commit, so this must hold for both types.",
+    "latex": "u(c_t) - u(y_t) + \\beta E_t \\sum_{j=1}^{\\infty} \\beta^{j-1} [u(c_{t+j}) - u(y_{t+j})] \\geq 0"
   },
   "1": {
     "orig": "u(1 - c_t) - u(1 - y_t) +",
-    "explanation": "Mirror-image participation constraint for the type 2 household, who consumes 1 − c_t out of a unit aggregate endowment and receives 1 − y_t in autarky."
+    "explanation": "Mirror-image participation constraint for the type 2 household, who consumes 1 − c_t out of a unit aggregate endowment and receives 1 − y_t in autarky.",
+    "latex": "u(1 - c_t) - u(1 - y_t) + \\beta E_t \\sum_{j=1}^{\\infty} \\beta^{j-1} [u(1 - c_{t+j}) - u(1 - y_{t+j})] \\geq 0"
   },
   "2": {
     "orig": "Q(\\Delta) = \\max_{\\{c_t\\}",
@@ -56,7 +58,8 @@
   },
   "13": {
     "orig": "\\chi_j: \\quad \\beta \\Pi_j",
-    "explanation": "First-order condition for the continuation promise χ_j, with λ_j and θ_j the multipliers on the two participation constraints next period."
+    "explanation": "First-order condition for the continuation promise χ_j, with λ_j and θ_j the multipliers on the two participation constraints next period.",
+    "latex": "\\chi_j: \\quad \\beta \\Pi_j Q'_j(\\chi_j) + \\mu \\beta \\Pi_j + \\lambda_j + \\beta \\Pi_j \\theta_j Q'_j(\\chi_j) = 0"
   },
   "14": {
     "orig": "Q'_s(x) = -\\mu",
@@ -109,9 +112,17 @@
     "orig": "Q_k(x + u(\\overline{y}_k)",
     "latex": "Q_k\\big(x + u(\\overline{y}_q) - u(\\overline{y}_k)\\big) = \\max_{c, \\{\\chi_j\\}_{j=1}^S} \\left\\{ u(1 - c) - u(1 - \\overline{y}_k) + \\beta \\sum_{j=1}^{S} \\Pi_j Q_j(\\chi_j) \\right\\}"
   },
+  "27": {
+    "orig": "u(c) - u(\\overline{y}_k) ",
+    "latex": "u(c) - u(\\overline{y}_k) + \\beta \\sum_{j=1}^{S} \\Pi_j \\chi_j \\geq x + u(\\overline{y}_q) - u(\\overline{y}_k)"
+  },
   "28": {
     "orig": "= \\max_{c, \\{\\chi_j\\}_{j=",
     "latex": "\\begin{aligned} & Q_q(x) + u(1 - \\overline{y}_q) - u(1 - \\overline{y}_k) \\\\ & = \\max_{c, \\{\\chi_j\\}_{j=1}^S} \\left\\{ u(1 - c) - u(1 - \\overline{y}_q) + \\beta \\sum_{j=1}^{S} \\Pi_j Q_j(\\chi_j) \\right\\} + u(1 - \\overline{y}_q) - u(1 - \\overline{y}_k) \\end{aligned}"
+  },
+  "29": {
+    "orig": "u(c) - u(\\overline{y}_k) ",
+    "latex": "u(c) - u(\\overline{y}_q) + \\beta \\sum_{j=1}^{S} \\Pi_j \\chi_j \\geq x"
   },
   "30": {
     "orig": "Q'_k(x + u(\\overline{y}_k",
@@ -127,6 +138,10 @@
     "orig": "Q'_k(\\overline{\\tau}_k) <",
     "latex": "Q'_k(\\overline{x}_k) < Q'_k\\big(\\overline{x}_q + u(\\overline{y}_q) - u(\\overline{y}_k)\\big) = Q'_q(\\overline{x}_q)",
     "explanation": "Concavity of Q_k turns the previous result into an ordering of slopes, which implies c̄_k > c̄_q."
+  },
+  "33": {
+    "orig": "\\overline{\\tau}_k = g(Q'_",
+    "latex": "\\overline{c}_k = g\\big(Q'_k(\\overline{x}_k)\\big) > g\\big(Q'_q(\\overline{x}_q)\\big) = \\overline{c}_q"
   },
   "34": {
     "orig": "\\overline{y}_s \\in [\\unde",
@@ -165,6 +180,10 @@
     "orig": "\\text{if } c \\geq \\overli",
     "latex": "\\text{if } c \\geq \\overline{c}_{\\min} \\quad \\text{then} \\quad c' \\in \\left[\\overline{c}_{\\min}, \\ \\max\\{c, \\underline{c}_{\\max}\\}\\right]",
     "explanation": "If current consumption is above c̄_min, next period's consumption stays within a band bounded below by c̄_min."
+  },
+  "45": {
+    "orig": "[\\overline{\\tau}_{\\min}, ",
+    "latex": "[\\overline{c}_{\\min}, \\underline{c}_{\\max}]"
   },
   "46": {
     "orig": "\\text{if } c \\leq \\underl",
