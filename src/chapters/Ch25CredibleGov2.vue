@@ -773,7 +773,7 @@ const chWE2 = computed((): ExampleStep[] => {
           :hlines="[{ value: chMbar, label: 'm̄', color: colors.cyan, dashed: true }]"
           :x-domain="[0.8, chM.hF + 0.04]" x-label="inverse money growth h" y-label="real balances / taxes" title="Money demand and taxes in stationary equilibria" legend="top-left" />
         <PlotXY :series="chWSeries" :markers="chWMarkers" x-label="inverse money growth h" y-label="value w(h)"
-          title="Household value of each constant-h equilibrium" legend="bottom-left" :y-decimals="3" />
+          title="Household value of each constant-h equilibrium" legend="bottom-left" :y-decimals="2" />
       </div>
       <div class="insight-box">
         <strong>The trade-off:</strong> raising h raises real balances (more liquidity services) but requires taxes x = m(h − 1), which lower output.
