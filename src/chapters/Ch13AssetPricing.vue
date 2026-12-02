@@ -639,18 +639,18 @@ const optSteps = computed((): ExampleStep[] => {
       </p>
 
       <div class="eq-row">
-        <EquationCard :latex="'a_t(s_t) = R_t^{-1}\\tilde E_t\\, R_{t+1}^{-1} \\cdots R_{T-1}^{-1}\\, a_T(s_T)'" label="13.4.6c — Backward recursion under π̃" tag="13.4.6c" :color="colors.cyan"
+        <EquationCard :latex="'a_t(s_t) = R_t^{-1}\\tilde E_t\\, R_{t+1}^{-1} \\cdots R_{T-1}^{-1}\\, a_T(s_T)'" label="13.4.6c — Backward recursion under the twisted measure" tag="13.4.6c" :color="colors.cyan"
           purpose="The price of a claim to a_T at date T: discount one period at a time at the risk-free rate, taking expectations with the twisted density."
           intuition="Because the risk-free rate here depends on the state, the discount factors stay inside the expectation. The chart runs this recursion on a recombining grid: the state s and the number of boom periods so far determine the dividend."
-          notation="a_t — asset value at t; R_t — one-period gross risk-free rate at t; Ẽ_t — expectation under the twisted density π̃; T — maturity" />
+          notation="a_t — asset value at t; R_t — one-period gross risk-free rate at t; \tilde{E}_t — expectation under the twisted density; T — maturity" />
         <EquationCard :latex="'Y_t = \\tilde E_t \\left[ \\frac{(a_T - K)^+}{R_t R_{t+1} \\cdots R_{T-1}} \\right]'" label="13.4.10 — European call option" tag="13.4.10" :color="colors.yellow"
           purpose="Prices an option to buy the asset at strike K on date T."
           intuition="The payoff is convex in the tree price. The correct price is below the naive one when the option pays off mainly in low-marginal-utility states (booms) and above it when it pays off in recessions. With persistent growth and σ &gt; 1 the price–dividend ratio is higher in the recession state, so the tree can be worth more after a bad draw and the ranking of the two curves can flip."
-          notation="Y_t — option price; a_T — price of the underlying at T (here the ex-dividend tree price f(s_T) y_T); K — strike; (x)^+ = max(x, 0)" />
+          notation="Y_t — option price; a_T — price of the underlying at T (here the ex-dividend tree price f(s_T) y_T); K — strike; (x)^+ — the larger of x and 0" />
         <EquationCard :latex="'R_{1t}^{-1} = \\beta E_t\\left[\\frac{u^{\\prime}(s_{t+1})}{u^{\\prime}(s_t)}\\right] \\equiv R_1(s_t)^{-1}'" label="13.8.5 — One-period risk-free rate" tag="13.8.5" :color="colors.accent"
           purpose="The price of a one-period riskless bond, which normalises the twisted density so that its probabilities sum to one."
           intuition="With CRRA utility and growth g(s′), u′(s_{t+1})/u′(s_t) = g(s′)^{−σ}. The rate differs between boom and recession because the expected growth of consumption differs."
-          notation="R_1(s_t) — gross one-period risk-free rate in state s_t; u′ — marginal utility; β — discount factor" />
+          notation="R_1(s_t) — gross one-period risk-free rate in state s_t; u' — marginal utility; β — discount factor" />
       </div>
 
       <div class="case-row">

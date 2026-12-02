@@ -671,17 +671,17 @@ const tcSteps = computed((): ExampleStep[] => {
           :color="colors.yellow"
           purpose="The largest debt the household could repay if it consumed nothing from t on."
           intuition="With u′(0) = ∞ the household never gets near this limit, so imposing b_t ≥ b̃_t (10.2.5) is the same as imposing only the transversality condition. It moves with the endowment: a growing endowment supports a growing debt."
-          notation="b̃_t — natural debt limit; y_{t+j} — future endowment; R — gross interest rate" />
+          notation="\tilde{b}_t — natural debt limit; y_{t+j} — future endowment; R — gross interest rate" />
         <EquationCard :latex="'u^{\\prime}(c_t) \\ge \\beta R\\, u^{\\prime}(c_{t+1}),\\quad u^{\\prime}(c_t) > \\beta R\\, u^{\\prime}(c_{t+1}) \\Rightarrow b_{t+1} = 0'" label="10.2.6a–b — Euler inequality with b ≥ 0" tag="10.2.6a"
           :color="colors.magenta"
           purpose="Optimality under the no-borrowing constraint: the Euler equation can hold as a strict inequality, but only when the constraint binds."
           intuition="With βR = 1 a strict inequality means c_t < c_{t+1}: the household would like to move consumption forward by borrowing and cannot. That is why consumption rises with the endowment in Examples 2 and 3."
-          notation="u′ — marginal utility; β — discount factor; R — gross return; b_{t+1} — assets carried into t+1" />
+          notation="u' — marginal utility; β — discount factor; R — gross return; b_{t+1} — assets carried into t+1" />
         <EquationCard :latex="'\\hat c = \\frac{1-\\beta}{1-\\lambda\\beta},\\qquad b_t = \\frac{1-\\lambda^t}{1-\\beta\\lambda}'" label="10.2.7 — Example 4: growing endowment" tag="10.2.7"
           :color="colors.cyan"
           purpose="With y_t = λ^t, 1 < λ < 1/β and only the natural debt limit, consumption is constant and the household borrows more every period."
           intuition="b_t is negative and falls without bound, but always stays above the natural limit −λ^t/(1 − βλ): the debt grows more slowly than the endowment that services it."
-          notation="λ — gross growth rate of the endowment; ĉ — constant consumption; b_t — assets (negative = debt)" />
+          notation="λ — gross growth rate of the endowment; \hat{c} — constant consumption; b_t — assets (negative = debt)" />
       </div>
 
       <div class="case-row">
@@ -747,7 +747,7 @@ const tcSteps = computed((): ExampleStep[] => {
           :color="colors.cyan"
           purpose="Proposition 1: with the same consumption and a tax path of equal present value, household assets and government debt both adjust."
           intuition="With c_t = y − g and B_0 = b_0 = 0, the two formulas give b̂_t = B̂_t: every bond the government sells is bought by the household out of the tax cut. Private saving rises one-for-one with public dissaving."
-          notation="b̂_t — household assets under the new tax path; B̂_t — new government debt; τ̂_t — new taxes; c_t — unchanged consumption" />
+          notation="\hat{b}_t — household assets under the new tax path; \hat{B}_t — new government debt; \hat{\tau}_t — new taxes; c_t — unchanged consumption" />
       </div>
 
       <div class="controls-row">

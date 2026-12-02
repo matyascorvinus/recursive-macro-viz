@@ -711,7 +711,7 @@ const wealthSteps = computed((): ExampleStep[] => {
         <EquationCard :latex="'\\hat r_t(s^t) = A_t(s^t) F_k(s^t), \\qquad 1 = \\sum_{z^{\\prime}} Q(z^{\\prime}|z)\\, \\alpha z^{\\prime} k^{\\prime\\,\\alpha-1}'" label="12.5.6a — Rental rate and the Euler equation" tag="12.5.6a" :color="colors.accent"
           purpose="Firms rent capital at its marginal product. With δ = 1, one unit of capital installed today pays α z′ k′^{α−1} tomorrow and nothing else."
           intuition="Valuing that payoff with the Arrow prices must give its cost, 1. The risk-free rate is 1/ΣQ. Here E[R_k]/R_f = E[z′|z]·E[1/z′|z] ≥ 1, independent of k, so the premium for holding capital comes only from technology risk."
-          notation="r̂_t — rental rate of capital; A_t — technology level (here z); F_k — marginal product of capital; Q(z′|z) — one-period Arrow price; k′ — capital chosen today" />
+          notation="\hat{r}_t — rental rate of capital; A_t — technology level (here z); F_k — marginal product of capital; Q(z'|z) — one-period Arrow price; k' — capital chosen today" />
         <EquationCard :latex="'p_{k0} = r_0^0(s_0) + q_0^0(s_0)(1-\\delta)'" label="12.4.13a — Price of initial capital" tag="12.4.13a" :color="colors.yellow"
           purpose="A unit of capital owned at time 0 is worth its rental today plus the value of what is left after depreciation."
           intuition="With δ = 1 nothing is left, so p_k0 = r_0^0 = α z_0 k_0^{α−1} when q_0^0 = 1. The household's initial wealth is p_k0 k_0 plus the present value of wages (12.4.2); the second worked example computes both."

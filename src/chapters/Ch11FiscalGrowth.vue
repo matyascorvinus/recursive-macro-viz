@@ -721,7 +721,7 @@ const elSteps = computed((): ExampleStep[] => {
           label="11.6.3 — Euler equation with taxes" tag="11.6.3" :color="colors.cyan"
           purpose="Links consumption at t and t+1 through the after-tax return on capital and the change in the consumption tax."
           intuition="A future rise in τ_k lowers the return only from T on, so it affects saving before T through expectations. A rise in τ_c changes the relative price of consumption only between T−1 and T, so it shifts consumption toward the dates before T."
-          notation="u′ — marginal utility; τ_ct — consumption tax; τ_kt — capital tax on rentals net of depreciation; f′(k) — marginal product of capital; δ — depreciation" />
+          notation="u' — marginal utility; τ_ct — consumption tax; τ_kt — capital tax on rentals net of depreciation; f'(k) — marginal product of capital; δ — depreciation" />
         <EquationCard :latex="'r_{t,t+1} = (1-\\tau_{k,t+1})\\bigl(f^{\\prime}(k_{t+1}) - \\delta\\bigr), \\qquad r_{0,t} = \\tfrac{1}{t}\\left(r_{0,1} + r_{1,2} + \\cdots + r_{t-1,t}\\right)'"
           label="11.6.8g and 11.3.2 — Short rates and the yield curve" tag="11.6.8g" :color="colors.yellow"
           purpose="The one-period interest rate equals the after-tax net marginal product of capital; the t-period yield is the average of the one-period rates up to t."
