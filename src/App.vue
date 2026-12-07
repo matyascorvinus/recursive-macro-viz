@@ -3,6 +3,8 @@ import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { chapters, partColors } from '@/theme/anthropic'
 
+const logoUrl = `${import.meta.env.BASE_URL}favicon.svg`
+
 const route = useRoute()
 const sidebarOpen = ref(true)
 
@@ -26,7 +28,7 @@ function isActive(chRoute: string) {
     <aside class="sidebar" :class="{ collapsed: !sidebarOpen }">
       <div class="sidebar-header">
         <div class="logo">
-          <span class="logo-icon">∞</span>
+          <img class="logo-icon" :src="logoUrl" alt="" width="28" height="28" />
           <div v-if="sidebarOpen" class="logo-text">
             <span class="logo-title">Recursive Macro</span>
             <span class="logo-sub">L&amp;S · 4th Ed.</span>
@@ -121,10 +123,10 @@ function isActive(chRoute: string) {
   overflow: hidden;
 }
 .logo-icon {
-  font-size: 22px;
-  color: var(--accent);
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
-  line-height: 1;
+  display: block;
 }
 .logo-text {
   display: flex;
