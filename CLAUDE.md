@@ -17,9 +17,11 @@ Interactive textbook companion for Ljungqvist & Sargent (2018) *Recursive Macroe
 ```
 src/
 ├── chapters/              # 33 Vue components (Ch01Overview.vue – AppB_LinearProjections.vue)
-├── components/            # EquationCard, EquationDrawer, SliderControl, StepAnimator, ConvergenceMonitor
+├── components/            # EquationCard, EquationDrawer, SliderControl, StepAnimator, ConvergenceMonitor,
+│                          # NotationHelper (bottom-right chat panel: symbol/equation lookup, client-side)
 ├── composables/           # useAnimation, useMath, useSeededRNG
 ├── data/equations/<ch>.json  # GENERATED per-chapter catalogs (lazy chunk per chapter) — do not hand-edit
+├── data/notation.json     # per-chapter symbol tables {ch, s: [latex], m: meaning} — hand-editable
 ├── theme/anthropic.ts     # Color palette, chapter metadata
 ├── router/index.ts
 ├── App.vue                # Shell: collapsible sidebar + RouterView
